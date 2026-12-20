@@ -14,7 +14,10 @@ import {
     SettingsStore,
     SettingsService,
 } from '@iptvnator/workspace/runtime/data-access';
-import { AppDateLocaleService } from '@iptvnator/workspace/runtime/data-access';
+import {
+    AppDateLocaleService,
+    COUCH_MODE_RUNNING,
+} from '@iptvnator/workspace/runtime/data-access';
 import { SettingsComponent } from './settings.component';
 import {
     configureSettingsComponentTestBed,
@@ -994,6 +997,34 @@ describe('SettingsComponent form', () => {
             component.settingsForm.markAsDirty();
             component.onSubmit();
             await fixture.whenStable();
+            expect(component.form.restartPendingControls()).toEqual([]);
+        });
+
+        it('asks for a restart only to switch a running couch mode off', async () => {
+            let running = false;
+            jest.spyOn(
+                TestBed.inject(COUCH_MODE_RUNNING),
+                'isRunning',
+                'get'
+            ).mockImplementation(() => running);
+            const save = async (couchMode: boolean) => {
+                component.settingsForm.get('couchMode')?.setValue(couchMode);
+                component.settingsForm.markAsDirty();
+                component.onSubmit();
+                await fixture.whenStable();
+            };
+
+            // Switching it on applies at once.
+            await save(true);
+            expect(component.form.restartPendingControls()).toEqual([]);
+
+            running = true;
+            await save(false);
+            expect(component.form.restartPendingControls()).toEqual([
+                'couchMode',
+            ]);
+
+            await save(true);
             expect(component.form.restartPendingControls()).toEqual([]);
         });
 

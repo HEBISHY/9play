@@ -205,6 +205,7 @@ export class SettingsComponent
         ServerStorageStatusService
     ).isActive();
     readonly supportsStartupWindowMode = this.runtime.supportsStartupWindowMode;
+    readonly supportsCouchMode = this.runtime.supportsCouchMode;
     readonly supportsPortalConnectivityGuard =
         this.runtime.supportsPortalConnectivityGuard;
 

@@ -10,6 +10,7 @@ import {
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,14 +23,21 @@ import {
 import { SETTINGS_COLLECTION_SCOPE_OPTIONS } from './settings-options';
 import { markSectionForCheckOnFormEvents } from './settings-section-form-render';
 import { provideFormFieldDefaults } from '@iptvnator/ui/components/form-field-defaults';
+import {
+    FieldComponent,
+    FieldControlDirective,
+} from '@iptvnator/ui/components/form-field';
 
 @Component({
     selector: 'app-settings-general-section',
     providers: [provideFormFieldDefaults()],
     imports: [
         CommonModule,
+        FieldComponent,
+        FieldControlDirective,
         MatButtonModule,
         MatFormFieldModule,
+        MatInputModule,
         MatSelectModule,
         MatSlideToggleModule,
         ReactiveFormsModule,
@@ -74,6 +82,7 @@ export class SettingsGeneralSectionComponent {
         input.required<StartupWindowModeOption[]>();
     /** Desktop only: the window-mode select needs the main-process mirror and F11 */
     readonly supportsStartupWindowMode = input(false);
+    readonly supportsCouchMode = input(false);
     readonly supportsPortalConnectivityGuard = input(false);
 
     private getLegacyAndroidShellControls() {

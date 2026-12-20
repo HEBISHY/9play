@@ -15,6 +15,7 @@ export type SettingsSearchRequirement =
     | 'android-settings'
     | 'startup-window-mode'
     | 'portal-connectivity-guard'
+    | 'couch-mode'
     | 'managed-external-players'
     | 'external-player-paths'
     | 'vod-multi-source'
