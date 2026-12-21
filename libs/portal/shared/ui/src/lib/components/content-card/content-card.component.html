@@ -13,14 +13,15 @@
         (keydown.space)="onCardKey($event)"
     >
         <div class="thumbnail-wrapper">
-            @if (posterUrl() && !artworkFailed()) {
+            @if (posterSrc() && !artworkFailed()) {
                 <img
-                    [src]="posterUrl()"
+                    [src]="posterSrc()"
                     [alt]="title()"
                     (error)="onImageError()"
                     class="poster"
                     loading="lazy"
                     decoding="async"
+                    referrerpolicy="no-referrer"
                 />
             } @else if (showPlaceholder()) {
                 <div class="poster-placeholder">

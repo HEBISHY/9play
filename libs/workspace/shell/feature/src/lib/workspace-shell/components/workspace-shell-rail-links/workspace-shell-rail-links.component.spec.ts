@@ -37,6 +37,46 @@ describe('WorkspaceShellRailLinksComponent', () => {
         expect(nav?.getAttribute('aria-label')).toBe('Source sections');
     });
 
+    it('renders no-source placeholders without marking them current', () => {
+        TestBed.configureTestingModule({
+            imports: [WorkspaceShellRailLinksComponent],
+            providers: [provideRouter([])],
+        });
+        const fixture = TestBed.createComponent(
+            WorkspaceShellRailLinksComponent
+        );
+        fixture.componentRef.setInput('label', 'Source sections');
+        fixture.componentRef.setInput('links', [
+            {
+                icon: 'movie',
+                tooltip: 'Movies',
+                path: ['/workspace/sources'],
+                exact: true,
+                section: 'vod',
+                queryParams: { section: 'vod' },
+            },
+            {
+                icon: 'live_tv',
+                tooltip: 'Live TV',
+                path: ['/workspace/sources'],
+                exact: true,
+                section: 'live',
+                queryParams: { section: 'live' },
+            },
+        ]);
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        const hrefs = Array.from(element.querySelectorAll('a'), (link) =>
+            link.getAttribute('href')
+        );
+
+        expect(hrefs).toEqual([
+            '/workspace/sources?section=vod',
+            '/workspace/sources?section=live',
+        ]);
+        expect(element.querySelector('[aria-current="page"]')).toBeNull();
+    });
+
     it('marks the selected section as the current page', () => {
         const current = render('vod').querySelectorAll('[aria-current="page"]');
 

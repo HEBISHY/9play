@@ -1165,8 +1165,16 @@ and operates a timeline programme from the keyboard.
 
 ## Workspace Xtream Sync Overlay
 
+In the workspace shell the import/refresh indicator is one compact pill
+pinned to the top of the content pane: no scrim or blur, clicks pass through
+around it, and content already on screen stays visible and usable. It is the
+only sync indicator while it shows — the header catalog-sync ring is hidden
+until the pill leaves (then it reports the background remainder), and a
+refresh fires no "started" toast over it. The dialog-sized card (edit-time
+catalog refresh) keeps the centred presentation.
+
 The import/refresh card pairs a near-opaque `--app-widget-bg` surface with
-app-owned text colors in both themes. Blur belongs to the backdrop; card text
+app-owned text colors in both themes. Card text
 must not depend on an unprovided Material system surface token. Phase text uses
 the primary foreground, and explanatory/progress copy uses a readable blend of
 primary text and the widget surface instead of the decorative muted token.

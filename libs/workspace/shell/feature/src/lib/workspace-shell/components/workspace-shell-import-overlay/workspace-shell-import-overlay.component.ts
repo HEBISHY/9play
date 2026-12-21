@@ -20,7 +20,7 @@ import { WorkspaceShellXtreamImportService } from '../../services/workspace-shel
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceShellImportOverlayComponent {
-    /** Covers the content pane instead of the whole window. */
+    /** Pins the compact sync pill to the content pane instead of the window. */
     readonly contained = input(false);
     protected readonly xtreamImport = inject(WorkspaceShellXtreamImportService);
     protected readonly progressView = computed<ImportProgressView>(() => ({

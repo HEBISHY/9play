@@ -130,6 +130,37 @@ describe('buildFullscreenEpisodePanelSeasons', () => {
         );
     });
 
+    it('cleans a provider title repeating series and code, and normalizes the still', () => {
+        const [season] = buildFullscreenEpisodePanelSeasons({
+            episodesBySeason: {
+                '1': [
+                    {
+                        ...episode(11, 1, 1, {
+                            movie_image: '//img.test/still.jpg',
+                        }),
+                        title: 'Harbor Lights S01E01 undefined',
+                    },
+                    {
+                        ...episode(12, 1, 2),
+                        title: 'Harbor Lights - S01E02 - The Storm',
+                    },
+                ],
+            },
+            currentEpisodeId: 11,
+            seriesTitle: 'Harbor Lights',
+            seasonPosters: { '1': '//img.test/season-1.jpg' },
+        });
+
+        // Empty title: the row falls back to its S01E01 label alone.
+        expect(season.episodes[0].title).toBe('');
+        expect(season.episodes[0].label).toBe('S01E01');
+        expect(season.episodes[0].thumbnailUrl).toBe(
+            'https://img.test/still.jpg'
+        );
+        expect(season.episodes[1].title).toBe('The Storm');
+        expect(season.posterUrl).toBe('https://img.test/season-1.jpg');
+    });
+
     it('derives progress and the watched flag from playback positions', () => {
         const positions = new Map<number, PlaybackPositionData>([
             [11, position(11, 40)],

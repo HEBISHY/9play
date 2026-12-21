@@ -59,12 +59,69 @@
     }
 }
 
+// Contained (the workspace shell): one compact sync pill pinned to the top
+// of the content pane. No scrim or blur, and the wrapper lets clicks through,
+// so content already on screen stays visible and usable while a refresh or
+// import runs behind it; only the pill itself (its cancel action) takes
+// pointer events. This is the single sync indicator for the pane — the
+// header ring and the refresh toast are suppressed while it shows.
 .workspace-loading-overlay--contained {
     position: absolute;
+    inset: 12px 12px auto;
+    align-items: flex-start;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    pointer-events: none;
     // Above the pane's content, below the header and CDK overlays.
     z-index: 2;
-    // The content frame rounds only its top-left corner.
-    border-radius: var(--workspace-content-radius, 0) 0 0 0;
+
+    .workspace-loading-overlay__card {
+        width: min(460px, 100%);
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+        text-align: start;
+        pointer-events: auto;
+
+        h3 {
+            font-size: 1rem;
+            letter-spacing: normal;
+        }
+    }
+
+    .workspace-loading-overlay__header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .workspace-loading-overlay__badge {
+        padding: 2px 8px;
+    }
+
+    .workspace-loading-overlay__phase {
+        font-size: var(--app-text-sm);
+    }
+
+    // The long explanation belongs to the dialog-sized card; the pill keeps
+    // the phase and the counted progress only.
+    .workspace-loading-overlay__detail {
+        display: none;
+    }
+
+    .workspace-loading-overlay__progress-copy {
+        max-width: none;
+        justify-self: start;
+        font-size: var(--app-text-sm);
+        text-wrap: pretty;
+    }
+
+    .workspace-loading-overlay__action {
+        justify-self: end;
+        min-width: 0;
+    }
 }
 
 .workspace-loading-overlay--inline {

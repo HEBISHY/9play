@@ -23,7 +23,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { SettingsStore } from '@iptvnator/services';
+import { ArtworkImageService, SettingsStore } from '@iptvnator/services';
 import { applyChannelNameStrip } from '@iptvnator/shared/m3u-utils';
 import { smoothScrollBehavior } from '@iptvnator/ui/motion';
 import type { DashboardRemainingLabel } from './dashboard-playback.utils';
@@ -151,6 +151,7 @@ export class DashboardRailComponent implements AfterViewInit, OnDestroy {
     /** Rail chevron kill switch, read once per rail. */
     readonly legacyChevronBlur = isLegacyRailChevronBlur();
     private readonly settingsStore = inject(SettingsStore);
+    private readonly artworkImage = inject(ArtworkImageService);
 
     readonly label = input.required<string>();
     readonly items = input.required<DashboardRailCard[]>();
@@ -201,6 +202,9 @@ export class DashboardRailComponent implements AfterViewInit, OnDestroy {
     readonly canScrollLeft = signal(false);
     readonly canScrollRight = signal(false);
     readonly failedImages = signal<Record<string, string>>({});
+    /** Card id → data URL the main process fetched after a direct load failed. */
+    readonly fallbackImages = signal<Record<string, string>>({});
+    private readonly fallbackAttempted = new Set<string>();
     private readonly viewReady = signal(false);
 
     private resizeObserver?: ResizeObserver;
@@ -409,6 +413,45 @@ export class DashboardRailComponent implements AfterViewInit, OnDestroy {
         el.scrollBy({
             left: direction * el.clientWidth * 0.85,
             behavior: smoothScrollBehavior(),
+        });
+    }
+
+    /** Direct `<img>` source: normalized provider URL, or the fetched fallback. */
+    imageSrc(card: DashboardRailCard): string | undefined {
+        return (
+            this.fallbackImages()[card.id] ??
+            this.artworkImage.directUrl(card.imageUrl)
+        );
+    }
+
+    /**
+     * A direct load failed. Before benching the poster, ask the main
+     * process to fetch the bytes itself — artwork hosts that reject
+     * Chromium's Electron User-Agent / empty Referer, or serve a wrong
+     * Content-Type, still answer that request. Only a second failure
+     * marks the card failed.
+     */
+    onImageError(card: DashboardRailCard): void {
+        const { id, imageUrl } = card;
+        if (!imageUrl || this.fallbackImages()[id]) {
+            this.markFailed(card);
+            return;
+        }
+        const attemptKey = `${id}\n${imageUrl}`;
+        if (this.fallbackAttempted.has(attemptKey)) {
+            this.markFailed(card);
+            return;
+        }
+        this.fallbackAttempted.add(attemptKey);
+        void this.artworkImage.fallbackDataUrl(imageUrl).then((dataUrl) => {
+            if (dataUrl) {
+                this.fallbackImages.update((state) => ({
+                    ...state,
+                    [id]: dataUrl,
+                }));
+            } else {
+                this.markFailed(card);
+            }
         });
     }
 

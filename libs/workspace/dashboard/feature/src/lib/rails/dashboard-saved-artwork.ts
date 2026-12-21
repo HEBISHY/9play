@@ -4,9 +4,10 @@ import {
     stalkerCoverMatch,
 } from '@iptvnator/portal/stalker/client';
 import type { TmdbMatchChoice } from '@iptvnator/shared/tmdb-runtime';
-import type {
-    PortalActivityItem,
-    StalkerCoverMatch,
+import {
+    normalizeArtworkUrl,
+    type PortalActivityItem,
+    type StalkerCoverMatch,
 } from '@iptvnator/shared/interfaces';
 
 interface SavedArtworkOptions {
@@ -27,8 +28,13 @@ export function selectDashboardSavedArtwork(
     const saved =
         typeof item.poster_url === 'string' ? item.poster_url.trim() : '';
     if (item.source !== 'stalker' || item.type === 'live') {
-        return saved && !imageFailed(saved)
-            ? { url: saved, source: 'history' }
+        // Xtream/M3U posters are used as saved; normalize the shapes
+        // Chromium cannot load from file:// (protocol-relative,
+        // schemeless host, backslashes) the way Stalker artwork already
+        // is resolved below.
+        const normalized = normalizeArtworkUrl(saved);
+        return normalized && !imageFailed(normalized)
+            ? { url: normalized, source: 'history' }
             : undefined;
     }
 

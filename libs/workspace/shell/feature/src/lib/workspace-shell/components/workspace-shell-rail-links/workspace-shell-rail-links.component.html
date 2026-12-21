@@ -1,11 +1,17 @@
 <nav class="rail-links" [attr.aria-label]="label()">
-    @for (link of links(); track link.path.join('/')) {
+    @for (link of links(); track link.section ?? link.path.join('/')) {
         <a
             #railTooltip="matTooltip"
             class="portal-rail-link nav-item"
             [routerLink]="link.path"
+            [queryParams]="link.queryParams ?? null"
             [routerLinkActive]="activeClass()"
-            [routerLinkActiveOptions]="{ exact: link.exact ?? false }"
+            [routerLinkActiveOptions]="{
+                paths: link.exact ? 'exact' : 'subset',
+                queryParams: link.queryParams ? 'exact' : 'ignored',
+                fragment: 'ignored',
+                matrixParams: 'ignored',
+            }"
             [matTooltip]="link.tooltip"
             [matTooltipPosition]="'right'"
             (click)="railTooltip.hide(0)"

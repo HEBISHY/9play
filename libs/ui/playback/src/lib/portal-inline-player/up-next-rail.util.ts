@@ -1,5 +1,9 @@
 import { getPortalPlaybackProgressPercent } from '@iptvnator/portal/shared/util';
-import type { PlaybackPositionData } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    normalizeArtworkUrl,
+    type PlaybackPositionData,
+} from '@iptvnator/shared/interfaces';
 import {
     formatSeriesEpisodeLabel,
     type SeriesPlaybackEpisodeLike,
@@ -75,7 +79,9 @@ export function buildUpNextRailItems<TEpisode extends UpNextEpisodeLike>({
                 episodeNumber,
                 episode.seasonUnknown
             ),
-            title: episode.title ?? '',
+            // The label already carries SxxEyy; a provider title repeating
+            // it (plus a literal `undefined` name) cleans to the name.
+            title: cleanEpisodeTitle(episode.title),
             thumbnailUrl: getEpisodeThumbnail(episode),
             progressPercent: getProgressPercent(
                 playbackPositions?.get(Number(episode.id))
@@ -154,8 +160,8 @@ function getEpisodeThumbnail(episode: UpNextEpisodeLike): string | null {
         return null;
     }
 
-    const url = info.movie_image;
-    return url && /^https?:/i.test(url) ? url : null;
+    const normalized = normalizeArtworkUrl(info.movie_image);
+    return normalized && /^https?:/i.test(normalized) ? normalized : null;
 }
 
 function getProgressPercent(

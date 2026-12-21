@@ -88,7 +88,7 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         expect(searchTv).toHaveBeenCalledWith('Лейка', null, 'ru-RU', 'key');
         expect(cacheSet).toHaveBeenCalledWith({
             mediaType: 'tv',
-            lookupKey: 'title:лейка|year:2026|v5',
+            lookupKey: 'title:лейка|year:2026|v6',
             language: 'ru-RU',
             tmdbId: 101101,
             payload: null,
@@ -121,12 +121,12 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         );
         expect(cacheGet).toHaveBeenCalledWith(
             'movie',
-            'title:синтетичний фільм альфа|year:1999|v5',
+            'title:синтетичний фільм альфа|year:1999|v6',
             'uk-UA'
         );
         expect(cacheSet).toHaveBeenCalledWith({
             mediaType: 'movie',
-            lookupKey: 'title:синтетичний фільм альфа|year:1999|v5',
+            lookupKey: 'title:синтетичний фільм альфа|year:1999|v6',
             language: 'uk-UA',
             tmdbId: 900001,
             payload: null,
@@ -222,7 +222,7 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         );
         expect(cacheSet).toHaveBeenCalledWith(
             expect.objectContaining({
-                lookupKey: 'title:пробный выпуск|year:2026|v5',
+                lookupKey: 'title:пробный выпуск|year:2026|v6',
                 tmdbId: null,
             })
         );
@@ -243,7 +243,7 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         expect(id).toBe(101101);
         expect(cacheGet).toHaveBeenCalledWith(
             'tv',
-            'title:лейка|year:2026|v5',
+            'title:лейка|year:2026|v6',
             'ru-RU'
         );
         expect(searchTv).not.toHaveBeenCalled();
@@ -267,8 +267,8 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         expect(
             cacheSet.mock.calls.map(([row]) => [row.lookupKey, row.tmdbId])
         ).toEqual([
-            ['title:леика|year:2026|v5', null],
-            ['title:лейка|year:2026|v5', 101101],
+            ['title:леика|year:2026|v6', null],
+            ['title:лейка|year:2026|v6', 101101],
         ]);
     });
 
@@ -277,7 +277,7 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         // "леика". Item B shares the original title but displays "Лейка":
         // the cached miss must not suppress B's own second variant.
         cacheGet.mockImplementation(async (_type: string, key: string) =>
-            key === 'title:леика|year:2026|v5' ? { tmdbId: null } : null
+            key === 'title:леика|year:2026|v6' ? { tmdbId: null } : null
         );
         const service = createService();
         const cacheService = (service as unknown as { cache: TmdbCacheService })
@@ -296,8 +296,8 @@ describe('TmdbIdResolverService.resolveBySearch', () => {
         expect(searchTv).toHaveBeenCalledTimes(1);
         expect(searchTv).toHaveBeenCalledWith('Лейка', null, 'ru-RU', 'key');
         expect(cacheGet.mock.calls.map(([, key]) => key)).toEqual([
-            'title:леика|year:2026|v5',
-            'title:лейка|year:2026|v5',
+            'title:леика|year:2026|v6',
+            'title:лейка|year:2026|v6',
             'badProviderId:101101',
             'badProviderId:101102',
         ]);

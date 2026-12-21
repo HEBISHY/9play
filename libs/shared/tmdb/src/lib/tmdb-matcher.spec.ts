@@ -84,10 +84,10 @@ describe('extractYear', () => {
 describe('lookup keys', () => {
     it('builds stable search and details keys', () => {
         expect(buildSearchLookupKey('Synthetic Movie Alpha', 1999)).toBe(
-            'title:synthetic movie alpha|year:1999|v5'
+            'title:synthetic movie alpha|year:1999|v6'
         );
         expect(buildSearchLookupKey('Synthetic Movie Alpha', null)).toBe(
-            'title:synthetic movie alpha|year:|v5'
+            'title:synthetic movie alpha|year:|v6'
         );
     });
 
@@ -96,7 +96,7 @@ describe('lookup keys', () => {
         // searches with different answers; a verdict cached for one must
         // never be read back for the other.
         expect(buildSearchLookupKey('Лейка', 2026)).toBe(
-            'title:лейка|year:2026|v5'
+            'title:лейка|year:2026|v6'
         );
         expect(buildSearchLookupKey('Леика', 2026)).not.toBe(
             buildSearchLookupKey('Лейка', 2026)
@@ -146,9 +146,10 @@ describe('buildSearchTitleVariants', () => {
         expect(buildSearchTitleVariants('Лейка (10 серий)', null)).toEqual([
             { query: 'Лейка', normalized: 'леика' },
         ]);
-        // Arabic hamza forms fold into a space inside the word
+        // Arabic hamza carriers fold to a bare alef in the comparison key
+        // (never split into "ا يمان"), while the wire query keeps them
         expect(buildSearchTitleVariants('إيمان', null)).toEqual([
-            { query: 'إيمان', normalized: 'ا يمان' },
+            { query: 'إيمان', normalized: 'ايمان' },
         ]);
     });
 
@@ -285,6 +286,55 @@ describe('pickConfidentMatch', () => {
                 'movie'
             )
         ).toBe(matrix1999);
+    });
+
+    it('matches Arabic titles across hamza and ة/ه spelling variants', () => {
+        // Illustrative synthetic title. Providers routinely drop the hamza
+        // and write ة as ه; TMDB keeps the formal spelling. Folding splits
+        // "أمثلة" into "ا مثلة", so without an Arabic fold the two spellings
+        // never meet and the miss is negative-cached.
+        const arabic: TmdbSearchResult = {
+            id: 900201,
+            title: 'أمثلة تجريبية',
+            original_title: 'أمثلة تجريبية',
+            release_date: '2020-01-01',
+        };
+        expect(
+            pickConfidentMatch(
+                [arabic],
+                { title: 'امثله تجريبيه', year: 2020 },
+                'movie'
+            )
+        ).toBe(arabic);
+        expect(buildSearchTitleVariants('امثله تجريبيه')[0].normalized).toBe(
+            buildSearchTitleVariants('أمثلة تجريبية')[0].normalized
+        );
+        // Tashkeel and tatweel are decoration, not identity
+        expect(buildSearchTitleVariants('أَمْثِلَةٌ تجريبيــة')[0].normalized).toBe(
+            buildSearchTitleVariants('أمثلة تجريبية')[0].normalized
+        );
+    });
+
+    it('matches Arabic titles across ى/ي and hamza-carrier variants', () => {
+        const arabic: TmdbSearchResult = {
+            id: 900202,
+            name: 'حكاية الفتى المؤمن',
+            original_name: 'حكاية الفتى المؤمن',
+            first_air_date: '2021-01-01',
+        };
+        expect(
+            pickConfidentMatch(
+                [arabic],
+                { title: 'حكايه الفتي المومن', year: 2021 },
+                'tv'
+            )
+        ).toBe(arabic);
+        expect(
+            detailsMatchProviderTitle(
+                { name: 'حكاية الفتى المؤمن' },
+                { title: 'حكايه الفتي المومن' }
+            )
+        ).toBe(true);
     });
 
     it('matches original_title too', () => {

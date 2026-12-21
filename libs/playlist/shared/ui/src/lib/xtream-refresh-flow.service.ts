@@ -289,13 +289,9 @@ export class XtreamRefreshFlowService {
                     item.serverUrl
                 );
 
-                // Show immediate feedback — deletion can take several seconds
-                // for large playlists.
-                this.notifications.info(
-                    'HOME.PLAYLISTS.REFRESH_XTREAM_DIALOG.STARTED',
-                    undefined,
-                    { duration: 'short' }
-                );
+                // No "started" toast: the reporter's own indicator (the
+                // pane's sync pill, or the sources row) is already showing,
+                // and a second card over it read as two syncs at once.
             }
             await reporter.waitForVisibleProgress?.();
 

@@ -152,7 +152,7 @@ describe('FullscreenEpisodePanelComponent', () => {
         expect(pills().map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
     });
 
-    it('falls back to the numeral tile when a still fails to load', () => {
+    it('falls back to the numeral tile when a still fails to load', async () => {
         fixture.componentRef.setInput('seasons', seasons(12));
         fixture.detectChanges();
 
@@ -163,6 +163,10 @@ describe('FullscreenEpisodePanelComponent', () => {
         playingRow
             .querySelector('.episode-panel__still')
             ?.dispatchEvent(new Event('error'));
+        // The main-process fetch is tried first; without a bridge it
+        // resolves null and only then does the numeral tile take over.
+        await Promise.resolve();
+        await Promise.resolve();
         fixture.detectChanges();
 
         expect(playingRow.querySelector('.episode-panel__still')).toBeNull();
@@ -171,6 +175,36 @@ describe('FullscreenEpisodePanelComponent', () => {
                 .querySelector('.episode-panel__number')
                 ?.textContent?.trim()
         ).toBe('2');
+    });
+
+    it('restores a refused still via the main-process fetch', async () => {
+        const dataUrl = 'data:image/jpeg;base64,AAAA';
+        const fetchArtworkImage = jest.fn().mockResolvedValue(dataUrl);
+        const originalElectron = window.electron;
+        window.electron = { fetchArtworkImage } as never;
+        try {
+            fixture.componentRef.setInput('seasons', seasons(12));
+            fixture.detectChanges();
+
+            const playingRow = rows()[1];
+            playingRow
+                .querySelector('.episode-panel__still')
+                ?.dispatchEvent(new Event('error'));
+            await Promise.resolve();
+            await Promise.resolve();
+            fixture.detectChanges();
+
+            expect(fetchArtworkImage).toHaveBeenCalledWith(
+                'https://img.test/12.jpg'
+            );
+            expect(
+                playingRow
+                    .querySelector<HTMLImageElement>('.episode-panel__still')
+                    ?.getAttribute('src')
+            ).toBe(dataUrl);
+        } finally {
+            window.electron = originalElectron;
+        }
     });
 
     it('emits a picked episode but ignores a click on the playing one', () => {
@@ -209,7 +243,7 @@ describe('FullscreenEpisodePanelComponent', () => {
         expect(selected).toEqual(['2']);
     });
 
-    it('shows the season strip with poster, name and count, follows the tab and folds on a dead image', () => {
+    it('shows the season strip with poster, name and count, follows the tab and folds on a dead image', async () => {
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', {
             PORTALS: {
@@ -258,6 +292,8 @@ describe('FullscreenEpisodePanelComponent', () => {
         strip()
             ?.querySelector('.episode-panel__season-poster')
             ?.dispatchEvent(new Event('error'));
+        await Promise.resolve();
+        await Promise.resolve();
         fixture.detectChanges();
         expect(strip()).toBeNull();
     });

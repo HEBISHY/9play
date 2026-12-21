@@ -73,7 +73,15 @@
     font-size: 20px;
     font-weight: 800;
     letter-spacing: 0.02em;
+    // The 9 keeps the theme's heading colour (navy on light, white on
+    // dark), matching the symbol beside it.
     color: var(--app-heading-color, inherit);
+}
+
+.header-brand-play {
+    // The cyan of the p in the 9PLAY symbol; the symbol carries the same
+    // cyan in both themes, so PLAY does too — no theme override.
+    color: #00aff5;
 }
 
 .playlist-switcher {
@@ -82,9 +90,22 @@
     app-region: no-drag;
 }
 
-// Pulled toward the edge so the arrow glyph, not the button's padding, sits
-// on the header's inset. A 40px square with an 8px radius, like the header
+// Back sits with the content controls, just before the playlist title,
+// fenced off from the brand by the divider below so the two never read as
+// one logo lockup. A 40px square with an 8px radius, like the header
 // actions after it, not Material's circle.
+.header-back-divider {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    background: var(--mat-sys-outline-variant);
+    animation: header-back-enter 180ms ease;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
 .header-back {
     @include mat.icon-button-overrides(
         (
@@ -92,7 +113,6 @@
         )
     );
     flex-shrink: 0;
-    margin-inline-start: -8px;
     app-region: no-drag;
     // Fades in while the controls after it slide aside (LayoutSlideDirective)
     // instead of showing under the switcher that is still moving away.

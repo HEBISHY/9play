@@ -13,39 +13,20 @@ import { NgTemplateOutlet } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-    CAPTURE_QUALITIES,
-    CaptureFit,
-    CaptureQuality,
-    captureErrorKey,
-    captureFileName,
-    clampVolume,
-    downloadBlob,
-    formatElapsed,
-    isCaptureQuality,
-    withSavedDevice,
-} from './capture-input.utils';
+import { captureErrorKey, formatElapsed } from './capture-input.utils';
+import { CaptureSettings } from './capture-input.settings';
+import { CaptureOverlay, handleCaptureKey } from './capture-input.controls';
 import { CaptureDevicePickerComponent } from './capture-device-picker.component';
 import { CaptureDeviceMemory } from './capture-input.devices';
+import { CapturePictureInPicture } from './capture-input.pip';
 import {
     CaptureMonitor,
     CaptureRecorder,
     acquireCaptureStream,
+    saveCaptureScreenshot,
 } from './capture-input.media';
 
-interface CaptureDevice {
-    deviceId: string;
-    label: string;
-}
-
-type CaptureStatus = 'idle' | 'starting' | 'live' | 'lost';
-
-const KEYS = {
-    volume: '9play.capture.volume',
-    muted: '9play.capture.muted',
-    quality: '9play.capture.quality',
-    fit: '9play.capture.fit',
-} as const;
+type CaptureStatus = 'checking' | 'idle' | 'starting' | 'live' | 'lost';
 
 /**
  * External input: an HDMI/USB capture device (or a camera) opened with
@@ -72,53 +53,39 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     private readonly stage =
         viewChild.required<ElementRef<HTMLElement>>('stage');
 
-    readonly qualities = CAPTURE_QUALITIES;
     private readonly deviceMemory = new CaptureDeviceMemory();
-    readonly videoDevices = signal<CaptureDevice[]>([]);
-    readonly audioDevices = signal<CaptureDevice[]>([]);
+    readonly videoDevices = this.deviceMemory.videoDevices;
+    readonly audioDevices = this.deviceMemory.audioDevices;
     readonly videoDeviceId = this.deviceMemory.videoId;
     readonly audioDeviceId = this.deviceMemory.audioId;
-    /** Picker options keep the remembered device visible by name. */
-    readonly videoOptions = computed(() =>
-        withSavedDevice(
-            this.videoDevices(),
-            this.videoDeviceId(),
-            this.deviceMemory.videoLabel()
-        )
-    );
-    readonly audioOptions = computed(() =>
-        withSavedDevice(
-            this.audioDevices(),
-            this.audioDeviceId(),
-            this.deviceMemory.audioLabel()
-        )
-    );
-    readonly status = signal<CaptureStatus>('idle');
+    readonly videoOptions = this.deviceMemory.videoOptions;
+    readonly audioOptions = this.deviceMemory.audioOptions;
+    private readonly settings = new CaptureSettings();
+    readonly muted = this.settings.muted;
+    readonly volume = this.settings.volume;
+    readonly volumePercent = this.settings.volumePercent;
+    readonly quality = this.settings.quality;
+    readonly fit = this.settings.fit;
+    readonly status = signal<CaptureStatus>('checking');
     readonly running = computed(
         () => this.status() === 'live' || this.status() === 'lost'
     );
     readonly signalMuted = signal(false);
+    /** True until the first frames arrive (or a short grace passes):
+     *  the picture is "waiting for signal", never "no input" yet. */
+    readonly signalPending = signal(false);
+    readonly pipActive = signal(false);
     readonly hasAudio = signal(false);
     readonly errorKey = signal<string | null>(null);
-    readonly noticeKey = signal<string | null>(null);
-    readonly muted = signal(localStorage.getItem(KEYS.muted) === '1');
-    readonly volume = signal(
-        clampVolume(Number(localStorage.getItem(KEYS.volume) ?? 1))
-    );
-    readonly volumePercent = computed(() =>
-        Math.round((this.muted() ? 0 : this.volume()) * 100)
-    );
-    readonly quality = signal<CaptureQuality>(
-        isCaptureQuality(localStorage.getItem(KEYS.quality))
-            ? (localStorage.getItem(KEYS.quality) as CaptureQuality)
-            : 'auto'
-    );
-    readonly fit = signal<CaptureFit>(
-        localStorage.getItem(KEYS.fit) === 'cover' ? 'cover' : 'contain'
-    );
     readonly isFullscreen = signal(false);
-    readonly controlsVisible = signal(true);
     readonly settingsOpen = signal(false);
+    private readonly overlay = new CaptureOverlay(
+        () => this.stage().nativeElement,
+        () => this.running(),
+        () => this.settingsOpen()
+    );
+    readonly controlsVisible = this.overlay.controlsVisible;
+    readonly noticeKey = this.overlay.noticeKey;
     readonly resolution = signal<{ width: number; height: number } | null>(
         null
     );
@@ -132,8 +99,12 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
 
     private stream: MediaStream | null = null;
     private generation = 0;
-    private hideTimer: ReturnType<typeof setTimeout> | null = null;
-    private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+    private userStopped = false;
+    private signalTimer: ReturnType<typeof setTimeout> | null = null;
+    private readonly pip = new CapturePictureInPicture(
+        (active) => this.pipActive.set(active),
+        (key) => this.showNotice(key)
+    );
     private readonly monitor = new CaptureMonitor(
         (fps) => this.fps.set(fps),
         (level) => this.audioLevel.set(level)
@@ -147,7 +118,8 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
         this.isFullscreen.set(
             document.fullscreenElement === this.stage().nativeElement
         );
-    private readonly onDeviceChange = () => void this.refreshDevices();
+    private readonly onDeviceChange = () => void this.onDevicesChanged();
+    private readonly onPipChange = () => this.pipActive.set(this.pip.active);
 
     ngAfterViewInit(): void {
         this.applyVolume();
@@ -156,11 +128,41 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
             'devicechange',
             this.onDeviceChange
         );
-        void this.refreshDevices();
+        const el = this.video().nativeElement;
+        el.addEventListener('enterpictureinpicture', this.onPipChange);
+        el.addEventListener('leavepictureinpicture', this.onPipChange);
+        void this.autoStart();
+    }
+
+    /**
+     * Open the tab and the picture is just there: reconcile the
+     * remembered device (id may have changed), then start it with
+     * sound. Any failure lands in the normal idle state with the
+     * error message and a Start button — no retry loop.
+     */
+    private async autoStart(): Promise<void> {
+        const generation = this.generation;
+        await this.refreshDevices().catch(() => undefined);
+        if (generation !== this.generation) return;
+        await this.start();
+    }
+
+    private async onDevicesChanged(): Promise<void> {
+        await this.refreshDevices();
+        // Plugged in after opening the tab: start it, unless the user
+        // stopped on purpose or permission was denied.
+        if (
+            this.status() === 'idle' &&
+            !this.userStopped &&
+            this.errorKey() === 'CAPTURE.ERROR_NOT_FOUND' &&
+            this.videoDevices().length > 0
+        )
+            await this.start();
     }
 
     ngOnDestroy(): void {
         this.generation++;
+        this.pip.close();
         this.stopRecording();
         this.teardownStream();
         document.removeEventListener(
@@ -171,15 +173,20 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
             'devicechange',
             this.onDeviceChange
         );
-        if (this.hideTimer) clearTimeout(this.hideTimer);
-        if (this.noticeTimer) clearTimeout(this.noticeTimer);
+        this.overlay.destroy();
+        if (this.signalTimer) clearTimeout(this.signalTimer);
+        const el = this.video().nativeElement;
+        el.removeEventListener('enterpictureinpicture', this.onPipChange);
+        el.removeEventListener('leavepictureinpicture', this.onPipChange);
     }
 
     async start(): Promise<void> {
         if (this.status() === 'starting') return;
         const generation = ++this.generation;
+        this.userStopped = false;
         this.status.set('starting');
         this.errorKey.set(null);
+        let acquired: MediaStream | null = null;
         try {
             const { stream, audioMissing } = await acquireCaptureStream(
                 this.videoDeviceId(),
@@ -190,75 +197,124 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
                 stream.getTracks().forEach((t) => t.stop());
                 return;
             }
+            acquired = stream;
             this.stopRecording();
             this.teardownStream();
             this.stream = stream;
+            this.resolution.set(null);
+            this.fps.set(null);
+            this.signalPending.set(true);
             this.hasAudio.set(stream.getAudioTracks().length > 0);
             const el = this.video().nativeElement;
             el.srcObject = stream;
             this.applyVolume();
-            await el.play();
+            const autoplayMuted = await this.playWithFallback(el);
             this.status.set('live');
-            this.signalMuted.set(false);
+            this.signalMuted.set(stream.getVideoTracks()[0]?.muted ?? false);
+            this.armSignalGrace();
             this.watchTracks(stream);
             this.monitor.start(stream, el);
             this.updateResolution();
             this.pokeControls();
-            if (audioMissing) this.showNotice('CAPTURE.AUDIO_MISSING');
+            if (autoplayMuted) this.showNotice('CAPTURE.AUTOPLAY_MUTED');
+            else if (audioMissing) this.showNotice('CAPTURE.AUDIO_MISSING');
             await this.refreshDevices(stream);
         } catch (error) {
             if (generation !== this.generation) return;
+            if (acquired && this.stream === acquired) {
+                // Opened but could not play: leave nothing running.
+                this.teardownStream();
+                this.video().nativeElement.srcObject = null;
+                this.signalPending.set(false);
+            }
             this.status.set(this.stream ? 'live' : 'idle');
             this.errorKey.set(captureErrorKey(error));
+            this.overlay.show();
         }
+    }
+
+    /**
+     * Play with sound; if the browser blocks unmuted autoplay (no
+     * user gesture yet), fall back to muted playback and say so —
+     * the picture still appears, one tap on volume brings sound.
+     * The muted state is not persisted, so the next open tries
+     * sound again.
+     */
+    private async playWithFallback(el: HTMLVideoElement): Promise<boolean> {
+        try {
+            await el.play();
+            return false;
+        } catch (error) {
+            const name = (error as { name?: string } | null)?.name;
+            if (name !== 'NotAllowedError' || this.muted()) throw error;
+            this.settings.muteTemporarily();
+            el.muted = true;
+            await el.play();
+            return true;
+        }
+    }
+
+    /** After the grace, a muted track may honestly say "no signal". */
+    private armSignalGrace(): void {
+        if (this.signalTimer) clearTimeout(this.signalTimer);
+        this.signalTimer = setTimeout(
+            () => this.signalPending.set(false),
+            3000
+        );
+    }
+
+    onPlaying(): void {
+        if (!this.signalMuted()) this.signalPending.set(false);
+        this.updateResolution();
     }
 
     stop(): void {
         this.generation++;
+        this.userStopped = true;
+        this.pip.close();
         this.stopRecording();
         this.teardownStream();
         this.video().nativeElement.srcObject = null;
         this.status.set('idle');
+        this.signalPending.set(false);
         this.resolution.set(null);
         this.fps.set(null);
-        this.controlsVisible.set(true);
+        this.overlay.show();
     }
 
     async onVideoChange(id: string): Promise<void> {
-        this.deviceMemory.remember(
-            'video',
-            id,
-            this.videoOptions().find((d) => d.deviceId === id)?.label ?? ''
-        );
-        if (this.running()) await this.start();
+        await this.changeDevice('video', id);
     }
 
     async onAudioChange(id: string): Promise<void> {
+        await this.changeDevice('audio', id);
+    }
+
+    private async changeDevice(
+        kind: 'video' | 'audio',
+        id: string
+    ): Promise<void> {
+        const options =
+            kind === 'video' ? this.videoOptions() : this.audioOptions();
         this.deviceMemory.remember(
-            'audio',
+            kind,
             id,
-            this.audioOptions().find((d) => d.deviceId === id)?.label ?? ''
+            options.find((d) => d.deviceId === id)?.label ?? ''
         );
-        if (this.running()) await this.start();
+        if (this.running() || !this.userStopped) await this.start();
     }
 
     async onQualityChange(value: string): Promise<void> {
-        if (!isCaptureQuality(value)) return;
-        this.quality.set(value);
-        localStorage.setItem(KEYS.quality, value);
-        if (this.running()) await this.start();
+        if (this.settings.setQuality(value) && this.running())
+            await this.start();
     }
 
     onFitChange(value: string): void {
-        this.fit.set(value === 'cover' ? 'cover' : 'contain');
-        localStorage.setItem(KEYS.fit, this.fit());
+        this.settings.setFit(value);
     }
 
     toggleMute(): void {
-        this.muted.update((m) => !m);
-        if (!this.muted() && this.volume() === 0) this.volume.set(0.5);
-        localStorage.setItem(KEYS.muted, this.muted() ? '1' : '0');
-        localStorage.setItem(KEYS.volume, String(this.volume()));
+        this.settings.toggleMute();
         this.applyVolume();
     }
 
@@ -267,14 +323,21 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     }
 
     setVolume(value: number): void {
-        this.volume.set(clampVolume(value));
-        this.muted.set(this.volume() === 0);
-        localStorage.setItem(KEYS.volume, String(this.volume()));
-        localStorage.setItem(KEYS.muted, this.muted() ? '1' : '0');
+        this.settings.setVolume(value);
         this.applyVolume();
     }
 
+    async togglePictureInPicture(): Promise<void> {
+        if (!this.running() && !this.pipActive()) return;
+        await this.pip.toggle(
+            this.video().nativeElement,
+            this.stage().nativeElement
+        );
+        this.pokeControls();
+    }
+
     async toggleFullscreen(): Promise<void> {
+        if (this.pipActive()) this.pip.close();
         try {
             if (document.fullscreenElement) await document.exitFullscreen();
             else await this.stage().nativeElement.requestFullscreen();
@@ -285,19 +348,11 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     }
 
     screenshot(): void {
-        const el = this.video().nativeElement;
-        if (!this.running() || el.videoWidth === 0) return;
-        const canvas = document.createElement('canvas');
-        canvas.width = el.videoWidth;
-        canvas.height = el.videoHeight;
-        canvas.getContext('2d')?.drawImage(el, 0, 0);
-        canvas.toBlob((blob) => {
-            if (!blob) return;
-            downloadBlob(blob, captureFileName('photo', 'png'));
-            this.flash.set(true);
-            setTimeout(() => this.flash.set(false), 200);
-            this.showNotice('CAPTURE.SCREENSHOT_SAVED');
-        }, 'image/png');
+        if (!this.running()) return;
+        if (!saveCaptureScreenshot(this.video().nativeElement)) return;
+        this.flash.set(true);
+        setTimeout(() => this.flash.set(false), 200);
+        this.showNotice('CAPTURE.SCREENSHOT_SAVED');
     }
 
     toggleRecording(): void {
@@ -306,18 +361,11 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     }
 
     pokeControls(): void {
-        this.controlsVisible.set(true);
-        if (this.hideTimer) clearTimeout(this.hideTimer);
-        if (!this.running()) return;
-        this.hideTimer = setTimeout(() => {
-            const active = document.activeElement;
-            const focusInside =
-                active instanceof HTMLElement &&
-                active !== this.stage().nativeElement &&
-                this.stage().nativeElement.contains(active);
-            if (!this.settingsOpen() && !focusInside)
-                this.controlsVisible.set(false);
-        }, 3000);
+        this.overlay.poke();
+    }
+
+    onStageLeave(): void {
+        this.overlay.leave();
     }
 
     onStageWheel(event: WheelEvent): void {
@@ -334,34 +382,25 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
                 ? { width: el.videoWidth, height: el.videoHeight }
                 : null
         );
+        if (el.videoWidth && !this.signalMuted()) this.signalPending.set(false);
     }
 
     @HostListener('document:keydown', ['$event'])
     onKeydown(event: KeyboardEvent): void {
-        const target =
-            event.target instanceof HTMLElement ? event.target : null;
-        if (
-            event.metaKey ||
-            event.ctrlKey ||
-            event.altKey ||
-            target?.closest('input, select, textarea, [contenteditable]')
-        )
-            return;
-        const key = event.key.toLowerCase();
-        if (key === 'f') void this.toggleFullscreen();
-        else if (key === 'm') this.toggleMute();
-        else if (key === 's') this.screenshot();
-        else if (key === 'r' && this.running()) this.toggleRecording();
-        else if (key === 'h') this.controlsVisible.update((v) => !v);
-        else if (key === 'arrowup' || key === 'arrowdown') {
-            event.preventDefault();
-            this.setVolume(this.volume() + (key === 'arrowup' ? 0.05 : -0.05));
-        } else if (key === ' ' && !target?.closest('button')) {
-            event.preventDefault();
-            if (this.running()) this.stop();
-            else void this.start();
-        } else return;
-        if (key !== 'h' || this.controlsVisible()) this.pokeControls();
+        handleCaptureKey(event, {
+            toggleFullscreen: () => void this.toggleFullscreen(),
+            togglePictureInPicture: () => void this.togglePictureInPicture(),
+            toggleMute: () => this.toggleMute(),
+            screenshot: () => this.screenshot(),
+            toggleRecording: () => this.toggleRecording(),
+            toggleControls: () => this.controlsVisible.update((v) => !v),
+            stepVolume: (d) => this.setVolume(this.volume() + d),
+            toggleStartStop: () =>
+                this.running() ? this.stop() : void this.start(),
+            running: () => this.running(),
+            controlsVisible: () => this.controlsVisible(),
+            pokeControls: () => this.pokeControls(),
+        });
     }
 
     private watchTracks(stream: MediaStream): void {
@@ -370,14 +409,17 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
         videoTrack.onended = () => {
             if (this.stream !== stream) return;
             this.stopRecording();
+            this.signalPending.set(false);
             this.status.set('lost');
-            this.controlsVisible.set(true);
+            this.overlay.show();
         };
         videoTrack.onmute = () => {
             if (this.stream === stream) this.signalMuted.set(true);
         };
         videoTrack.onunmute = () => {
-            if (this.stream === stream) this.signalMuted.set(false);
+            if (this.stream !== stream) return;
+            this.signalMuted.set(false);
+            this.signalPending.set(false);
         };
     }
 
@@ -405,15 +447,10 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     }
 
     private showNotice(key: string): void {
-        this.noticeKey.set(key);
-        if (this.noticeTimer) clearTimeout(this.noticeTimer);
-        this.noticeTimer = setTimeout(() => this.noticeKey.set(null), 3500);
+        this.overlay.showNotice(key);
     }
 
     async refreshDevices(stream?: MediaStream): Promise<void> {
-        const lists = await this.deviceMemory.refresh(stream ?? this.stream);
-        if (!lists) return;
-        this.videoDevices.set(lists.videoDevices);
-        this.audioDevices.set(lists.audioDevices);
+        await this.deviceMemory.refresh(stream ?? this.stream);
     }
 }

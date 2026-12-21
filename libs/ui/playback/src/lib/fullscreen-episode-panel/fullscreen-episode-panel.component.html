@@ -7,11 +7,11 @@
             >
                 <img
                     class="episode-panel__season-poster"
-                    [src]="strip.posterUrl"
+                    [src]="posterSrc(strip.posterUrl)"
                     alt=""
                     aria-hidden="true"
                     loading="lazy"
-                    (error)="onSeasonPosterError(strip.posterUrl)"
+                    (error)="onSeasonPosterError(posterSrc(strip.posterUrl))"
                 />
                 <span class="episode-panel__season-meta">
                     <span class="episode-panel__season-name">
@@ -119,10 +119,15 @@
                                     @if (hasStill(item)) {
                                         <img
                                             class="episode-panel__still"
-                                            [src]="item.thumbnailUrl"
+                                            [src]="stillSrc(item)"
                                             alt=""
                                             loading="lazy"
-                                            (error)="onStillError(item)"
+                                            (error)="
+                                                onStillError(
+                                                    item,
+                                                    stillSrc(item)
+                                                )
+                                            "
                                         />
                                     } @else {
                                         <span class="episode-panel__number">

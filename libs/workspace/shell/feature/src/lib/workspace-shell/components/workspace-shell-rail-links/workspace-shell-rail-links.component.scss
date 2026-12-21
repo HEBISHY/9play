@@ -31,7 +31,8 @@
     // never scrolls the rail, so only the gaps between icons would scroll.
     // `manipulation` lets the rail pan; the long-press tooltip still works.
     touch-action: manipulation !important;
-    animation: rail-link-enter 0.2s ease-out both;
+    // No enter animation: the section set is fixed, so links must not
+    // fade in/out when the route or source behind them changes.
     transition:
         background-color 0.2s ease,
         color 0.2s ease,
@@ -47,23 +48,6 @@
         font-size: 20px;
         width: 20px;
         height: 20px;
-    }
-}
-
-@for $i from 1 through 8 {
-    .portal-rail-link:nth-child(#{$i}) {
-        animation-delay: #{($i - 1) * 30}ms;
-    }
-}
-
-@keyframes rail-link-enter {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
     }
 }
 

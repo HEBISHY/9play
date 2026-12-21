@@ -16,14 +16,18 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { applyChannelNameStrip } from '@iptvnator/shared/m3u-utils';
-import { EpgProgram, readProviderRating } from '@iptvnator/shared/interfaces';
+import {
+    EpgProgram,
+    normalizeArtworkUrl as normalizeProviderArtworkUrl,
+    readProviderRating,
+} from '@iptvnator/shared/interfaces';
 import { getProgramTimeMs } from '@iptvnator/ui/epg';
 import {
     PortalWatchState,
     getXtreamCatchupDays,
     isXtreamCatchupAvailable,
 } from '@iptvnator/portal/shared/util';
-import { SettingsStore } from '@iptvnator/services';
+import { ArtworkImageService, SettingsStore } from '@iptvnator/services';
 import {
     APP_ICONS,
     ProgressCapsuleComponent,
@@ -92,7 +96,9 @@ function normalizeArtworkUrl(value: unknown): string | undefined {
         return undefined;
     }
 
-    return trimmed;
+    // Protocol-relative / schemeless panel artwork cannot load from the
+    // packaged app's file:// page; normalize it like dashboard artwork.
+    return normalizeProviderArtworkUrl(trimmed);
 }
 
 @Component({
@@ -123,6 +129,12 @@ export class GridListComponent {
     protected readonly appIcons = APP_ICONS;
     private readonly host: HTMLElement = inject(ElementRef).nativeElement;
     private readonly failedArtworkUrls = signal<ReadonlySet<string>>(new Set());
+    /** Poster URL → data URL fetched by the main process after a direct failure. */
+    private readonly fallbackArtworkUrls = signal<
+        ReadonlyMap<string, string>
+    >(new Map());
+    private readonly fallbackAttempted = new Set<string>();
+    private readonly artworkImage = inject(ArtworkImageService);
     private readonly settingsStore = inject(SettingsStore);
     private readonly coverTitles = inject(CoverTitlesService);
 
@@ -223,6 +235,10 @@ export class GridListComponent {
         return this.failedArtworkUrls().has(poster);
     }
 
+    protected posterSrc(poster: string): string {
+        return this.fallbackArtworkUrls().get(poster) ?? poster;
+    }
+
     protected shouldRenderArtworkPlaceholder(
         poster: string | undefined
     ): boolean {
@@ -264,6 +280,30 @@ export class GridListComponent {
      * overlay can pin the title, since a default poster identifies nothing.
      */
     protected onImageError(event: Event, poster: string): void {
+        // First failure: let the main process fetch the bytes itself
+        // (hotlink protection / wrong Content-Type reject Chromium's
+        // direct request but answer that one). Only a second failure
+        // benches the poster.
+        if (
+            !this.fallbackArtworkUrls().has(poster) &&
+            !this.fallbackAttempted.has(poster)
+        ) {
+            this.fallbackAttempted.add(poster);
+            void this.artworkImage.fallbackDataUrl(poster).then((dataUrl) => {
+                if (dataUrl) {
+                    this.fallbackArtworkUrls.update(
+                        (current) => new Map(current).set(poster, dataUrl)
+                    );
+                } else {
+                    this.markArtworkFailed(event, poster);
+                }
+            });
+            return;
+        }
+        this.markArtworkFailed(event, poster);
+    }
+
+    private markArtworkFailed(event: Event, poster: string): void {
         this.failedArtworkUrls.update((failedUrls) => {
             const nextFailedUrls = new Set(failedUrls);
             nextFailedUrls.add(poster);

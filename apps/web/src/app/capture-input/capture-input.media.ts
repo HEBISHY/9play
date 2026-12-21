@@ -19,6 +19,10 @@ export async function acquireCaptureStream(
     audioDeviceId: string,
     quality: CaptureQuality
 ): Promise<{ stream: MediaStream; audioMissing: boolean }> {
+    if (!navigator.mediaDevices?.getUserMedia)
+        throw Object.assign(new Error('mediaDevices unavailable'), {
+            name: 'NotFoundError',
+        });
     const attempts = [
         { videoId: videoDeviceId, audioId: audioDeviceId, audio: true },
         ...(videoDeviceId || audioDeviceId
@@ -208,4 +212,17 @@ export class CaptureRecorder {
             this.recorder.stop();
         this.recorder = null;
     }
+}
+
+/** Save the current frame as a PNG download; false when no frame yet. */
+export function saveCaptureScreenshot(video: HTMLVideoElement): boolean {
+    if (video.videoWidth === 0) return false;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d')?.drawImage(video, 0, 0);
+    canvas.toBlob((blob) => {
+        if (blob) downloadBlob(blob, captureFileName('photo', 'png'));
+    }, 'image/png');
+    return true;
 }

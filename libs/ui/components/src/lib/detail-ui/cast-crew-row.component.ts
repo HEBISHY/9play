@@ -9,7 +9,10 @@ import {
     signal,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { injectTranslationTick } from '@iptvnator/services';
+import {
+    ArtworkImageService,
+    injectTranslationTick,
+} from '@iptvnator/services';
 import type { TmdbEnrichedCastMember } from '@iptvnator/shared/interfaces';
 import { smoothScrollBehavior } from '@iptvnator/ui/motion';
 import { buildCastCrewEntries, type CastCrewEntry } from './cast-crew.util';
@@ -48,6 +51,7 @@ export class CastCrewRowComponent {
     readonly personSelected = output<TmdbEnrichedCastMember>();
 
     private readonly translate = inject(TranslateService);
+    private readonly artworkImage = inject(ArtworkImageService);
     private readonly languageTick = injectTranslationTick();
 
     /** The "Director" role is worded per language: the tick re-runs this. */
@@ -73,6 +77,13 @@ export class CastCrewRowComponent {
         string,
         ReturnType<typeof setTimeout>
     >();
+    /**
+     * Data URLs the main process fetched for photos Chromium refused
+     * directly, keyed by the normalized URL that failed — the same second
+     * chance the catalog cards get, before the initials take over.
+     */
+    private readonly fallbackPhotos = signal<Record<string, string>>({});
+    private readonly fallbackInFlight = new Set<string>();
 
     constructor() {
         inject(DestroyRef).onDestroy(() => {
@@ -84,11 +95,51 @@ export class CastCrewRowComponent {
     }
 
     photoFor(entry: CastCrewEntry): string | null {
-        const url = entry.profileUrl;
-        return url && !this.failedPhotos()[url] ? url : null;
+        // Normalized: a protocol-relative or schemeless profile URL
+        // resolves against file:// and never loads as handed over.
+        const url = this.artworkImage.directUrl(entry.profileUrl);
+        if (!url || this.failedPhotos()[url]) {
+            return null;
+        }
+        return this.fallbackPhotos()[url] ?? url;
     }
 
     markPhotoFailed(url: string): void {
+        // The fetched data URL itself failed: bench the original photo.
+        if (url.startsWith('data:')) {
+            const original = Object.keys(this.fallbackPhotos()).find(
+                (key) => this.fallbackPhotos()[key] === url
+            );
+            if (original) {
+                this.fallbackPhotos.update((state) => {
+                    const next = { ...state };
+                    delete next[original];
+                    return next;
+                });
+                this.benchPhoto(original);
+            }
+            return;
+        }
+        if (this.failedPhotos()[url] || this.fallbackInFlight.has(url)) {
+            return;
+        }
+        // First failure: let the main process fetch the bytes itself
+        // before the initials take over for the cooldown.
+        this.fallbackInFlight.add(url);
+        void this.artworkImage.fallbackDataUrl(url).then((dataUrl) => {
+            this.fallbackInFlight.delete(url);
+            if (dataUrl) {
+                this.fallbackPhotos.update((state) => ({
+                    ...state,
+                    [url]: dataUrl,
+                }));
+            } else {
+                this.benchPhoto(url);
+            }
+        });
+    }
+
+    private benchPhoto(url: string): void {
         if (this.failedPhotos()[url]) {
             return;
         }
