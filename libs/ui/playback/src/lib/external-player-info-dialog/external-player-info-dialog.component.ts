@@ -22,19 +22,10 @@ import {
                 {{ 'EXTERNAL_PLAYER.INFO_DIALOG.PLAYING' | translate }}<br />
                 {{ 'EXTERNAL_PLAYER.INFO_DIALOG.INSTALL_HINT' | translate
                 }}<br />
-                <a
-                    [routerLink]
-                    class="external-player-info__link"
-                    (click)="
-                        openUrl(
-                            'https://github.com/4gray/iptvnator/wiki/What-is-mpv-video-player-and-how-to-install-it-on-different-operating-systems%3F'
-                        )
-                    "
-                    >{{
-                        'EXTERNAL_PLAYER.INFO_DIALOG.INSTALL_INSTRUCTIONS'
-                            | translate
-                    }}</a
-                >
+                {{
+                    'EXTERNAL_PLAYER.INFO_DIALOG.INSTALL_INSTRUCTIONS'
+                        | translate
+                }}
             </p>
             <div appDialogFooterStart>
                 <mat-checkbox (change)="setVisibility($event.checked)">{{

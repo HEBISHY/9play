@@ -113,6 +113,9 @@ importers:
       '@fontsource-variable/atkinson-hyperlegible-next':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/ibm-plex-sans-arabic':
+        specifier: 5.3.1
+        version: 5.3.1
       '@ngrx/effects':
         specifier: 22.0.1
         version: 22.0.1(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@ngrx/store@22.0.1(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2245,6 +2248,9 @@ packages:
 
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@fontsource/ibm-plex-sans-arabic@5.3.1':
+    resolution: {integrity: sha512-MGCFBnmbHH3AAsJCVVQE6MteuXGHhTub4RiRkgWog/Gqso7U1tGVQfH7Y6QgxKaF5am/b3i4g1wMvA/OpKuafw==}
 
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
@@ -12514,6 +12520,8 @@ snapshots:
   '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@fontsource/ibm-plex-sans-arabic@5.3.1': {}
 
   '@fontsource/jetbrains-mono@5.3.1': {}
 

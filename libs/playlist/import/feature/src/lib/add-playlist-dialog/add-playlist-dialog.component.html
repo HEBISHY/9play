@@ -31,6 +31,19 @@
                     </span>
                 </button>
             }
+            <button
+                type="button"
+                class="apd-method"
+                data-test-id="add-source-capture"
+                (click)="openCaptureInput()"
+            >
+                <span class="apd-method__icon" aria-hidden="true">
+                    <mat-icon>settings_input_hdmi</mat-icon>
+                </span>
+                <span class="apd-method__title">
+                    {{ 'CAPTURE.TITLE' | translate }}
+                </span>
+            </button>
         </div>
         <p id="apd-method-help" class="apd-method-help">
             {{ selectedMethod().subKey | translate }}

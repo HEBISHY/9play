@@ -22,6 +22,15 @@ html {
     --app-font-family: #{$app-font-stack-value};
 }
 
+// Arabic UI renders in IBM Plex Sans Arabic (bundled, SIL OFL 1.1); Inter
+// stays in the stack for Latin runs inside Arabic text, and every other
+// language keeps the default stack untouched.
+html:lang(ar),
+html:lang(ary) {
+    --app-font-family:
+        'IBM Plex Sans Arabic', 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
 $my-typography: mat.m2-define-typography-config(
     $font-family: $app-font-stack,
 );
@@ -39,7 +48,7 @@ $light-theme: mat.define-theme(
         color: (
             theme-type: light,
             use-system-variables: true,
-            primary: mat.$azure-palette,
+            primary: mat.$cyan-palette,
             tertiary: mat.$cyan-palette,
         ),
         typography: (
@@ -54,7 +63,7 @@ $dark-theme: mat.define-theme(
         color: (
             theme-type: dark,
             use-system-variables: true,
-            primary: mat.$azure-palette,
+            primary: mat.$cyan-palette,
             tertiary: mat.$cyan-palette,
         ),
         typography: (

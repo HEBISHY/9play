@@ -7,6 +7,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
 import { SOURCE_TYPE_ICONS } from '@iptvnator/shared/interfaces';
 import { StandbyViewComponent } from '@iptvnator/ui/state';
 import { WelcomePasteComponent } from './welcome-paste/welcome-paste.component';
@@ -115,6 +116,7 @@ const SOURCE_CARDS: readonly SourceCard[] = [
         StandbyViewComponent,
         TranslatePipe,
         WelcomePasteComponent,
+        RouterLink,
     ],
 })
 export class EmptyStateComponent {

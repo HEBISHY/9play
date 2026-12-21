@@ -82,6 +82,13 @@ export class WorkspaceShellRouteStateService {
             path: ['/workspace/sources'],
         });
 
+        links.push({
+            icon: 'settings_input_hdmi',
+            tooltip: this.translateText('WORKSPACE.SHELL.RAIL_CAPTURE'),
+            path: ['/workspace/capture'],
+            exact: true,
+        });
+
         if (this.runtime.isElectron) {
             links.push({
                 icon: 'search',

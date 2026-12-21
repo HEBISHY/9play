@@ -53,6 +53,17 @@
         padding-top: var(--workspace-header-band, 56px);
     }
 
+    // RTL mirrors the rail to the right edge, where the Windows/Linux
+    // caption buttons float: start the first link below the header band
+    // (like macOS traffic lights) so no link sits under the buttons.
+    // At the phone breakpoint the rail is the top band and the host
+    // padding below reserves the buttons' room instead.
+    @media (min-width: 641px) {
+        :host-context(html[dir='rtl'] body.frameless-platform) & {
+            padding-top: calc(var(--workspace-header-band, 56px) + 10px);
+        }
+    }
+
     &::-webkit-scrollbar {
         display: none;
     }

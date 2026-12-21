@@ -26,16 +26,54 @@
     [headingLevel]="type() === 'welcome-dashboard' ? 2 : 1"
 >
     @if (type() === 'welcome-dashboard') {
+        <ol class="welcome__steps" role="list">
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">1</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP1_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP1_DESC' | translate }}</span>
+                </span>
+            </li>
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">2</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP2_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP2_DESC' | translate }}</span>
+                </span>
+            </li>
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">3</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP3_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP3_DESC' | translate }}</span>
+                </span>
+            </li>
+        </ol>
+
         <app-welcome-paste
             (pasteSubmitted)="onPaste($event)"
             (addClicked)="onAddPlaylist()"
         />
 
+        <p class="welcome__other-ways">
+            {{ 'HOME.PLAYLISTS.OTHER_WAYS' | translate }}
+        </p>
         <ul
             class="welcome__actions"
             role="list"
             [attr.aria-label]="'HOME.PLAYLISTS.PASTE_OR_TYPE' | translate"
         >
+            <li>
+                <a
+                    mat-flat-button
+                    class="welcome__link"
+                    routerLink="/workspace/capture"
+                    data-test-id="welcome-capture-link"
+                >
+                    <mat-icon aria-hidden="true">settings_input_hdmi</mat-icon>
+                    {{ 'CAPTURE.TITLE' | translate }}
+                </a>
+            </li>
             @for (card of sourceCards; track card.type) {
                 <li>
                     <button
@@ -51,32 +89,31 @@
             }
         </ul>
 
-        <ul
-            class="welcome__features"
-            role="list"
-            [attr.aria-label]="'HOME.PLAYLISTS.VALUE_PROPS_LABEL' | translate"
-        >
-            @for (card of featureCards; track card.titleKey) {
-                @if (isFeatureCardVisible(card)) {
-                    <li class="welcome__feature feature-card">
-                        <mat-icon
-                            class="welcome__feature-icon"
-                            aria-hidden="true"
-                            >{{ card.icon }}</mat-icon
-                        >
-                        <span
-                            class="welcome__feature-title feature-card__title"
-                            >{{ card.titleKey | translate }}</span
-                        >
-                        <span
-                            class="welcome__feature-desc feature-card__desc"
-                            >{{ card.descKey | translate }}</span
-                        >
-                    </li>
-                }
-            }
-        </ul>
     } @else {
+        <ol class="welcome__steps" role="list">
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">1</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP1_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP1_DESC' | translate }}</span>
+                </span>
+            </li>
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">2</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP2_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP2_DESC' | translate }}</span>
+                </span>
+            </li>
+            <li class="welcome__step">
+                <span class="welcome__step-number" aria-hidden="true">3</span>
+                <span class="welcome__step-copy">
+                    <strong>{{ 'HOME.PLAYLISTS.STEP3_TITLE' | translate }}</strong>
+                    <span>{{ 'HOME.PLAYLISTS.STEP3_DESC' | translate }}</span>
+                </span>
+            </li>
+        </ol>
+
         <app-welcome-paste
             (pasteSubmitted)="onPaste($event)"
             (addClicked)="onAddPlaylist()"
@@ -115,6 +152,27 @@
                     </button>
                 </li>
             }
+            <li class="welcome__source source-card" data-standby-wire>
+                <mat-icon class="welcome__source-icon" aria-hidden="true"
+                    >settings_input_hdmi</mat-icon
+                >
+                <div class="welcome__source-copy">
+                    <h2 class="welcome__source-name source-card__name">
+                        {{ 'CAPTURE.TITLE' | translate }}
+                    </h2>
+                    <p class="welcome__source-needs source-card__needs">
+                        {{ 'CAPTURE.DESCRIPTION' | translate }}
+                    </p>
+                </div>
+                <a
+                    mat-flat-button
+                    class="welcome__source-add source-card__cta"
+                    routerLink="/workspace/capture"
+                    data-test-id="welcome-sources-capture-link"
+                >
+                    {{ 'CAPTURE.START' | translate }}
+                </a>
+            </li>
         </ul>
     }
 </app-standby-view>

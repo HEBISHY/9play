@@ -23,6 +23,30 @@
     app-region: drag;
 }
 
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    pointer-events: none;
+}
+
+.header-brand-logo {
+    // Padded transparent asset; sized to sit fully inside the 56px band
+    // with clear air around the symbol (never clipped at the edges).
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+    overflow: visible;
+}
+
+.header-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--app-heading-color, inherit);
+}
+
 .playlist-switcher {
     width: min(260px, 32vw);
     flex-shrink: 0;

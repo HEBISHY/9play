@@ -66,7 +66,7 @@ export class SettingsAppVersionService {
     getAppVersion() {
         return this.http
             .get<{ created_at: string; name: string }[]>(
-                'https://api.github.com/repos/4gray/iptvnator/releases'
+                'https://api.github.com/repos/9PLAY/iptvnator/releases'
             )
             .pipe(
                 map((response) => {

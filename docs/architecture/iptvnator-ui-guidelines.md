@@ -2293,7 +2293,11 @@ channel name that mixes scripts renders in one face. `apps/web/src/styles.scss`
 bundles it from `@fontsource-variable/inter` (one weight axis, 100–900), and
 JetBrains Mono in 400 and 500 (its heavier faces would exceed the
 initial-bytes ratchet). Font files never count toward initial bytes: the
-browser fetches only the subsets the text on screen needs.
+browser fetches only the subsets the text on screen needs. Arabic document
+languages (`html:lang(ar)`, `html:lang(ary)`) switch the stack to
+`'IBM Plex Sans Arabic', 'Inter Variable', Inter, system-ui, sans-serif`,
+bundled from `@fontsource/ibm-plex-sans-arabic` (SIL OFL 1.1) in 400/500/600/700;
+every other language keeps the Inter stack.
 
 - Use only the weights 400, 500, 600 and 700: in `font-weight`, in the `font`
   shorthand, and in any custom property, Sass variable or token map that feeds

@@ -60,6 +60,13 @@
 @import '@fontsource-variable/inter/index.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
+// IBM Plex Sans Arabic (SIL OFL 1.1) is the Arabic UI face; the stack in
+// m3-theme.scss selects it only for Arabic document languages. Whole-weight
+// files carry unicode-range subsets, so non-Arabic sessions fetch nothing.
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
 
 // ─── Shared Components ────────────────────────────────────────────────────────
 
@@ -129,6 +136,22 @@
 // Body-level class so it also reaches cdk-overlay content (dialogs, menus).
 body.frameless-platform .workspace-header {
     padding-right: 196px;
+}
+
+// In RTL the rail mirrors to the right edge, under the caption buttons:
+// the header only needs the strip that reaches past the 60px rail
+// (184px of buttons − 60px rail + 16px gap), and the rail itself
+// reserves the header band below the buttons (rail stylesheet).
+html[dir='rtl'] body.frameless-platform .workspace-header {
+    padding-right: 140px;
+}
+
+// Arabic script is cursive: any letter-spacing breaks letter joining
+// (e.g. the welcome plate). Neutralize it app-wide for Arabic locales,
+// whatever component styles declare.
+html:lang(ar) *,
+html:lang(ary) * {
+    letter-spacing: normal !important;
 }
 
 // The first render can precede the saved window preference.
@@ -447,4 +470,20 @@ body:has(.app-notification--above-save-bar) app-pwa-update-notification {
 
 .channel-scroll-focus:focus-visible {
     @include focus-ring.focus-ring-declarations($offset: -2px);
+}
+
+// 9PLAY brand logo inside the app: transparent lockup, navy on light
+// surfaces and white on dark ones. The navy-square master stays the
+// file/installer/launch icon only.
+body.dark-theme img.brand-logo-transparent {
+    content: url('assets/icons/9play-logo-dark-theme.png');
+}
+
+// Layout is LTR even in Arabic; Arabic paragraphs keep their own direction.
+p, h1, h2, h3, h4, li, label, .mat-mdc-button, button {
+    unicode-bidi: plaintext;
+}
+
+body.dark-theme img.brand-symbol-transparent {
+    content: url('assets/icons/9play-symbol-dark-theme.png');
 }

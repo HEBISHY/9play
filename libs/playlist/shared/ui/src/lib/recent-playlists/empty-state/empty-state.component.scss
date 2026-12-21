@@ -149,3 +149,67 @@ ul {
         justify-self: start;
     }
 }
+
+// First run, for someone who has never done this: three numbered steps,
+// one big paste field, then the other ways in — clearly secondary.
+.welcome__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: var(--app-space-3);
+    max-width: 760px;
+    margin: var(--app-space-6) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.welcome__step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--app-space-3);
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: 14px;
+    background: var(--app-widget-bg);
+}
+
+.welcome__step-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--app-list-selected-bg);
+    color: var(--app-list-selected-fg);
+    font-size: var(--app-text-lg);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.welcome__step-copy {
+    display: grid;
+    gap: 2px;
+
+    strong {
+        color: var(--app-heading-color);
+        font-size: var(--app-text-md);
+        line-height: 1.35;
+    }
+
+    span {
+        color: var(--app-body-color);
+        font-size: var(--app-text-sm);
+        line-height: 1.45;
+    }
+}
+
+.welcome__other-ways {
+    max-width: 760px;
+    margin: var(--app-space-8) 0 0;
+    color: var(--app-body-color);
+    font-size: var(--app-text-sm);
+    font-weight: 600;
+}
+
+.welcome__actions {
+    margin-top: var(--app-space-3);
+}

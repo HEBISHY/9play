@@ -1,7 +1,7 @@
 /**
- * The mascot drawings of the standby screens. Every drawing is a 1254-unit
- * square with the figure standing on its bottom edge; `waves` and `plug`
- * are points on it, in those units.
+ * The brand artwork of the standby screens: the 9PLAY symbol (no
+ * cartoon mascot), centred in a 1254-unit square; `waves` and `plug` are
+ * points on it, in those units.
  */
 export type StandbyMascot = 'welcome' | 'sources';
 
@@ -28,17 +28,14 @@ export interface StandbyArt {
 
 export const STANDBY_ART: Readonly<Record<StandbyMascot, StandbyArt>> = {
     welcome: {
-        src: 'assets/images/mascot/welcome.webp',
-        waves: [
-            { x: 663, y: 90, reach: 1980, rings: 4, period: 14 },
-            { x: 220, y: 185, reach: 1010, rings: 3, period: 10 },
-        ],
+        src: 'assets/icons/9play-logo-light-theme.png',
+        waves: [{ x: 627, y: 627, reach: 1500, rings: 3, period: 12 }],
         plug: null,
     },
     sources: {
-        src: 'assets/images/mascot/sources.webp',
-        waves: [{ x: 242, y: 215, reach: 720, rings: 3, period: 10 }],
-        plug: { x: 242, y: 215 },
+        src: 'assets/icons/9play-logo-light-theme.png',
+        waves: [{ x: 627, y: 627, reach: 1100, rings: 3, period: 10 }],
+        plug: { x: 627, y: 627 },
     },
 };
 

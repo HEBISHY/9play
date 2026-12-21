@@ -10,6 +10,10 @@
 :host {
     position: fixed;
     inset: 0 0 auto auto;
+    // Caption buttons keep their native physical order (menu, minimize,
+    // maximize, close at the right edge) even in RTL locales: flex row
+    // would otherwise reverse them and park the menu over the rail.
+    direction: ltr;
     z-index: var(--app-z-window-controls);
     display: flex;
     width: fit-content;

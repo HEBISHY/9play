@@ -33,12 +33,7 @@
             @if (!trimmed()) {
                 <mat-icon aria-hidden="true">add</mat-icon>
             }
-            {{
-                (trimmed()
-                    ? 'HOME.PLAYLISTS.PASTE_CONTINUE'
-                    : 'WORKSPACE.SOURCES.ADD_SOURCE'
-                ) | translate
-            }}
+            {{ 'HOME.PLAYLISTS.PASTE_CONTINUE' | translate }}
             @if (trimmed()) {
                 <mat-icon iconPositionEnd aria-hidden="true"
                     >arrow_forward</mat-icon

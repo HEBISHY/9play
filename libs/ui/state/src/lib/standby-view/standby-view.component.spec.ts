@@ -60,9 +60,9 @@ describe('StandbyViewComponent', () => {
         const image = () =>
             host.querySelector<HTMLImageElement>('.standby__mascot-image');
         expect(image()?.getAttribute('src')).toBe(
-            'assets/images/mascot/welcome.webp'
+            'assets/icons/9play-logo-light-theme.png'
         );
-        expect(host.querySelectorAll('.standby__ring')).toHaveLength(7);
+        expect(host.querySelectorAll('.standby__ring')).toHaveLength(3);
         expect(
             host.querySelector('.standby__mascot')?.getAttribute('aria-hidden')
         ).toBe('true');
@@ -71,7 +71,7 @@ describe('StandbyViewComponent', () => {
         fixture.detectChanges();
 
         expect(image()?.getAttribute('src')).toBe(
-            'assets/images/mascot/sources.webp'
+            'assets/icons/9play-logo-light-theme.png'
         );
         expect(host.querySelectorAll('.standby__ring')).toHaveLength(3);
     });

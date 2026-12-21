@@ -32,6 +32,8 @@
     --hero-text-width: min(560px, 55%);
     --hero-text-edge: calc(var(--hero-inset) + var(--hero-text-width));
     --hero-scrim: var(--app-content-bg, #161a22);
+    // Direction the text-safe scrim runs; RTL flips it (see below).
+    --hero-scrim-angle: 90deg;
     --hero-heading: var(--app-heading-color, #d8dce8);
     --hero-body: color-mix(
         in srgb,
@@ -150,13 +152,21 @@
 .hero__backdrop-keyart {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
     height: 100%;
     width: min(46%, 640px);
     object-fit: cover;
     object-position: center 18%;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+    -webkit-mask-image: linear-gradient(
+        var(--hero-scrim-angle),
+        transparent 0%,
+        #000 45%
+    );
+    mask-image: linear-gradient(
+        var(--hero-scrim-angle),
+        transparent 0%,
+        #000 45%
+    );
 }
 
 // Live channels: a logo is not a backdrop. The stage is a title-tinted
@@ -184,7 +194,9 @@
 
     &.hero__backdrop--active .hero__backdrop-image,
     .hero__backdrop-image {
-        inset: 10% 6% 10% auto;
+        top: 10%;
+        bottom: 10%;
+        inset-inline-end: 6%;
         width: 40%;
         height: 80%;
         object-fit: contain;
@@ -195,7 +207,7 @@
 
     .hero__backdrop-keyart {
         top: 50%;
-        right: calc(var(--hero-inset) + 8%);
+        inset-inline-end: calc(var(--hero-inset) + 8%);
         width: min(22%, 240px);
         height: 50%;
         object-fit: contain;
@@ -215,7 +227,7 @@
     inset: 0;
     background:
         linear-gradient(
-            90deg,
+            var(--hero-scrim-angle),
             color-mix(in srgb, var(--hero-scrim) 96%, transparent) 0%,
             color-mix(in srgb, var(--hero-scrim) 88%, transparent)
                 var(--hero-text-edge),
@@ -247,7 +259,7 @@
     z-index: 1;
     box-sizing: border-box;
     // Top padding keeps clear of the title bar edge when the slide grows.
-    margin-left: var(--hero-inset);
+    margin-inline-start: var(--hero-inset);
     padding: 72px 0 34px;
     display: flex;
     flex-direction: column;
@@ -421,7 +433,7 @@
     align-items: center;
     gap: var(--app-space-2);
     height: 38px;
-    padding: 0 18px 0 14px;
+    padding-inline: 14px 18px;
     box-sizing: border-box;
     border-radius: 10px;
     // A long label (or translation) ends in an ellipsis instead of pushing
@@ -465,7 +477,7 @@
         @include detail-actions.light-primary-button;
 
         height: 38px;
-        padding: 0 18px 0 14px;
+        padding-inline: 14px 18px;
         font-size: var(--app-text-sm);
     }
 
@@ -499,7 +511,7 @@
 // ── Rotation controls ──────────────────────────────────────────────────────
 .hero__controls {
     position: absolute;
-    right: var(--hero-inset);
+    inset-inline-end: var(--hero-inset);
     bottom: calc(34px + var(--hero-tail));
     z-index: 1;
     display: flex;
@@ -695,7 +707,7 @@
     }
 
     .hero__content {
-        margin-right: var(--hero-inset);
+        margin-inline-end: var(--hero-inset);
         // Clears the rotation controls, which move to the top here.
         padding: 64px 0 28px;
         max-width: none;
@@ -732,7 +744,7 @@
     .hero__scrim {
         background:
             linear-gradient(
-                90deg,
+                var(--hero-scrim-angle),
                 color-mix(in srgb, var(--hero-scrim) 80%, transparent) 0%,
                 color-mix(in srgb, var(--hero-scrim) 40%, transparent) 100%
             ),
@@ -773,7 +785,7 @@
     // slide, instead of centring on the banner behind the text.
     .hero__backdrop--live .hero__backdrop-keyart {
         top: calc(var(--hero-overlap-top) / 2);
-        right: var(--hero-inset);
+        inset-inline-end: var(--hero-inset);
         width: 40%;
         height: calc(var(--hero-overlap-top) * 0.6);
     }
@@ -814,6 +826,38 @@
 
     .hero__controls {
         background: var(--hero-scrim);
+    }
+}
+
+// RTL: the slide text sits on the right, so the scrim's text-safe side and
+// the key-art fade mirror, the progress/dot fills run right-to-left, and
+// the eyebrow drops its Latin letter-spacing (it would disconnect Arabic
+// letters) and uppercase transform.
+:host-context([dir='rtl']) {
+    .hero {
+        --hero-scrim-angle: 270deg;
+    }
+
+    .hero__eyebrow {
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    .hero__progress i {
+        transform: translateX(calc(100% - var(--hero-progress, 0) * 1%));
+    }
+
+    .hero--rotating .hero__dot--active .hero__dot-fill::before {
+        animation-name: hero-dot-fill-rtl;
+    }
+}
+
+@keyframes hero-dot-fill-rtl {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: none;
     }
 }
 

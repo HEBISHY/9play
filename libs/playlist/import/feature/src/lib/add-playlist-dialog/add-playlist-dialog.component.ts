@@ -466,6 +466,14 @@ export class AddPlaylistDialogComponent {
         }
     }
 
+    private readonly router = inject(Router);
+
+    /** External input is a live source, not an import: go to its page. */
+    openCaptureInput(): void {
+        this.closeDialog();
+        void this.router.navigateByUrl('/workspace/capture');
+    }
+
     closeDialog(): void {
         this.drafts.clearAll();
         this.urlImport.cancel();

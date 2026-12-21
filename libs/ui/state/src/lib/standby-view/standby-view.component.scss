@@ -58,7 +58,7 @@
 .standby__mascot {
     position: absolute;
     right: var(--app-space-5);
-    bottom: 0;
+    bottom: var(--app-space-5);
     display: none;
     width: var(--standby-mascot-size);
     aspect-ratio: 1;
@@ -181,6 +181,15 @@
     text-transform: uppercase;
 }
 
+// The mono face has no Arabic glyphs; per-glyph fallback breaks cursive
+// joining. Arabic plates use the UI face (letter-spacing is also
+// neutralized globally for Arabic in styles.scss).
+:host-context(html:lang(ar)) .standby__plate,
+:host-context(html:lang(ary)) .standby__plate {
+    font-family: var(--app-font-family);
+    text-transform: none;
+}
+
 .standby__lamp {
     width: 8px;
     height: 8px;
@@ -221,7 +230,7 @@
 @container (min-width: 900px) {
     .standby__mascot,
     .standby__scroller {
-        --standby-mascot-size: min(520px, 40cqw, 62vh);
+        --standby-mascot-size: min(330px, 28cqw, 46vh);
     }
 
     .standby__mascot,
@@ -271,4 +280,11 @@
     .standby__lamp {
         animation: none;
     }
+}
+
+// RTL (Arabic-first HEBISHY TV): the mascot stands on the opposite side so
+// it never sits over the copy.
+:host-context([dir='rtl']) .standby__mascot {
+    right: auto;
+    left: var(--app-space-5);
 }

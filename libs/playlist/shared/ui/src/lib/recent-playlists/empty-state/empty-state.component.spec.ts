@@ -19,7 +19,7 @@ describe('EmptyStateComponent', () => {
         host = fixture.nativeElement;
     });
 
-    it('welcomes on the dashboard with the waving mascot and the actions', () => {
+    it('welcomes on the dashboard with the brand symbol and the actions', () => {
         fixture.componentRef.setInput('type', 'welcome-dashboard');
         fixture.detectChanges();
 
@@ -33,22 +33,23 @@ describe('EmptyStateComponent', () => {
         );
         expect(
             host.querySelector('.standby__mascot-image')?.getAttribute('src')
-        ).toContain('welcome.webp');
+        ).toContain('9play-logo-light-theme.png');
         expect(labels('.welcome__add')).toEqual([
-            'add WORKSPACE.SOURCES.ADD_SOURCE',
+            'add HOME.PLAYLISTS.PASTE_CONTINUE',
         ]);
         expect(host.querySelectorAll('.welcome__link')).toHaveLength(3);
-        // Offline downloads is desktop-only.
-        expect(host.querySelectorAll('.feature-card')).toHaveLength(3);
+        // Beginner first run: three steps, no feature-card clutter.
+        expect(host.querySelectorAll('.welcome__step')).toHaveLength(3);
+        expect(host.querySelectorAll('.feature-card')).toHaveLength(0);
         expect(host.querySelector('[data-standby-wire]')).toBeNull();
     });
 
-    it('lists the desktop-only feature where the host has it', () => {
+    it('keeps the welcome uncluttered on desktop too', () => {
         fixture.componentRef.setInput('type', 'welcome-dashboard');
         fixture.componentRef.setInput('showElectronOnlyValueProps', true);
         fixture.detectChanges();
 
-        expect(host.querySelectorAll('.feature-card')).toHaveLength(4);
+        expect(host.querySelectorAll('.feature-card')).toHaveLength(0);
     });
 
     it('names the Sources page and wires one card per source type', () => {
@@ -60,7 +61,7 @@ describe('EmptyStateComponent', () => {
         );
         expect(
             host.querySelector('.standby__mascot-image')?.getAttribute('src')
-        ).toContain('sources.webp');
+        ).toContain('9play-logo-light-theme.png');
         expect(
             host.querySelectorAll('.source-card[data-standby-wire]')
         ).toHaveLength(3);
