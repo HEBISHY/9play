@@ -151,6 +151,27 @@ describe('DashboardHeroComponent', () => {
         ).toBe(wide);
     });
 
+    it('shows a sharp poster for a Continue watching slide without a backdrop', () => {
+        const poster = 'https://images.example.test/poster.jpg';
+        slides.set([
+            {
+                ...slide('a', 'First'),
+                posterUrl: poster,
+                backdropUrl: poster,
+                backdropSource: 'poster' as const,
+            },
+        ]);
+        render();
+
+        // Not the blurred stage alone: the poster itself stays sharp.
+        expect(
+            host()
+                .querySelector('.hero__backdrop--active')
+                ?.querySelector('.hero__backdrop-keyart')
+                ?.getAttribute('src')
+        ).toBe(poster);
+    });
+
     it('advances when the active dot finishes its rotation interval', () => {
         render();
         expect(activeTitle()).toBe('First');

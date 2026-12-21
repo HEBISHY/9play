@@ -187,6 +187,24 @@ describe('buildUpNextRailItems', () => {
         expect(items[2].thumbnailUrl).toBeNull();
     });
 
+    it('normalizes protocol-relative thumbnails and cleans decorated titles', () => {
+        const items = buildUpNextRailItems({
+            episodesBySeason: {
+                '1': [
+                    episode(11, 1, 1, {
+                        title: 'Harbor Lights S01E01 undefined',
+                        info: { movie_image: '//cdn.example.com/a.jpg' },
+                    }),
+                ],
+            },
+            currentEpisodeId: 11,
+        });
+
+        expect(items[0].thumbnailUrl).toBe('https://cdn.example.com/a.jpg');
+        expect(items[0].title).toBe('Harbor Lights');
+        expect(items[0].label).toBe('S01E01');
+    });
+
     it('carries the raw episode object through for host playback', () => {
         const items = buildUpNextRailItems({
             episodesBySeason: EPISODES_BY_SEASON,

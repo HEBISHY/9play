@@ -826,6 +826,12 @@ describe('WorkspaceShellFacade', () => {
                 path: ['/workspace/sources'],
             },
             {
+                icon: 'settings_input_hdmi',
+                tooltip: 'WORKSPACE.SHELL.RAIL_CAPTURE',
+                path: ['/workspace/capture'],
+                exact: true,
+            },
+            {
                 icon: 'search',
                 tooltip: 'WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH',
                 path: ['/workspace/search'],
@@ -852,6 +858,7 @@ describe('WorkspaceShellFacade', () => {
 
         expect(facade.workspaceLinks().map((link) => link.path)).toEqual([
             ['/workspace/sources'],
+            ['/workspace/capture'],
             ['/workspace/global-favorites'],
             ['/workspace/global-recent'],
         ]);

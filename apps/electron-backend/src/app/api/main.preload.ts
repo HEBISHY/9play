@@ -477,6 +477,8 @@ const electronApi: ElectronBridgeApi = {
         return () => ipcRenderer.off(OPEN_FILE, handler);
     },
     getPathForFile: (file: File) => webUtils.getPathForFile(file),
+    fetchArtworkImage: (url: string): Promise<string | null> =>
+        ipcRenderer.invoke('fetch-artwork-image', url),
     setUserAgent: (
         userAgent?: string | null,
         referer?: string | null,

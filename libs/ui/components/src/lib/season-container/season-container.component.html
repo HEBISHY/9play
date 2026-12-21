@@ -122,6 +122,7 @@
                 ) {
                     <app-episode-item
                         [episode]="episode"
+                        [seriesTitle]="seriesTitle()"
                         [layout]="effectiveViewMode()"
                         [bare]="metaState() === 'bare'"
                         [position]="getEpisodePosition(episode)"

@@ -1,6 +1,9 @@
 <!-- No brand mark: it linked to the page the first workspace link opens.
      The page's Back lives in the header's leading slot. -->
+<!-- dir="ltr": the rail's order and side never mirror, whatever the UI
+     language; names show as tooltips on hover. -->
 <aside
+    dir="ltr"
     class="app-rail"
     [class.is-macos]="isMacOS()"
     [attr.aria-label]="'WORKSPACE.SHELL.RAIL_LABEL' | translate"

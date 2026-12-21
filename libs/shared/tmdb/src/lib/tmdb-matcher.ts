@@ -40,6 +40,52 @@ function stripLeadingLanguageToken(raw: string): string | null {
 }
 
 /**
+ * Arabic spelling variants providers and TMDB disagree on routinely:
+ * hamza carriers dropped or written bare (أ/إ/آ → ا, ؤ → و, ئ → ي),
+ * ة written ه, and ى written ي — the everyday Egyptian catalog spelling
+ * against TMDB's formal one. `normalizeTitle` alone cannot bridge them:
+ * NFD splits أ into ا + U+0654, outside its stripped mark range, so the
+ * mark becomes a space INSIDE the word ("أمثلة" → "ا مثلة") while the
+ * hamza-less provider spelling stays one word ("امثله") — the two keys
+ * never meet, the exact-match gate rejects a result TMDB did return, and
+ * the miss is negative-cached for a week. Cast then renders as provider
+ * names with initial circles despite a working key.
+ */
+const ARABIC_TITLE_FOLD: Record<string, string> = {
+    أ: 'ا',
+    إ: 'ا',
+    آ: 'ا',
+    ٱ: 'ا',
+    ؤ: 'و',
+    ئ: 'ي',
+    ة: 'ه',
+    ى: 'ي',
+};
+// Tatweel and vowel marks (tashkeel): decoration, never identity — left
+// in, each mark would split its word in the folded key the same way.
+const ARABIC_DECORATION = /[ـً-ٰٟ]/g;
+
+/**
+ * Comparison key for the TMDB confidence gate: `normalizeTitle` plus the
+ * Arabic fold above, applied BEFORE it so no hamza mark survives to split
+ * a word. Deliberately NOT folded into `normalizeTitle` itself — that key
+ * is also catalog identity, mirrored by SQL GLOB prefilters that cannot
+ * express these equivalences; the gate only ever compares two titles it
+ * folds itself, so it can afford the wider equivalence. Idempotent on an
+ * already-folded key, which is how the search path passes it in.
+ */
+export function normalizeTmdbTitle(raw: string | null | undefined): string {
+    if (!raw) {
+        return '';
+    }
+    return normalizeTitle(
+        raw
+            .replace(ARABIC_DECORATION, '')
+            .replace(/[أإآٱؤئةى]/g, (letter) => ARABIC_TITLE_FOLD[letter])
+    );
+}
+
+/**
  * One search candidate: what to SEND to TMDB and what to COMPARE its
  * answers against. The two differ on purpose — see `cleanTitleForSearch`:
  * folding rewrites letters TMDB matches on, so the folded form finds nothing
@@ -48,7 +94,7 @@ function stripLeadingLanguageToken(raw: string): string | null {
 export interface SearchTitleVariant {
     /** Provider spelling with tags/brackets/season/year stripped */
     query: string;
-    /** `normalizeTitle` of the same text; cache key and comparison form */
+    /** `normalizeTmdbTitle` of the same text; the comparison form */
     normalized: string;
 }
 
@@ -81,7 +127,7 @@ export function buildSearchTitleVariants(
 ): SearchTitleVariant[] {
     const variants: SearchTitleVariant[] = [];
     const push = (raw: string | null | undefined) => {
-        const normalized = normalizeTitle(raw);
+        const normalized = normalizeTmdbTitle(raw);
         const query = cleanTitleForSearch(raw);
         const identity = searchQueryIdentity(query);
         if (
@@ -130,7 +176,12 @@ export function buildSearchLookupKey(
     // v5: a tie within the strongest year tier is ambiguous. Popularity
     // cannot identify same-title, same-year namesakes; v4 positive rows
     // may point at the wrong title for another 30 days otherwise.
-    return `title:${searchQueryIdentity(query)}|year:${year ?? ''}|v5`;
+    // v6: the gate's comparison key learned the Arabic fold
+    // (`normalizeTmdbTitle`). Every v5 negative row for an Arabic title
+    // whose provider spelling drops the hamza or writes ة/ى the Egyptian
+    // way is that gate bug, not a missing title, and must not block the
+    // retry for its 7-day TTL.
+    return `title:${searchQueryIdentity(query)}|year:${year ?? ''}|v6`;
 }
 
 export function buildDetailsLookupKey(tmdbId: number): string {
@@ -245,7 +296,7 @@ export function detailsMatchProviderTitle(
         details.name,
         details.original_name,
     ].some((title) => {
-        const normalized = normalizeTitle(title);
+        const normalized = normalizeTmdbTitle(title);
         return normalized !== '' && variants.has(normalized);
     });
 }
@@ -321,7 +372,7 @@ export function pickConfidentMatch(
     query: { title: string; year: number | null },
     mediaType: TmdbMediaType
 ): TmdbSearchResult | null {
-    const wantedTitle = normalizeTitle(query.title);
+    const wantedTitle = normalizeTmdbTitle(query.title);
     if (!wantedTitle || !results?.length) {
         return null;
     }
@@ -378,7 +429,7 @@ function resultMatchesTitle(
     normalizedTitle: string
 ): boolean {
     return resultTitles(result, mediaType).some(
-        (title) => normalizeTitle(title) === normalizedTitle
+        (title) => normalizeTmdbTitle(title) === normalizedTitle
     );
 }
 
@@ -390,7 +441,7 @@ export async function pickAvailableConfidentMatch(
     missingIds: readonly number[],
     isRemoved: (id: number) => Promise<boolean>
 ): Promise<TmdbSearchResult | null> {
-    const title = normalizeTitle(query.title);
+    const title = normalizeTmdbTitle(query.title);
     if (!title) return null;
     const candidates = results.filter(
         (result) =>

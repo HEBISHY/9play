@@ -1,4 +1,5 @@
 import type { CollectionContentType } from '@iptvnator/portal/shared/util';
+import { normalizeArtworkUrl } from '@iptvnator/shared/interfaces';
 import { TMDB_IMAGE_BASE_URL } from '@iptvnator/shared/tmdb-runtime';
 import type { DashboardAddedArtwork } from '@iptvnator/workspace/dashboard/data-access';
 import type { DashboardRemainingLabel } from './dashboard-playback.utils';
@@ -90,20 +91,36 @@ export function resolveDashboardHeroArtwork(
     item: DashboardHeroArtworkInput,
     failedImages: Record<string, true>
 ): DashboardHeroArtwork {
-    const available = (url: string | null | undefined): url is string =>
-        !!url && !failedImages[url];
-    const posterUrl = available(item.posterUrl)
-        ? item.posterUrl
-        : item.provider?.posters.find(available);
+    // Every candidate is normalized the way the saved poster already is:
+    // a protocol-relative or schemeless backdrop_url resolves against
+    // file:// in the hero <img> and fails, benching a backdrop that the
+    // detail page (which normalizes) shows fine. Failures are keyed by
+    // the normalized URL the <img> actually requested.
+    const available = (url: string | null | undefined): string | undefined => {
+        const normalized = normalizeArtworkUrl(url);
+        return normalized && !failedImages[normalized] ? normalized : undefined;
+    };
+    const firstAvailable = (
+        urls: readonly (string | null | undefined)[] | undefined
+    ): string | undefined => {
+        for (const url of urls ?? []) {
+            const found = available(url);
+            if (found) return found;
+        }
+        return undefined;
+    };
+    const posterUrl =
+        available(item.posterUrl) ?? firstAvailable(item.provider?.posters);
+    const recoveredBackdropUrl = available(item.recoveredBackdropUrl);
     const candidateBackdrop =
-        item.recoveredBackdropUrl &&
-        !failedImages[item.recoveredBackdropUrl] &&
+        recoveredBackdropUrl &&
         item.backdropUrl?.startsWith(`${TMDB_IMAGE_BASE_URL}/`)
-            ? item.recoveredBackdropUrl
-            : item.backdropUrl;
+            ? recoveredBackdropUrl
+            : available(item.backdropUrl);
     const explicitBackdropUrl =
-        [candidateBackdrop, item.tmdbBackdropUrl].find(available) ??
-        item.provider?.backdrops.find(available);
+        candidateBackdrop ??
+        available(item.tmdbBackdropUrl) ??
+        firstAvailable(item.provider?.backdrops);
     const backdropUrl = explicitBackdropUrl ?? posterUrl;
     const backdropSource: DashboardHeroBackdropSource = explicitBackdropUrl
         ? 'backdrop'

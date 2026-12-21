@@ -88,7 +88,7 @@
                                 [logoUrl]="
                                     failedImages()[card.id] === card.imageUrl
                                         ? null
-                                        : card.imageUrl
+                                        : imageSrc(card)
                                 "
                                 [fallbackIcon]="card.icon"
                                 [nowTitle]="card.nowPlayingTitle"
@@ -98,7 +98,7 @@
                                 [subtitle]="card.subtitle"
                                 [progress]="card.nowPlayingProgress"
                                 [timeRange]="card.nowPlayingTimeRange"
-                                (logoError)="markFailed(card)"
+                                (logoError)="onImageError(card)"
                             />
                         </a>
 
@@ -156,17 +156,17 @@
                                             class="rail__art-bg"
                                             aria-hidden="true"
                                             [style.background-image]="
-                                                'url(' + card.imageUrl + ')'
+                                                'url(' + imageSrc(card) + ')'
                                             "
                                         ></span>
                                     }
                                     <img
-                                        [src]="card.imageUrl"
+                                        [src]="imageSrc(card)"
                                         [alt]="cardTitle(card)"
                                         loading="lazy"
                                         decoding="async"
                                         referrerpolicy="no-referrer"
-                                        (error)="markFailed(card)"
+                                        (error)="onImageError(card)"
                                     />
                                 } @else {
                                     <div class="rail__art-fallback">

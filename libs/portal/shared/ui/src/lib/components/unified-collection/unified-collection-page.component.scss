@@ -246,14 +246,20 @@ $favorites-compact-width: 1200px;
     }
 }
 
-@include bp.width-above(phone) {
-    .collection-header--favorites .collection-header-toggles {
-        justify-content: flex-end;
+// Favorites: the Live / Movies / Series tabs belong beside the
+// «المفضلة» title at the start of the header (the layout stays LTR
+// whatever the label language), not pushed to the far edge of the
+// stretched filters column where they read as unrelated controls.
+// The scope switch is secondary, so it keeps the far edge on its own;
+// on a phone both controls simply stack from the start as before.
+.collection-header--favorites-mode .collection-header-toggles {
+    justify-content: flex-start;
+    column-gap: var(--app-space-3);
+}
 
-        @include bp.width-below(desktop) {
-            flex-direction: column;
-            align-items: flex-end;
-        }
+@include bp.width-above(phone) {
+    .collection-header--favorites-mode .scope-toggle {
+        margin-inline-start: auto;
     }
 }
 

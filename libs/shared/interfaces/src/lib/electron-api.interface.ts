@@ -1011,6 +1011,12 @@ export interface ElectronBridgeApi {
      */
     acknowledgePlaylistOpenRequest: (requestId: string) => Promise<void>;
     getPathForFile: (file: File) => string;
+    /**
+     * Poster fallback after a direct `<img>` load failed: the main process
+     * fetches the image bytes itself and returns a data URL, or null.
+     * Optional so older bridges / non-Electron runtimes simply skip it.
+     */
+    fetchArtworkImage?: (url: string) => Promise<string | null>;
     saveFileDialog: (
         defaultPath: string,
         filters?: ElectronBridgeDialogFilter[]

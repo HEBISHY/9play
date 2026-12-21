@@ -53,10 +53,15 @@ export class WorkspaceShellRailLinksComponent {
         }
 
         const commands = link.path.map((segment) => String(segment));
-        const tree = this.router.createUrlTree(commands);
+        const tree = this.router.createUrlTree(commands, {
+            queryParams: link.queryParams,
+        });
         const matchOptions: IsActiveMatchOptions = {
             paths: link.exact ? 'exact' : 'subset',
-            queryParams: 'ignored',
+            // Placeholder links all open Sources and differ only by their
+            // `section` param; matching it exactly keeps them inactive
+            // there instead of lighting up the whole group.
+            queryParams: link.queryParams ? 'exact' : 'ignored',
             fragment: 'ignored',
             matrixParams: 'ignored',
         };

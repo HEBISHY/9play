@@ -136,6 +136,10 @@ describe('WorkspaceShellRailComponent', () => {
                 .querySelector('.app-rail')
                 .getAttribute('aria-label')
         ).toBe('WORKSPACE.SHELL.RAIL_LABEL');
+        // The rail never mirrors, whatever the UI language.
+        expect(
+            fixture.nativeElement.querySelector('.app-rail').getAttribute('dir')
+        ).toBe('ltr');
         expect(
             fixture.debugElement
                 .queryAll(By.directive(MockWorkspaceShellRailLinksComponent))

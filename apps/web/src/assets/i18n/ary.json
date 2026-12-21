@@ -3400,7 +3400,7 @@
     "CAPTURE": {
         "TITLE": "مدخل خارجي / كاميرا",
         "DESCRIPTION": "افتح جهاز التقاط HDMI/USB أو كاميرا وشاهده هنا بالصوت.",
-        "EMPTY": "وصّل جهاز الالتقاط ثم اضغط تشغيل.",
+        "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "تشغيل",
         "STOP": "إيقاف",
         "VIDEO_DEVICE": "جهاز الفيديو",
@@ -3410,6 +3410,8 @@
         "UNMUTE": "إلغاء الكتم",
         "FULLSCREEN": "ملء الشاشة",
         "STARTING": "جارٍ التشغيل…",
+        "CHECKING": "Checking for input…",
+        "WAITING_SIGNAL": "Waiting for signal…",
         "LIVE": "مباشر",
         "IDLE": "لا يوجد مدخل",
         "NO_SIGNAL": "لا توجد إشارة",
@@ -3426,6 +3428,10 @@
         "SETTINGS": "الإعدادات",
         "CLOSE": "إغلاق",
         "EXIT_FULLSCREEN": "الخروج من ملء الشاشة",
+        "PIP": "Floating window (P)",
+        "EXIT_PIP": "Close floating window (P)",
+        "PIP_UNSUPPORTED": "Floating window is not supported here",
+        "PIP_ERROR": "Could not open the floating window",
         "FULLSCREEN_ERROR": "ملء الشاشة غير متاح هنا",
         "QUALITY": "الجودة",
         "QUALITY_AUTO": "تلقائي (الأفضل)",
@@ -3435,10 +3441,11 @@
         "FIT_COVER": "ملء الشاشة (قصّ)",
         "REFRESH_DEVICES": "تحديث الأجهزة",
         "AUDIO_MISSING": "تم الفتح بدون صوت — جهاز الصوت مشغول أو غير موجود.",
+        "AUTOPLAY_MUTED": "Started muted — tap the volume button for sound.",
         "ERROR_PERMISSION": "تم رفض الإذن. اسمح بالوصول إلى الكاميرا/الميكروفون لتطبيق 9PLAY ثم حاول مرة أخرى.",
         "ERROR_NOT_FOUND": "لم يتم العثور على جهاز التقاط. وصّله بـ USB ثم اضغط تحديث الأجهزة.",
         "ERROR_BUSY": "الجهاز مشغول في تطبيق آخر. أغلق ذلك التطبيق ثم حاول مرة أخرى.",
-        "SHORTCUTS": "الاختصارات: مسافة تشغيل/إيقاف · F ملء الشاشة · M كتم · ↑/↓ الصوت · S لقطة شاشة · R تسجيل · H إخفاء التحكم · نقر مزدوج لملء الشاشة",
+        "SHORTCUTS": "Shortcuts: Space start/stop · F fullscreen · P floating window · M mute · ↑/↓ volume · S screenshot · R record · H hide controls · double-click fullscreen",
         "ERROR": "تعذّر فتح الجهاز. تأكد أنه موصّل وغير مستخدم في تطبيق آخر ثم حاول مرة أخرى."
     }
 }

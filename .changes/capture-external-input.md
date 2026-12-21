@@ -5,7 +5,7 @@ highlight: External input / camera source
 ---
 
 A new "External input / Camera" source opens an HDMI/USB capture device
-inside the player with sound: live status with resolution/fps, volume
-with level meter, remembered device/quality settings (also in
-fullscreen), screenshot, local recording, auto-hiding controls and
-keyboard shortcuts.
+inside the player with sound. It auto-starts the remembered device,
+shows a checking/waiting state instead of "no input", keeps the picture
+beside its settings on one screen, floats in a PiP window, and records
+or screenshots locally with auto-hiding controls.

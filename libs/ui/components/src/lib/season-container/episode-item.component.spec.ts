@@ -149,17 +149,81 @@ describe('EpisodeItemComponent', () => {
         expect(q('.episode-item__thumb--fallback img')).not.toBeNull();
     });
 
-    it('leaves a failed still out', () => {
+    it('leaves a failed still out', async () => {
         fixture.componentRef.setInput(
             'episode',
             episode({ movie_image: 'broken.jpg' })
         );
         fixture.detectChanges();
         q('.episode-item__thumb img')?.dispatchEvent(new Event('error'));
+        // The main-process fetch is tried first; it cannot help a
+        // relative path, so the still then leaves.
+        await Promise.resolve();
+        await Promise.resolve();
         fixture.detectChanges();
 
         expect(q('.episode-item__thumb img')).toBeNull();
         expect(q('.episode-item__thumb--fallback')).not.toBeNull();
+    });
+
+    it('restores a refused still via the main-process fetch, normalized', async () => {
+        const dataUrl = 'data:image/jpeg;base64,AAAA';
+        const fetchArtworkImage = jest.fn().mockResolvedValue(dataUrl);
+        const originalElectron = window.electron;
+        window.electron = { fetchArtworkImage } as never;
+        try {
+            fixture.componentRef.setInput(
+                'episode',
+                episode({
+                    movie_image: '//images.example.test/stills/e3.jpg',
+                })
+            );
+            fixture.detectChanges();
+            const img = () =>
+                q('.episode-item__thumb img') as HTMLImageElement | null;
+            expect(img()?.getAttribute('src')).toBe(
+                'https://images.example.test/stills/e3.jpg'
+            );
+
+            img()?.dispatchEvent(new Event('error'));
+            await Promise.resolve();
+            await Promise.resolve();
+            fixture.detectChanges();
+
+            expect(fetchArtworkImage).toHaveBeenCalledWith(
+                'https://images.example.test/stills/e3.jpg'
+            );
+            expect(img()?.getAttribute('src')).toBe(dataUrl);
+        } finally {
+            window.electron = originalElectron;
+        }
+    });
+
+    it('cleans a provider title that repeats the series and code, with a literal undefined', () => {
+        fixture.componentRef.setInput('seriesTitle', 'Harbor Lights');
+        fixture.componentRef.setInput('episode', {
+            ...episode(),
+            title: 'Harbor Lights S01E03 undefined',
+        });
+        fixture.detectChanges();
+
+        expect(q('.episode-item__title')?.textContent?.trim()).toBe(
+            'PORTALS.DETAIL.EPISODE_NUMBER'
+        );
+        expect(el().textContent).not.toContain('undefined');
+    });
+
+    it('keeps the editorial episode name behind the decorations', () => {
+        fixture.componentRef.setInput('seriesTitle', 'Harbor Lights');
+        fixture.componentRef.setInput('episode', {
+            ...episode(),
+            title: 'Harbor Lights - S01E03 - The Storm',
+        });
+        fixture.detectChanges();
+
+        expect(q('.episode-item__title')?.textContent?.trim()).toBe(
+            'The Storm'
+        );
     });
     describe('bare row', () => {
         beforeEach(() => {

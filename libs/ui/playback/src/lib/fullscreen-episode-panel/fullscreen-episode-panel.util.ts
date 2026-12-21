@@ -2,7 +2,11 @@ import {
     getPortalPlaybackProgressPercent,
     isPortalPlaybackWatched,
 } from '@iptvnator/portal/shared/util';
-import type { PlaybackPositionData } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    normalizeArtworkUrl,
+    type PlaybackPositionData,
+} from '@iptvnator/shared/interfaces';
 import { formatSeriesEpisodeLabel } from '../portal-inline-player/series-playback-navigation';
 import type { UpNextRailItem } from '../portal-inline-player/up-next-rail.util';
 
@@ -79,6 +83,12 @@ export interface BuildFullscreenEpisodePanelSeasonsOptions<
     > | null;
     /** Per season key, the season's poster URL; absent means none known. */
     seasonPosters?: Readonly<Record<string, string>> | null;
+    /**
+     * The series name the panel header already shows, so a provider title
+     * repeating it (`Series S01E01 undefined`) cleans down to the
+     * episode's own name beside the `SxxEyy` label.
+     */
+    seriesTitle?: string | null;
 }
 
 /**
@@ -94,6 +104,7 @@ export function buildFullscreenEpisodePanelSeasons<
     playbackPositions,
     seasonLoadStates,
     seasonPosters,
+    seriesTitle,
 }: BuildFullscreenEpisodePanelSeasonsOptions<TEpisode>): FullscreenEpisodePanelSeason<TEpisode>[] {
     if (!episodesBySeason) {
         return [];
@@ -106,7 +117,7 @@ export function buildFullscreenEpisodePanelSeasons<
 
     return sortSeasonKeys(Object.keys(episodesBySeason)).map((seasonKey) => {
         const episodes = episodesBySeason[seasonKey] ?? [];
-        const posterUrl = seasonPosters?.[seasonKey];
+        const posterUrl = httpArtworkUrl(seasonPosters?.[seasonKey]);
         return {
             key: seasonKey,
             ...(episodes.some((episode) => episode.seasonUnknown)
@@ -120,7 +131,8 @@ export function buildFullscreenEpisodePanelSeasons<
                     seasonKey,
                     index,
                     currentId,
-                    playbackPositions
+                    playbackPositions,
+                    seriesTitle
                 )
             ),
         };
@@ -133,7 +145,8 @@ function toPanelItem<TEpisode extends FullscreenPanelEpisodeLike>(
     index: number,
     currentId: number | null,
     playbackPositions:
-        ReadonlyMap<number, PlaybackPositionData> | null | undefined
+        ReadonlyMap<number, PlaybackPositionData> | null | undefined,
+    seriesTitle: string | null | undefined
 ): FullscreenEpisodePanelItem<TEpisode> {
     const id = Number(episode.id);
     const info = readInfo(episode);
@@ -151,8 +164,8 @@ function toPanelItem<TEpisode extends FullscreenPanelEpisodeLike>(
             episodeNumber,
             episode.seasonUnknown
         ),
-        title: episode.title?.trim() ?? '',
-        thumbnailUrl: toHttpUrl(info?.movie_image),
+        title: cleanEpisodeTitle(episode.title, seriesTitle),
+        thumbnailUrl: httpArtworkUrl(info?.movie_image) ?? null,
         overview: info?.plot?.trim() ?? '',
         durationLabel: formatEpisodeDuration(
             info?.duration_secs,
@@ -165,13 +178,15 @@ function toPanelItem<TEpisode extends FullscreenPanelEpisodeLike>(
     };
 }
 
+/** Normalized, but only web artwork becomes a still/poster. */
+function httpArtworkUrl(url: string | undefined): string | undefined {
+    const normalized = normalizeArtworkUrl(url);
+    return normalized && /^https?:/i.test(normalized) ? normalized : undefined;
+}
+
 function readInfo(episode: FullscreenPanelEpisodeLike) {
     const info = episode.info;
     return !info || Array.isArray(info) ? null : info;
-}
-
-function toHttpUrl(url: string | undefined): string | null {
-    return url && /^https?:/i.test(url) ? url : null;
 }
 
 /**

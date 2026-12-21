@@ -18,6 +18,11 @@ import {
     isPortalPlaybackWatched,
 } from '@iptvnator/portal/shared/util';
 import {
+    ArtworkImageService,
+    injectTranslationTick,
+} from '@iptvnator/services';
+import {
+    cleanEpisodeTitle,
     PlaybackPositionData,
     XtreamSerieEpisode,
 } from '@iptvnator/shared/interfaces';
@@ -73,11 +78,19 @@ export type EpisodeItemLayout = 'list' | 'grid';
 })
 export class EpisodeItemComponent {
     private readonly translate = inject(TranslateService);
+    private readonly artworkImage = inject(ArtworkImageService);
+    private readonly languageTick = injectTranslationTick();
     readonly downloadPresenter = inject(SeasonDownloadPresenter, {
         optional: true,
     });
 
     readonly episode = input.required<XtreamSerieEpisode>();
+    /**
+     * The series name the host already shows, so a provider title that
+     * repeats it (`Series S01E01 undefined`) can be cleaned down to the
+     * episode's own name.
+     */
+    readonly seriesTitle = input<string | null>(null);
     readonly layout = input<EpisodeItemLayout>('list');
     readonly position = input<PlaybackPositionData | undefined>(undefined);
     /** Distinct per-episode still available; otherwise a dimmed fallback. */
@@ -123,10 +136,43 @@ export class EpisodeItemComponent {
         () => this.numberLabel() ?? String(this.episode().episode_num)
     );
 
+    /**
+     * The episode's own name: provider decorations (series name, SxxEyy
+     * code, a literal `undefined` for a missing name) stripped, with
+     * "Episode N" when nothing editorial is left; that label is resolved
+     * through the translate service on each check, so a language switch
+     * re-words it along with the template pipes.
+     */
+    readonly displayTitle = computed(() => {
+        this.languageTick();
+        const cleaned = cleanEpisodeTitle(
+            this.episode().title,
+            this.seriesTitle()
+        );
+        return (
+            cleaned ||
+            this.translate.instant('PORTALS.DETAIL.EPISODE_NUMBER', {
+                episode: this.episode().episode_num,
+            })
+        );
+    });
+
     private readonly failedStill = signal<string | null>(null);
+    /** Data URL fetched by the main process after a direct load failed. */
+    private readonly fallbackStill = signal<{
+        url: string;
+        dataUrl: string;
+    } | null>(null);
+    private fallbackAttemptedFor: string | null = null;
     readonly stillUrl = computed(() => {
-        const url = this.info()?.movie_image;
-        return url && url !== this.failedStill() ? url : null;
+        // Normalized: protocol-relative / schemeless stills resolve
+        // against file:// and never load as handed over.
+        const url = this.artworkImage.directUrl(this.info()?.movie_image);
+        if (!url || url === this.failedStill()) {
+            return null;
+        }
+        const fallback = this.fallbackStill();
+        return fallback?.url === url ? fallback.dataUrl : url;
     });
 
     /** Read on every check: follows a language switch with the pipes. */
@@ -138,7 +184,22 @@ export class EpisodeItemComponent {
     }
 
     onStillError(url: string): void {
-        this.failedStill.set(url);
+        // First failure: let the main process fetch the bytes itself
+        // (hotlink protection / wrong Content-Type) before the row
+        // gives up on the still.
+        if (!url.startsWith('data:') && this.fallbackAttemptedFor !== url) {
+            this.fallbackAttemptedFor = url;
+            void this.artworkImage.fallbackDataUrl(url).then((dataUrl) => {
+                if (dataUrl) {
+                    this.fallbackStill.set({ url, dataUrl });
+                } else {
+                    this.failedStill.set(url);
+                }
+            });
+            return;
+        }
+        const fallback = this.fallbackStill();
+        this.failedStill.set(fallback?.dataUrl === url ? fallback.url : url);
     }
 
     play(): void {

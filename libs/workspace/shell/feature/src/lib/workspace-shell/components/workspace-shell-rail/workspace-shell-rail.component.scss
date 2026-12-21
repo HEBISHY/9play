@@ -132,7 +132,8 @@
     background: color-mix(in srgb, var(--app-on-surface) 3%, transparent);
     border: 1px solid color-mix(in srgb, var(--app-on-surface) 4%, transparent);
     position: relative;
-    animation: region-enter 0.25s ease-out both;
+    // No enter animation: this region is always present (see the rail
+    // section links), so it must not fade/scale on route changes.
 
     &::before {
         content: '';
@@ -165,17 +166,6 @@
     --region-accent: #f5a623;
 }
 
-@keyframes region-enter {
-    from {
-        opacity: 0;
-        transform: scale(0.95);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
 .rail-divider {
     width: 44px;
     height: 1px;
@@ -186,6 +176,18 @@
 
 .rail-footer {
     margin-top: auto;
+    // Settings stays pinned to the rail's bottom edge even when the
+    // fixed icon set is taller than a short/zoomed window; without
+    // this it scrolls below the fold behind a hidden scrollbar.
+    position: sticky;
+    bottom: -10px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 0 10px;
+    background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
 
     .rail-shortcut {
         width: 44px;
@@ -295,6 +297,11 @@
         margin-top: 0;
         margin-left: auto;
         flex: 0 0 auto;
+        // Horizontal bar: no bottom pinning, settings scrolls with it.
+        position: static;
+        flex-direction: row;
+        padding: 0;
+        background: none;
     }
 
     @keyframes rail-edge-fade {

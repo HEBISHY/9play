@@ -1,5 +1,9 @@
 import { Language } from '@iptvnator/shared/interfaces';
-import { tmdbSearchLanguageForTitle, toTmdbLanguage } from './tmdb-config';
+import {
+    tmdbSearchLanguageForTitle,
+    tmdbSearchLanguagesForTitle,
+    toTmdbLanguage,
+} from './tmdb-config';
 
 describe('toTmdbLanguage', () => {
     it('maps app languages to TMDB codes', () => {
@@ -49,6 +53,29 @@ describe('tmdbSearchLanguageForTitle', () => {
         expect(
             tmdbSearchLanguageForTitle('Ирония судьбы', Language.GERMAN)
         ).toBe('ru-RU');
+    });
+
+    it('switches to ar-SA for Arabic titles when the app language is not Arabic', () => {
+        // Illustrative synthetic Arabic title: searched in en-US it comes
+        // back under its English translation and fails the exact-match gate.
+        expect(
+            tmdbSearchLanguageForTitle('أمثلة تجريبية', Language.ENGLISH)
+        ).toBe('ar-SA');
+        expect(
+            tmdbSearchLanguagesForTitle('أمثلة تجريبية', Language.ENGLISH)
+        ).toEqual(['ar-SA']);
+    });
+
+    it('keeps Arabic app languages for Arabic titles', () => {
+        expect(
+            tmdbSearchLanguageForTitle('أمثلة تجريبية', Language.ARABIC)
+        ).toBe('ar-SA');
+        expect(
+            tmdbSearchLanguageForTitle(
+                'أمثلة تجريبية',
+                Language.MOROCCAN_ARABIC
+            )
+        ).toBe('ar-MA');
     });
 
     it('keeps Cyrillic-based app languages for Cyrillic titles', () => {

@@ -566,15 +566,24 @@ describe('WorkspaceShellHeaderComponent', () => {
             expect(backButton()).toBeNull();
         });
 
-        it('leads the header and emits Back requests', () => {
+        it('sits before the playlist title, fenced off from the brand, and emits Back requests', () => {
             const requested = jest.fn();
             component.backRequested.subscribe(requested);
             setBackTarget('Back to Downloads', true);
 
             const button = backButton();
+            // The brand leads the header; Back belongs to the content
+            // controls, separated from the logo by its divider.
             expect(
                 fixture.nativeElement.querySelector('header')?.firstElementChild
-            ).toBe(button);
+                    ?.classList
+            ).toContain('header-brand');
+            expect(button?.previousElementSibling?.classList).toContain(
+                'header-back-divider'
+            );
+            expect(button?.nextElementSibling?.tagName.toLowerCase()).toBe(
+                'app-playlist-switcher'
+            );
             expect(button?.type).toBe('button');
             button?.click();
 
@@ -644,12 +653,17 @@ describe('WorkspaceShellHeaderComponent', () => {
             ).not.toBeNull();
         });
 
-        it('keeps the drawer toggle after Back for a page whose sections live in the drawer', () => {
+        it('keeps the drawer toggle before Back for a page whose sections live in the drawer', () => {
             fixture.componentRef.setInput('showContextDrawerToggle', true);
             setBackTarget(null, false, 'beside');
 
             expect(drawerToggle()).not.toBeNull();
-            expect(backButton()?.nextElementSibling).toBe(drawerToggle());
+            expect(drawerToggle()?.nextElementSibling?.classList).toContain(
+                'header-back-divider'
+            );
+            expect(backButton()?.previousElementSibling).toBe(
+                drawerToggle()?.nextElementSibling
+            );
             expect(backButton()?.classList).not.toContain(
                 'header-back--yields'
             );
@@ -661,7 +675,11 @@ describe('WorkspaceShellHeaderComponent', () => {
 
             expect(drawerToggle()).not.toBeNull();
             // Hidden by the ≤640px rule; above it the toggle itself is hidden.
+            // The divider yields with it, so no orphan rule is left behind.
             expect(backButton()?.classList).toContain('header-back--yields');
+            expect(backButton()?.previousElementSibling?.classList).toContain(
+                'header-back--yields'
+            );
 
             // Routes without a drawer keep the fallback at every width.
             fixture.componentRef.setInput('showContextDrawerToggle', false);
@@ -700,6 +718,32 @@ describe('WorkspaceShellHeaderComponent', () => {
 
         expect(badgeStyles).toContain('color: var(--mat-sys-on-primary);');
         expect(badgeStyles).toContain('background: var(--mat-sys-primary);');
+    });
+
+    it('colours PLAY with the symbol p cyan while the 9 keeps the heading colour', () => {
+        const nine = fixture.nativeElement.querySelector('.header-brand-nine');
+        const play = fixture.nativeElement.querySelector('.header-brand-play');
+        expect(nine?.textContent).toBe('9');
+        expect(play?.textContent).toBe('PLAY');
+        expect(
+            fixture.nativeElement.querySelector('.header-brand-name')
+                ?.textContent
+        ).toBe('9PLAY');
+
+        const styleSource = readFileSync(
+            join(__dirname, 'workspace-shell-header.component.scss'),
+            'utf8'
+        );
+        // One fixed cyan for both themes (the symbol's p is the same cyan
+        // in its light and dark variants); the 9 inherits the themed
+        // heading colour from .header-brand-name.
+        expect(styleSource).toMatch(
+            /\.header-brand-play\s*\{[^}]*color:\s*#00aff5;/
+        );
+        expect(styleSource).not.toMatch(/dark-theme[^}]*header-brand-play/);
+        expect(styleSource).toMatch(
+            /\.header-brand-name\s*\{[^}]*color:\s*var\(--app-heading-color/
+        );
     });
 
     describe('overflow menu', () => {
