@@ -1,9 +1,9 @@
 {
     "id": "com.iptvnator.tv.prototype",
-    "vendor": "IPTVnator",
+    "vendor": "9PLAY",
     "type": "web",
     "main": "index.html",
-    "title": "IPTVnator TV",
+    "title": "9PLAY",
     "icon": "icon.png",
     "largeIcon": "large-icon.png",
     "resolution": "1920x1080",

@@ -71,7 +71,7 @@ export function applicationMenuTemplate(
         ...(mac
             ? [
                   {
-                      label: 'IPTVnator',
+                      label: '9PLAY',
                       submenu: [
                           { role: 'about' },
                           { type: 'separator' },

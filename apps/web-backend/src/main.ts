@@ -251,7 +251,7 @@ async function start(): Promise<void> {
 
     const server = app.listen(port, () => {
         logger.info(
-            `IPTVnator web backend listening on http://localhost:${port}`
+            `9PLAY web backend listening on http://localhost:${port}`
         );
     });
 

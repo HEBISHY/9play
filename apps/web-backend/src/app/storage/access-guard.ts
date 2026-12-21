@@ -43,7 +43,7 @@ export function createAccessGuard(
             .set('WWW-Authenticate', SERVER_ACCESS_CHALLENGE)
             .set('Access-Control-Expose-Headers', 'WWW-Authenticate')
             .json({
-                message: 'This IPTVnator server requires an access token.',
+                message: 'This 9PLAY server requires an access token.',
                 status: 401,
                 code: 'unauthorized',
             });

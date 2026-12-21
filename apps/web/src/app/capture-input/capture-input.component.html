@@ -1,0 +1,73 @@
+<section class="capture">
+    <header class="capture__header">
+        <h1>{{ 'CAPTURE.TITLE' | translate }}</h1>
+        <p>{{ 'CAPTURE.DESCRIPTION' | translate }}</p>
+    </header>
+
+    <div class="capture__stage">
+        <video #video class="capture__video" playsinline></video>
+        @if (!running()) {
+            <div class="capture__empty">
+                <mat-icon aria-hidden="true">settings_input_hdmi</mat-icon>
+                <span>{{ 'CAPTURE.EMPTY' | translate }}</span>
+            </div>
+        }
+    </div>
+
+    @if (errorKey(); as error) {
+        <p class="capture__error" role="alert">{{ error | translate }}</p>
+    }
+
+    <div class="capture__controls">
+        @if (running()) {
+            <button mat-flat-button type="button" (click)="stop()">
+                <mat-icon aria-hidden="true">stop</mat-icon>
+                {{ 'CAPTURE.STOP' | translate }}
+            </button>
+        } @else {
+            <button mat-flat-button type="button" (click)="start()">
+                <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                {{ 'CAPTURE.START' | translate }}
+            </button>
+        }
+
+        <label class="capture__field">
+            <span>{{ 'CAPTURE.VIDEO_DEVICE' | translate }}</span>
+            <select
+                [value]="videoDeviceId()"
+                (change)="onVideoChange($event)"
+                data-test-id="capture-video-device"
+            >
+                <option value="">{{ 'CAPTURE.DEFAULT_DEVICE' | translate }}</option>
+                @for (device of videoDevices(); track device.deviceId) {
+                    <option [value]="device.deviceId">{{ device.label }}</option>
+                }
+            </select>
+        </label>
+
+        <label class="capture__field">
+            <span>{{ 'CAPTURE.AUDIO_DEVICE' | translate }}</span>
+            <select
+                [value]="audioDeviceId()"
+                (change)="onAudioChange($event)"
+                data-test-id="capture-audio-device"
+            >
+                <option value="">{{ 'CAPTURE.DEFAULT_DEVICE' | translate }}</option>
+                @for (device of audioDevices(); track device.deviceId) {
+                    <option [value]="device.deviceId">{{ device.label }}</option>
+                }
+            </select>
+        </label>
+
+        <button mat-button type="button" (click)="toggleMute()">
+            <mat-icon aria-hidden="true">{{
+                muted() ? 'volume_off' : 'volume_up'
+            }}</mat-icon>
+            {{ (muted() ? 'CAPTURE.UNMUTE' : 'CAPTURE.MUTE') | translate }}
+        </button>
+        <button mat-button type="button" (click)="fullscreen()">
+            <mat-icon aria-hidden="true">fullscreen</mat-icon>
+            {{ 'CAPTURE.FULLSCREEN' | translate }}
+        </button>
+    </div>
+</section>

@@ -5,7 +5,7 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Approve TV in IPTVnator</title>
+<title>Approve TV in 9PLAY</title>
 <style>
 :root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif; }
 body { margin: 0; padding: 2rem 1rem; }
@@ -20,7 +20,7 @@ code { font-size: 1.65rem; letter-spacing: .15em; }
 <script src="/approve-device.js" defer></script>
 </head>
 <body><main>
-<h1>Approve TV in IPTVnator</h1>
+<h1>Approve TV in 9PLAY</h1>
 <p id="status" role="status">Checking pairing request…</p>
 <form id="sign-in" hidden>
     <label for="owner-password">Phone approval password</label>
@@ -51,8 +51,8 @@ const request = document.getElementById('request');
 const approve = document.getElementById('approve');
 const signInButton = signIn.querySelector('button');
 const expired = 'This request has expired or was already approved. Check your TV or start pairing again.';
-const unavailable = 'Could not reach IPTVnator. Check the server and try again.';
-const useApp = 'Open IPTVnator on a paired phone with approval permission and select Scan TV QR.';
+const unavailable = 'Could not reach 9PLAY. Check the server and try again.';
+const useApp = 'Open 9PLAY on a paired phone with approval permission and select Scan TV QR.';
 
 const post = (action, data) => fetch('/api/v1/device-pairing/' + action, {
     method: 'POST',

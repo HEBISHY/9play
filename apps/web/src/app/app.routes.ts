@@ -162,6 +162,13 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: 'capture',
+                loadComponent: () =>
+                    import('./capture-input/capture-input.component').then(
+                        (c) => c.CaptureInputComponent
+                    ),
+            },
+            {
                 path: 'sources',
                 loadComponent: () =>
                     import('@iptvnator/workspace/shell/feature/sources').then(

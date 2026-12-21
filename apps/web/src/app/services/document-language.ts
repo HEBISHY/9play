@@ -21,7 +21,7 @@ const DOCUMENT_LANGUAGE_OVERRIDES: Readonly<Record<string, string>> = {
 export function toDocumentLanguage(appLanguage?: string | null): string {
     const code = appLanguage?.trim().replace(/_/g, '-');
     if (!code) {
-        return 'en';
+        return 'ar';
     }
     return DOCUMENT_LANGUAGE_OVERRIDES[code.toLowerCase()] ?? code;
 }
@@ -37,9 +37,13 @@ export function syncDocumentLanguage(): void {
     const document = inject(DOCUMENT);
     const translate = inject(TranslateService);
     const apply = (): void => {
-        document.documentElement.lang = toDocumentLanguage(
+        const lang = toDocumentLanguage(
             translate.currentLang || translate.getDefaultLang()
         );
+        document.documentElement.lang = lang;
+        // Layout stays LTR like the original app even in Arabic; the
+        // Arabic text itself still renders right-to-left per paragraph.
+        document.documentElement.dir = 'ltr';
     };
 
     apply();

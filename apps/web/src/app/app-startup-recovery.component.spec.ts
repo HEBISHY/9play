@@ -58,7 +58,7 @@ describe('startup recovery build identity', () => {
                 '[data-test-id="startup-version"]'
             ) as HTMLElement;
             expect(identity.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-                `IPTVnator 0.25.0 · ${expected}`
+                `9PLAY 0.25.0 · ${expected}`
             );
         }
     );

@@ -301,6 +301,17 @@ export default class App {
     }
 
     private static onReady() {
+        // External input (HDMI/USB capture, camera): allow media capture
+        // for our own renderer only; every other permission stays denied.
+        session.defaultSession.setPermissionRequestHandler(
+            (_webContents, permission, callback) => {
+                callback(permission === 'media');
+            }
+        );
+        session.defaultSession.setPermissionCheckHandler(
+            (_webContents, permission) => permission === 'media'
+        );
+
         // This method will be called when Electron has finished
         // initialization and is ready to create browser windows.
         // Some APIs can only be used after this event occurs.
@@ -521,7 +532,7 @@ export default class App {
 
         // Create the browser window.
         App.mainWindow = new BrowserWindow({
-            title: 'IPTVnator',
+            title: '9PLAY',
             width: width,
             height: height,
             show: false,

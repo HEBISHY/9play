@@ -20,8 +20,8 @@ describe('document language', () => {
         ['pt', 'pt-BR'],
         ['pt-PT', 'pt-PT'],
         ['PT_br', 'pt-BR'],
-        ['', 'en'],
-        [undefined, 'en'],
+        ['', 'ar'],
+        [undefined, 'ar'],
     ])('maps %p to <html lang="%s">', (appLanguage, expected) => {
         expect(toDocumentLanguage(appLanguage)).toBe(expected);
     });
