@@ -1,3 +1,5 @@
 apps/web-e2e/src/fixtures/playback/unsupported.mkv binary
 /tools/release/release-index.json text eol=lf
 /tools/release/releases/*.json text eol=lf
+
+/tools/packaging/9play-binary-assets.tar.gz.b64.part-* binary

@@ -41,6 +41,7 @@ import { SettingsService } from '@iptvnator/workspace/runtime/data-access';
 import { ParentalLockEnforcementService } from './services/parental-lock-enforcement.service';
 import { PlaybackKeepAwakeService } from './services/playback-keep-awake.service';
 import { PlaylistOpenRequestService } from './services/playlist-open-request.service';
+import { AppSplashComponent } from './app-splash.component';
 import { AppUpdateNotificationPanelComponent } from './app-update-notification-panel.component';
 import { AppStartupStatusComponent } from './app-startup-status.component';
 import { syncDocumentLanguage } from './services/document-language';
@@ -69,6 +70,7 @@ const logger = createLogger('App');
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
+        AppSplashComponent,
         AppStartupStatusComponent,
         AppUpdateNotificationPanelComponent,
         EpgProgressPanelComponent,
