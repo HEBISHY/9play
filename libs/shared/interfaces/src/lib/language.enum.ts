@@ -51,9 +51,27 @@ export function normalizeAppLanguage(value: unknown): Language {
 export const EXPLICIT_LANGUAGE_STORAGE_KEY =
     'iptvnator:language-explicitly-chosen';
 
+interface ExplicitLanguageStorage {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+}
+
+function explicitLanguageStorage(): ExplicitLanguageStorage | null {
+    // This module is also compiled into the Node web-backend, where the
+    // DOM lib (and localStorage) does not exist.
+    const storage = (
+        globalThis as { localStorage?: ExplicitLanguageStorage }
+    ).localStorage;
+    return storage ?? null;
+}
+
 export function hasExplicitLanguageChoice(): boolean {
     try {
-        return localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY) === '1';
+        return (
+            explicitLanguageStorage()?.getItem(
+                EXPLICIT_LANGUAGE_STORAGE_KEY
+            ) === '1'
+        );
     } catch {
         return false;
     }
@@ -61,7 +79,10 @@ export function hasExplicitLanguageChoice(): boolean {
 
 export function markExplicitLanguageChoice(): void {
     try {
-        localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, '1');
+        explicitLanguageStorage()?.setItem(
+            EXPLICIT_LANGUAGE_STORAGE_KEY,
+            '1'
+        );
     } catch {
         // Storage may be unavailable; the saved language still applies for
         // this session and any non-English choice survives on its own.
