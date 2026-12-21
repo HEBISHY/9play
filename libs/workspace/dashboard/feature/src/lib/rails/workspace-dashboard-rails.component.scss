@@ -58,3 +58,47 @@
         gap: var(--app-space-6);
     }
 }
+
+// ── Labelled Live / Movies / Series shortcuts ─────────────────────────────
+// Sits in the hero's fade tail (the rails-page rule above already paints
+// siblings over the hero). LTR like the rest of the layout; the Arabic
+// labels render right-to-left inside their own spans.
+.section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--app-widget-bg);
+    color: var(--app-heading-color);
+    font-size: var(--app-text-md);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+
+    mat-icon {
+        color: var(--app-selection-color);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--app-selection-surface, var(--app-widget-bg));
+    }
+}
+
+.section-tabs__source {
+    color: var(--app-muted-color);
+    font-size: var(--app-text-sm);
+    overflow-wrap: anywhere;
+}

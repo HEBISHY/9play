@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { TmdbEnrichedCastMember } from '@iptvnator/shared/interfaces';
-import { CastCrewRowComponent } from './cast-crew-row.component';
+import {
+    CAST_CREW_PHOTO_RETRY_MS,
+    CastCrewRowComponent,
+} from './cast-crew-row.component';
 
 const ACTOR: TmdbEnrichedCastMember = {
     name: 'Ada Vance',
@@ -59,6 +62,42 @@ describe('CastCrewRowComponent', () => {
         fixture.detectChanges();
 
         expect(role()).toBe('Режиссёр');
+    });
+
+    it('shows the profile photo without a referrer, initials on failure, then retries after the cooldown', () => {
+        jest.useFakeTimers();
+        try {
+            const photoUrl = 'https://example.test/profiles/ada-vance.jpg';
+            fixture.componentRef.setInput('cast', [
+                { ...ACTOR, profileUrl: photoUrl },
+            ]);
+            fixture.detectChanges();
+
+            const avatar = () =>
+                (fixture.nativeElement as HTMLElement).querySelector(
+                    '.person__avatar'
+                );
+            const img = avatar() as HTMLImageElement;
+            expect(img.tagName).toBe('IMG');
+            expect(img.getAttribute('src')).toBe(photoUrl);
+            expect(img.getAttribute('referrerpolicy')).toBe('no-referrer');
+
+            img.dispatchEvent(new Event('error'));
+            fixture.detectChanges();
+
+            // Bench, don't ban: initials while benched, photo retried
+            // once the cooldown ends instead of staying letter-only.
+            expect(avatar()?.tagName).not.toBe('IMG');
+            expect(avatar()?.textContent?.trim()).toBe('AV');
+
+            jest.advanceTimersByTime(CAST_CREW_PHOTO_RETRY_MS);
+            fixture.detectChanges();
+
+            expect(avatar()?.tagName).toBe('IMG');
+            expect(avatar()?.getAttribute('src')).toBe(photoUrl);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('renders plain entries for a host without an actor page', () => {

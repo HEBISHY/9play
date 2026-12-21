@@ -1,11 +1,14 @@
-import { Language, normalizeAppLanguage } from '@iptvnator/shared/interfaces';
+import {
+    Language,
+    resolveStoredAppLanguage,
+} from '@iptvnator/shared/interfaces';
 
 export const PREFERRED_LANGUAGE_STORAGE_KEY = 'iptvnator:preferred-language';
 
 /** Read the saved hint before IndexedDB settings are available. */
 export function getInitialLanguage(): Language {
     try {
-        return normalizeAppLanguage(
+        return resolveStoredAppLanguage(
             localStorage.getItem(PREFERRED_LANGUAGE_STORAGE_KEY)
         );
     } catch {

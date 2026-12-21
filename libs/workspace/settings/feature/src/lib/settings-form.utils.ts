@@ -85,7 +85,7 @@ export function createSettingsForm(
             : {}),
         streamFormat: StreamFormat.AutoStreamFormat,
         openStreamOnDoubleClick: false,
-        language: Language.ENGLISH,
+        language: Language.ARABIC,
         showCaptions: false,
         showDashboard: true,
         dashboardRails: formBuilder.group({
@@ -293,7 +293,7 @@ export function createSettingsFromFormValue(
         ageRatingCountry: normalizeAgeRatingCountry(value.ageRatingCountry),
         streamFormat: value.streamFormat ?? StreamFormat.AutoStreamFormat,
         openStreamOnDoubleClick: value.openStreamOnDoubleClick ?? false,
-        language: value.language ?? Language.ENGLISH,
+        language: value.language ?? Language.ARABIC,
         showCaptions: value.showCaptions ?? false,
         showDashboard: value.showDashboard ?? true,
         dashboardRails: normalizeDashboardRailsSettings(value.dashboardRails),

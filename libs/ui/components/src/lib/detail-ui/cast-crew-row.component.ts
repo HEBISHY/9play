@@ -2,9 +2,11 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     inject,
     input,
     output,
+    signal,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { injectTranslationTick } from '@iptvnator/services';
@@ -19,6 +21,9 @@ export function scrollToCastCrewRow(): void {
         .getElementById('detail-cast-crew')
         ?.scrollIntoView({ behavior: smoothScrollBehavior(), block: 'start' });
 }
+
+/** How long a failed profile photo stays benched before it is retried. */
+export const CAST_CREW_PHOTO_RETRY_MS = 30_000;
 
 /**
  * "Cast & crew" row under the hero: 72px round avatars with the full name
@@ -54,6 +59,55 @@ export class CastCrewRowComponent {
             this.translate.instant('XTREAM.DIRECTOR')
         );
     });
+
+    /**
+     * Profile URLs that just failed to load, benched for a cooldown — the
+     * same bench-don't-ban pattern as the dashboard poster artwork: the
+     * initials show meanwhile, and one transient failure (network hiccup
+     * at startup, slow image host) does not leave a broken avatar, or
+     * initials, for the whole session. The photo is retried once the
+     * cooldown ends.
+     */
+    private readonly failedPhotos = signal<Record<string, true>>({});
+    private readonly retryTimers = new Map<
+        string,
+        ReturnType<typeof setTimeout>
+    >();
+
+    constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            for (const timer of this.retryTimers.values()) {
+                clearTimeout(timer);
+            }
+            this.retryTimers.clear();
+        });
+    }
+
+    photoFor(entry: CastCrewEntry): string | null {
+        const url = entry.profileUrl;
+        return url && !this.failedPhotos()[url] ? url : null;
+    }
+
+    markPhotoFailed(url: string): void {
+        if (this.failedPhotos()[url]) {
+            return;
+        }
+        this.failedPhotos.update((failed) => ({ ...failed, [url]: true }));
+        this.retryTimers.set(
+            url,
+            setTimeout(() => {
+                this.retryTimers.delete(url);
+                this.failedPhotos.update((failed) => {
+                    if (!failed[url]) {
+                        return failed;
+                    }
+                    const next = { ...failed };
+                    delete next[url];
+                    return next;
+                });
+            }, CAST_CREW_PHOTO_RETRY_MS)
+        );
+    }
 
     isClickable(entry: CastCrewEntry): boolean {
         return this.interactive() && !!entry.member.tmdbPersonId;

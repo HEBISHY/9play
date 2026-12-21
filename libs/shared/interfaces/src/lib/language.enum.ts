@@ -39,7 +39,43 @@ export function normalizeAppLanguage(value: unknown): Language {
     if (code === 'pt-pt') {
         return Language.PORTUGUESE_PORTUGAL;
     }
-    return SUPPORTED_LANGUAGES.has(code)
-        ? (code as Language)
-        : Language.ENGLISH;
+    return SUPPORTED_LANGUAGES.has(code) ? (code as Language) : Language.ARABIC;
+}
+
+/**
+ * Set only when the user picks a language in Settings and saves. Builds
+ * before Arabic became the default auto-saved English into the settings and
+ * the cold-start hint without the user ever choosing it, so a stored English
+ * value without this marker is that old default, not a choice.
+ */
+export const EXPLICIT_LANGUAGE_STORAGE_KEY =
+    'iptvnator:language-explicitly-chosen';
+
+export function hasExplicitLanguageChoice(): boolean {
+    try {
+        return localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+export function markExplicitLanguageChoice(): void {
+    try {
+        localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, '1');
+    } catch {
+        // Storage may be unavailable; the saved language still applies for
+        // this session and any non-English choice survives on its own.
+    }
+}
+
+/**
+ * Language to run with for a stored value: missing/unsupported values and a
+ * never-chosen auto-saved English default resolve to Arabic, while any
+ * language the user actually saved (English included, once marked) is kept.
+ */
+export function resolveStoredAppLanguage(value: unknown): Language {
+    const language = normalizeAppLanguage(value);
+    return language === Language.ENGLISH && !hasExplicitLanguageChoice()
+        ? Language.ARABIC
+        : language;
 }

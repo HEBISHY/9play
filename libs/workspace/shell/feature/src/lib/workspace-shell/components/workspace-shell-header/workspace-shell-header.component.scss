@@ -21,6 +21,9 @@
     border-bottom: 1px solid var(--mat-sys-outline-variant);
     background: var(--app-header-bg, var(--mat-sys-surface-container-low));
     app-region: drag;
+    // The brand symbol must never be clipped by the header band.
+    position: relative;
+    overflow: visible;
 }
 
 .header-brand {
@@ -29,15 +32,25 @@
     gap: 8px;
     flex: none;
     pointer-events: none;
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+    height: 100%;
 }
 
 .header-brand-logo {
-    // Padded transparent asset; sized to sit fully inside the 56px band
-    // with clear air around the symbol (never clipped at the edges).
-    height: 40px;
+    // Full transparent symbol, including the complete p stem below the
+    // bowl; padded asset sized to sit fully inside the 56px band with
+    // clear air around it, above neighbouring header surfaces.
+    display: block;
+    height: 44px;
+    max-height: 100%;
     width: auto;
+    flex: none;
     object-fit: contain;
     overflow: visible;
+    position: relative;
+    z-index: 2;
 }
 
 .header-brand-text {

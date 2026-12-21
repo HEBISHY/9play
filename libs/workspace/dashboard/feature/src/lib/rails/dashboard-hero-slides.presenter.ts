@@ -40,6 +40,7 @@ import {
 import { DashboardLiveEpgPresenter } from './dashboard-live-epg.presenter';
 import type { DashboardLiveEpgDetails } from './dashboard-live-epg.utils';
 import { selectDashboardSavedArtwork } from './dashboard-saved-artwork';
+import { createDashboardHeroImageFailures } from './dashboard-hero-image-failures';
 import {
     buildDashboardEpisodeBadge,
     formatRemainingLabel,
@@ -85,7 +86,8 @@ export class DashboardHeroSlidesPresenter {
     private readonly translate = inject(TranslateService);
     private readonly languageTick = injectTranslationTick();
 
-    private readonly failedImages = signal<Record<string, true>>({});
+    private readonly imageFailures = createDashboardHeroImageFailures();
+    private readonly failedImages = this.imageFailures.failed;
     private readonly tmdbExtras = signal<
         ReadonlyMap<string, DashboardHeroTmdbExtras | null>
     >(new Map());
@@ -205,9 +207,7 @@ export class DashboardHeroSlidesPresenter {
     }
 
     markImageFailed(url: string): void {
-        this.failedImages.update((state) =>
-            state[url] ? state : { ...state, [url]: true }
-        );
+        this.imageFailures.markFailed(url);
     }
 
     private toSlide(

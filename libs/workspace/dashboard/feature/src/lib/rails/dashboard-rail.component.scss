@@ -192,8 +192,13 @@
     position: absolute;
     inset: 0;
     display: flex;
+    flex-direction: column;
+    gap: 8px;
     align-items: center;
     justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    text-align: center;
     background:
         radial-gradient(
             circle at 30% 20%,
@@ -209,6 +214,20 @@
         color: var(--app-selection-color);
         opacity: 0.55;
     }
+}
+
+// A card whose artwork is missing/failed still names the title, so it
+// never reads as an empty blue rectangle.
+.rail__art-fallback-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--app-text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--app-heading-color);
+    overflow-wrap: anywhere;
 }
 
 // Live TV channel logos are typically small (100–256px square) and look terrible

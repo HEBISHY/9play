@@ -240,9 +240,11 @@ export function createContinueWatchingPosters(
                 !saved && tmdb.isEnabled() ? posterLookup(item) : undefined;
             if ((saved?.url ?? lookup?.poster) !== imageUrl) return;
 
-            const retryAt = isTmdbArtwork(imageUrl)
-                ? performance.now() + POSTER_RETRY_DELAY_MS
-                : Infinity;
+            // Every source gets the same cooldown: a provider poster that
+            // failed once (startup network hiccup, slow host) must not stay
+            // a blank card for the whole session. It is retried when the
+            // card next enters the viewport after the delay.
+            const retryAt = performance.now() + POSTER_RETRY_DELAY_MS;
             const source = saved?.source ?? 'lookup';
             const lookupKey = lookup?.key;
             failedImages.update((current) => {

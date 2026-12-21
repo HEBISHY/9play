@@ -18,6 +18,7 @@ import {
     CoverSize,
     EpgViewMode,
     Language,
+    markExplicitLanguageChoice,
     Theme,
     ThemeAccent,
     ThemeMode,
@@ -371,6 +372,11 @@ export class SettingsFormFacade {
             }
         }
         if (cleanupError) throw cleanupError;
+        // A language the user picked and saved is a real choice: mark it so
+        // the Arabic-default migration never overrides it (English included).
+        if (submission.paths.includes('language')) {
+            markExplicitLanguageChoice();
+        }
         this.rebaseOnStore(submission);
         this.saveNeedsConfirmation = false;
         this.unsettledSavePaths.clear();
@@ -441,7 +447,7 @@ export class SettingsFormFacade {
         // a lazy chunk that must be registered first, and a newer choice
         // must win over an older one whose data arrives later.
         void this.dateLocales.use(
-            this.savedSnapshot.language ?? Language.ENGLISH
+            this.savedSnapshot.language ?? Language.ARABIC
         );
         restoreSavedAppearance(
             this.settingsService,

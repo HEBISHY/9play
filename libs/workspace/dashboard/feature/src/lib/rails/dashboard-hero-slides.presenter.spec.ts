@@ -26,6 +26,7 @@ import {
     DASHBOARD_HERO_LIVE_ANSWER_WAIT_MS,
     DashboardHeroSlidesPresenter,
 } from './dashboard-hero-slides.presenter';
+import { DASHBOARD_HERO_IMAGE_RETRY_MS } from './dashboard-hero-image-failures';
 import type { DashboardHeroLiveCandidate } from './dashboard-hero-slides.utils';
 import { DashboardLiveEpgPresenter } from './dashboard-live-epg.presenter';
 import type { DashboardLiveEpgDetails } from './dashboard-live-epg.utils';
@@ -451,6 +452,24 @@ describe('DashboardHeroSlidesPresenter', () => {
         await Promise.resolve();
         expect(presenter.slides()[3].backdropSource).toBe('poster');
         expect(getExtras).not.toHaveBeenCalled();
+    });
+
+    it('retries a failed hero image after the cooldown instead of banning it', () => {
+        jest.useFakeTimers();
+        try {
+            const presenter = create();
+            const poster = series.poster_url as string;
+            expect(presenter.slides()[0].backdropUrl).toBe(poster);
+
+            presenter.markImageFailed(poster);
+            expect(presenter.slides()[0].backdropUrl).toBeUndefined();
+            expect(presenter.slides()[0].backdropSource).toBe('fallback');
+
+            jest.advanceTimersByTime(DASHBOARD_HERO_IMAGE_RETRY_MS);
+            expect(presenter.slides()[0].backdropUrl).toBe(poster);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('tries TMDB before requesting missing Recently added artwork once from Xtream', async () => {

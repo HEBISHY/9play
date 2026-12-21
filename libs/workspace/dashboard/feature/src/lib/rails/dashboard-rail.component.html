@@ -165,11 +165,15 @@
                                         [alt]="cardTitle(card)"
                                         loading="lazy"
                                         decoding="async"
+                                        referrerpolicy="no-referrer"
                                         (error)="markFailed(card)"
                                     />
                                 } @else {
                                     <div class="rail__art-fallback">
                                         <mat-icon>{{ card.icon }}</mat-icon>
+                                        <span class="rail__art-fallback-title">
+                                            {{ cardTitle(card) }}
+                                        </span>
                                     </div>
                                 }
 

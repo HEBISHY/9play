@@ -17,9 +17,9 @@ describe('toTmdbLanguage', () => {
         expect(toTmdbLanguage(input)).toBe(expected);
     });
 
-    it('falls back to en-US for unknown values', () => {
-        expect(toTmdbLanguage(undefined)).toBe('en-US');
-        expect(toTmdbLanguage('xx')).toBe('en-US');
+    it('falls back to Arabic for unknown values', () => {
+        expect(toTmdbLanguage(undefined)).toBe('ar-SA');
+        expect(toTmdbLanguage('xx')).toBe('ar-SA');
     });
 });
 

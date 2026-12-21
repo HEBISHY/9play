@@ -18,7 +18,8 @@ import {
 import { stalkerFavoriteReference } from '@iptvnator/shared/interfaces/favorites-sync';
 import { MatDialog } from '@angular/material/dialog';
 import { NotificationService } from '@iptvnator/services/notifications';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { isPortalPlaybackWatched } from '@iptvnator/portal/shared/util';
 import { Store } from '@ngrx/store';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -65,6 +66,7 @@ import type {
 import type { PlaylistMeta } from '@iptvnator/shared/interfaces';
 import { DashboardPortalLiveEpgPresenter } from './dashboard-portal-live-epg.presenter';
 import { DashboardHeroComponent } from './dashboard-hero.component';
+import { buildDashboardSectionTabs } from './dashboard-section-tabs';
 import { buildLiveEpgCardsForEnabledRails } from './dashboard-live-epg.utils';
 import { DashboardLiveEpgPresenter } from './dashboard-live-epg.presenter';
 import { DashboardLiveEpgClock } from './dashboard-live-epg-clock';
@@ -98,6 +100,8 @@ import type {
 @Component({
     selector: 'lib-workspace-dashboard-rails',
     imports: [
+        MatIconModule,
+        RouterLink,
         DashboardHeroComponent,
         DashboardRailComponent,
         DashboardRailSkeletonComponent,
@@ -139,6 +143,15 @@ export class WorkspaceDashboardRailsComponent {
     readonly recommendationsService = inject(DashboardRecommendationsService);
 
     readonly hasPlaylists = computed(() => this.data.playlists().length > 0);
+
+    /**
+     * Plainly labelled Live / Movies / Series shortcuts under the hero.
+     * The sidebar rail has the same sections as bare icons; a beginner
+     * should not need a hover tooltip to find them.
+     */
+    readonly sectionTabs = computed(() =>
+        buildDashboardSectionTabs(this.data.recentPlaylists())
+    );
     readonly ready = this.data.dashboardReady;
     readonly xtreamPlaylistCount = this.data.xtreamPlaylistCount;
     readonly isElectron = this.runtime.isElectron;

@@ -1053,7 +1053,7 @@ describe('SettingsStore storage failure reporting', () => {
         await initialLoad;
 
         expect(store.storageFailure()).toBe('load');
-        expect(store.getSettings().language).toBe(Language.ENGLISH);
+        expect(store.getSettings().language).toBe(Language.ARABIC);
     });
 
     it('flags a failed save and rethrows instead of silently keeping the in-memory change', async () => {

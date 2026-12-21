@@ -1,8 +1,6 @@
 {
     "ar": {
-        "CHANNELS.DETAILS_DIALOG.HTTP_ORIGIN": "Origin",
-        "CHANNELS.DETAILS_DIALOG.HTTP_REFERRER": "Referrer",
-        "CHANNELS.DETAILS_DIALOG.HTTP_USER_AGENT": "User-Agent",
+        "CAPTURE.QUALITY_VALUE": "{{value}}",
         "DOWNLOADS.OFFLINE_DETAIL.FILE_SIZE": "{{size}}",
         "EMBEDDED_MPV.PLAYER.TIMELINE_SEGMENT_POSITION": "{{title}} · {{time}}",
         "EXPLORE.ON_AIR.DAY_AT": "{{day}} {{time}}",
@@ -10,7 +8,7 @@
         "HOME.PLAYLISTS.FEATURE_XTREAM": "Xtream Codes",
         "HOME.PLAYLIST_TYPES.STALKER": "Stalker",
         "HOME.PLAYLIST_TYPES.XTREAM": "Xtream",
-        "HOME.TITLE": "IPTVnator",
+        "HOME.TITLE": "9PLAY",
         "LANGUAGES.ARABIC": "العربية",
         "LANGUAGES.BELARUSIAN": "Беларуская",
         "LANGUAGES.CHINESE": "简体中文",
@@ -35,8 +33,6 @@
         "PORTALS.MULTI_SOURCE.FILTER_HD": "HD+",
         "PROFILES.BADGE_PIN": "PIN",
         "PROFILES.PIN_DIALOG.PIN_LABEL": "PIN",
-        "SETTINGS.APP_UPDATE_CHANNEL_NIGHTLY": "Nightly",
-        "SETTINGS.APP_UPDATE_CHANNEL_STABLE": "Stable",
         "SETTINGS.CARD_XTREAM": "Xtream",
         "SETTINGS.NAV_EPG": "EPG",
         "SETTINGS.PLAYER_ARTPLAYER": "ArtPlayer",

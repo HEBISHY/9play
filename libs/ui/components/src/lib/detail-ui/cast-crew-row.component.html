@@ -15,12 +15,15 @@
                 (keydown.enter)="select(entry)"
                 (keydown.space)="$event.preventDefault(); select(entry)"
             >
-                @if (entry.profileUrl; as photo) {
+                @if (photoFor(entry); as photo) {
                     <img
                         class="person__avatar"
                         [src]="photo"
                         [alt]="entry.name"
                         loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        (error)="markPhotoFailed(photo)"
                     />
                 } @else {
                     <span

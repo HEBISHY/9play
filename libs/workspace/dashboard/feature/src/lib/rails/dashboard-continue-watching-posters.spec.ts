@@ -115,6 +115,30 @@ describe('Continue Watching posters', () => {
         posters.markFailed({ id: 'removed-card', imageUrl: providerUrl });
     });
 
+    it('retries a failed provider poster after the cooldown, TMDB off', () => {
+        const time = jest.spyOn(performance, 'now').mockReturnValue(1_000);
+        const item = recent('provider-retry', providerUrl);
+        const { posters, enabled } = createPosters([item]);
+        enabled.set(false);
+
+        posters.setVisibleCards([card(item)]);
+        expect(posters.posterFor(item)).toBe(providerUrl);
+        posters.markFailed({ id: String(item.id), imageUrl: providerUrl });
+        expect(posters.posterFor(item)).toBeUndefined();
+
+        // Still benched inside the cooldown, back once it lapses and the
+        // card re-enters the viewport.
+        time.mockReturnValue(20_000);
+        posters.setVisibleCards([]);
+        posters.setVisibleCards([card(item)]);
+        expect(posters.posterFor(item)).toBeUndefined();
+
+        time.mockReturnValue(32_000);
+        posters.setVisibleCards([]);
+        posters.setVisibleCards([card(item)]);
+        expect(posters.posterFor(item)).toBe(providerUrl);
+    });
+
     it('retries a transient miss after the cooldown when the card returns into view', async () => {
         const time = jest.spyOn(performance, 'now').mockReturnValue(1_000);
         const item = recent('retry');

@@ -24,7 +24,7 @@ import {
     Settings,
     STORE_KEY,
     VideoPlayer,
-    normalizeAppLanguage,
+    resolveStoredAppLanguage,
     normalizeTheme,
     normalizeEpgOffsetMinutes,
     normalizeDashboardRailsSettings,
@@ -72,7 +72,7 @@ function settingsFromStorage(storedSettings: Partial<Settings>): Settings {
         ...DEFAULT_SETTINGS,
         ...storedSettings,
         epgUrl: normalizeEpgSourceUrls(storedSettings.epgUrl),
-        language: normalizeAppLanguage(storedSettings.language),
+        language: resolveStoredAppLanguage(storedSettings.language),
         theme: normalizeTheme(storedSettings.theme),
         epgOffsetMinutes: normalizeEpgOffsetMinutes(
             storedSettings.epgOffsetMinutes
