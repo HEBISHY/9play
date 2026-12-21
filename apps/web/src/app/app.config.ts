@@ -79,8 +79,10 @@ export function HttpLoaderFactory(http: HttpClient): TranslateHttpLoader {
  * and re-rendering once the IDB-backed settings finish loading.
  *
  * AppDateLocaleService writes the hint when a saved language is applied,
- * including after saving settings, so first-ever boots use English (no hint
- * present yet) and every subsequent boot uses the saved language.
+ * including after saving settings, so first-ever boots use Arabic (no hint
+ * present yet) and every subsequent boot uses the saved language. A hint of
+ * English left by older builds without an explicit choice is the old
+ * auto-saved default and also resolves to Arabic.
  */
 export {
     getInitialLanguage,

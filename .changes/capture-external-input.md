@@ -5,6 +5,7 @@ highlight: External input / camera source
 ---
 
 A new "External input / Camera" source opens an HDMI/USB capture device
-(or a camera) inside the player with sound, with video/audio device
-choice that is remembered, mute and fullscreen. Reachable from the
-sidebar rail and the welcome screen.
+inside the player with sound: live status with resolution/fps, volume
+with level meter, remembered device/quality settings (also in
+fullscreen), screenshot, local recording, auto-hiding controls and
+keyboard shortcuts.

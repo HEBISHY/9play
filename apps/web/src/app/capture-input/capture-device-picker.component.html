@@ -1,0 +1,96 @@
+<div #root class="picker">
+    <span class="picker__label" [id]="testId() ? testId() + '-label' : null">
+        {{ label() }}
+    </span>
+    <button
+        #toggle
+        type="button"
+        class="picker__toggle"
+        [class.picker__toggle--open]="open()"
+        [attr.data-test-id]="testId()"
+        [attr.aria-labelledby]="testId() ? testId() + '-label' : null"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="open()"
+        [title]="current().raw || current().name"
+        (click)="open.update((value) => !value)"
+    >
+        <mat-icon class="picker__icon" aria-hidden="true">{{
+            current().badge ? 'settings_input_hdmi' : icon()
+        }}</mat-icon>
+        <span class="picker__name">{{ current().name }}</span>
+        @if (current().badge; as badge) {
+            <span class="picker__badge">{{ badge }}</span>
+        }
+        <mat-icon class="picker__chevron" aria-hidden="true"
+            >expand_more</mat-icon
+        >
+    </button>
+
+    @if (open()) {
+        <div
+            class="picker__list"
+            role="listbox"
+            [attr.aria-label]="label()"
+            (keydown)="onListKeydown($event)"
+        >
+            @if (showDefault()) {
+                <button
+                    type="button"
+                    class="picker__option"
+                    role="option"
+                    [attr.aria-selected]="selectedId() === ''"
+                    [class.picker__option--selected]="selectedId() === ''"
+                    (click)="choose('')"
+                >
+                    <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+                    <span class="picker__option-text">
+                        <span class="picker__option-name">{{
+                            defaultLabel()
+                        }}</span>
+                    </span>
+                    @if (selectedId() === '') {
+                        <mat-icon class="picker__check" aria-hidden="true"
+                            >check</mat-icon
+                        >
+                    }
+                </button>
+            }
+
+            @for (option of options(); track option.id) {
+                <button
+                    type="button"
+                    class="picker__option"
+                    role="option"
+                    [attr.aria-selected]="selectedId() === option.id"
+                    [class.picker__option--selected]="
+                        selectedId() === option.id
+                    "
+                    [title]="option.raw || option.name"
+                    (click)="choose(option.id)"
+                >
+                    <mat-icon aria-hidden="true">{{
+                        option.badge ? 'settings_input_hdmi' : icon()
+                    }}</mat-icon>
+                    <span class="picker__option-text">
+                        <span class="picker__option-name">
+                            {{ option.name }}
+                            @if (option.badge; as badge) {
+                                <span class="picker__badge">{{ badge }}</span>
+                            }
+                        </span>
+                        @if (option.detail) {
+                            <span class="picker__option-detail">{{
+                                option.detail
+                            }}</span>
+                        }
+                    </span>
+                    @if (selectedId() === option.id) {
+                        <mat-icon class="picker__check" aria-hidden="true"
+                            >check</mat-icon
+                        >
+                    }
+                </button>
+            }
+        </div>
+    }
+</div>

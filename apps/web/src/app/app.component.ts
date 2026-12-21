@@ -34,7 +34,7 @@ import {
     Settings,
     STORE_KEY,
     Theme,
-    normalizeAppLanguage,
+    resolveStoredAppLanguage,
 } from '@iptvnator/shared/interfaces';
 import { AppDateLocaleService } from '@iptvnator/workspace/runtime/data-access';
 import { SettingsService } from '@iptvnator/workspace/runtime/data-access';
@@ -189,7 +189,7 @@ export class AppComponent implements OnInit {
                     // Settings are stored in IndexedDB and loaded by the settings store
                     // Only specific Electron settings (MPV/VLC paths) are sent when changed in settings component
 
-                    const resolvedLang = normalizeAppLanguage(
+                    const resolvedLang = resolveStoredAppLanguage(
                         settings.language
                     );
                     // The switch re-renders every date with the new locale;
