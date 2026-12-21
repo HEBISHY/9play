@@ -1,0 +1,135 @@
+name: Build 9PLAY Windows Installer
+
+on:
+    push:
+        branches:
+            - master
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: build-9play-windows-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    windows:
+        name: Build 9PLAY on Windows x64
+        runs-on: windows-2022
+        timeout-minutes: 120
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Restore binary brand assets
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  if ls tools/packaging/9play-binary-assets.tar.gz.b64.part-* >/dev/null 2>&1; then
+                      cat tools/packaging/9play-binary-assets.tar.gz.b64.part-* | base64 -d > "${RUNNER_TEMP}/9play-binary-assets.tar.gz"
+                      tar -xzf "${RUNNER_TEMP}/9play-binary-assets.tar.gz"
+                      echo "Brand assets restored."
+                  fi
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6.1.1
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7.2.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'pnpm'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Inject build commit
+              env:
+                  BUILD_COMMIT: ${{ github.sha }}
+              run: node tools/build/inject-build-commit.mjs
+
+            - name: Build frontend
+              run: pnpm nx build web --skip-nx-cache
+
+            - name: Resolve pinned Windows Embedded MPV runtime
+              id: windows-embedded-mpv-runtime-pin
+              shell: bash
+              run: node tools/embedded-mpv/windows-runtime-pin.mjs --github-output
+
+            - name: Stage Windows embedded MPV runtime archive
+              shell: bash
+              env:
+                  WINDOWS_RUNTIME_URL: ${{ steps.windows-embedded-mpv-runtime-pin.outputs.url }}
+                  WINDOWS_RUNTIME_SHA256: ${{ steps.windows-embedded-mpv-runtime-pin.outputs.sha256 }}
+              run: |
+                  set -euo pipefail
+                  if [ -z "${WINDOWS_RUNTIME_URL}" ] || [ -z "${WINDOWS_RUNTIME_SHA256}" ]; then
+                      echo "::error::The checked-in Windows Embedded MPV runtime pin did not resolve a URL and SHA-256 digest."
+                      exit 1
+                  fi
+                  pnpm embedded-mpv:stage-runtime:windows-archive -- "${WINDOWS_RUNTIME_URL}" "${WINDOWS_RUNTIME_SHA256}"
+
+            - name: Build backend
+              env:
+                  IPTVNATOR_EMBEDDED_MPV_PLATFORM: win32
+                  IPTVNATOR_EMBEDDED_MPV_ARCH: x64
+                  IPTVNATOR_REQUIRE_EMBEDDED_MPV: '1'
+              run: pnpm run build:backend
+
+            - name: Override Windows arch in electron-builder.json
+              shell: bash
+              run: |
+                  node -e "
+                    const fs = require('fs');
+                    const pkg = JSON.parse(fs.readFileSync('electron-builder.json', 'utf8'));
+                    const targets = Array.isArray(pkg.win?.target) ? pkg.win.target : [];
+                    for (const target of targets) {
+                      if (target && typeof target === 'object') {
+                        target.arch = ['x64'];
+                      }
+                    }
+                    fs.writeFileSync('electron-builder.json', JSON.stringify(pkg, null, 4) + '\n');
+                  "
+
+            - name: Make 9PLAY installer
+              env:
+                  IPTVNATOR_EMBEDDED_MPV_PLATFORM: win32
+                  IPTVNATOR_EMBEDDED_MPV_ARCH: x64
+                  IPTVNATOR_REQUIRE_EMBEDDED_MPV: '1'
+              run: pnpm run make:app -- --publishPolicy=never
+
+            - name: Verify installer
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  ls -lh dist/executables/
+                  EXE="$(find dist/executables -maxdepth 2 -name '*-setup.exe' | head -n 1)"
+                  test -n "${EXE}"
+                  test -s "${EXE}"
+                  echo "Installer: ${EXE}"
+                  sha256sum "${EXE}"
+
+            - name: Upload installer artifact
+              uses: actions/upload-artifact@v7
+              with:
+                  name: 9play-windows-installer
+                  path: |
+                      dist/executables/**/*-setup.exe
+                      dist/executables/**/latest.yml
+                      dist/executables/**/*.blockmap
+                  if-no-files-found: error
+                  retention-days: 30
+
+            - name: Publish installer release
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  TAG="v0.26.0-9play.${{ github.run_number }}"
+                  EXE="$(find dist/executables -maxdepth 2 -name '*-setup.exe' | head -n 1)"
+                  gh release create "${TAG}" "${EXE}" \
+                      --title "9PLAY 0.26.0 Windows Installer" \
+                      --notes "9PLAY Windows x64 installer built from ${{ github.sha }}." \
+                      --prerelease
