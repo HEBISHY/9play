@@ -302,14 +302,19 @@ export default class App {
 
     private static onReady() {
         // External input (HDMI/USB capture, camera): allow media capture
-        // for our own renderer only; every other permission stays denied.
+        // for our own renderer only. Fullscreen must stay allowed too:
+        // Electron gates requestFullscreen behind the 'fullscreen'
+        // permission, so denying it breaks the player's fullscreen
+        // button. Every other permission stays denied.
+        const isAllowedPermission = (permission: string): boolean =>
+            permission === 'media' || permission === 'fullscreen';
         session.defaultSession.setPermissionRequestHandler(
             (_webContents, permission, callback) => {
-                callback(permission === 'media');
+                callback(isAllowedPermission(permission));
             }
         );
         session.defaultSession.setPermissionCheckHandler(
-            (_webContents, permission) => permission === 'media'
+            (_webContents, permission) => isAllowedPermission(permission)
         );
 
         // This method will be called when Electron has finished

@@ -1,4 +1,6 @@
 const mockClearStorageData = jest.fn();
+const mockSetPermissionRequestHandler = jest.fn();
+const mockSetPermissionCheckHandler = jest.fn();
 const mockIsFrameCopyRuntimeUsable = jest.fn<boolean, []>();
 const mockIsEmbeddedMpvFeatureEnabled = jest.fn<boolean, []>();
 const mockHasSwitch = jest.fn<boolean, [string]>();
@@ -24,6 +26,8 @@ jest.mock('electron', () => ({
     session: {
         defaultSession: {
             clearStorageData: mockClearStorageData,
+            setPermissionRequestHandler: mockSetPermissionRequestHandler,
+            setPermissionCheckHandler: mockSetPermissionCheckHandler,
         },
     },
     shell: {
@@ -317,6 +321,33 @@ describe('Electron app security helpers', () => {
         );
 
         warnSpy.mockRestore();
+    });
+
+    it('allows media and fullscreen permissions, denies the rest', () => {
+        const mainWindow = createMockMainWindow();
+        (BrowserWindow as unknown as jest.Mock).mockReturnValue(mainWindow);
+
+        getAppInternals().onReady();
+
+        const requestHandler =
+            mockSetPermissionRequestHandler.mock.calls.at(-1)?.[0];
+        const checkHandler =
+            mockSetPermissionCheckHandler.mock.calls.at(-1)?.[0];
+        expect(requestHandler).toBeDefined();
+        expect(checkHandler).toBeDefined();
+
+        for (const permission of ['media', 'fullscreen']) {
+            const callback = jest.fn();
+            requestHandler(null, permission, callback);
+            expect(callback).toHaveBeenCalledWith(true);
+            expect(checkHandler(null, permission)).toBe(true);
+        }
+        for (const permission of ['geolocation', 'notifications']) {
+            const callback = jest.fn();
+            requestHandler(null, permission, callback);
+            expect(callback).toHaveBeenCalledWith(false);
+            expect(checkHandler(null, permission)).toBe(false);
+        }
     });
 
     it('defers renderer loading until the main process explicitly enables it', async () => {
