@@ -34,10 +34,26 @@
 .header-brand-logo {
     // Padded transparent asset; sized to sit fully inside the 56px band
     // with clear air around the symbol (never clipped at the edges).
-    height: 48px;
+    height: 40px;
     width: auto;
     object-fit: contain;
     overflow: visible;
+}
+
+.header-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.05;
+}
+
+.header-brand-by {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--app-heading-color, inherit);
+    opacity: 0.65;
+    white-space: nowrap;
 }
 
 .header-brand-name {
