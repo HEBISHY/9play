@@ -166,7 +166,7 @@ importers:
         version: 1.7.5
       iptv-playlist-parser:
         specifier: github:4gray/iptv-playlist-parser#v0.15.2-iptvnator.2
-        version: https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d
+        version: git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d
       marked:
         specifier: 18.4.1
         version: 18.4.1
@@ -177,8 +177,8 @@ importers:
         specifier: 2.1.3
         version: 2.1.3
       ngx-indexed-db:
-        specifier: 22.0.0
-        version: 22.0.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
+        specifier: 23.2.0
+        version: 23.2.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       preact:
         specifier: 10.29.8
         version: 10.29.8
@@ -7272,8 +7272,8 @@ packages:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
 
-  iptv-playlist-parser@https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d:
-    resolution: {tarball: https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d}
+  iptv-playlist-parser@git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d:
+    resolution: {commit: d547b6be8a44431c85fbcbcdefb41f28c0dadf6d, repo: git@github.com:4gray/iptv-playlist-parser.git, type: git}
     version: 0.15.2-iptvnator.2
     engines: {node: '>=18'}
 
@@ -8296,11 +8296,12 @@ packages:
       '@angular/forms': 5.0.0-alpha - 5 || 6.0.0-alpha - 6 || 7.0.0-alpha - 7 || 8.0.0-alpha - 8 || 9.0.0-alpha - 9 || 10.0.0-alpha - 10 || 11.0.0-alpha - 11 || 12.0.0-alpha - 12 || 13.0.0-alpha - 13 || 14.0.0-alpha - 14 || 15.0.0-alpha - 15 || 16.0.0-alpha - 16 || 17.0.0-alpha - 17 || 18.0.0-alpha - 18 || 19.0.0-alpha - 19 || 20.0.0-alpha - 20 || 21.0.0-alpha - 21 || 22.0.0-alpha - 22
       '@angular/platform-browser': 5.0.0-alpha - 5 || 6.0.0-alpha - 6 || 7.0.0-alpha - 7 || 8.0.0-alpha - 8 || 9.0.0-alpha - 9 || 10.0.0-alpha - 10 || 11.0.0-alpha - 11 || 12.0.0-alpha - 12 || 13.0.0-alpha - 13 || 14.0.0-alpha - 14 || 15.0.0-alpha - 15 || 16.0.0-alpha - 16 || 17.0.0-alpha - 17 || 18.0.0-alpha - 18 || 19.0.0-alpha - 19 || 20.0.0-alpha - 20 || 21.0.0-alpha - 21 || 22.0.0-alpha - 22
 
-  ngx-indexed-db@22.0.0:
-    resolution: {integrity: sha512-h8I1w9U/X5swG1Py3Ir9dPjxEVpE59aitIU+aP0PoQ8qYGWw+/7VYm7t6EJmvWHWedIczH1XBcqG65b/fONY6Q==}
+  ngx-indexed-db@23.2.0:
+    resolution: {integrity: sha512-LAJnKTJo7kBslK6SEPFIduDwS/J34RnR+yxIcw4zAfLbn+P8sd6IGIgUidCm+T/NOp6y6/+mHVl8+lSS09H95g==}
     peerDependencies:
-      '@angular/common': '>=10.0.6 < 22.0.0'
-      '@angular/core': '>=10.0.6 < 22.0.0'
+      '@angular/common': '>=16.0.0 <23.0.0'
+      '@angular/core': '>=16.0.0 <23.0.0'
+      rxjs: ^6.5.3 || ^7.4.0
 
   nlcst-to-string@4.0.0:
     resolution: {integrity: sha512-YKLBCcUYKAg0FNlOBT6aI91qFmSiFKiluk655WzPF+DDMA02qIyy8uiRqI8QXtcFpEvll12LpL5MXqEmAZ+dcA==}
@@ -9313,6 +9314,10 @@ packages:
 
   sax@1.6.1:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
+    engines: {node: '>=11.0.0'}
+
+  sax@1.8.1:
+    resolution: {integrity: sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==}
     engines: {node: '>=11.0.0'}
 
   saxes@6.0.0:
@@ -17620,7 +17625,7 @@ snapshots:
 
   ipaddr.js@1.9.1: {}
 
-  iptv-playlist-parser@https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d: {}
+  iptv-playlist-parser@git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d: {}
 
   iron-webcrypto@1.2.1: {}
 
@@ -19068,7 +19073,7 @@ snapshots:
   needle@3.5.0:
     dependencies:
       iconv-lite: 0.6.3
-      sax: 1.6.1
+      sax: 1.8.1
     optional: true
 
   negotiator@1.1.0:
@@ -19086,10 +19091,11 @@ snapshots:
       '@angular/forms': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(@angular/platform-browser@22.3.3(@angular/animations@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(rxjs@7.8.2)
       '@angular/platform-browser': 22.3.3(@angular/animations@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)))(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))
 
-  ngx-indexed-db@22.0.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)):
+  ngx-indexed-db@23.2.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2):
     dependencies:
       '@angular/common': 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4))(rxjs@7.8.2)
       '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.16.4)
+      rxjs: 7.8.2
       tslib: 2.9.1
 
   nlcst-to-string@4.0.0:
@@ -20409,6 +20415,9 @@ snapshots:
       '@bruits/satteri-win32-x64-msvc': 0.10.5
 
   sax@1.6.1: {}
+
+  sax@1.8.1:
+    optional: true
 
   saxes@6.0.0:
     dependencies:
