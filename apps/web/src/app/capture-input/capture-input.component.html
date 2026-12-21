@@ -1,309 +1,369 @@
-<section class="capture">
+<section class="capture" (mousemove)="pokeControls()">
     <header class="capture__header">
         <h1>{{ 'CAPTURE.TITLE' | translate }}</h1>
         <p>{{ 'CAPTURE.DESCRIPTION' | translate }}</p>
     </header>
 
-    <div
-        #stage
-        class="capture__stage"
-        [class.capture__stage--hidden-controls]="
-            running() && !controlsVisible()
-        "
-        tabindex="0"
-        (mousemove)="pokeControls()"
-        (touchstart)="pokeControls()"
-        (wheel)="onStageWheel($event)"
-        (dblclick)="toggleFullscreen()"
-    >
-        <video
-            #video
-            class="capture__video"
-            [style.object-fit]="fit()"
-            playsinline
-            (loadedmetadata)="updateResolution()"
-            (resize)="updateResolution()"
-        ></video>
+    <div class="capture__layout">
+        <div
+            #stage
+            class="capture__stage"
+            [class.capture__stage--hidden-controls]="
+                running() && !controlsVisible()
+            "
+            tabindex="0"
+            (mouseleave)="onStageLeave()"
+            (focusin)="pokeControls()"
+            (focusout)="onStageLeave()"
+            (touchstart)="pokeControls()"
+            (wheel)="onStageWheel($event)"
+            (dblclick)="toggleFullscreen()"
+        >
+            <video
+                #video
+                class="capture__video"
+                [style.object-fit]="fit()"
+                playsinline
+                (loadedmetadata)="updateResolution()"
+                (playing)="onPlaying()"
+                (resize)="updateResolution()"
+            ></video>
 
-        @if (flash()) {
-            <div class="capture__flash" aria-hidden="true"></div>
-        }
+            @if (flash()) {
+                <div class="capture__flash" aria-hidden="true"></div>
+            }
 
-        @if (!running()) {
-            <div class="capture__empty">
-                <mat-icon aria-hidden="true">settings_input_hdmi</mat-icon>
-                <span>
+            @if (!running()) {
+                <div class="capture__empty" role="status">
+                    @if (status() === 'checking' || status() === 'starting') {
+                        <mat-icon class="capture__spin" aria-hidden="true"
+                            >sync</mat-icon
+                        >
+                    } @else {
+                        <mat-icon aria-hidden="true"
+                            >settings_input_hdmi</mat-icon
+                        >
+                    }
+                    <span>
+                        {{
+                            (status() === 'checking'
+                                ? 'CAPTURE.CHECKING'
+                                : status() === 'starting'
+                                  ? 'CAPTURE.STARTING'
+                                  : 'CAPTURE.EMPTY'
+                            ) | translate
+                        }}
+                    </span>
+                    @if (status() === 'idle') {
+                        <button
+                            mat-flat-button
+                            type="button"
+                            class="capture__empty-start"
+                            (click)="start()"
+                        >
+                            <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                            {{ 'CAPTURE.START' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+
+            @if (running() && signalPending() && !resolution()) {
+                <div class="capture__empty" role="status">
+                    <mat-icon class="capture__spin" aria-hidden="true"
+                        >sync</mat-icon
+                    >
+                    <span>{{ 'CAPTURE.WAITING_SIGNAL' | translate }}</span>
+                </div>
+            }
+
+            <div
+                class="capture__topbar"
+                [class.capture__bar--hidden]="running() && !controlsVisible()"
+            >
+                <span
+                    class="capture__status"
+                    [class.capture__status--live]="
+                        status() === 'live' && !signalMuted()
+                    "
+                    [class.capture__status--warn]="
+                        status() === 'lost' ||
+                        (signalMuted() && !signalPending())
+                    "
+                    [class.capture__status--checking]="
+                        status() === 'checking' ||
+                        status() === 'starting' ||
+                        signalPending()
+                    "
+                    role="status"
+                >
+                    <span class="capture__status-dot" aria-hidden="true"></span>
                     {{
-                        (status() === 'starting'
-                            ? 'CAPTURE.STARTING'
-                            : 'CAPTURE.EMPTY'
+                        (status() === 'live'
+                            ? signalPending()
+                                ? 'CAPTURE.WAITING_SIGNAL'
+                                : signalMuted()
+                                  ? 'CAPTURE.NO_SIGNAL'
+                                  : 'CAPTURE.LIVE'
+                            : status() === 'lost'
+                              ? 'CAPTURE.SIGNAL_LOST'
+                              : status() === 'starting'
+                                ? 'CAPTURE.STARTING'
+                                : status() === 'checking'
+                                  ? 'CAPTURE.CHECKING'
+                                  : 'CAPTURE.IDLE'
                         ) | translate
                     }}
                 </span>
-                @if (status() !== 'starting') {
-                    <button
-                        mat-flat-button
-                        type="button"
-                        class="capture__empty-start"
-                        (click)="start()"
-                    >
-                        <mat-icon aria-hidden="true">play_arrow</mat-icon>
-                        {{ 'CAPTURE.START' | translate }}
-                    </button>
+
+                @if (running() && resolution(); as res) {
+                    <span class="capture__meta" dir="ltr">
+                        {{ res.width }}×{{ res.height }}
+                        @if (fps(); as rate) {
+                            · {{ rate }} fps
+                        }
+                    </span>
                 }
-            </div>
-        }
-
-        <div
-            class="capture__topbar"
-            [class.capture__bar--hidden]="running() && !controlsVisible()"
-        >
-            <span
-                class="capture__status"
-                [class.capture__status--live]="
-                    status() === 'live' && !signalMuted()
-                "
-                [class.capture__status--warn]="
-                    status() === 'lost' || signalMuted()
-                "
-                role="status"
-            >
-                <span class="capture__status-dot" aria-hidden="true"></span>
-                {{
-                    (status() === 'live'
-                        ? signalMuted()
-                            ? 'CAPTURE.NO_SIGNAL'
-                            : 'CAPTURE.LIVE'
-                        : status() === 'lost'
-                          ? 'CAPTURE.SIGNAL_LOST'
-                          : status() === 'starting'
-                            ? 'CAPTURE.STARTING'
-                            : 'CAPTURE.IDLE'
-                    ) | translate
-                }}
-            </span>
-
-            @if (running() && resolution(); as res) {
-                <span class="capture__meta" dir="ltr">
-                    {{ res.width }}×{{ res.height }}
-                    @if (fps(); as rate) {
-                        · {{ rate }} fps
-                    }
-                </span>
-            }
-            @if (running() && !hasAudio()) {
-                <span class="capture__meta capture__meta--warn">
-                    <mat-icon aria-hidden="true">volume_off</mat-icon>
-                    {{ 'CAPTURE.NO_AUDIO' | translate }}
-                </span>
-            }
-            @if (recording()) {
-                <span class="capture__rec" dir="ltr">
-                    <span class="capture__rec-dot" aria-hidden="true"></span>
-                    REC {{ recordTime() }}
-                </span>
-            }
-        </div>
-
-        @if (settingsOpen()) {
-            <div class="capture__drawer">
-                <div class="capture__drawer-head">
-                    <span>{{ 'CAPTURE.SETTINGS' | translate }}</span>
-                    <button
-                        type="button"
-                        class="capture__icon-btn"
-                        [attr.aria-label]="'CAPTURE.CLOSE' | translate"
-                        (click)="settingsOpen.set(false); pokeControls()"
-                    >
-                        <mat-icon aria-hidden="true">close</mat-icon>
-                    </button>
-                </div>
-                <ng-container
-                    [ngTemplateOutlet]="settingsFields"
-                ></ng-container>
-            </div>
-        }
-
-        <div
-            class="capture__controls"
-            [class.capture__bar--hidden]="running() && !controlsVisible()"
-        >
-            @if (running()) {
-                <button
-                    type="button"
-                    class="capture__icon-btn capture__icon-btn--primary"
-                    [attr.aria-label]="'CAPTURE.STOP' | translate"
-                    [title]="'CAPTURE.STOP' | translate"
-                    (click)="stop()"
-                >
-                    <mat-icon aria-hidden="true">stop</mat-icon>
-                </button>
-            } @else {
-                <button
-                    type="button"
-                    class="capture__icon-btn capture__icon-btn--primary"
-                    [disabled]="status() === 'starting'"
-                    [attr.aria-label]="'CAPTURE.START' | translate"
-                    [title]="'CAPTURE.START' | translate"
-                    (click)="start()"
-                >
-                    <mat-icon aria-hidden="true">play_arrow</mat-icon>
-                </button>
-            }
-
-            <div class="capture__volume">
-                <button
-                    type="button"
-                    class="capture__icon-btn"
-                    [attr.aria-label]="
-                        (muted() ? 'CAPTURE.UNMUTE' : 'CAPTURE.MUTE')
-                            | translate
-                    "
-                    [title]="
-                        (muted() ? 'CAPTURE.UNMUTE' : 'CAPTURE.MUTE')
-                            | translate
-                    "
-                    (click)="toggleMute()"
-                >
-                    <mat-icon aria-hidden="true">{{
-                        muted() || volume() === 0
-                            ? 'volume_off'
-                            : volume() < 0.5
-                              ? 'volume_down'
-                              : 'volume_up'
-                    }}</mat-icon>
-                </button>
-                <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="1"
-                    [value]="volumePercent()"
-                    [attr.aria-label]="'CAPTURE.VOLUME' | translate"
-                    (input)="onVolumeInput($event)"
-                />
-                <span class="capture__volume-value" dir="ltr"
-                    >{{ volumePercent() }}%</span
-                >
-                @if (running() && hasAudio()) {
-                    <span
-                        class="capture__level"
-                        aria-hidden="true"
-                        [title]="'CAPTURE.AUDIO_LEVEL' | translate"
-                    >
+                @if (running() && !hasAudio()) {
+                    <span class="capture__meta capture__meta--warn">
+                        <mat-icon aria-hidden="true">volume_off</mat-icon>
+                        {{ 'CAPTURE.NO_AUDIO' | translate }}
+                    </span>
+                }
+                @if (recording()) {
+                    <span class="capture__rec" dir="ltr">
                         <span
-                            class="capture__level-fill"
-                            [style.width.%]="audioLevel() * 100"
+                            class="capture__rec-dot"
+                            aria-hidden="true"
                         ></span>
+                        REC {{ recordTime() }}
                     </span>
                 }
             </div>
 
-            <span class="capture__spacer"></span>
+            @if (settingsOpen()) {
+                <div class="capture__drawer">
+                    <div class="capture__drawer-head">
+                        <span>{{ 'CAPTURE.SETTINGS' | translate }}</span>
+                        <button
+                            type="button"
+                            class="capture__icon-btn"
+                            [attr.aria-label]="'CAPTURE.CLOSE' | translate"
+                            (click)="settingsOpen.set(false); pokeControls()"
+                        >
+                            <mat-icon aria-hidden="true">close</mat-icon>
+                        </button>
+                    </div>
+                    <ng-container
+                        [ngTemplateOutlet]="settingsFields"
+                    ></ng-container>
+                </div>
+            }
 
-            <button
-                type="button"
-                class="capture__icon-btn"
-                [disabled]="!running()"
-                [attr.aria-label]="'CAPTURE.SCREENSHOT' | translate"
-                [title]="'CAPTURE.SCREENSHOT' | translate"
-                (click)="screenshot()"
+            <div
+                class="capture__controls"
+                [class.capture__bar--hidden]="running() && !controlsVisible()"
             >
-                <mat-icon aria-hidden="true">photo_camera</mat-icon>
-            </button>
-            <button
-                type="button"
-                class="capture__icon-btn"
-                [class.capture__icon-btn--recording]="recording()"
-                [disabled]="!running() || !canRecord()"
-                [attr.aria-label]="
-                    (recording() ? 'CAPTURE.STOP_RECORDING' : 'CAPTURE.RECORD')
-                        | translate
-                "
-                [title]="
-                    (canRecord()
-                        ? recording()
+                @if (running()) {
+                    <button
+                        type="button"
+                        class="capture__icon-btn capture__icon-btn--primary"
+                        [attr.aria-label]="'CAPTURE.STOP' | translate"
+                        [title]="'CAPTURE.STOP' | translate"
+                        (click)="stop()"
+                    >
+                        <mat-icon aria-hidden="true">stop</mat-icon>
+                    </button>
+                } @else {
+                    <button
+                        type="button"
+                        class="capture__icon-btn capture__icon-btn--primary"
+                        [disabled]="
+                            status() === 'starting' || status() === 'checking'
+                        "
+                        [attr.aria-label]="'CAPTURE.START' | translate"
+                        [title]="'CAPTURE.START' | translate"
+                        (click)="start()"
+                    >
+                        <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                    </button>
+                }
+
+                <div class="capture__volume">
+                    <button
+                        type="button"
+                        class="capture__icon-btn"
+                        [attr.aria-label]="
+                            (muted() ? 'CAPTURE.UNMUTE' : 'CAPTURE.MUTE')
+                                | translate
+                        "
+                        [title]="
+                            (muted() ? 'CAPTURE.UNMUTE' : 'CAPTURE.MUTE')
+                                | translate
+                        "
+                        (click)="toggleMute()"
+                    >
+                        <mat-icon aria-hidden="true">{{
+                            muted() || volume() === 0
+                                ? 'volume_off'
+                                : volume() < 0.5
+                                  ? 'volume_down'
+                                  : 'volume_up'
+                        }}</mat-icon>
+                    </button>
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        [value]="volumePercent()"
+                        [attr.aria-label]="'CAPTURE.VOLUME' | translate"
+                        (input)="onVolumeInput($event)"
+                    />
+                    <span class="capture__volume-value" dir="ltr"
+                        >{{ volumePercent() }}%</span
+                    >
+                    @if (running() && hasAudio()) {
+                        <span
+                            class="capture__level"
+                            aria-hidden="true"
+                            [title]="'CAPTURE.AUDIO_LEVEL' | translate"
+                        >
+                            <span
+                                class="capture__level-fill"
+                                [style.width.%]="audioLevel() * 100"
+                            ></span>
+                        </span>
+                    }
+                </div>
+
+                <span class="capture__spacer"></span>
+
+                <button
+                    type="button"
+                    class="capture__icon-btn"
+                    [disabled]="!running()"
+                    [attr.aria-label]="'CAPTURE.SCREENSHOT' | translate"
+                    [title]="'CAPTURE.SCREENSHOT' | translate"
+                    (click)="screenshot()"
+                >
+                    <mat-icon aria-hidden="true">photo_camera</mat-icon>
+                </button>
+                <button
+                    type="button"
+                    class="capture__icon-btn"
+                    [class.capture__icon-btn--recording]="recording()"
+                    [disabled]="!running() || !canRecord()"
+                    [attr.aria-label]="
+                        (recording()
                             ? 'CAPTURE.STOP_RECORDING'
                             : 'CAPTURE.RECORD'
-                        : 'CAPTURE.RECORD_UNSUPPORTED'
-                    ) | translate
-                "
-                (click)="toggleRecording()"
-            >
-                <mat-icon aria-hidden="true">{{
-                    recording() ? 'stop_circle' : 'fiber_manual_record'
-                }}</mat-icon>
-            </button>
-            <button
-                type="button"
-                class="capture__icon-btn"
-                [class.capture__icon-btn--active]="settingsOpen()"
-                [attr.aria-label]="'CAPTURE.SETTINGS' | translate"
-                [title]="'CAPTURE.SETTINGS' | translate"
-                (click)="settingsOpen.update((open) => !open); pokeControls()"
-            >
-                <mat-icon aria-hidden="true">tune</mat-icon>
-            </button>
-            <button
-                type="button"
-                class="capture__icon-btn capture__icon-btn--fullscreen"
-                [attr.aria-label]="
-                    (isFullscreen()
-                        ? 'CAPTURE.EXIT_FULLSCREEN'
-                        : 'CAPTURE.FULLSCREEN'
-                    ) | translate
-                "
-                [title]="
-                    (isFullscreen()
-                        ? 'CAPTURE.EXIT_FULLSCREEN'
-                        : 'CAPTURE.FULLSCREEN'
-                    ) | translate
-                "
-                (click)="toggleFullscreen()"
-            >
-                <mat-icon aria-hidden="true">{{
-                    isFullscreen() ? 'fullscreen_exit' : 'fullscreen'
-                }}</mat-icon>
-                <span>{{
-                    (isFullscreen()
-                        ? 'CAPTURE.EXIT_FULLSCREEN'
-                        : 'CAPTURE.FULLSCREEN'
-                    ) | translate
-                }}</span>
-            </button>
+                        ) | translate
+                    "
+                    [title]="
+                        (canRecord()
+                            ? recording()
+                                ? 'CAPTURE.STOP_RECORDING'
+                                : 'CAPTURE.RECORD'
+                            : 'CAPTURE.RECORD_UNSUPPORTED'
+                        ) | translate
+                    "
+                    (click)="toggleRecording()"
+                >
+                    <mat-icon aria-hidden="true">{{
+                        recording() ? 'stop_circle' : 'fiber_manual_record'
+                    }}</mat-icon>
+                </button>
+                <button
+                    type="button"
+                    class="capture__icon-btn"
+                    [class.capture__icon-btn--active]="settingsOpen()"
+                    [attr.aria-label]="'CAPTURE.SETTINGS' | translate"
+                    [title]="'CAPTURE.SETTINGS' | translate"
+                    (click)="
+                        settingsOpen.update((open) => !open); pokeControls()
+                    "
+                >
+                    <mat-icon aria-hidden="true">tune</mat-icon>
+                </button>
+                <button
+                    type="button"
+                    class="capture__icon-btn"
+                    [class.capture__icon-btn--active]="pipActive()"
+                    [disabled]="!running() && !pipActive()"
+                    [attr.aria-label]="
+                        (pipActive() ? 'CAPTURE.EXIT_PIP' : 'CAPTURE.PIP')
+                            | translate
+                    "
+                    [title]="
+                        (pipActive() ? 'CAPTURE.EXIT_PIP' : 'CAPTURE.PIP')
+                            | translate
+                    "
+                    (click)="togglePictureInPicture()"
+                >
+                    <mat-icon aria-hidden="true"
+                        >picture_in_picture_alt</mat-icon
+                    >
+                </button>
+                <button
+                    type="button"
+                    class="capture__icon-btn capture__icon-btn--fullscreen"
+                    [attr.aria-label]="
+                        (isFullscreen()
+                            ? 'CAPTURE.EXIT_FULLSCREEN'
+                            : 'CAPTURE.FULLSCREEN'
+                        ) | translate
+                    "
+                    [title]="
+                        (isFullscreen()
+                            ? 'CAPTURE.EXIT_FULLSCREEN'
+                            : 'CAPTURE.FULLSCREEN'
+                        ) | translate
+                    "
+                    (click)="toggleFullscreen()"
+                >
+                    <mat-icon aria-hidden="true">{{
+                        isFullscreen() ? 'fullscreen_exit' : 'fullscreen'
+                    }}</mat-icon>
+                    <span>{{
+                        (isFullscreen()
+                            ? 'CAPTURE.EXIT_FULLSCREEN'
+                            : 'CAPTURE.FULLSCREEN'
+                        ) | translate
+                    }}</span>
+                </button>
+            </div>
+
+            @if (noticeKey(); as notice) {
+                <p class="capture__notice" role="status">
+                    {{ notice | translate }}
+                </p>
+            }
         </div>
 
-        @if (noticeKey(); as notice) {
-            <p class="capture__notice" role="status">
-                {{ notice | translate }}
+        <aside class="capture__panel">
+            <ng-container [ngTemplateOutlet]="settingsFields"></ng-container>
+            <button
+                mat-button
+                type="button"
+                class="capture__refresh"
+                (click)="refreshDevices()"
+            >
+                <mat-icon aria-hidden="true">refresh</mat-icon>
+                {{ 'CAPTURE.REFRESH_DEVICES' | translate }}
+            </button>
+            @if (errorKey(); as error) {
+                <p class="capture__error" role="alert">
+                    <mat-icon aria-hidden="true">error_outline</mat-icon>
+                    {{ error | translate }}
+                </p>
+            }
+            <p class="capture__shortcuts">
+                <mat-icon aria-hidden="true">keyboard</mat-icon>
+                <span>{{ 'CAPTURE.SHORTCUTS' | translate }}</span>
             </p>
-        }
+        </aside>
     </div>
-
-    @if (errorKey(); as error) {
-        <p class="capture__error" role="alert">
-            <mat-icon aria-hidden="true">error_outline</mat-icon>
-            {{ error | translate }}
-        </p>
-    }
-
-    <div class="capture__panel">
-        <ng-container [ngTemplateOutlet]="settingsFields"></ng-container>
-        <button
-            mat-button
-            type="button"
-            class="capture__refresh"
-            (click)="refreshDevices()"
-        >
-            <mat-icon aria-hidden="true">refresh</mat-icon>
-            {{ 'CAPTURE.REFRESH_DEVICES' | translate }}
-        </button>
-    </div>
-
-    <p class="capture__shortcuts">
-        <mat-icon aria-hidden="true">keyboard</mat-icon>
-        <span>{{ 'CAPTURE.SHORTCUTS' | translate }}</span>
-    </p>
 
     <ng-template #settingsFields>
         <app-capture-device-picker

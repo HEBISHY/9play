@@ -27,6 +27,8 @@ export interface PortalRailLink {
     path: (string | number)[];
     exact?: boolean;
     section?: PortalRailSection;
+    /** Set on the no-source placeholder links, which all open Sources. */
+    queryParams?: Record<string, string>;
 }
 
 interface BuildPortalRailLinksOptions {

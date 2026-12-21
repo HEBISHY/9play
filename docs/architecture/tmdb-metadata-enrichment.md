@@ -259,6 +259,9 @@ back with an English title and fail the exact-match gate.
 with `ru-RU` unless the app language is Russian (`ru-RU`), Belarusian
 (`be-BY`), or Ukrainian (`uk-UA`), in which case it keeps that language.
 Details are still fetched in the app language afterwards.
+Arabic queries are detected the same way and searched with `ar-SA` unless
+the app language is already Arabic (`ar-SA`/`ar-MA`); a purely Arabic query
+does not retry in English, since the query itself is Arabic either way.
 For mixed catalogs, a Cyrillic search that has no confident Ukrainian match
 retries in Russian. Each language keeps its own cached verdict; a cached
 Ukrainian miss still permits the Russian lookup. Transient API errors do not
@@ -751,7 +754,7 @@ tmdb_metadata (
   media_type  'movie' | 'tv' | 'person',
   lookup_key  'id:<tmdbId>|v2'               -- details payload row
               'id:<tmdbId>|season:<n>'       -- season payload row
-              'title:<query lowercased>|year:<y>|v5' -- search resolution row
+              'title:<query lowercased>|year:<y>|v6' -- search resolution row
               'person:<personId>'            -- person payload row
               'trending:week'                -- trending list row
               'badProviderId:<tmdbId>'       -- id confirmed 404 by TMDB
@@ -766,7 +769,7 @@ tmdb_metadata (
 TTLs (enforced at read time in `TmdbCacheService.isFresh`): details and
 positive matches 30 days, negative matches 7 days.
 
-Search keys carry a `|v5` and details keys a `|v2` version suffix
+Search keys carry a `|v6` and details keys a `|v2` version suffix
 (`buildSearchLookupKey` / `buildDetailsLookupKey` in `tmdb-matcher.ts`): for
 search rows so normalization or query changes cannot reuse stale positive or
 negative resolutions, for details rows because payloads now include videos
@@ -775,7 +778,10 @@ Search v2 → v3 retired the rows written while the folded comparison key was
 also the wire query (see "Search query vs. comparison key" below); v3 → v4
 retired the rows resolved before year evidence was tiered, where a positive
 row naming the wrong show would otherwise stay fresh for 30 days. The v4 → v5
-bump retires popularity-based tie verdicts. Old v4 rows are
+bump retires popularity-based tie verdicts; v5 → v6 retires the rows
+resolved before the gate's comparison key learned the Arabic fold
+(`normalizeTmdbTitle`: hamza carriers, ة/ه, ى/ي), where an Arabic title
+spelled the provider's way was rejected and negative-cached. Old rows are
 unreachable and can be removed through the existing Clear TMDB cache action;
 this change does not migrate or rewrite stored provider data. Database
 startup deletes the pre-v4 search rows once, each
@@ -788,13 +794,21 @@ cache rows are unaffected.
 ### Search query vs. comparison key
 
 `buildSearchTitleVariants` yields `{ query, normalized }` pairs. `normalized`
-is `normalizeTitle` — the folded key used for `pickConfidentMatch`, where
-both sides fold the same way. `query` is `cleanTitleForSearch`
+is `normalizeTmdbTitle` — `normalizeTitle` plus an Arabic fold (hamza
+carriers أ/إ/آ → ا, ؤ → و, ئ → ي, ة → ه, ى → ي, tashkeel/tatweel dropped),
+the folded key used for `pickConfidentMatch`, where both sides fold the
+same way. The fold lives in the matcher, not in `normalizeTitle`: that key
+is also catalog identity, mirrored by SQL GLOB prefilters that cannot
+express these equivalences, while the gate only compares titles it folds
+itself. Without it, a provider spelling that drops the hamza never meets
+TMDB's formal one — NFD splits أ into ا + U+0654 and the mark becomes a
+space inside the word — so the gate rejected results TMDB returned and
+negative-cached the miss, leaving cast as initial circles. `query` is `cleanTitleForSearch`
 (`libs/shared/interfaces`): the same tag, bracket, season and trailing-year
 stripping, but the letters left as the provider wrote them. The search's
 identity is the query with only its case removed (`searchQueryIdentity`):
 variants are deduplicated by it and every attempted variant is cached under
-its own key (`title:<identity>|year:<y>|v5`, in the language that variant
+its own key (`title:<identity>|year:<y>|v6`, in the language that variant
 was searched in), never by the folded key and never only under the first
 variant — "Леика" and "Лейка", an illustrative pair, fold to one key while
 staying two different searches that can get different answers, so a verdict

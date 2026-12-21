@@ -203,6 +203,19 @@ describe('XtreamRefreshFlowService', () => {
         ).not.toHaveBeenCalled();
     });
 
+    it('shows no toast over the reporter indicator while refreshing', async () => {
+        service.confirmAndRefresh(
+            createPlaylistMeta(),
+            createReporter().reporter
+        );
+        await confirmPromise;
+
+        expect(databaseService.deleteXtreamPlaylistContent).toHaveBeenCalled();
+        // The sync pill / sources row is the one indicator; a "started"
+        // toast on top of it read as a second, overlapping sync card.
+        expect(snackBar.open).not.toHaveBeenCalled();
+    });
+
     it('retains the old catalog if native recovery cannot be registered', async () => {
         databaseService.setAppState.mockResolvedValue(false);
         jest.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -64,7 +64,7 @@ describe('CastCrewRowComponent', () => {
         expect(role()).toBe('Режиссёр');
     });
 
-    it('shows the profile photo without a referrer, initials on failure, then retries after the cooldown', () => {
+    it('shows the profile photo without a referrer, initials on failure, then retries after the cooldown', async () => {
         jest.useFakeTimers();
         try {
             const photoUrl = 'https://example.test/profiles/ada-vance.jpg';
@@ -83,6 +83,10 @@ describe('CastCrewRowComponent', () => {
             expect(img.getAttribute('referrerpolicy')).toBe('no-referrer');
 
             img.dispatchEvent(new Event('error'));
+            // The main-process fetch is tried first; with no bridge it
+            // resolves null and only then do the initials take over.
+            await Promise.resolve();
+            await Promise.resolve();
             fixture.detectChanges();
 
             // Bench, don't ban: initials while benched, photo retried
@@ -97,6 +101,42 @@ describe('CastCrewRowComponent', () => {
             expect(avatar()?.getAttribute('src')).toBe(photoUrl);
         } finally {
             jest.useRealTimers();
+        }
+    });
+
+    it('normalizes the photo URL and restores a refused photo via the main-process fetch', async () => {
+        const dataUrl = 'data:image/jpeg;base64,AAAA';
+        const fetchArtworkImage = jest.fn().mockResolvedValue(dataUrl);
+        const originalElectron = window.electron;
+        window.electron = { fetchArtworkImage } as never;
+        try {
+            fixture.componentRef.setInput('cast', [
+                {
+                    ...ACTOR,
+                    profileUrl: '//images.example.test/profiles/ada.jpg',
+                },
+            ]);
+            fixture.detectChanges();
+            const avatar = () =>
+                (fixture.nativeElement as HTMLElement).querySelector(
+                    '.person__avatar'
+                ) as HTMLImageElement;
+            expect(avatar().getAttribute('src')).toBe(
+                'https://images.example.test/profiles/ada.jpg'
+            );
+
+            avatar().dispatchEvent(new Event('error'));
+            await Promise.resolve();
+            await Promise.resolve();
+            fixture.detectChanges();
+
+            expect(fetchArtworkImage).toHaveBeenCalledWith(
+                'https://images.example.test/profiles/ada.jpg'
+            );
+            expect(avatar().tagName).toBe('IMG');
+            expect(avatar().getAttribute('src')).toBe(dataUrl);
+        } finally {
+            window.electron = originalElectron;
         }
     });
 

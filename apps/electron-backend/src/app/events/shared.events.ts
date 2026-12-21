@@ -7,6 +7,7 @@ import {
     releasePlaybackCorsScope,
     setPlaybackCorsScope,
 } from '../services/playback-cors-scope.service';
+import { fetchArtworkImageDataUrl } from './artwork-image';
 
 export default class SharedEvents {
     static bootstrapSharedEvents(): Electron.IpcMain {
@@ -46,6 +47,14 @@ ipcMain.handle(
         );
         return true;
     }
+);
+
+// Poster fallback: the renderer asks only after a direct <img> load
+// failed. The main process fetches the bytes itself (browser User-Agent,
+// same-site Referer, format sniffed from magic bytes) and returns a data
+// URL, or null when the host still refuses.
+ipcMain.handle('fetch-artwork-image', (_event, url) =>
+    fetchArtworkImageDataUrl(url)
 );
 
 /**

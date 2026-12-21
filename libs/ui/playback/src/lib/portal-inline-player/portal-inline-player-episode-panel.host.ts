@@ -75,6 +75,7 @@ export function createEpisodePanelHost(
             playbackPositions: inputs.playbackPositions(),
             seasonLoadStates: inputs.seasonLoadStates(),
             seasonPosters: inputs.seasonPosters?.() ?? null,
+            seriesTitle: inputs.seriesTitle(),
         })
     );
 

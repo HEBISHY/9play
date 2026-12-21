@@ -3400,7 +3400,7 @@
     "CAPTURE": {
         "TITLE": "External input / Camera",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
-        "EMPTY": "Connect the capture device, then press Start.",
+        "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",
         "STOP": "Stop",
         "VIDEO_DEVICE": "Video device",
@@ -3410,6 +3410,8 @@
         "UNMUTE": "Unmute",
         "FULLSCREEN": "Fullscreen",
         "STARTING": "Starting…",
+        "CHECKING": "Checking for input…",
+        "WAITING_SIGNAL": "Waiting for signal…",
         "LIVE": "LIVE",
         "IDLE": "No input",
         "NO_SIGNAL": "No signal",
@@ -3426,6 +3428,10 @@
         "SETTINGS": "Settings",
         "CLOSE": "Close",
         "EXIT_FULLSCREEN": "Exit fullscreen",
+        "PIP": "Floating window (P)",
+        "EXIT_PIP": "Close floating window (P)",
+        "PIP_UNSUPPORTED": "Floating window is not supported here",
+        "PIP_ERROR": "Could not open the floating window",
         "FULLSCREEN_ERROR": "Fullscreen is not available here",
         "QUALITY": "Quality",
         "QUALITY_AUTO": "Auto (best)",
@@ -3435,10 +3441,11 @@
         "FIT_COVER": "Fill screen (crop)",
         "REFRESH_DEVICES": "Refresh devices",
         "AUDIO_MISSING": "Opened without sound — the audio device was busy or missing.",
+        "AUTOPLAY_MUTED": "Started muted — tap the volume button for sound.",
         "ERROR_PERMISSION": "Permission denied. Allow camera/microphone access for 9PLAY, then try again.",
         "ERROR_NOT_FOUND": "No capture device found. Connect it by USB, then press Refresh devices.",
         "ERROR_BUSY": "The device is busy in another app. Close that app, then try again.",
-        "SHORTCUTS": "Shortcuts: Space start/stop · F fullscreen · M mute · ↑/↓ volume · S screenshot · R record · H hide controls · double-click fullscreen",
+        "SHORTCUTS": "Shortcuts: Space start/stop · F fullscreen · P floating window · M mute · ↑/↓ volume · S screenshot · R record · H hide controls · double-click fullscreen",
         "ERROR": "Could not open the device. Check it is connected and not used by another app, then try again."
     }
 }

@@ -30,7 +30,11 @@ import {
     WorkspaceShellContextPanel,
     WorkspaceStartupPreferencesService,
 } from '@iptvnator/workspace/shell/util';
-import { getProviderFromPlaylist } from './helpers/workspace-shell-route-utils';
+import {
+    buildRailSectionPlaceholderLinks,
+    getProviderFromPlaylist,
+    resolveRailSectionContext,
+} from './helpers/workspace-shell-route-utils';
 import { translateRailLinks } from './helpers/workspace-shell-search-labels';
 
 @Injectable()
@@ -247,52 +251,62 @@ export class WorkspaceShellRouteStateService {
                 };
         }
     });
+    /**
+     * Source behind the rail's section links. Deliberately separate from
+     * `railContext` (dashboard/search scope, route-kind gated): the rail
+     * shows the same sections on every page — capture, sports and lab
+     * pages included — and before the active source is restored.
+     */
+    readonly railSectionContext = computed<WorkspacePortalContext | null>(() =>
+        resolveRailSectionContext(
+            this.currentContext(),
+            this.activePlaylist(),
+            this.playlists()
+        )
+    );
     readonly railProviderClass = computed(() => {
-        const context = this.railContext();
+        const context = this.railSectionContext();
         if (!context) {
             return 'rail-context-region';
         }
 
         return `rail-context-region rail-context-region--${context.provider}`;
     });
-    readonly primaryContextLinks = computed<PortalRailLink[]>(() => {
+    private readonly contextLinkGroups = computed(() => {
         this.languageTick();
 
-        const context = this.railContext();
-        if (!context) {
-            return [];
-        }
+        const context = this.railSectionContext();
+        // No source yet: placeholder sections opening Sources, so the
+        // rail's icon set is identical before and after one resolves.
+        const groups = context
+            ? buildPortalRailLinks({
+                  provider: context.provider,
+                  playlistId: context.playlistId,
+                  supportsDownloads: this.runtime.supportsDownloads,
+                  workspace: true,
+              })
+            : buildRailSectionPlaceholderLinks();
+        const provider = context?.provider ?? 'xtreams';
+        const translate = (
+            key: string,
+            params?: Record<string, string | number>
+        ) => this.translateText(key, params);
 
-        return translateRailLinks(
-            buildPortalRailLinks({
-                provider: context.provider,
-                playlistId: context.playlistId,
-                supportsDownloads: this.runtime.supportsDownloads,
-                workspace: true,
-            }).primary,
-            context.provider,
-            (key, params) => this.translateText(key, params)
-        );
+        return {
+            primary: translateRailLinks(groups.primary, provider, translate),
+            secondary: translateRailLinks(
+                groups.secondary.filter((link) => link.section !== 'downloads'),
+                provider,
+                translate
+            ),
+        };
     });
-    readonly secondaryContextLinks = computed<PortalRailLink[]>(() => {
-        this.languageTick();
-
-        const context = this.railContext();
-        if (!context) {
-            return [];
-        }
-
-        return translateRailLinks(
-            buildPortalRailLinks({
-                provider: context.provider,
-                playlistId: context.playlistId,
-                supportsDownloads: this.runtime.supportsDownloads,
-                workspace: true,
-            }).secondary.filter((link) => link.section !== 'downloads'),
-            context.provider,
-            (key, params) => this.translateText(key, params)
-        );
-    });
+    readonly primaryContextLinks = computed<PortalRailLink[]>(
+        () => this.contextLinkGroups().primary
+    );
+    readonly secondaryContextLinks = computed<PortalRailLink[]>(
+        () => this.contextLinkGroups().secondary
+    );
     readonly isDownloadsView = computed(
         () =>
             this.currentSection() === 'downloads' ||

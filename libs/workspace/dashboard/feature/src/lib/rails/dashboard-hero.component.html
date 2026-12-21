@@ -41,19 +41,21 @@
                             "
                             (error)="presenter.markImageFailed(backdropUrl)"
                         />
-                        <!-- A new catalog title often has only a poster
-                             until its details have been opened. -->
-                        @if (
-                            slide.backdropSource === 'poster' &&
-                            (slide.contentType === 'live' ||
-                                slide.kind === 'added')
-                        ) {
+                        <!-- No wide backdrop, only a poster: the stage
+                             behind is that poster blurred, so the poster
+                             itself stays sharp on the side — for every
+                             slide kind, not only Recently added / live.
+                             Continue-watching and favourite slides were
+                             left with the blur alone, reading as a fuzzy
+                             or empty hero. -->
+                        @if (slide.backdropSource === 'poster') {
                             <img
                                 class="hero__backdrop-keyart"
                                 [src]="backdropUrl"
                                 alt=""
                                 decoding="async"
                                 referrerpolicy="no-referrer"
+                                (error)="presenter.markImageFailed(backdropUrl)"
                             />
                         }
                     }

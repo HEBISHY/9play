@@ -4,6 +4,7 @@ import {
     ElementRef,
     afterRenderEffect,
     computed,
+    inject,
     input,
     linkedSignal,
     output,
@@ -14,6 +15,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
+import { ArtworkImageService } from '@iptvnator/services';
 import { SeasonTabsComponent } from '@iptvnator/ui/components';
 import type {
     FullscreenEpisodePanelItem,
@@ -49,6 +51,7 @@ import type {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FullscreenEpisodePanelComponent {
+    private readonly artworkImage = inject(ArtworkImageService);
     readonly seasonTabs = viewChild(SeasonTabsComponent);
     readonly seasons = input.required<FullscreenEpisodePanelSeason[]>();
     /** The panel is slid in; the playing row is brought into view on the rise. */
@@ -63,6 +66,14 @@ export class FullscreenEpisodePanelComponent {
      * back to the numeral tile it would have had without a still.
      */
     readonly failedStills = signal<ReadonlySet<number>>(new Set());
+    /**
+     * Data URLs the main process fetched for stills/posters Chromium
+     * refused directly, keyed by the URL that failed — the same second
+     * chance the catalog cards get, before the numeral tile / folded
+     * strip take over.
+     */
+    private readonly fallbackImages = signal<Record<string, string>>({});
+    private readonly fallbackInFlight = new Set<string>();
 
     private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
@@ -194,12 +205,68 @@ export class FullscreenEpisodePanelComponent {
         }
     }
 
-    onStillError(item: FullscreenEpisodePanelItem): void {
-        this.failedStills.update((failed) => new Set(failed).add(item.id));
+    /** The still to render: the fetched data URL once one landed. */
+    stillSrc(item: FullscreenEpisodePanelItem): string | null {
+        const url = item.thumbnailUrl;
+        return url ? (this.fallbackImages()[url] ?? url) : null;
+    }
+
+    posterSrc(url: string): string {
+        return this.fallbackImages()[url] ?? url;
+    }
+
+    onStillError(item: FullscreenEpisodePanelItem, src?: string | null): void {
+        const url = src ?? item.thumbnailUrl;
+        if (!url) return;
+        this.fetchFallback(url, () =>
+            this.failedStills.update((failed) => new Set(failed).add(item.id))
+        );
     }
 
     onSeasonPosterError(url: string): void {
-        this.failedPosters.update((failed) => new Set(failed).add(url));
+        this.fetchFallback(url, (original) =>
+            this.failedPosters.update((failed) => new Set(failed).add(original))
+        );
+    }
+
+    /**
+     * First failure of a URL: let the main process fetch the bytes itself
+     * (hotlink protection / wrong Content-Type); only a failed fetch — or
+     * the data URL itself failing — runs `onGiveUp`.
+     */
+    private fetchFallback(
+        url: string,
+        onGiveUp: (originalUrl: string) => void
+    ): void {
+        if (url.startsWith('data:')) {
+            const original = Object.keys(this.fallbackImages()).find(
+                (key) => this.fallbackImages()[key] === url
+            );
+            if (original) {
+                this.fallbackImages.update((state) => {
+                    const next = { ...state };
+                    delete next[original];
+                    return next;
+                });
+            }
+            onGiveUp(original ?? url);
+            return;
+        }
+        if (this.fallbackImages()[url] || this.fallbackInFlight.has(url)) {
+            return;
+        }
+        this.fallbackInFlight.add(url);
+        void this.artworkImage.fallbackDataUrl(url).then((dataUrl) => {
+            this.fallbackInFlight.delete(url);
+            if (dataUrl) {
+                this.fallbackImages.update((state) => ({
+                    ...state,
+                    [url]: dataUrl,
+                }));
+            } else {
+                onGiveUp(url);
+            }
+        });
     }
 
     hasStill(item: FullscreenEpisodePanelItem): boolean {

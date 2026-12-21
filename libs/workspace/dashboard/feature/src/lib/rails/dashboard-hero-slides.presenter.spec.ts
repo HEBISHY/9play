@@ -17,6 +17,7 @@ import type {
     PortalFavoriteItem,
     PortalRecentItem,
 } from '@iptvnator/shared/interfaces';
+import { ArtworkImageService } from '@iptvnator/services';
 import { DashboardDataService } from '@iptvnator/workspace/dashboard/data-access';
 import {
     DashboardHeroTmdbService,
@@ -106,6 +107,7 @@ describe('DashboardHeroSlidesPresenter', () => {
     let tmdbLanguage: ReturnType<typeof signal<string>>;
     let getExtras: jest.Mock;
     let getSeriesInfo: jest.Mock;
+    let artworkFallback: jest.Mock;
     let recentLoading: ReturnType<typeof signal<boolean>>;
     let favoritesLoading: ReturnType<typeof signal<boolean>>;
     let addedLoading: ReturnType<typeof signal<boolean>>;
@@ -154,6 +156,13 @@ describe('DashboardHeroSlidesPresenter', () => {
         TestBed.configureTestingModule({
             providers: [
                 DashboardHeroSlidesPresenter,
+                {
+                    provide: ArtworkImageService,
+                    useValue: {
+                        directUrl: (url: string | null | undefined) => url,
+                        fallbackDataUrl: (url: string) => artworkFallback(url),
+                    },
+                },
                 { provide: XtreamApiService, useValue: { getSeriesInfo } },
                 {
                     provide: TmdbRuntimeService,
@@ -252,6 +261,7 @@ describe('DashboardHeroSlidesPresenter', () => {
         tmdbLanguage = signal('en-US');
         getExtras = jest.fn().mockResolvedValue(null);
         getSeriesInfo = jest.fn();
+        artworkFallback = jest.fn().mockResolvedValue(null);
         recentLoading = signal(false);
         favoritesLoading = signal(false);
         addedLoading = signal(false);
@@ -470,6 +480,42 @@ describe('DashboardHeroSlidesPresenter', () => {
         } finally {
             jest.useRealTimers();
         }
+    });
+
+    it('normalizes a protocol-relative backdrop instead of benching it', () => {
+        recentItems.set([
+            {
+                ...series,
+                backdrop_url: '//images.example.test/pharma-wide.jpg',
+            },
+            watchedMovie,
+        ]);
+        const presenter = create();
+        expect(presenter.slides()[0]).toMatchObject({
+            backdropSource: 'backdrop',
+            backdropUrl: 'https://images.example.test/pharma-wide.jpg',
+        });
+    });
+
+    it('restores a refused backdrop from the main-process fetch', async () => {
+        const wide = 'https://images.example.test/pharma-wide.jpg';
+        const dataUrl = 'data:image/jpeg;base64,AAAA';
+        artworkFallback.mockResolvedValue(dataUrl);
+        recentItems.set([{ ...series, backdrop_url: wide }, watchedMovie]);
+        const presenter = create();
+        expect(presenter.slides()[0].backdropUrl).toBe(wide);
+
+        presenter.markImageFailed(wide);
+        // Benched at once: the poster stage shows while the fetch runs.
+        expect(presenter.slides()[0].backdropSource).toBe('poster');
+
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(artworkFallback).toHaveBeenCalledWith(wide);
+        expect(presenter.slides()[0]).toMatchObject({
+            backdropSource: 'backdrop',
+            backdropUrl: dataUrl,
+        });
     });
 
     it('tries TMDB before requesting missing Recently added artwork once from Xtream', async () => {

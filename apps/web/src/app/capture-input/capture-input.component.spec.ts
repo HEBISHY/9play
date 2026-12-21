@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { CaptureInputComponent } from './capture-input.component';
 
-function fakeTrack(kind: string, deviceId: string) {
+function fakeTrack(kind: string, deviceId: string, muted = false) {
     return {
         kind,
+        muted,
         label: kind === 'video' ? 'USB Capture' : 'USB Audio',
         stop: jest.fn(),
         getSettings: () => ({ deviceId, frameRate: 30 }),
@@ -14,8 +15,8 @@ function fakeTrack(kind: string, deviceId: string) {
     };
 }
 
-function fakeStream() {
-    const video = fakeTrack('video', 'cam-1');
+function fakeStream(videoMuted = false) {
+    const video = fakeTrack('video', 'cam-1', videoMuted);
     const audio = fakeTrack('audio', 'mic-1');
     return {
         video,
@@ -28,43 +29,54 @@ function fakeStream() {
     };
 }
 
+const DEVICES = [
+    { kind: 'videoinput', deviceId: 'cam-1', label: 'USB Capture' },
+    { kind: 'audioinput', deviceId: 'mic-1', label: 'USB Audio' },
+];
+
+/** Flush the autostart promise chain (all mocks settle in microtasks). */
+async function settle(): Promise<void> {
+    for (let i = 0; i < 30; i++) await Promise.resolve();
+}
+
 describe('CaptureInputComponent', () => {
     let fixture: ComponentFixture<CaptureInputComponent>;
     let component: CaptureInputComponent;
     let getUserMedia: jest.Mock;
+    let enumerateDevices: jest.Mock;
+    let play: jest.SpyInstance;
+    let deviceChangeHandler: (() => void) | null;
 
     const create = () => {
         fixture = TestBed.createComponent(CaptureInputComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     };
+    const text = () => fixture.nativeElement.textContent as string;
+    const videoEl = () =>
+        fixture.nativeElement.querySelector('video') as HTMLVideoElement;
 
     beforeEach(async () => {
         localStorage.clear();
         getUserMedia = jest.fn();
+        enumerateDevices = jest.fn(async () => DEVICES);
+        deviceChangeHandler = null;
         Object.defineProperty(navigator, 'mediaDevices', {
             configurable: true,
             value: {
                 getUserMedia,
-                enumerateDevices: jest.fn(async () => [
-                    {
-                        kind: 'videoinput',
-                        deviceId: 'cam-1',
-                        label: 'USB Capture',
-                    },
-                    {
-                        kind: 'audioinput',
-                        deviceId: 'mic-1',
-                        label: 'USB Audio',
-                    },
-                ]),
-                addEventListener: jest.fn(),
+                enumerateDevices,
+                addEventListener: jest.fn(
+                    (_event: string, handler: () => void) => {
+                        deviceChangeHandler = handler;
+                    }
+                ),
                 removeEventListener: jest.fn(),
             },
         });
-        jest.spyOn(HTMLVideoElement.prototype, 'play').mockResolvedValue(
-            undefined
-        );
+        play = jest
+            .spyOn(HTMLVideoElement.prototype, 'play')
+            .mockResolvedValue(undefined);
         await TestBed.configureTestingModule({
             imports: [CaptureInputComponent, TranslateModule.forRoot()],
         }).compileComponents();
@@ -72,45 +84,144 @@ describe('CaptureInputComponent', () => {
 
     afterEach(() => {
         fixture?.destroy();
+        delete (window as { documentPictureInPicture?: unknown })
+            .documentPictureInPicture;
         jest.restoreAllMocks();
         jest.useRealTimers();
     });
 
-    it('starts live, lists devices and remembers the active ones', async () => {
-        const { stream } = fakeStream();
-        getUserMedia.mockResolvedValue(stream);
+    it('auto-starts on open with the saved video+audio device', async () => {
+        localStorage.setItem('9play.capture.videoDeviceId', 'cam-1');
+        localStorage.setItem('9play.capture.videoDeviceLabel', 'USB Capture');
+        localStorage.setItem('9play.capture.audioDeviceId', 'mic-1');
+        localStorage.setItem('9play.capture.audioDeviceLabel', 'USB Audio');
+        getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
-        await component.start();
+        await settle();
         fixture.detectChanges();
 
+        expect(getUserMedia).toHaveBeenCalledTimes(1);
+        const constraints = getUserMedia.mock.calls[0][0];
+        expect(constraints.video.deviceId).toEqual({ exact: 'cam-1' });
+        expect(constraints.audio.deviceId).toEqual({ exact: 'mic-1' });
+        expect(constraints.audio.echoCancellation).toBe(false);
         expect(component.status()).toBe('live');
         expect(component.hasAudio()).toBe(true);
         expect(component.fps()).toBe(30);
         expect(component.videoDevices()[0].label).toBe('USB Capture');
-        expect(localStorage.getItem('9play.capture.videoDeviceId')).toBe(
-            'cam-1'
-        );
-        expect(localStorage.getItem('9play.capture.videoDeviceLabel')).toBe(
-            'USB Capture'
-        );
         expect(
             fixture.nativeElement.querySelector('.capture__status--live')
         ).not.toBeNull();
     });
 
+    it('shows checking, never "no input", until the device is checked', async () => {
+        let resolveStream: (stream: MediaStream) => void = () => undefined;
+        getUserMedia.mockReturnValue(
+            new Promise<MediaStream>((resolve) => {
+                resolveStream = resolve;
+            })
+        );
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        expect(component.status()).toBe('starting');
+        expect(text()).toContain('CAPTURE.STARTING');
+        expect(text()).not.toContain('CAPTURE.IDLE');
+        expect(text()).not.toContain('CAPTURE.EMPTY');
+
+        resolveStream(fakeStream().stream);
+        await settle();
+        fixture.detectChanges();
+        expect(component.status()).toBe('live');
+        // No frames yet in jsdom: waiting for signal, not "no signal".
+        expect(component.signalPending()).toBe(true);
+        expect(text()).toContain('CAPTURE.WAITING_SIGNAL');
+        expect(text()).not.toContain('CAPTURE.NO_SIGNAL');
+
+        videoEl().dispatchEvent(new Event('playing'));
+        expect(component.signalPending()).toBe(false);
+    });
+
+    it('waits a grace period before calling a muted track "no signal"', async () => {
+        jest.useFakeTimers();
+        getUserMedia.mockResolvedValue(fakeStream(true).stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        expect(component.signalMuted()).toBe(true);
+        expect(text()).toContain('CAPTURE.WAITING_SIGNAL');
+        expect(text()).not.toContain('CAPTURE.NO_SIGNAL');
+
+        jest.advanceTimersByTime(3100);
+        fixture.detectChanges();
+        expect(component.signalPending()).toBe(false);
+        expect(text()).toContain('CAPTURE.NO_SIGNAL');
+    });
+
+    it('falls back to muted playback when autoplay with sound is blocked', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        play.mockRejectedValueOnce(
+            Object.assign(new Error('blocked'), { name: 'NotAllowedError' })
+        ).mockResolvedValue(undefined);
+        create();
+        await settle();
+
+        expect(component.status()).toBe('live');
+        expect(component.muted()).toBe(true);
+        expect(component.noticeKey()).toBe('CAPTURE.AUTOPLAY_MUTED');
+        // Not persisted: the next open tries sound again.
+        expect(localStorage.getItem('9play.capture.muted')).not.toBe('1');
+    });
+
+    it('lands safely in idle when autostart finds no device, then starts on plug-in', async () => {
+        const notFound = () =>
+            Object.assign(new Error('gone'), { name: 'NotFoundError' });
+        enumerateDevices.mockResolvedValueOnce([]).mockResolvedValue(DEVICES);
+        getUserMedia
+            .mockRejectedValueOnce(notFound())
+            .mockRejectedValueOnce(notFound())
+            .mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        expect(component.status()).toBe('idle');
+        expect(component.errorKey()).toBe('CAPTURE.ERROR_NOT_FOUND');
+        expect(component.controlsVisible()).toBe(true);
+        expect(text()).toContain('CAPTURE.EMPTY');
+
+        deviceChangeHandler?.();
+        await settle();
+        expect(component.status()).toBe('live');
+    });
+
+    it('does not auto-start after the user stops during checking', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        component.stop();
+        await settle();
+
+        expect(getUserMedia).not.toHaveBeenCalled();
+        expect(component.status()).toBe('idle');
+    });
+
     it('retries with defaults when the saved device is gone', async () => {
         localStorage.setItem('9play.capture.videoDeviceId', 'stale-id');
-        const { stream } = fakeStream();
         getUserMedia
             .mockRejectedValueOnce(
                 Object.assign(new Error('gone'), { name: 'NotFoundError' })
             )
-            .mockResolvedValueOnce(stream);
+            .mockResolvedValueOnce(fakeStream().stream);
         create();
-        await component.start();
+        await settle();
 
         expect(getUserMedia).toHaveBeenCalledTimes(2);
         expect(component.status()).toBe('live');
+        expect(localStorage.getItem('9play.capture.videoDeviceId')).toBe(
+            'cam-1'
+        );
     });
 
     it('restores the last device by name when its id changed', async () => {
@@ -118,15 +229,17 @@ describe('CaptureInputComponent', () => {
         localStorage.setItem('9play.capture.videoDeviceLabel', 'USB Capture');
         localStorage.setItem('9play.capture.audioDeviceId', 'old-audio');
         localStorage.setItem('9play.capture.audioDeviceLabel', 'USB Audio');
+        getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
         // Shown by name immediately, not "Default device".
         expect(component.videoOptions()[0].label).toBe('USB Capture');
-        await component.refreshDevices();
+        await settle();
+        // Reconciled by label before autostart opened it.
+        expect(getUserMedia.mock.calls[0][0].video.deviceId).toEqual({
+            exact: 'cam-1',
+        });
         expect(component.videoDeviceId()).toBe('cam-1');
         expect(component.audioDeviceId()).toBe('mic-1');
-        expect(localStorage.getItem('9play.capture.videoDeviceId')).toBe(
-            'cam-1'
-        );
         expect(localStorage.getItem('9play.capture.videoDeviceLabel')).toBe(
             'USB Capture'
         );
@@ -137,7 +250,7 @@ describe('CaptureInputComponent', () => {
             Object.assign(new Error('denied'), { name: 'NotAllowedError' })
         );
         create();
-        await component.start();
+        await settle();
 
         expect(getUserMedia).toHaveBeenCalledTimes(1);
         expect(component.status()).toBe('idle');
@@ -145,10 +258,9 @@ describe('CaptureInputComponent', () => {
     });
 
     it('persists volume/mute and answers keyboard shortcuts', async () => {
-        const { stream } = fakeStream();
-        getUserMedia.mockResolvedValue(stream);
+        getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
-        await component.start();
+        await settle();
 
         component.setVolume(0.4);
         expect(component.volumePercent()).toBe(40);
@@ -166,25 +278,144 @@ describe('CaptureInputComponent', () => {
         expect(component.volumePercent()).toBe(0);
     });
 
-    it('auto-hides controls while live and shows them again on poke', async () => {
+    it('auto-hides both bars outside fullscreen and shows them on movement', async () => {
         jest.useFakeTimers();
-        const { stream } = fakeStream();
-        getUserMedia.mockResolvedValue(stream);
+        getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
-        await component.start();
+        await settle();
+        fixture.detectChanges();
+        expect(component.isFullscreen()).toBe(false);
 
         expect(component.controlsVisible()).toBe(true);
         jest.advanceTimersByTime(3100);
+        fixture.detectChanges();
+        expect(component.controlsVisible()).toBe(false);
+        expect(
+            fixture.nativeElement.querySelector(
+                '.capture__topbar.capture__bar--hidden'
+            )
+        ).not.toBeNull();
+        expect(
+            fixture.nativeElement.querySelector(
+                '.capture__controls.capture__bar--hidden'
+            )
+        ).not.toBeNull();
+
+        // Mouse movement anywhere on the page brings them back.
+        fixture.nativeElement
+            .querySelector('.capture')
+            .dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        expect(component.controlsVisible()).toBe(true);
+
+        // Leaving the picture hides sooner; settings keep them up.
+        component.onStageLeave();
+        jest.advanceTimersByTime(900);
         expect(component.controlsVisible()).toBe(false);
         component.pokeControls();
+        component.settingsOpen.set(true);
+        jest.advanceTimersByTime(3100);
         expect(component.controlsVisible()).toBe(true);
+    });
+
+    it('puts the settings panel beside the stage in one layout', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        const layout = fixture.nativeElement.querySelector('.capture__layout');
+        expect(layout.querySelector(':scope > .capture__stage')).not.toBeNull();
+        const panel = layout.querySelector(':scope > .capture__panel');
+        expect(panel).not.toBeNull();
+        expect(
+            panel.querySelectorAll('app-capture-device-picker')
+        ).toHaveLength(4);
+        expect(panel.querySelector('.capture__shortcuts')).not.toBeNull();
+    });
+
+    it('floats the video in a Document PiP window and restores it', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        let pagehide: (() => void) | null = null;
+        const pipDocument = document.implementation.createHTMLDocument('pip');
+        const pipWindow = {
+            document: pipDocument,
+            addEventListener: jest.fn((_event: string, handler: () => void) => {
+                pagehide = handler;
+            }),
+            close: jest.fn(() => pagehide?.()),
+        };
+        const requestWindow = jest.fn(async () => pipWindow);
+        Object.defineProperty(window, 'documentPictureInPicture', {
+            configurable: true,
+            value: { requestWindow },
+        });
+
+        const video = videoEl();
+        await component.togglePictureInPicture();
+        expect(requestWindow).toHaveBeenCalledWith({
+            width: 640,
+            height: 360,
+        });
+        expect(video.parentNode).toBe(pipDocument.body);
+        expect(component.pipActive()).toBe(true);
+
+        await component.togglePictureInPicture();
+        expect(pipWindow.close).toHaveBeenCalled();
+        expect(video.parentNode).toBe(
+            fixture.nativeElement.querySelector('.capture__stage')
+        );
+        expect(component.pipActive()).toBe(false);
+    });
+
+    it('falls back to video PiP when Document PiP fails', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+
+        Object.defineProperty(window, 'documentPictureInPicture', {
+            configurable: true,
+            value: {
+                requestWindow: jest.fn(async () => {
+                    throw new Error('no gesture');
+                }),
+            },
+        });
+        const requestPictureInPicture = jest.fn(async () => undefined);
+        Object.defineProperty(videoEl(), 'requestPictureInPicture', {
+            configurable: true,
+            value: requestPictureInPicture,
+        });
+
+        await component.togglePictureInPicture();
+        expect(requestPictureInPicture).toHaveBeenCalled();
+        expect(component.pipActive()).toBe(true);
+    });
+
+    it('explains when no floating window is available', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+        Object.defineProperty(videoEl(), 'requestPictureInPicture', {
+            configurable: true,
+            value: undefined,
+        });
+
+        await component.togglePictureInPicture();
+        expect(component.pipActive()).toBe(false);
+        expect(component.noticeKey()).toBe('CAPTURE.PIP_UNSUPPORTED');
     });
 
     it('stops tracks and resets state on stop', async () => {
         const { stream, video, audio } = fakeStream();
         getUserMedia.mockResolvedValue(stream);
         create();
-        await component.start();
+        await settle();
         component.stop();
 
         expect(video.stop).toHaveBeenCalled();

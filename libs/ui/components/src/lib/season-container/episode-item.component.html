@@ -9,7 +9,7 @@
     [attr.aria-label]="
         ('XTREAM.PLAY_EPISODE' | translate: { episode: displayNumber() }) +
         ': ' +
-        item.title
+        displayTitle()
     "
     [attr.aria-disabled]="launching() || null"
     (click)="play()"
@@ -74,7 +74,7 @@
 
 <div class="episode-item__text">
     <div class="episode-item__title-row">
-        <h3 class="episode-item__title">{{ item.title }}</h3>
+        <h3 class="episode-item__title">{{ displayTitle() }}</h3>
         @if (timeLabel() || airDate()) {
             <small class="episode-item__meta">
                 @if (timeLabel(); as time) {
@@ -135,8 +135,8 @@
         @let download = downloadPresenter!.rowFor(item).presentation;
         @let downloadLabel =
             download.action === 'play'
-                ? ('DOWNLOADS.PLAY_LOCAL' | translate) + ': ' + item.title
-                : (download.ariaKey | translate: { title: item.title });
+                ? ('DOWNLOADS.PLAY_LOCAL' | translate) + ': ' + displayTitle()
+                : (download.ariaKey | translate: { title: displayTitle() });
         <button
             type="button"
             class="episode-item__action download-btn"

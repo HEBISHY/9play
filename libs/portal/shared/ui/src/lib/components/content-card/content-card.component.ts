@@ -17,7 +17,10 @@ import {
     ProgressCapsuleComponent,
     WatchedBadgeComponent,
 } from '@iptvnator/ui/components';
-import { injectTranslationTick } from '@iptvnator/services';
+import {
+    ArtworkImageService,
+    injectTranslationTick,
+} from '@iptvnator/services';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CoverTitlesService } from '../../cover-titles/cover-titles.service';
 
@@ -47,6 +50,7 @@ const LABELLED_CONTENT_TYPES: ReadonlySet<string> = new Set(['live', 'radio']);
 export class ContentCardComponent {
     private readonly translate = inject(TranslateService);
     private readonly coverTitles = inject(CoverTitlesService);
+    private readonly artworkImage = inject(ArtworkImageService);
     private readonly languageTick = injectTranslationTick();
 
     /** URL of the poster image */
@@ -98,7 +102,19 @@ export class ContentCardComponent {
         computation: () => false,
     });
     protected readonly artworkMissing = computed(
-        () => !this.posterUrl() || this.artworkFailed()
+        () => !this.posterSrc() || this.artworkFailed()
+    );
+    /** Data URL fetched by the main process after a direct load failed. */
+    private readonly fallbackSrc = linkedSignal<string | undefined, string | null>({
+        source: this.posterUrl,
+        computation: () => null,
+    });
+    private fallbackAttemptedFor: string | undefined;
+    /** Normalized direct source, or the fetched fallback once available. */
+    protected readonly posterSrc = computed(
+        () =>
+            this.fallbackSrc() ??
+            this.artworkImage.directUrl(this.posterUrl())
     );
     protected readonly postersOnly = computed(
         () =>
@@ -147,6 +163,27 @@ export class ContentCardComponent {
     }
 
     onImageError(): void {
+        const posterUrl = this.posterUrl();
+        // First failure: let the main process fetch the bytes itself
+        // (hotlink protection / wrong Content-Type reject Chromium's
+        // direct request but answer that one).
+        if (
+            posterUrl &&
+            !this.fallbackSrc() &&
+            this.fallbackAttemptedFor !== posterUrl
+        ) {
+            this.fallbackAttemptedFor = posterUrl;
+            void this.artworkImage
+                .fallbackDataUrl(posterUrl)
+                .then((dataUrl) => {
+                    if (dataUrl && this.posterUrl() === posterUrl) {
+                        this.fallbackSrc.set(dataUrl);
+                    } else if (this.posterUrl() === posterUrl) {
+                        this.artworkFailed.set(true);
+                    }
+                });
+            return;
+        }
         this.artworkFailed.set(true);
     }
 }

@@ -11,32 +11,13 @@
             src="assets/icons/9play-symbol-light-theme.png"
             alt=""
         />
-        <span class="header-brand-text"><span class="header-brand-name">9PLAY</span><span class="header-brand-by">BY ALAA HEBISHY</span></span>
-    </span>
-
-    <!-- The page's Back, or browser history while an in-app previous page
-         exists, at the leading edge where desktop apps and Material's top
-         app bar keep navigation (beside the macOS traffic lights). The
-         header never scrolls, so the control stays put over long pages. -->
-    @if (backTarget(); as back) {
-        @let backLabel = back.label() || ('BACK' | translate);
-        <button
-            type="button"
-            class="header-back"
-            [class.header-back--yields]="backYieldsToDrawerToggle()"
-            mat-icon-button
-            data-test-id="workspace-header-back"
-            (click)="backRequested.emit()"
-            (keydown.escape)="onBackEscape($event)"
-            [matTooltip]="
-                back.escapeShortcut() ? backLabel + ' (Esc)' : backLabel
-            "
-            [attr.aria-label]="backLabel"
-            [attr.aria-keyshortcuts]="back.escapeShortcut() ? 'Escape' : null"
+        <span class="header-brand-text"
+            ><span class="header-brand-name"
+                ><span class="header-brand-nine">9</span
+                ><span class="header-brand-play">PLAY</span></span
+            ><span class="header-brand-by">BY ALAA HEBISHY</span></span
         >
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-    }
+    </span>
 
     <!-- Phone-only (≤640px, CSS-hidden above): on phones the context panel
          is an off-canvas drawer, and this button is the only way to open
@@ -62,6 +43,37 @@
             <mat-icon>{{
                 isFavoriteFolderDrawer() ? 'folder_open' : 'menu_open'
             }}</mat-icon>
+        </button>
+    }
+
+    <!-- The page's Back, or browser history while an in-app previous page
+         exists, at the start of the content controls, just before the
+         playlist title. A divider keeps it clearly apart from the brand
+         (and the phone drawer toggle) so it never reads as part of the
+         logo. The header never scrolls, so the control stays put over
+         long pages. -->
+    @if (backTarget(); as back) {
+        @let backLabel = back.label() || ('BACK' | translate);
+        <span
+            class="header-back-divider"
+            [class.header-back--yields]="backYieldsToDrawerToggle()"
+            aria-hidden="true"
+        ></span>
+        <button
+            type="button"
+            class="header-back"
+            [class.header-back--yields]="backYieldsToDrawerToggle()"
+            mat-icon-button
+            data-test-id="workspace-header-back"
+            (click)="backRequested.emit()"
+            (keydown.escape)="onBackEscape($event)"
+            [matTooltip]="
+                back.escapeShortcut() ? backLabel + ' (Esc)' : backLabel
+            "
+            [attr.aria-label]="backLabel"
+            [attr.aria-keyshortcuts]="back.escapeShortcut() ? 'Escape' : null"
+        >
+            <mat-icon>arrow_back</mat-icon>
         </button>
     }
 

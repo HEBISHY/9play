@@ -950,6 +950,14 @@ test('@m3u @collections keeps the favorite content selector in place when the fo
             throw new Error('Favorite content selector is missing');
         expect(to.x).toBeCloseTo(from.x, 0);
         expect(to.y).toBeCloseTo(from.y, 0);
+        // The Live / Movies / Series tabs sit beside the Favorites title
+        // at the start of the header, never pushed to its far edge.
+        const title = await page
+            .locator('.collection-header .collection-title')
+            .first()
+            .boundingBox();
+        if (!title) throw new Error('Favorites title is missing');
+        expect(from.x - title.x).toBeLessThan(220);
         await expect(movies).toBeFocused();
         await live.press('Space');
         await expect(panel(page)).toBeVisible();

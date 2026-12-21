@@ -67,6 +67,8 @@ export function toTmdbLanguage(
 
 const CYRILLIC_PATTERN = /[\u0400-\u04ff]/;
 const CYRILLIC_TMDB_LANGUAGES = new Set(['ru-RU', 'be-BY', 'uk-UA']);
+const ARABIC_PATTERN = /[\u0600-\u06ff]/;
+const ARABIC_TMDB_LANGUAGES = new Set(['ar-SA', 'ar-MA']);
 
 /**
  * Language to use for the /search request. TMDB matches translated titles
@@ -74,7 +76,9 @@ const CYRILLIC_TMDB_LANGUAGES = new Set(['ru-RU', 'be-BY', 'uk-UA']);
  * with an `en-US` request comes back with an English title and fails the
  * exact-match confidence gate. Detect the query script and switch the
  * search language accordingly; details are still fetched in the app
- * language afterwards.
+ * language afterwards. Arabic queries get the same treatment: under a
+ * non-Arabic app language they were searched in that language and came
+ * back under a translated title the gate could not accept.
  */
 export function tmdbSearchLanguageForTitle(
     title: string,
@@ -89,6 +93,13 @@ export function tmdbSearchLanguageForTitle(
         return 'ru-RU';
     }
 
+    if (
+        ARABIC_PATTERN.test(title) &&
+        !ARABIC_TMDB_LANGUAGES.has(appTmdbLanguage)
+    ) {
+        return 'ar-SA';
+    }
+
     return appTmdbLanguage;
 }
 
@@ -100,6 +111,10 @@ export function tmdbSearchLanguagesForTitle(
     const preferred = tmdbSearchLanguageForTitle(title, appLanguage);
     if (CYRILLIC_PATTERN.test(title))
         return preferred === 'uk-UA' ? [preferred, 'ru-RU'] : [preferred];
+    // A purely Arabic query gains nothing from an English retry — the
+    // query itself is Arabic either way — but a mixed title may be the
+    // English translation with an Arabic tag the cleaning kept.
+    if (ARABIC_PATTERN.test(title) && !/[a-z]/i.test(title)) return [preferred];
     return preferred !== 'en-US' && /[a-z]/i.test(title)
         ? [preferred, 'en-US']
         : [preferred];

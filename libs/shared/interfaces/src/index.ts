@@ -132,6 +132,8 @@ export * from './lib/stalker-vod-details.interface';
 
 // Unified VOD details (discriminated union + adapters)
 export * from './lib/provider-metadata.util';
+export * from './lib/artwork-url.util';
+export * from './lib/episode-title.util';
 export * from './lib/vod-details-adapters';
 export * from './lib/vod-details-item.interface';
 

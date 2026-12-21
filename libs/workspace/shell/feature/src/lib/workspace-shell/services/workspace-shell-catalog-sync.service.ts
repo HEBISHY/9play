@@ -104,6 +104,13 @@ export class WorkspaceShellCatalogSyncService {
         if (stalkerView) {
             return stalkerView;
         }
+        // One sync indicator at a time: while the pane's compact sync pill
+        // is up, the header ring (and its panel) would only duplicate it.
+        // The ring returns once the pill leaves and the rest of the import
+        // keeps loading in the background.
+        if (this.xtreamImport.showXtreamImportOverlay()) {
+            return null;
+        }
         // The store outlives the route: a sync of the source the user left
         // must not put its progress and Stop action into another header.
         const isRoutedSource = this.isRoutedSourceLoaded();

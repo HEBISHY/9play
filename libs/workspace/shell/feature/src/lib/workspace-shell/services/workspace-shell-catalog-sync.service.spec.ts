@@ -25,6 +25,7 @@ const SYNCING_VIEW: CatalogSyncView = {
 describe('WorkspaceShellCatalogSyncService', () => {
     const syncingView = signal<CatalogSyncView | null>(null);
     const refreshPreparation = signal<{ playlistId: string } | null>(null);
+    const syncPillShown = signal(false);
     const isContentInitialized = signal(true);
     const isContentBlocked = signal(false);
     const canRefreshPlaylist = signal(true);
@@ -56,6 +57,7 @@ describe('WorkspaceShellCatalogSyncService', () => {
         jest.useFakeTimers();
         syncingView.set(null);
         refreshPreparation.set(null);
+        syncPillShown.set(false);
         isContentInitialized.set(true);
         isContentBlocked.set(false);
         canRefreshPlaylist.set(true);
@@ -88,6 +90,7 @@ describe('WorkspaceShellCatalogSyncService', () => {
                     useValue: {
                         catalogSyncView: syncingView,
                         activeRefreshPreparation: refreshPreparation,
+                        showXtreamImportOverlay: syncPillShown,
                         cancelXtreamImport,
                     },
                 },
@@ -170,6 +173,22 @@ describe('WorkspaceShellCatalogSyncService', () => {
         service.runAction();
         expect(cancelXtreamImport).toHaveBeenCalledTimes(1);
         expect(refreshCurrentPlaylist).not.toHaveBeenCalled();
+    });
+
+    it('hides the header ring while the pane sync pill is the one indicator', () => {
+        syncingView.set(SYNCING_VIEW);
+        expect(service.view()).toBe(SYNCING_VIEW);
+
+        syncPillShown.set(true);
+        expect(service.view()).toBeNull();
+
+        // Refresh preparation shows the pill too, so no plain ring either.
+        syncingView.set(null);
+        refreshPreparation.set({ playlistId: 'portal-1' });
+        expect(service.view()).toBeNull();
+
+        syncPillShown.set(false);
+        expect(service.view()?.percent).toBeNull();
     });
 
     it('shows a check mark once the finished sync has published its catalog', () => {

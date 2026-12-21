@@ -1,8 +1,9 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import {
     CaptureDeviceOption,
     dedupeDevices,
     resolveSavedDevice,
+    withSavedDevice,
 } from './capture-input.utils';
 
 const KEYS = {
@@ -22,6 +23,15 @@ export class CaptureDeviceMemory {
     readonly audioId = signal(localStorage.getItem(KEYS.audio) ?? '');
     readonly videoLabel = signal(localStorage.getItem(KEYS.videoLabel) ?? '');
     readonly audioLabel = signal(localStorage.getItem(KEYS.audioLabel) ?? '');
+    readonly videoDevices = signal<CaptureDeviceOption[]>([]);
+    readonly audioDevices = signal<CaptureDeviceOption[]>([]);
+    /** Picker options keep the remembered device visible by name. */
+    readonly videoOptions = computed(() =>
+        withSavedDevice(this.videoDevices(), this.videoId(), this.videoLabel())
+    );
+    readonly audioOptions = computed(() =>
+        withSavedDevice(this.audioDevices(), this.audioId(), this.audioLabel())
+    );
 
     remember(kind: 'video' | 'audio', id: string, label: string): void {
         // Pre-permission enumerations invent "Camera 1" labels; never
@@ -46,11 +56,8 @@ export class CaptureDeviceMemory {
      * A remembered device that is truly gone stays shown by name;
      * starting the stream falls back safely to the system default.
      */
-    async refresh(activeStream: MediaStream | null): Promise<{
-        videoDevices: CaptureDeviceOption[];
-        audioDevices: CaptureDeviceOption[];
-    } | null> {
-        if (!navigator.mediaDevices?.enumerateDevices) return null;
+    async refresh(activeStream: MediaStream | null): Promise<void> {
+        if (!navigator.mediaDevices?.enumerateDevices) return;
         const devices = await navigator.mediaDevices
             .enumerateDevices()
             .catch(() => [] as MediaDeviceInfo[]);
@@ -91,7 +98,8 @@ export class CaptureDeviceMemory {
             activeStream?.getAudioTracks()[0],
             audioDevices
         );
-        return { videoDevices, audioDevices };
+        this.videoDevices.set(videoDevices);
+        this.audioDevices.set(audioDevices);
     }
 
     private rememberActive(

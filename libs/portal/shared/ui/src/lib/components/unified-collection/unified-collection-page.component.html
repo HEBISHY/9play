@@ -11,6 +11,7 @@
     <div
         class="collection-header"
         [class.collection-header--favorites]="enableFavoriteFolders()"
+        [class.collection-header--favorites-mode]="mode() === 'favorites'"
     >
         <h1 class="collection-title">{{ title() | translate }}</h1>
         <div class="collection-header-actions" aria-hidden="true">
@@ -114,6 +115,7 @@
     <div
         class="collection-header"
         [class.collection-header--favorites]="enableFavoriteFolders()"
+        [class.collection-header--favorites-mode]="mode() === 'favorites'"
     >
         <div class="collection-heading">
             <!-- A folded folders or lists rail comes back from here, the

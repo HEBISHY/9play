@@ -12,10 +12,11 @@
                 (click)="onSelect(item)"
             >
                 <span class="up-next__thumb" aria-hidden="true">
-                    @if (item.thumbnailUrl) {
+                    @if (stillSrc(item); as still) {
                         <img
                             class="up-next__thumb-image"
-                            [src]="item.thumbnailUrl"
+                            [src]="still"
+                            (error)="onStillError(item)"
                             alt=""
                             loading="lazy"
                         />
