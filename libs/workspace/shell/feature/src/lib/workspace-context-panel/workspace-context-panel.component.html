@@ -95,6 +95,7 @@
                         mat-icon-button
                         class="context-header__action"
                         data-test-id="context-hide-categories"
+                        [disabled]="!canSearchCategories()"
                         (click)="hideCategories()"
                         [matTooltip]="'LAYOUT.HIDE_CATEGORIES' | translate"
                         [attr.aria-label]="'LAYOUT.HIDE_CATEGORIES' | translate"

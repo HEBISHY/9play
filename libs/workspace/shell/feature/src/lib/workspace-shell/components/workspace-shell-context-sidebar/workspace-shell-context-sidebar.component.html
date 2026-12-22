@@ -62,7 +62,20 @@
             </aside>
         }
     }
-} @else if (variant() === 'settings') {
+}
+@if (showCategoriesRestoreHandle()) {
+    <button
+        type="button"
+        class="context-restore-handle"
+        data-test-id="context-show-categories"
+        (click)="showCategories()"
+        [matTooltip]="'LAYOUT.SHOW_CATEGORIES' | translate"
+        [attr.aria-label]="'LAYOUT.SHOW_CATEGORIES' | translate"
+    >
+        <mat-icon>chevron_right</mat-icon>
+    </button>
+}
+@if (variant() === 'settings') {
     <aside
         tabindex="-1"
         cdkFocusInitial

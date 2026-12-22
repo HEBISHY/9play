@@ -9,6 +9,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgComponentOutlet } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NEVER, of } from 'rxjs';
 import {
@@ -126,6 +127,7 @@ describe('WorkspaceShellContextSidebarComponent', () => {
                     imports: [
                         NgComponentOutlet,
                         MatIcon,
+                        MatTooltip,
                         MockResizableDirective,
                         MockWorkspaceCollectionContextPanelComponent,
                         WorkspaceFavoriteFoldersPanelComponent,
@@ -338,7 +340,7 @@ describe('WorkspaceShellContextSidebarComponent', () => {
     });
 
     describe('live sidebar collapse', () => {
-        function setupLiveCategory(section: 'live' | 'itv' | 'vod'): void {
+        function setupLiveCategory(section: 'live' | 'itv' | 'vod' | 'series'): void {
             fixture.componentRef.setInput('variant', 'category');
             fixture.componentRef.setInput('context', {
                 provider: 'xtreams',
@@ -513,18 +515,34 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             );
         });
 
-        it('does not collapse the categories rail on non-live sections', () => {
-            setupLiveCategory('vod');
+        it('collapses movies and series with the same shared state and offers a restore handle', () => {
+            for (const section of ['vod', 'series'] as const) {
+                setupLiveCategory(section);
+                liveSidebarService.setState('portal', 'categories-hidden');
+                fixture.detectChanges();
 
-            liveSidebarService.setState('portal', 'collapsed');
-            fixture.detectChanges();
+                const aside = fixture.nativeElement.querySelector(
+                    'aside.context-panel--route'
+                );
+                expect(
+                    aside.classList.contains('context-panel--collapsed')
+                ).toBe(true);
 
-            const aside = fixture.nativeElement.querySelector(
-                'aside.context-panel--route'
-            );
-            expect(aside.classList.contains('context-panel--collapsed')).toBe(
-                false
-            );
+                const restore = fixture.nativeElement.querySelector(
+                    '[data-test-id="context-show-categories"]'
+                ) as HTMLButtonElement | null;
+                expect(restore).not.toBeNull();
+                restore?.click();
+                fixture.detectChanges();
+                expect(liveSidebarService.stateOf('portal')()).toBe(
+                    'expanded'
+                );
+                expect(
+                    fixture.nativeElement.querySelector(
+                        '[data-test-id="context-show-categories"]'
+                    )
+                ).toBeNull();
+            }
         });
 
         it('keeps the categories rail expanded when the service is expanded', () => {

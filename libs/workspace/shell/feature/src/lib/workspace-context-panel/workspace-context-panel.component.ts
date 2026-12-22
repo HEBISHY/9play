@@ -140,7 +140,7 @@ export class WorkspaceContextPanelComponent {
     readonly section = input.required<string>();
     /**
      * `sidebar` is the in-flow shell rail and offers the "hide categories"
-     * chevron on live sections; `popover` is the same panel stamped into the
+     * chevron on category sections; `popover` is the same panel stamped into the
      * live categories dropdown while that rail is folded, where the chevron
      * would be meaningless (the popover's own footer restores the rail).
      */
@@ -156,16 +156,32 @@ export class WorkspaceContextPanelComponent {
                 (section === 'itv' || section === 'radio'))
         );
     });
-    // Every live view carries its own way back (the channels header or the
-    // all-items header). Not in the open phone drawer: its stylesheet ignores
-    // the folded state, so the tap would change nothing visible while
-    // persisting a preference that only bites once the window is wide again.
-    // Nor on a blocked Xtream portal, whose error view has no way back and
-    // keeps the rail unfolded (the fold would only apply after a retry).
+    readonly isCategorySection = computed(() => {
+        const section = this.section();
+        return (
+            (this.context().provider === 'xtreams' &&
+                (section === 'live' ||
+                    section === 'vod' ||
+                    section === 'series')) ||
+            (this.context().provider === 'stalker' &&
+                (section === 'itv' ||
+                    section === 'radio' ||
+                    section === 'vod' ||
+                    section === 'series'))
+        );
+    });
+    // Every category view carries its own way back: live views use their
+    // channels/all-items header, while movies and series use the shell's
+    // floating restore handle. Not in the open phone drawer: its stylesheet
+    // ignores the folded state, so the tap would change nothing visible
+    // while persisting a preference that only bites once the window is wide
+    // again. Nor on a blocked Xtream portal, whose error view has no way
+    // back and keeps the rail unfolded (the fold would only apply after a
+    // retry).
     readonly canHideCategories = computed(
         () =>
             this.presentation() === 'sidebar' &&
-            this.isLiveSection() &&
+            this.isCategorySection() &&
             !this.contextDrawer?.isOpen() &&
             !(
                 this.context().provider === 'xtreams' &&
@@ -500,8 +516,11 @@ export class WorkspaceContextPanelComponent {
      */
     focusTarget(): HTMLElement | null {
         const firstAction = this.firstHeaderAction()?.nativeElement;
+        const hideButton = this.hideCategoriesButton()?.nativeElement;
         return (
-            this.hideCategoriesButton()?.nativeElement ??
+            (hideButton && !hideButton.hasAttribute('disabled')
+                ? hideButton
+                : null) ??
             (firstAction && !firstAction.hasAttribute('disabled')
                 ? firstAction
                 : null)
