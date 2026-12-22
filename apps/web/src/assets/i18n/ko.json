@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "앱 업데이트 실패",
         "APP_UPDATE_CHECK": "다시 확인",
         "APP_UPDATE_DOWNLOAD": "업데이트",
+        "APP_UPDATE_DISMISS": "닫기",
         "APP_UPDATE_INSTALL": "애플리케이션 다시 시작",
         "APP_UPDATE_OPEN_RELEASE": "GitHub 릴리스 열기",
         "APP_UPDATE_RELEASE_NOTES": "새로운 내용",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "모든 영화 둘러보기",
         "BROWSE_ALL_SERIES": "모든 시리즈 둘러보기",
         "BROWSE_ALL_LIVE": "모든 라이브 TV 둘러보기",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "라디오 방송국이 없습니다",
+            "EMPTY_DESCRIPTION": "이 소스에는 라디오 카테고리가 없어 재생할 방송국이 없습니다.",
+            "PICK_TITLE": "방송국 선택",
+            "PICK_DESCRIPTION": "목록에서 방송국을 선택해 듣기를 시작하세요."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "새 에피소드 · {{when}}",
             "NEW_SERIES": "새 시리즈 · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "추가 작업",
             "RAIL_EXPLORE": "탐색",
             "RAIL_SPORTS": "스포츠",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "소스",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "경기보다 먼저 시작합니다. 사전 방송이 포함된 것으로 보입니다"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

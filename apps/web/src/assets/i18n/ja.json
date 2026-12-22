@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "アプリの更新に失敗しました",
         "APP_UPDATE_CHECK": "もう一度確認",
         "APP_UPDATE_DOWNLOAD": "更新",
+        "APP_UPDATE_DISMISS": "閉じる",
         "APP_UPDATE_INSTALL": "アプリを再起動",
         "APP_UPDATE_OPEN_RELEASE": "GitHub リリースを開く",
         "APP_UPDATE_RELEASE_NOTES": "更新内容",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "すべての映画を表示",
         "BROWSE_ALL_SERIES": "すべてのシリーズを表示",
         "BROWSE_ALL_LIVE": "すべてのライブTVを表示",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "ラジオ局がありません",
+            "EMPTY_DESCRIPTION": "このソースにはラジオカテゴリがないため、再生できる局がありません。",
+            "PICK_TITLE": "局を選択",
+            "PICK_DESCRIPTION": "リストから局を選んで聴き始めてください。"
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "新しいエピソード · {{when}}",
             "NEW_SERIES": "新しいシリーズ · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "その他の操作",
             "RAIL_EXPLORE": "探索",
             "RAIL_SPORTS": "スポーツ",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "ソース",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "試合より前に始まります。試合前番組を含む可能性があります"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

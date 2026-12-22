@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Az alkalmazás frissítése nem sikerült",
         "APP_UPDATE_CHECK": "Újbóli ellenőrzés",
         "APP_UPDATE_DOWNLOAD": "Frissítés",
+        "APP_UPDATE_DISMISS": "Elvetés",
         "APP_UPDATE_INSTALL": "Alkalmazás újraindítása",
         "APP_UPDATE_OPEN_RELEASE": "GitHub-kiadás megnyitása",
         "APP_UPDATE_RELEASE_NOTES": "Újdonságok",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Összes film böngészése",
         "BROWSE_ALL_SERIES": "Összes sorozat böngészése",
         "BROWSE_ALL_LIVE": "Összes élő csatorna böngészése",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Nincsenek rádióállomások",
+            "EMPTY_DESCRIPTION": "Ennek a forrásnak nincs rádiókategóriája, így nincsenek lejátszható állomások.",
+            "PICK_TITLE": "Válasszon állomást",
+            "PICK_DESCRIPTION": "Válasszon egy állomást a listából a hallgatáshoz."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Új epizódok · {{when}}",
             "NEW_SERIES": "Új sorozat · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "További műveletek",
             "RAIL_EXPLORE": "Felfedezés",
             "RAIL_SPORTS": "Sport",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Források",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "A meccs előtt kezdődik, valószínűleg felvezető műsorral"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

@@ -808,14 +808,15 @@
         "APP_UPDATE_DESCRIPTION": "Check GitHub Releases for desktop app updates.",
         "APP_UPDATE_IDLE": "Ready to check for updates",
         "APP_UPDATE_CHECKING": "Checking for updates…",
-        "APP_UPDATE_AVAILABLE": "Version {{version}} is available",
+        "APP_UPDATE_AVAILABLE": "A new update is available: version {{version}}",
         "APP_UPDATE_NOT_AVAILABLE": "You are using the latest version",
         "APP_UPDATE_DOWNLOADING": "Downloading version {{version}}…",
         "APP_UPDATE_DOWNLOADED": "Version {{version}} is ready to install",
         "APP_UPDATE_MANUAL_AVAILABLE": "Version {{version}} is available for manual installation",
         "APP_UPDATE_ERROR": "Application update failed",
         "APP_UPDATE_CHECK": "Check again",
-        "APP_UPDATE_DOWNLOAD": "Update",
+        "APP_UPDATE_DOWNLOAD": "Update now",
+        "APP_UPDATE_DISMISS": "Dismiss",
         "APP_UPDATE_INSTALL": "Restart application",
         "APP_UPDATE_OPEN_RELEASE": "Open GitHub release",
         "APP_UPDATE_RELEASE_NOTES": "What's new",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Browse all movies",
         "BROWSE_ALL_SERIES": "Browse all series",
         "BROWSE_ALL_LIVE": "Browse all live TV",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "No radio stations",
+            "EMPTY_DESCRIPTION": "This source has no radio category, so there are no stations to play.",
+            "PICK_TITLE": "Pick a station",
+            "PICK_DESCRIPTION": "Choose a station from the list to start listening."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "New episodes · {{when}}",
             "NEW_SERIES": "New series · {{when}}",
@@ -2407,7 +2414,7 @@
             "RAIL_SOURCES": "Sources",
             "RAIL_GLOBAL_FAVORITES": "Favorites",
             "RAIL_GLOBAL_RECENT": "Recently viewed",
-            "RAIL_GLOBAL_SEARCH": "Global search",
+            "RAIL_GLOBAL_SEARCH": "Search",
             "RAIL_SETTINGS": "Settings",
             "OPEN_SETTINGS": "Open settings",
             "RAIL_LIBRARY": "Library",
@@ -2415,7 +2422,7 @@
             "RAIL_LIVE": "Live TV",
             "RAIL_SERIES": "Series",
             "RAIL_RECENTLY_ADDED": "Recently added",
-            "RAIL_SEARCH": "Advanced search",
+            "RAIL_SEARCH": "Search",
             "RAIL_RECENT": "Recently viewed",
             "RAIL_FAVORITES": "Favorites",
             "RAIL_DOWNLOADS": "Downloads",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "More actions",
             "RAIL_EXPLORE": "Explore",
             "RAIL_SPORTS": "Sports",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Sources",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Starts before the game, probably with a pre-game show"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

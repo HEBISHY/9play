@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Échec de la mise à jour de l’application",
         "APP_UPDATE_CHECK": "Vérifier à nouveau",
         "APP_UPDATE_DOWNLOAD": "Mettre à jour",
+        "APP_UPDATE_DISMISS": "Ignorer",
         "APP_UPDATE_INSTALL": "Redémarrer l’application",
         "APP_UPDATE_OPEN_RELEASE": "Ouvrir la release GitHub",
         "APP_UPDATE_RELEASE_NOTES": "Nouveautés",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Parcourir tous les films",
         "BROWSE_ALL_SERIES": "Parcourir toutes les séries",
         "BROWSE_ALL_LIVE": "Parcourir toute la TV en direct",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Aucune station de radio",
+            "EMPTY_DESCRIPTION": "Cette source n'a pas de catégorie radio, il n'y a donc aucune station à écouter.",
+            "PICK_TITLE": "Choisissez une station",
+            "PICK_DESCRIPTION": "Choisissez une station dans la liste pour commencer l'écoute."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Nouveaux épisodes · {{when}}",
             "NEW_SERIES": "Nouvelle série · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Plus d’actions",
             "RAIL_EXPLORE": "Explorer",
             "RAIL_SPORTS": "Sport",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Sources",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Commence avant le match, sans doute par un avant-match"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",
