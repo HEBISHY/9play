@@ -828,11 +828,8 @@ describe('WorkspaceShellFacade', () => {
             '/workspace/xtreams/pl-1/recently-added',
             '/workspace/global-favorites',
             '/workspace/global-recent',
-            '/workspace/global-recent',
-            '/workspace/downloads',
             '/workspace/search',
             '/workspace/capture',
-            '/workspace/settings/playback',
             '/workspace/sources',
         ]);
     });
@@ -860,10 +857,10 @@ describe('WorkspaceShellFacade', () => {
         const paths = facade.railLinks().map((link) => link.path.join('/'));
         expect(paths).not.toContain('/workspace/search');
         expect(paths).toContain('/workspace/xtreams/pl-1/search');
-        // HD TO USB and Player keep their slots after Search.
+        // HD TO USB keeps its slot after Search, Sources last.
         expect(paths.slice(-3)).toEqual([
+            '/workspace/xtreams/pl-1/search',
             '/workspace/capture',
-            '/workspace/settings/playback',
             '/workspace/sources',
         ]);
     });

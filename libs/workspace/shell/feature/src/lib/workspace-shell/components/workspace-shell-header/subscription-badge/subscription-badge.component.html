@@ -1,0 +1,45 @@
+@if (view(); as badge) {
+    <span
+        class="subscription-badge"
+        [class.subscription-badge--warning]="badge.kind === 'warning'"
+        [class.subscription-badge--expired]="badge.kind === 'expired'"
+        data-test-id="subscription-badge"
+        role="status"
+        [matTooltip]="
+            badge.kind === 'expired'
+                ? expiryDateLabel()
+                    ? ('WORKSPACE.SHELL.SUBSCRIPTION_EXPIRED_ON'
+                      | translate: { date: expiryDateLabel() })
+                    : ('WORKSPACE.SHELL.SUBSCRIPTION_EXPIRED' | translate)
+                : ('WORKSPACE.SHELL.SUBSCRIPTION_EXPIRES_ON'
+                  | translate: { date: expiryDateLabel() })
+        "
+    >
+        <mat-icon aria-hidden="true">{{
+            badge.kind === 'expired'
+                ? 'event_busy'
+                : badge.kind === 'warning'
+                  ? 'warning'
+                  : 'event_available'
+        }}</mat-icon>
+        <span class="subscription-badge__text">
+            <span class="subscription-badge__main">
+                @if (badge.kind === 'expired') {
+                    {{ 'WORKSPACE.SHELL.SUBSCRIPTION_EXPIRED' | translate }}
+                } @else {
+                    {{ daysLeftKey()! | translate: { days: badge.daysLeft } }}
+                }
+            </span>
+            @if (expiryDateLabel(); as date) {
+                <span class="subscription-badge__date">
+                    {{
+                        (badge.kind === 'expired'
+                            ? 'WORKSPACE.SHELL.SUBSCRIPTION_EXPIRED_ON'
+                            : 'WORKSPACE.SHELL.SUBSCRIPTION_EXPIRES_ON'
+                        ) | translate: { date }
+                    }}
+                </span>
+            }
+        </span>
+    </span>
+}

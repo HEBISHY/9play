@@ -9,7 +9,6 @@ import { APP_ICONS } from '@iptvnator/ui/components/app-icons';
 export interface OrderedRailLinksInput {
     showDashboard: boolean;
     isElectron: boolean;
-    supportsDownloads: boolean;
     /** Translated source-section links (primary + secondary groups). */
     contextLinks: readonly PortalRailLink[];
     /** Enabled lab links, shown after Sources. */
@@ -20,9 +19,11 @@ export interface OrderedRailLinksInput {
 /**
  * The sidebar's one fixed order, whatever the source kind:
  * Home, Live, Movies, Series, Radio, Recently added, Favorites,
- * Continue watching, Recently viewed, Downloads, Search, HD TO USB,
- * Player, Sources — then any enabled labs, with Settings pinned below
- * by the rail itself. Sections a source kind does not have (an M3U list
+ * Continue watching, Search, HD TO USB, Sources — then any enabled
+ * labs, with Settings pinned below by the rail itself. Recently
+ * viewed, Downloads and Player have no rail slot: Continue watching
+ * covers recent items, Downloads lives in the header, and Player is a
+ * Settings card. Sections a source kind does not have (an M3U list
  * has no Movies/Series) simply leave their slot empty.
  */
 export function buildOrderedRailLinks(
@@ -61,8 +62,8 @@ export function buildOrderedRailLinks(
         {
             // Continue watching is the recently-viewed collection on its
             // movies/series tab, like the dashboard rail's see-all link.
-            // The `view` params keep this and Recently viewed from both
-            // lighting up on the same page.
+            // The `view` param keeps it from lighting up on the plain
+            // recently-viewed page, which has no rail slot of its own.
             icon: 'play_arrow',
             tooltip: translate('WORKSPACE.DASHBOARD.CONTINUE_WATCHING'),
             path: ['/workspace/global-recent'],
@@ -74,21 +75,6 @@ export function buildOrderedRailLinks(
                 }),
             },
         },
-        {
-            icon: 'history',
-            tooltip: translate('WORKSPACE.SHELL.RAIL_GLOBAL_RECENT'),
-            path: ['/workspace/global-recent'],
-            exact: true,
-            queryParams: { view: 'recent' },
-        },
-        input.supportsDownloads
-            ? {
-                  icon: 'download',
-                  tooltip: translate('WORKSPACE.SHELL.RAIL_DOWNLOADS'),
-                  path: ['/workspace/downloads'],
-                  exact: true,
-              }
-            : undefined,
         // One Search entry: the global search page on desktop, the
         // source's own search where there is no global one.
         input.isElectron
@@ -103,12 +89,6 @@ export function buildOrderedRailLinks(
             icon: 'settings_input_hdmi',
             tooltip: translate('WORKSPACE.SHELL.RAIL_CAPTURE'),
             path: ['/workspace/capture'],
-            exact: true,
-        },
-        {
-            icon: 'smart_display',
-            tooltip: translate('SETTINGS.CARD_PLAYER'),
-            path: ['/workspace/settings/playback'],
             exact: true,
         },
         {

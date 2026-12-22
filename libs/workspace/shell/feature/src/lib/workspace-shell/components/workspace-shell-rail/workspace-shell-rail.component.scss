@@ -24,10 +24,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     height: 100%;
     box-sizing: border-box;
-    padding: 10px 6px;
+    padding: 6px;
     border-right: 1px solid
         var(--app-rail-border, var(--mat-sys-outline-variant));
     background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
@@ -60,7 +60,7 @@
     // padding below reserves the buttons' room instead.
     @media (min-width: 641px) {
         :host-context(html[dir='rtl'] body.frameless-platform) & {
-            padding-top: calc(var(--workspace-header-band, 56px) + 10px);
+            padding-top: calc(var(--workspace-header-band, 56px) + 6px);
         }
     }
 
@@ -124,20 +124,24 @@
     // fixed icon set is taller than a short/zoomed window; without
     // this it scrolls below the fold behind a hidden scrollbar.
     position: sticky;
-    bottom: -10px;
+    bottom: -6px;
     z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 4px 0 10px;
+    gap: 1px;
+    padding: 2px 0 6px;
     background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
 
+    // Same compact box as the section links above, so Settings reads as
+    // the twelfth section of one list. `height: auto` undoes the 44px
+    // fixed height `.app-rail a` sets for icon-only shortcuts.
     .rail-shortcut {
         width: 68px;
-        min-height: 52px;
-        padding: 6px 2px 5px;
-        gap: 3px;
+        height: auto;
+        min-height: 42px;
+        padding: 4px 2px 3px;
+        gap: 2px;
         flex-direction: column;
         border-radius: 14px;
         position: relative;
@@ -151,9 +155,9 @@
         touch-action: manipulation !important;
 
         mat-icon {
-            font-size: 20px;
-            width: 20px;
-            height: 20px;
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
             flex: none;
         }
 

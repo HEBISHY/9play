@@ -16,7 +16,6 @@ function orderedLinks(
     return buildOrderedRailLinks({
         showDashboard: true,
         isElectron: true,
-        supportsDownloads: true,
         contextLinks: [...groups.primary, ...groups.secondary],
         labLinks: [],
         translate,
@@ -36,11 +35,8 @@ describe('buildOrderedRailLinks', () => {
             'Recently added (this playlist)',
             'WORKSPACE.SHELL.RAIL_GLOBAL_FAVORITES',
             'WORKSPACE.DASHBOARD.CONTINUE_WATCHING',
-            'WORKSPACE.SHELL.RAIL_GLOBAL_RECENT',
-            'WORKSPACE.SHELL.RAIL_DOWNLOADS',
             'WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH',
             'WORKSPACE.SHELL.RAIL_CAPTURE',
-            'SETTINGS.CARD_PLAYER',
             'WORKSPACE.SHELL.RAIL_SOURCES',
         ]);
         expect(links[4].path).toEqual([
@@ -76,38 +72,38 @@ describe('buildOrderedRailLinks', () => {
             'groups',
             '/workspace/global-favorites',
             '/workspace/global-recent',
-            '/workspace/global-recent',
-            '/workspace/downloads',
             '/workspace/capture',
-            '/workspace/settings/playback',
             '/workspace/sources',
         ]);
     });
 
-    it('distinguishes Continue watching from Recently viewed', () => {
+    it('keeps Continue watching but no Recently viewed, Downloads or Player', () => {
         const links = orderedLinks('xtreams');
         const continueWatching = links.find(
             (link) => link.queryParams?.['view'] === 'continue'
         );
-        const recent = links.find(
-            (link) => link.queryParams?.['view'] === 'recent'
-        );
         expect(continueWatching?.state).toEqual({
             collectionViewState: { selectedContentType: 'movie' },
         });
-        expect(recent?.state).toBeUndefined();
-    });
-
-    it('drops Home and Downloads when they are unavailable', () => {
-        const links = orderedLinks('xtreams', {
-            showDashboard: false,
-            supportsDownloads: false,
-        });
+        // Continue watching covers recent items, Downloads lives in the
+        // header and Player is a Settings card: none gets a rail slot.
         expect(
-            links.some((link) => link.path.join('/') === '/workspace/dashboard')
+            links.some((link) => link.queryParams?.['view'] === 'recent')
         ).toBe(false);
         expect(
             links.some((link) => link.path.join('/') === '/workspace/downloads')
+        ).toBe(false);
+        expect(
+            links.some(
+                (link) => link.path.join('/') === '/workspace/settings/playback'
+            )
+        ).toBe(false);
+    });
+
+    it('drops Home when the dashboard is unavailable', () => {
+        const links = orderedLinks('xtreams', { showDashboard: false });
+        expect(
+            links.some((link) => link.path.join('/') === '/workspace/dashboard')
         ).toBe(false);
     });
 });

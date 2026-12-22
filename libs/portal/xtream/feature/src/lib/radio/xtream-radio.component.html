@@ -5,36 +5,26 @@
         </h1>
     </header>
 
-    @if (isLoading()) {
-        <div class="xtream-radio-page__skeleton" aria-hidden="true"></div>
-    } @else if (stations().length === 0) {
-        <app-state-view
-            icon="radio"
-            [heading]="'PORTALS.RADIO_PAGE.EMPTY_TITLE' | translate"
-            [description]="'PORTALS.RADIO_PAGE.EMPTY_DESCRIPTION' | translate"
-        />
-    } @else {
-        <div class="xtream-radio-page__body">
+    <div class="xtream-radio-page__body">
+        <div>
             <ul class="xtream-radio-page__stations">
-                @for (station of visibleStations(); track station.stream_id) {
+                @for (station of visibleStations(); track station.key) {
                     <li>
                         <button
                             type="button"
                             class="xtream-radio-page__station"
                             [class.is-selected]="
-                                selected()?.stream_id === station.stream_id
+                                selected()?.key === station.key
                             "
                             [attr.aria-current]="
-                                selected()?.stream_id === station.stream_id
-                                    ? 'true'
-                                    : null
+                                selected()?.key === station.key ? 'true' : null
                             "
                             (click)="select(station)"
                         >
-                            @if (station.stream_icon) {
+                            @if (station.icon) {
                                 <img
                                     class="xtream-radio-page__station-icon"
-                                    [src]="station.stream_icon"
+                                    [src]="station.icon"
                                     alt=""
                                     loading="lazy"
                                 />
@@ -46,32 +36,40 @@
                                 >
                             }
                             <span class="xtream-radio-page__station-name">{{
-                                stationName(station)
+                                station.name
                             }}</span>
                         </button>
                     </li>
                 }
             </ul>
 
-            <section class="xtream-radio-page__player">
-                @if (selected(); as station) {
-                    <app-audio-player
-                        [url]="selectedUrl()"
-                        [icon]="station.stream_icon"
-                        [channelName]="stationName(station)"
-                        [dispatchAdjacentChannelAction]="false"
-                        (channelSwitchRequested)="switchStation($event)"
-                    />
-                } @else {
-                    <app-state-view
-                        icon="radio"
-                        [heading]="'PORTALS.RADIO_PAGE.PICK_TITLE' | translate"
-                        [description]="
-                            'PORTALS.RADIO_PAGE.PICK_DESCRIPTION' | translate
-                        "
-                    />
-                }
-            </section>
+            @if (isLoading()) {
+                <div
+                    class="xtream-radio-page__skeleton"
+                    aria-hidden="true"
+                ></div>
+            }
         </div>
-    }
+
+        <section class="xtream-radio-page__player">
+            @if (playback(); as stationPlayback) {
+                <div class="xtream-radio-page__stage">
+                    <app-web-player-view
+                        [playbackSessionKey]="playbackSessionKey()"
+                        [streamUrl]="stationPlayback.streamUrl"
+                        [title]="stationPlayback.title"
+                        [playback]="stationPlayback"
+                    />
+                </div>
+            } @else {
+                <app-state-view
+                    icon="radio"
+                    [heading]="'PORTALS.RADIO_PAGE.PICK_TITLE' | translate"
+                    [description]="
+                        'PORTALS.RADIO_PAGE.PICK_DESCRIPTION' | translate
+                    "
+                />
+            }
+        </section>
+    </div>
 </div>

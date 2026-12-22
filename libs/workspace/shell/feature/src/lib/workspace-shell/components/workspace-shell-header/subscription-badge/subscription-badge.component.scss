@@ -1,0 +1,85 @@
+:host {
+    display: contents;
+}
+
+// A tinted pill beside the source switcher: cyan while the subscription
+// has room, amber inside its last week, red once it has ended. The tint is
+// translucent so it sits on either theme's header surface.
+.subscription-badge {
+    --badge-accent: #00aff5;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    max-width: 240px;
+    padding: 5px 12px;
+    border: 1px solid color-mix(in srgb, var(--badge-accent) 55%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--badge-accent) 14%, transparent);
+    color: var(--mat-sys-on-surface);
+    app-region: no-drag;
+    white-space: nowrap;
+
+    mat-icon {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+        color: var(--badge-accent);
+    }
+
+    &--warning {
+        --badge-accent: #f59e0b;
+    }
+
+    &--expired {
+        --badge-accent: #ef4444;
+    }
+}
+
+.subscription-badge__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.subscription-badge__main {
+    font-size: 13px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subscription-badge__date {
+    font-size: 11px;
+    opacity: 0.75;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// Narrow headers keep the day count — the part that must stay visible —
+// and drop the date line (it remains in the tooltip).
+@media (max-width: 1100px) {
+    .subscription-badge__date {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .subscription-badge {
+        gap: 5px;
+        padding: 4px 9px;
+
+        mat-icon {
+            width: 17px;
+            height: 17px;
+            font-size: 17px;
+        }
+    }
+
+    .subscription-badge__main {
+        font-size: 12px;
+    }
+}

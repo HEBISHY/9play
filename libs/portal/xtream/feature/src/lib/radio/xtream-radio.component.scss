@@ -102,6 +102,16 @@
     min-width: 0;
 }
 
+/* The shared web player fills its stage; give the audio-only stream
+   the same 16:9 stage Live TV plays in. */
+.xtream-radio-page__stage {
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 220px);
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
 @media (max-width: 780px) {
     .xtream-radio-page__body {
         grid-template-columns: minmax(0, 1fr);

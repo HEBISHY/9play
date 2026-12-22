@@ -250,7 +250,6 @@ export class WorkspaceShellRouteStateService {
         return buildOrderedRailLinks({
             showDashboard: this.showDashboard(),
             isElectron: this.runtime.isElectron,
-            supportsDownloads: this.runtime.supportsDownloads,
             contextLinks: [...groups.primary, ...groups.secondary],
             labLinks: this.labLinks(),
             translate: (key) => this.translateText(key),

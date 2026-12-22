@@ -17,6 +17,7 @@ import {
     WorkspaceBackTarget,
 } from '@iptvnator/portal/shared/util';
 import { WorkspaceShellHeaderComponent } from './workspace-shell-header.component';
+import { SubscriptionBadgeComponent } from './subscription-badge/subscription-badge.component';
 
 @Component({
     selector: 'app-playlist-switcher',
@@ -29,6 +30,14 @@ class MockPlaylistSwitcherComponent {
     readonly subtitle = input('');
     readonly addPlaylistRequested = output<void>();
 }
+
+@Component({
+    selector: 'app-subscription-badge',
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: true,
+})
+class MockSubscriptionBadgeComponent {}
 
 describe('WorkspaceShellHeaderComponent', () => {
     let fixture: ComponentFixture<WorkspaceShellHeaderComponent>;
@@ -54,8 +63,18 @@ describe('WorkspaceShellHeaderComponent', () => {
             ],
         })
             .overrideComponent(WorkspaceShellHeaderComponent, {
-                remove: { imports: [PlaylistSwitcherComponent] },
-                add: { imports: [MockPlaylistSwitcherComponent] },
+                remove: {
+                    imports: [
+                        PlaylistSwitcherComponent,
+                        SubscriptionBadgeComponent,
+                    ],
+                },
+                add: {
+                    imports: [
+                        MockPlaylistSwitcherComponent,
+                        MockSubscriptionBadgeComponent,
+                    ],
+                },
             })
             .compileComponents();
 

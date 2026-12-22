@@ -36,6 +36,7 @@ import {
 } from '@iptvnator/ui/components';
 import { WorkspaceHeaderSidebarToggle } from '../../services/helpers/workspace-shell-constants';
 import { LayoutSlideDirective } from '../../layout-slide.directive';
+import { SubscriptionBadgeComponent } from './subscription-badge/subscription-badge.component';
 import {
     clampOverflowCount,
     HEADER_OVERFLOW_ORDER,
@@ -59,6 +60,7 @@ import {
         MatMenuTrigger,
         MatTooltip,
         PlaylistSwitcherComponent,
+        SubscriptionBadgeComponent,
         TranslatePipe,
     ],
     templateUrl: './workspace-shell-header.component.html',

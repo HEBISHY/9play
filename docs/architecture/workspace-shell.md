@@ -159,8 +159,10 @@ The shell is intentionally split into four persistent regions:
     Navigation uses icons with localized tooltips and accessible names;
     visible captions are omitted to keep long translations from crowding it.
 
-    1. Static workspace links for dashboard, sources, global favorites, and
-       recently viewed. The routed global-search rail link is Electron-only
+    1. Static workspace links for dashboard, sources, global favorites,
+       continue watching and HD TO USB. Recently viewed, Downloads and
+       Player have no rail slot (Downloads is a header shortcut, Player a
+       Settings card). The routed global-search rail link is Electron-only
        because its data source is the SQLite worker bridge.
     2. Provider-aware context links derived from the active or current playlist.
     3. Settings remains a persistent footer shortcut in the rail. In
