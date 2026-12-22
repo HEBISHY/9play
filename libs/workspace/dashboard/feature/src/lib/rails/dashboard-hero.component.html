@@ -23,7 +23,8 @@
                     class="hero__backdrop"
                     [class.hero__backdrop--active]="$index === activeIndex()"
                     [class.hero__backdrop--poster]="
-                        slide.backdropSource === 'poster'
+                        slide.backdropSource === 'poster' ||
+                        isPortraitArtwork(slide)
                     "
                     [class.hero__backdrop--live]="slide.contentType === 'live'"
                     [style.--hero-hue]="slide.accentHue"
@@ -39,25 +40,25 @@
                             [attr.loading]="
                                 $index === activeIndex() ? 'eager' : 'lazy'
                             "
+                            (load)="onBackdropLoad(backdropUrl, $event)"
                             (error)="presenter.markImageFailed(backdropUrl)"
                         />
-                        <!-- No wide backdrop, only a poster: the stage
-                             behind is that poster blurred, so the poster
-                             itself stays sharp on the side — for every
-                             slide kind, not only Recently added / live.
-                             Continue-watching and favourite slides were
-                             left with the blur alone, reading as a fuzzy
-                             or empty hero. -->
-                        @if (slide.backdropSource === 'poster') {
-                            <img
-                                class="hero__backdrop-keyart"
-                                [src]="backdropUrl"
-                                alt=""
-                                decoding="async"
-                                referrerpolicy="no-referrer"
-                                (error)="presenter.markImageFailed(backdropUrl)"
-                            />
-                        }
+                        <!-- The sharp artwork, sized by its own aspect
+                             ratio on the side opposite the text. The
+                             stage behind it is the same image blurred
+                             full-bleed, so the design itself is never
+                             stretched across the ultra-wide banner and
+                             cropped to a slice: a 16:9 backdrop keeps
+                             (nearly) its whole frame, a portrait poster
+                             is shown entire. -->
+                        <img
+                            class="hero__backdrop-keyart"
+                            [src]="backdropUrl"
+                            alt=""
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                            (error)="presenter.markImageFailed(backdropUrl)"
+                        />
                     }
                 </div>
             }

@@ -39,10 +39,12 @@ export type EpisodeItemLayout = 'list' | 'grid';
  * from the saved position), Tab lands on it and reveals the actions through
  * `:focus-within`. The actions — mark watched, download, "…" — sit in a
  * reserved slot above that button, so showing them never moves the text.
- * Watched episodes carry a check on the thumbnail and muted text, started
- * ones a progress bar and the time left; there is no bar on a watched one.
- * A season without any stills or plots renders `bare` rows: no thumbnail,
- * no description, the check or a 72px bar inline after the meta.
+ * Watched episodes carry a green check on the thumbnail, muted text and a
+ * full (green) progress bar; started ones a cyan bar at the watched share
+ * and the time left. The episode playing right now carries a visible
+ * "Now playing" chip beside its title and a highlighted row. A season
+ * without any stills or plots renders `bare` rows: no thumbnail, no
+ * description, the check and a 72px bar inline after the meta.
  *
  * Hosts other than the season container (the offline download detail)
  * reuse it: they hide the watch actions, project
@@ -124,9 +126,13 @@ export class EpisodeItemComponent {
     readonly inProgress = computed(() =>
         isPortalPlaybackInProgress(this.position())
     );
-    /** Bar only for a started, unfinished episode. */
+    /**
+     * How much of the episode was watched, 0–100: a started episode shows
+     * its real share, a watched one its (near-)full bar — a manually
+     * marked episode reads 100 through `getPortalPlaybackProgressPercent`.
+     */
     readonly progressPercent = computed(() =>
-        this.watched() ? 0 : getPortalPlaybackProgressPercent(this.position())
+        getPortalPlaybackProgressPercent(this.position())
     );
     readonly timeLabel = computed(() =>
         episodeTimeLabel(this.info(), this.position())

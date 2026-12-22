@@ -119,16 +119,22 @@
         height: 100%;
         background: var(--ep-accent);
     }
+
+    // A watched episode's bar is full and green, like its check.
+    &--watched i {
+        background: var(--ep-success);
+    }
 }
 
+// The play disc is always visible (Shahid rows name their action): a cyan
+// disc over the still, the dark veil only while the row is engaged.
 .episode-item__play {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(5, 7, 11, 0.35);
-    opacity: 0;
-    transition: opacity 150ms ease;
+    background: transparent;
+    transition: background-color 150ms ease;
 }
 
 .episode-item__play-disc {
@@ -137,8 +143,9 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgba(242, 244, 248, 0.95);
-    color: #0a0e14;
+    background: var(--app-cta-bg, #2fc4f5);
+    color: var(--app-cta-fg, #03203f);
+    box-shadow: 0 4px 14px rgba(5, 7, 11, 0.35);
 
     mat-icon {
         width: 18px;
@@ -150,7 +157,7 @@
     mat-progress-spinner {
         @include mat.progress-spinner-overrides(
             (
-                active-indicator-color: #0a0e14,
+                active-indicator-color: var(--app-cta-fg, #03203f),
             )
         );
     }
@@ -161,7 +168,7 @@
 :host(.episode-item--launching),
 :host(.episode-item--playing) {
     .episode-item__play {
-        opacity: 1;
+        background: rgba(5, 7, 11, 0.35);
     }
 }
 
@@ -200,6 +207,31 @@
     white-space: nowrap;
 }
 
+// "Now playing" beside the title of the episode on screen: cyan pill,
+// readable at a glance while scanning the list.
+.episode-item__now-playing {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    align-self: center;
+    padding: 2px 9px 2px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ep-accent) 16%, transparent);
+    color: var(--ep-accent);
+    font-size: var(--app-text-2xs);
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+        line-height: 14px;
+    }
+}
+
 .episode-item__description {
     display: -webkit-box;
     max-width: 74ch;
@@ -225,7 +257,9 @@
 }
 
 // ============================================================================
-// Actions: always reserved, shown on hover and keyboard focus
+// Actions: always reserved; the watched toggle is always visible (marking
+// an episode watched must not wait for a hover), the rest appear on hover
+// and keyboard focus.
 // ============================================================================
 
 .episode-item__actions {
@@ -234,19 +268,35 @@
     display: flex;
     justify-content: flex-end;
     gap: 2px;
-    opacity: 0;
-    transition: opacity 120ms ease;
+
+    > :not(.episode-item__watched-toggle) {
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
 }
 
 :host(:hover),
 :host(:focus-within) {
-    .episode-item__actions {
+    .episode-item__actions > :not(.episode-item__watched-toggle) {
         opacity: 1;
     }
 }
 
 .episode-item__action {
     @include episode-layout.action;
+}
+
+// A ringed check: empty ring = not watched yet, green filled = watched.
+.episode-item__watched-toggle {
+    border: 1px solid var(--ep-hairline);
+    border-radius: 50%;
+    color: var(--ep-text-tertiary);
+
+    &--watched {
+        border-color: color-mix(in srgb, var(--ep-success) 55%, transparent);
+        background: color-mix(in srgb, var(--ep-success) 14%, transparent);
+        color: var(--ep-success);
+    }
 }
 
 // ============================================================================
@@ -272,6 +322,21 @@
     .episode-item__meta {
         color: var(--ep-accent);
     }
+}
+
+// The episode playing right now stands out from the merely-current row:
+// stronger tint plus a cyan edge on the (LTR) start side.
+:host(.episode-list-item.episode-item--playing) {
+    background: color-mix(in srgb, var(--ep-accent) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--ep-accent);
+
+    .episode-item__number {
+        color: var(--ep-accent);
+    }
+}
+
+:host(.episode-card.episode-item--playing) .episode-item__thumb {
+    box-shadow: 0 0 0 2px var(--ep-accent);
 }
 
 .episode-item__number {
@@ -338,6 +403,10 @@
         height: 100%;
         background: var(--ep-accent);
     }
+
+    &--watched i {
+        background: var(--ep-success);
+    }
 }
 
 // ============================================================================
@@ -386,15 +455,11 @@
         @include episode-layout.action-on-artwork;
     }
     .episode-item__badge {
-        // The action pill covers the top-right corner while it is shown.
-        transition: opacity 120ms ease;
-    }
-}
-
-:host(.episode-card:hover),
-:host(.episode-card:focus-within) {
-    .episode-item__badge {
-        opacity: 0;
+        // The always-visible watched toggle owns the top-right corner;
+        // the watched check sits bottom-right, above the progress bar.
+        top: auto;
+        right: 8px;
+        bottom: 10px;
     }
 }
 
@@ -424,7 +489,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .episode-item__play,
-    .episode-item__actions,
+    .episode-item__actions > :not(.episode-item__watched-toggle),
     :host(.episode-card) .episode-item__badge {
         transition: none;
     }
@@ -432,7 +497,7 @@
 
 // Touch screens have no hover: keep the actions reachable.
 @media (hover: none) {
-    .episode-item__actions {
+    .episode-item__actions > :not(.episode-item__watched-toggle) {
         opacity: 1;
     }
 }
