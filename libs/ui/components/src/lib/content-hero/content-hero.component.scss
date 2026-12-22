@@ -10,8 +10,10 @@
 // into the page background keep the copy readable, with no floating poster
 // card. Without a 16:9 backdrop (or when the provider sent the poster
 // twice) there is NO blurred wash: the poster becomes a large full-height
-// panel flush to the start edge, dissolving into a clean navy field, with
-// title/actions opposite (rejected blur+small poster, 2026-12-22). The
+// panel flush to the RIGHT edge, dissolving into a clean navy field, with
+// title/actions in the exact same place as a backdrop hero (unified movie
+// and series detail page, approved mockup 2026-12-22; rejected blur+small
+// poster the same day). The
 // page surface and all text colours are the app theme's, so the
 // light theme gets a light scrim with dark text and the dark theme the
 // reverse, with the same geometry.
@@ -73,15 +75,17 @@
     // enrichment adds later fills the hero and the panel steps aside.
     &--poster-only {
         background: linear-gradient(
-            100deg,
-            color-mix(in srgb, var(--surface-bg) 82%, #0b2a4a) 0%,
-            var(--surface-bg) 62%
+            90deg,
+            var(--surface-bg) 38%,
+            color-mix(in srgb, var(--surface-bg) 82%, #0b2a4a) 100%
         );
 
+        // Same content box as the backdrop hero (max-width, start padding),
+        // so title, chips, description and the resume action sit in the
+        // exact same place; only the end side reserves the panel's room.
         .hero__content {
-            max-width: none;
             align-self: stretch;
-            padding-inline-start: clamp(360px, 38vw, 460px);
+            padding-right: clamp(360px, 38vw, 460px);
         }
 
         .hero__vignette {
@@ -234,11 +238,13 @@
     aspect-ratio: 2 / 3;
     align-self: flex-end;
 
-    // Poster-only panel: full hero height, flush to the start edge, its
-    // inner edge dissolving into the navy field. LTR layout (app rule).
+    // Poster-only panel: full hero height, flush to the right edge (the
+    // artwork side in both detail layouts), its inner edge dissolving
+    // into the navy field. Physical right: the image stays on the right
+    // whatever the UI language (app layout is LTR).
     .hero--poster-only & {
         position: absolute;
-        inset-inline-start: 0;
+        right: 0;
         top: 0;
         height: 100%;
         width: auto;
@@ -253,10 +259,10 @@
             object-position: center 18%;
             -webkit-mask-image: linear-gradient(
                 90deg,
-                #000 76%,
-                transparent 100%
+                transparent 0%,
+                #000 24%
             );
-            mask-image: linear-gradient(90deg, #000 76%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
         }
     }
 
@@ -507,7 +513,7 @@
     }
 
     .hero--poster-only .hero__content {
-        padding: 40px 20px 24px 48%;
+        padding: 40px 48% 24px 20px;
     }
 
     .details {
@@ -522,6 +528,10 @@
 @include bp.width-below(phone) {
     .hero__content {
         padding-inline: 16px;
+    }
+
+    .hero--poster-only .hero__content {
+        padding-right: 48%;
     }
 
     .details__title {
