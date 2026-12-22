@@ -129,28 +129,60 @@
                                                 )
                                             "
                                         />
+                                    } @else if (
+                                        posterFallbackSrc(season, item);
+                                        as poster
+                                    ) {
+                                        <img
+                                            class="episode-panel__still episode-panel__poster-fallback"
+                                            data-test-id="fullscreen-episode-poster-fallback"
+                                            [src]="poster"
+                                            alt=""
+                                            loading="lazy"
+                                            [style.object-position]="
+                                                posterCropPosition(item)
+                                            "
+                                            (error)="
+                                                onSeasonPosterError(poster)
+                                            "
+                                        />
                                     } @else {
                                         <span class="episode-panel__number">
                                             {{ item.episodeNumber }}
                                         </span>
                                     }
-                                    @if (item.isPlaying) {
+                                    <span
+                                        class="episode-panel__playing-badge"
+                                        [class.episode-panel__playing-badge--playing]="
+                                            item.isPlaying
+                                        "
+                                    >
+                                        <mat-icon>{{
+                                            item.isPlaying
+                                                ? 'equalizer'
+                                                : 'play_arrow'
+                                        }}</mat-icon>
+                                    </span>
+                                    @if (item.watched) {
                                         <span
-                                            class="episode-panel__playing-badge"
+                                            class="episode-panel__watched-badge"
                                         >
-                                            <mat-icon>equalizer</mat-icon>
+                                            <mat-icon>check</mat-icon>
                                         </span>
                                     }
-                                    @if (item.progressPercent !== null) {
-                                        <span class="episode-panel__progress">
-                                            <span
-                                                class="episode-panel__progress-bar"
-                                                [style.width.%]="
-                                                    item.progressPercent
-                                                "
-                                            ></span>
-                                        </span>
-                                    }
+                                    <span
+                                        class="episode-panel__progress"
+                                        [class.episode-panel__progress--watched]="
+                                            item.watched
+                                        "
+                                    >
+                                        <span
+                                            class="episode-panel__progress-bar"
+                                            [style.width.%]="
+                                                item.progressPercent ?? 0
+                                            "
+                                        ></span>
+                                    </span>
                                 </span>
                                 <span class="episode-panel__meta">
                                     <span class="episode-panel__label">

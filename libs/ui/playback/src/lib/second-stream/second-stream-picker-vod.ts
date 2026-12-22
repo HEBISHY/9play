@@ -1,6 +1,9 @@
 import { inject, signal } from '@angular/core';
 import { cleanEpisodeTitle } from '@iptvnator/shared/interfaces';
-import { resolveEpisodeInfo } from '@iptvnator/ui/components';
+import {
+    episodePosterCropPosition,
+    resolveEpisodeInfo,
+} from '@iptvnator/ui/components';
 import {
     SecondStreamVodService,
     type SecondStreamEpisode,
@@ -25,6 +28,8 @@ export class SecondStreamPickerVod {
     readonly hasMore = signal(false);
     readonly episodeInfo = (row: SecondStreamEpisode) =>
         resolveEpisodeInfo(row.episode);
+    /** Distinct poster crop per episode without a still. */
+    readonly posterCropPosition = episodePosterCropPosition;
     /**
      * The episode's own name for the row: the series name heads the list
      * and the season/episode line sits under it, so the raw provider
@@ -39,7 +44,7 @@ export class SecondStreamPickerVod {
         isPortalPlaybackWatched(row.position);
     readonly episodeProgress = (row: SecondStreamEpisode) =>
         this.episodeWatched(row)
-            ? 0
+            ? 100
             : getPortalPlaybackProgressPercent(row.position);
     private readonly failedArtwork = signal(new Set<string>());
     private request?: AbortController;

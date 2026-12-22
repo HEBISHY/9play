@@ -180,7 +180,7 @@
                         >
                             <span
                                 class="picker__episode-thumb"
-                                [class.picker__episode-thumb--fallback]="
+                                [class.picker__episode-thumb--poster]="
                                     !still ||
                                     still === series.posterUrl ||
                                     !artwork
@@ -192,16 +192,23 @@
                                         [src]="artwork"
                                         alt=""
                                         loading="lazy"
+                                        [style.object-position]="
+                                            !still || still === series.posterUrl
+                                                ? vod.posterCropPosition(
+                                                      row.episode.episode_num
+                                                  )
+                                                : null
+                                        "
                                         (error)="vod.artworkFailed(artwork)"
                                     />
                                 } @else {
                                     <mat-icon>video_library</mat-icon>
                                 }
-                                @if (progress) {
-                                    <span class="picker__progress">
-                                        <span [style.width.%]="progress"></span>
-                                    </span>
-                                }
+                                <span class="picker__progress">
+                                    <span
+                                        [style.width.%]="progress ?? 0"
+                                    ></span>
+                                </span>
                             </span>
                             <span class="picker__vod-text">
                                 <strong>{{

@@ -136,8 +136,9 @@ export class SeasonContainerComponent implements OnInit {
     readonly seasonDescriptions = input<Record<string, string> | null>(null);
     /**
      * Per-season poster URLs (TMDB season poster, provider season cover),
-     * keyed by season key. Never rendered here: an episode "still" that is
-     * only the season cover again counts as no still.
+     * keyed by season key. An episode "still" that is only the season
+     * cover again counts as no still; the cover itself is cropped into
+     * the thumbnail of episodes without a still of their own.
      */
     readonly seasonPosters = input<Record<string, string> | null>(null);
     /** True while a host is persisting a season-level watched toggle. */
@@ -214,9 +215,9 @@ export class SeasonContainerComponent implements OnInit {
     /**
      * True when the season's episodes carry genuinely distinct stills (TMDB
      * or per-episode provider art). When one image repeats across episodes
-     * (providers often send the series poster as every still) the
-     * thumbnails fall back to a dimmed tile instead of a column of identical
-     * bright posters. A still that only one episode carries is its own, not
+     * (providers often send the series poster as every still) each
+     * thumbnail crops a distinct slice of the poster instead of repeating
+     * one identical image. A still that only one episode carries is its own, not
      * a repeat: the other episodes simply have none.
      */
     readonly distinctStills = computed(() => {
@@ -237,8 +238,8 @@ export class SeasonContainerComponent implements OnInit {
     }));
 
     /**
-     * Metadata only holds rows back when there are rows that would render
-     * bare: a season without episodes is never enriched, so its host never
+     * Metadata only holds rows back when there are rows it could still
+     * describe: a season without episodes is never enriched, so its host never
      * reports it settled and it must reach the empty state. The wait is
      * also capped in time.
      */
@@ -251,18 +252,13 @@ export class SeasonContainerComponent implements OnInit {
         this.selectedSeason
     );
 
-    /** Skeleton, full rows or bare rows; see `resolveEpisodeMetaState`. */
+    /** Skeletons or the unified rows; see `resolveEpisodeMetaState`. */
     readonly metaState = computed<EpisodeMetaState>(() =>
         resolveEpisodeMetaState(
             this.selectedSeasonEpisodes(),
             { list: this.isLoading(), metadata: this.metadataPending() },
             this.stillContext()
         )
-    );
-
-    /** Bare rows have no grid form: the view toggle hides and lists show. */
-    readonly effectiveViewMode = computed<EpisodeViewMode>(() =>
-        this.metaState() === 'bare' ? 'list' : this.viewMode()
     );
 
     /**

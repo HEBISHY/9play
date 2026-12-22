@@ -77,15 +77,15 @@ describe('resolveEpisodeMetaState', () => {
         );
     });
 
-    it('waits for metadata only when the data would render bare', () => {
-        const bare = [episode(1, { movie_image: SERIES_POSTER })];
+    it('waits for metadata only when no episode is described yet', () => {
+        const undescribed = [episode(1, { movie_image: SERIES_POSTER })];
         const described = [
             episode(1, { plot: 'Plot', movie_image: 'https://img.test/1.jpg' }),
         ];
 
-        expect(resolveEpisodeMetaState(bare, metadataLoading, context())).toBe(
-            'loading'
-        );
+        expect(
+            resolveEpisodeMetaState(undescribed, metadataLoading, context())
+        ).toBe('loading');
         expect(
             resolveEpisodeMetaState(described, metadataLoading, context())
         ).toBe('full');
@@ -94,14 +94,15 @@ describe('resolveEpisodeMetaState', () => {
         );
     });
 
-    it('is bare when no episode has a plot or a usable still', () => {
+    it('is full once settled even when no episode has a plot or a usable still', () => {
+        // No second form: poster crops stand in for the missing stills.
         const episodes = [
             episode(1, { movie_image: SERIES_POSTER }),
             episode(2, { plot: '   ' }),
             episode(3),
         ];
         expect(resolveEpisodeMetaState(episodes, settled, context())).toBe(
-            'bare'
+            'full'
         );
     });
 

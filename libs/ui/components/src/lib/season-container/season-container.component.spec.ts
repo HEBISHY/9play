@@ -581,7 +581,7 @@ describe('SeasonContainerComponent', () => {
         expect(played.length).toBe(1);
     });
 
-    it('dims the thumbnails unless the episodes have distinct stills', () => {
+    it('crops the poster into thumbnails unless the episodes have distinct stills', () => {
         const withImages = (a: string, b: string) => ({
             '1': [
                 createEpisode({
@@ -602,22 +602,30 @@ describe('SeasonContainerComponent', () => {
         fixture.detectChanges();
         expect(component.distinctStills()).toBe(true);
         expect(query('.episode-item__thumb')).toBe(2);
-        expect(query('.episode-item__thumb--fallback')).toBe(0);
+        expect(query('.episode-item__thumb--poster')).toBe(0);
         expect(query('.episode-item__number')).toBe(2);
 
-        // One episode's own still, the other without any → the lone still
-        // is kept; only a repeated image counts as none
+        // One episode's own still, the other without any (and no poster
+        // handed over) → the lone still is kept, the other row keeps the
+        // same shape with a placeholder tile
         setRequiredInputs(withImages('still-1.jpg', ''));
         fixture.detectChanges();
         expect(component.distinctStills()).toBe(true);
-        expect(query('.episode-item__thumb--fallback')).toBe(1);
+        expect(query('.episode-item__thumb--poster')).toBe(0);
+        expect(query('.episode-item__thumb--placeholder')).toBe(1);
 
-        // Same poster on every episode → dimmed fallback tiles (the plots
-        // keep the rows full; without them the season would render bare)
+        // Same poster on every episode → a distinct crop of it per row
         setRequiredInputs(withImages('poster.jpg', 'poster.jpg'));
         fixture.detectChanges();
         expect(component.distinctStills()).toBe(false);
-        expect(query('.episode-item__thumb--fallback')).toBe(2);
+        expect(query('.episode-item__thumb--poster')).toBe(2);
+        const crops = Array.from(
+            fixture.nativeElement.querySelectorAll(
+                '[data-testid="episode-poster-fallback"]'
+            )
+        ).map((img) => (img as HTMLImageElement).style.objectPosition);
+        expect(crops).toHaveLength(2);
+        expect(crops[0]).not.toBe(crops[1]);
     });
 
     it('renders the season description for the selected season', () => {
@@ -867,7 +875,11 @@ describe('SeasonContainerComponent', () => {
                 createEpisode({ id: '104', episode_num: 4, title: 'Paused' }),
                 createEpisode({ id: '105', episode_num: 5, title: 'Local' }),
                 createEpisode({ id: '106', episode_num: 6, title: 'Unknown' }),
-                createEpisode({ id: '107', episode_num: 7, title: 'NotApplicable' }),
+                createEpisode({
+                    id: '107',
+                    episode_num: 7,
+                    title: 'NotApplicable',
+                }),
                 createEpisode({ id: '108', episode_num: 8, title: 'Failed' }),
                 createEpisode({ id: '109', episode_num: 9, title: 'Canceled' }),
                 createEpisode({ id: '110', episode_num: 10, title: 'Missing' }),

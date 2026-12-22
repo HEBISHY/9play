@@ -173,6 +173,12 @@ describe('DashboardHeroSlidesPresenter', () => {
                     useValue: {
                         playlists: () => [
                             {
+                                _id: favoriteFilm.playlist_id,
+                                serverUrl: 'https://portal.example.test',
+                                username: 'synthetic',
+                                password: 'synthetic',
+                            },
+                            {
                                 _id: import1.playlist_id,
                                 serverUrl: 'https://portal.example.test',
                                 username: 'synthetic',
@@ -383,7 +389,7 @@ describe('DashboardHeroSlidesPresenter', () => {
                 'WORKSPACE.DASHBOARD.SEASON_EPISODE_BADGE {"season":1,"episode":3}',
             source: 'Synthetic portal',
             progress: 33,
-            // No 16:9 backdrop: the poster becomes the blurred stage.
+            // No 16:9 backdrop: the poster is the sharp hero panel.
             backdropSource: 'poster',
             primaryAction: {
                 labelKey: 'WORKSPACE.DASHBOARD.HERO_CONTINUE',
@@ -448,16 +454,47 @@ describe('DashboardHeroSlidesPresenter', () => {
         });
     });
 
-    it('only requests the added slide when TMDB is off', async () => {
+    it('requests the provider backdrop for a poster-only favourite, as its detail page shows', async () => {
+        // Regression: the provider `backdrop_path` was only fetched for
+        // Recently-added fallback slides, so a favourite/continue title
+        // with no saved backdrop_url and no TMDB backdrop stayed empty
+        // or poster-only on the dashboard while its detail hero — which
+        // fetches the provider info live — showed the wide backdrop.
+        const poster = 'https://images.example.test/gamma-poster.jpg';
+        const wide = 'https://images.example.test/gamma-wide.jpg';
+        favorites.set([channel, { ...favoriteFilm, poster_url: poster }]);
         addedItems.set([
             { ...import1, type: 'series', backdrop_url: undefined },
         ]);
-        getSeriesInfo.mockResolvedValue({
-            info: { cover: 'https://images.example.test/cover.jpg' },
-        });
+        getSeriesInfo.mockImplementation(
+            (_playlist: unknown, id: number) =>
+                Promise.resolve({
+                    info:
+                        id === favoriteFilm.xtream_id
+                            ? { cover: poster, backdrop_path: [wide] }
+                            : {
+                                  cover: 'https://images.example.test/cover.jpg',
+                              },
+                })
+        );
         const presenter = create();
+        expect(presenter.slides()[2]).toMatchObject({
+            kind: 'favorite',
+            backdropSource: 'poster',
+            backdropUrl: poster,
+        });
         presenter.requestMissingArtwork(2);
-        expect(getSeriesInfo).not.toHaveBeenCalled();
+        await Promise.resolve();
+        expect(getSeriesInfo).toHaveBeenCalledWith(
+            expect.objectContaining({ _id: favoriteFilm.playlist_id }),
+            favoriteFilm.xtream_id,
+            expect.anything()
+        );
+        expect(presenter.slides()[2]).toMatchObject({
+            backdropSource: 'backdrop',
+            backdropUrl: wide,
+        });
+        // Recently-added slides keep the same request.
         presenter.requestMissingArtwork(3);
         await Promise.resolve();
         expect(presenter.slides()[3].backdropSource).toBe('poster');

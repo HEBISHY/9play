@@ -131,6 +131,38 @@ describe('FullscreenEpisodePanelComponent', () => {
         expect(second.querySelector('.episode-panel__watched')).toBeNull();
     });
 
+    it('crops the season poster into rows without a still, with progress on every row', () => {
+        const withPoster = seasons(12).map((season) =>
+            season.key === '1'
+                ? { ...season, posterUrl: 'https://img.test/season-1.jpg' }
+                : season
+        );
+        fixture.componentRef.setInput('seasons', withPoster);
+        fixture.detectChanges();
+
+        const [first, second] = rows();
+        const poster = first.querySelector<HTMLImageElement>(
+            '[data-test-id="fullscreen-episode-poster-fallback"]'
+        );
+        expect(poster?.src).toBe('https://img.test/season-1.jpg');
+        expect(poster?.style.objectPosition).toBe('50% 12%');
+        expect(first.querySelector('.episode-panel__number')).toBeNull();
+        expect(
+            first.querySelector('.episode-panel__watched-badge')
+        ).not.toBeNull();
+        // Progress track on both rows; the still row keeps its still.
+        expect(
+            first.querySelector<HTMLElement>('.episode-panel__progress-bar')
+                ?.style.width
+        ).toBe('100%');
+        expect(
+            second.querySelector(
+                '[data-test-id="fullscreen-episode-poster-fallback"]'
+            )
+        ).toBeNull();
+        expect(second.querySelector('.episode-panel__progress')).not.toBeNull();
+    });
+
     it('associates season tabs with the episode panel while preserving its list', () => {
         fixture.componentRef.setInput('seasons', seasons(12));
         fixture.detectChanges();

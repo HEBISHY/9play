@@ -4,6 +4,7 @@
 <section
     class="hero"
     [class.hero--compact]="layout() === 'compact' && !isLoading()"
+    [class.hero--poster-only]="usesPosterBackdrop() && !isLoading()"
 >
     @if (errorMessage()) {
         <div class="hero__content hero__error">
@@ -55,7 +56,7 @@
         <!-- Backdrop Image -->
         <div
             class="hero__backdrop"
-            [class.hero__backdrop--blurred]="usesPosterBackdrop()"
+            [class.hero__backdrop--poster-only]="usesPosterBackdrop()"
             [style.backgroundImage]="
                 backdropImageUrl() ? null : fallbackBackdropBackground()
             "

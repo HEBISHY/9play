@@ -331,10 +331,6 @@ select {
     position: relative;
     width: 88px;
     aspect-ratio: 16 / 9;
-
-    &--fallback img {
-        opacity: 0.55;
-    }
 }
 
 .picker__episode-watched .mat-icon {
@@ -361,8 +357,9 @@ select {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    height: 3px;
-    background: var(--app-separator);
+    height: 5px;
+    background: rgba(5, 7, 11, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 
     > span {
         display: block;

@@ -87,8 +87,9 @@ export class DashboardHeroComponent {
      * whatever field they arrived in. Providers routinely serve a poster
      * design as `backdrop_url`; stretched over the full-bleed stage with
      * `object-fit: cover` only a thin horizontal slice of it survived, so
-     * a portrait image gets the poster treatment (sharp, whole, on the
-     * side over its own blur) once its natural size is known.
+     * a portrait image gets the poster treatment (a large sharp panel on
+     * the side opposite the text, no blurred wash) once its natural size
+     * is known.
      */
     private readonly portraitArtworkUrls = signal<ReadonlySet<string>>(
         new Set()
@@ -123,8 +124,9 @@ export class DashboardHeroComponent {
             const slide = this.activeSlide();
             if (
                 !this.documentHidden() &&
-                slide?.kind === 'added' &&
-                slide.backdropSource === 'fallback'
+                slide &&
+                slide.contentType !== 'live' &&
+                slide.backdropSource !== 'backdrop'
             ) {
                 this.presenter.requestMissingArtwork(this.activeIndex());
             }

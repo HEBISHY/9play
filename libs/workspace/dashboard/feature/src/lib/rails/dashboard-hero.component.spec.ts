@@ -100,15 +100,29 @@ describe('DashboardHeroComponent', () => {
         ]);
     });
 
-    it('requests missing artwork only once the Recently added slide is active', () => {
-        const added = {
-            ...slide('added', 'Synthetic Movie'),
-            kind: 'added' as const,
+    it('requests missing artwork once a slide without a wide backdrop is active, whatever its kind', () => {
+        const favorite = {
+            ...slide('favorite', 'Synthetic Movie'),
+            kind: 'favorite' as const,
+            posterUrl: 'https://images.example.test/poster.jpg',
+            backdropUrl: 'https://images.example.test/poster.jpg',
+            backdropSource: 'poster' as const,
         };
-        slides.set([slide('first', 'First'), added]);
+        slides.set([
+            {
+                ...slide('first', 'First'),
+                backdropUrl: 'https://images.example.test/wide.jpg',
+                backdropSource: 'backdrop' as const,
+                hasBackdrop: true,
+            },
+            favorite,
+        ]);
         render();
+        // A slide already showing a wide backdrop asks for nothing.
         expect(requestMissingArtwork).not.toHaveBeenCalled();
         finishActiveDot();
+        // Poster-only favourite: the provider backdrop its detail page
+        // shows is requested instead of leaving the hero poster-only.
         expect(requestMissingArtwork).toHaveBeenCalledWith(1);
     });
 
@@ -143,8 +157,8 @@ describe('DashboardHeroComponent', () => {
             },
         ]);
         fixture.detectChanges();
-        // The wide backdrop is the sharp keyart too (sized by its own
-        // aspect ratio over its own blur), not stretched full-bleed.
+        // The wide backdrop fills the hero sharp and full-bleed (the
+        // keyart copy stays in the DOM, hidden by the stylesheet).
         expect(
             artwork()
                 ?.querySelector('.hero__backdrop-keyart')
@@ -193,7 +207,7 @@ describe('DashboardHeroComponent', () => {
         ]);
         render();
 
-        // Not the blurred stage alone: the poster itself stays sharp.
+        // No blurred wash: the poster itself stays sharp as the panel.
         expect(
             host()
                 .querySelector('.hero__backdrop--active')
@@ -585,6 +599,23 @@ describe('DashboardHeroComponent rotation animation', () => {
 
     // The fill runs for the whole time an idle dashboard is on screen: a
     // layout property here means style, layout and paint on every frame.
+    it('never blurs the artwork or floats a small poster card', () => {
+        // Rejected 2026-12-22: blurred stage + small floating poster.
+        expect(styles).not.toContain('blur(28px)');
+        // The poster panel block itself: no contained floating card
+        // (live-channel logos keep their own contain treatment).
+        const posterBlock =
+            /\.hero__backdrop--poster:not\(\.hero__backdrop--live\) \{([\s\S]*?)\n\}/.exec(
+                styles
+            )?.[1] ?? '';
+        expect(posterBlock).toContain('object-fit: cover');
+        expect(posterBlock).not.toContain('object-fit: contain');
+        expect(posterBlock).not.toContain('border-radius: 14px');
+        // Poster-only panel: full hero height, sharp cover crop focused
+        // on the poster's important upper part.
+        expect(styles).toContain('object-position: center 18%');
+    });
+
     it('fills the active dot with a compositor-only animation', () => {
         const frames = keyframes('hero-dot-fill');
         const properties = Array.from(

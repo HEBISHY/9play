@@ -2,7 +2,6 @@ import type { DownloadItem } from '@iptvnator/services';
 import type { DownloadOfflineEpisode } from './download-offline-detail.viewmodel';
 import {
     offlineEpisodeItems,
-    offlineEpisodesAreBare,
     toOfflineEpisodeItem,
 } from './offline-episode-item';
 
@@ -48,7 +47,6 @@ describe('toOfflineEpisodeItem', () => {
         expect(mapped.label).toBe('S01E02 The Signal');
         expect(mapped.numberLabel).toBe('2');
         expect(mapped.hasStill).toBe(true);
-        expect(mapped.hasPlot).toBe(true);
     });
 
     it('falls back to the download title and marks an unknown number', () => {
@@ -96,21 +94,8 @@ describe('toOfflineEpisodeItem', () => {
     });
 });
 
-describe('offlineEpisodesAreBare', () => {
-    it('is bare only when no episode has a still or a plot', () => {
-        const plain = toOfflineEpisodeItem(row());
-        const withPlot = toOfflineEpisodeItem(
-            row({
-                episodeMetadata: {
-                    seasonNumber: 1,
-                    episodeNumber: 2,
-                    plot: 'A beacon answers.',
-                },
-            })
-        );
-
-        expect(offlineEpisodesAreBare([plain])).toBe(true);
-        expect(offlineEpisodesAreBare([plain, withPlot])).toBe(false);
+describe('offlineEpisodeItems', () => {
+    it('is empty without a season', () => {
         expect(offlineEpisodeItems(undefined)).toEqual([]);
     });
 });

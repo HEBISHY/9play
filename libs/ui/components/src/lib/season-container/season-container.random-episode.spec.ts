@@ -75,7 +75,7 @@ describe('SeasonContainerComponent random episode', () => {
         setInputs({ '1': [createEpisode(1), createEpisode(2)] });
         fixture.detectChanges();
 
-        expect(component.metaState()).toBe('bare');
+        expect(component.metaState()).toBe('full');
         expect(shuffleButton()).not.toBeNull();
     });
 

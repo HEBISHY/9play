@@ -33,6 +33,28 @@ import { resolveEpisodeInfo } from './season-watch-toggle.util';
 export type EpisodeItemLayout = 'list' | 'grid';
 
 /**
+ * Where a poster is cropped for an episode without its own still. The
+ * 16:9 thumbnail `object-fit: cover`s the (usually portrait) poster, so
+ * moving the crop window down the poster gives each episode a visibly
+ * different slice of the same artwork instead of a column of identical
+ * posters. Cycles, so neighbouring episodes never share a slice.
+ */
+const POSTER_CROP_POSITIONS = [
+    '50% 12%',
+    '38% 36%',
+    '62% 58%',
+    '50% 84%',
+] as const;
+
+export function episodePosterCropPosition(episodeNumber: number): string {
+    const index =
+        Number.isFinite(episodeNumber) && episodeNumber > 0
+            ? Math.floor(episodeNumber) - 1
+            : 0;
+    return POSTER_CROP_POSITIONS[index % POSTER_CROP_POSITIONS.length];
+}
+
+/**
  * One episode of the selected season, as a list row or a grid card.
  *
  * The whole item is one stretched button: a click or Enter plays (resuming
@@ -42,9 +64,12 @@ export type EpisodeItemLayout = 'list' | 'grid';
  * Watched episodes carry a green check on the thumbnail, muted text and a
  * full (green) progress bar; started ones a cyan bar at the watched share
  * and the time left. The episode playing right now carries a visible
- * "Now playing" chip beside its title and a highlighted row. A season
- * without any stills or plots renders `bare` rows: no thumbnail, no
- * description, the check and a 72px bar inline after the meta.
+ * "Now playing" chip beside its title and a highlighted row. Every
+ * episode renders the same row — 16:9 thumbnail, play disc, watched
+ * badge/toggle and progress track — whether or not it has a still of its
+ * own: without one, a distinct crop of the series/season poster stands
+ * in (see `episodePosterCropPosition`), and without any poster a plain
+ * placeholder tile keeps the shape.
  *
  * Hosts other than the season container (the offline download detail)
  * reuse it: they hide the watch actions, project
@@ -69,7 +94,6 @@ export type EpisodeItemLayout = 'list' | 'grid';
         class: 'episode-item',
         '[class.episode-list-item]': "layout() === 'list'",
         '[class.episode-card]': "layout() === 'grid'",
-        '[class.episode-item--bare]': 'bare()',
         '[class.episode-item--watched]': 'watched()',
         '[class.episode-item--in-progress]': 'inProgress()',
         '[class.episode-item--current]': 'current()',
@@ -95,18 +119,18 @@ export class EpisodeItemComponent {
     readonly seriesTitle = input<string | null>(null);
     readonly layout = input<EpisodeItemLayout>('list');
     readonly position = input<PlaybackPositionData | undefined>(undefined);
-    /** Distinct per-episode still available; otherwise a dimmed fallback. */
+    /** Distinct per-episode still available; otherwise the poster crop. */
     readonly showStill = input(true);
+    /**
+     * Series/season poster: cropped into the thumbnail when the episode
+     * has no still of its own (or its still fails to load).
+     */
+    readonly posterUrl = input<string | null | undefined>(null);
     readonly launching = input(false);
     /** Playing inline or in an external player session. */
     readonly playing = input(false);
     /** The "now playing / continue" row of the season. */
     readonly current = input(false);
-    /**
-     * The season has neither stills nor plots: a 44px row without a
-     * thumbnail or description, the watched check or progress inline.
-     */
-    readonly bare = input(false);
     /** Mark watched / unwatched; off where no watch progress is kept. */
     readonly showWatchedToggle = input(true);
     /** The "Episode info" menu entry. */
@@ -163,23 +187,71 @@ export class EpisodeItemComponent {
         );
     });
 
-    private readonly failedStill = signal<string | null>(null);
+    /** Artwork URLs that failed even the main-process fetch. */
+    private readonly failedArtwork = signal<ReadonlySet<string>>(new Set());
     /** Data URL fetched by the main process after a direct load failed. */
     private readonly fallbackStill = signal<{
         url: string;
         dataUrl: string;
     } | null>(null);
     private fallbackAttemptedFor: string | null = null;
-    readonly stillUrl = computed(() => {
-        // Normalized: protocol-relative / schemeless stills resolve
-        // against file:// and never load as handed over.
-        const url = this.artworkImage.directUrl(this.info()?.movie_image);
-        if (!url || url === this.failedStill()) {
+
+    /**
+     * The thumbnail artwork, in order: the episode's own still (when the
+     * host says it is a distinct one), then the poster, then whatever
+     * image the provider repeated on the episode. Anything but the first
+     * is a poster crop. A candidate that failed to load is skipped, so a
+     * broken still falls back to the poster instead of an empty tile.
+     * Normalized: protocol-relative / schemeless URLs resolve against
+     * file:// and never load as handed over.
+     */
+    readonly artwork = computed<{ url: string; posterCrop: boolean } | null>(
+        () => {
+            const episodeImage = this.artworkImage.directUrl(
+                this.info()?.movie_image
+            );
+            const candidates: {
+                url: string | null | undefined;
+                posterCrop: boolean;
+            }[] = [
+                {
+                    url: this.showStill() ? episodeImage : null,
+                    posterCrop: false,
+                },
+                {
+                    url: this.artworkImage.directUrl(this.posterUrl()),
+                    posterCrop: true,
+                },
+                { url: episodeImage, posterCrop: true },
+            ];
+            const failed = this.failedArtwork();
+            const seen = new Set<string>();
+            for (const candidate of candidates) {
+                if (
+                    !candidate.url ||
+                    seen.has(candidate.url) ||
+                    failed.has(candidate.url)
+                ) {
+                    continue;
+                }
+                seen.add(candidate.url);
+                const fallback = this.fallbackStill();
+                return {
+                    url:
+                        fallback?.url === candidate.url
+                            ? fallback.dataUrl
+                            : candidate.url,
+                    posterCrop: candidate.posterCrop,
+                };
+            }
             return null;
         }
-        const fallback = this.fallbackStill();
-        return fallback?.url === url ? fallback.dataUrl : url;
-    });
+    );
+
+    /** Crop window for a poster standing in as this episode's still. */
+    readonly posterCropPosition = computed(() =>
+        episodePosterCropPosition(this.episode().episode_num)
+    );
 
     /** Read on every check: follows a language switch with the pipes. */
     airDate(): string {
@@ -189,7 +261,7 @@ export class EpisodeItemComponent {
         );
     }
 
-    onStillError(url: string): void {
+    onArtworkError(url: string): void {
         // First failure: let the main process fetch the bytes itself
         // (hotlink protection / wrong Content-Type) before the row
         // gives up on the still.
@@ -199,13 +271,16 @@ export class EpisodeItemComponent {
                 if (dataUrl) {
                     this.fallbackStill.set({ url, dataUrl });
                 } else {
-                    this.failedStill.set(url);
+                    this.failedArtwork.update((failed) =>
+                        new Set(failed).add(url)
+                    );
                 }
             });
             return;
         }
         const fallback = this.fallbackStill();
-        this.failedStill.set(fallback?.dataUrl === url ? fallback.url : url);
+        const failedUrl = fallback?.dataUrl === url ? fallback.url : url;
+        this.failedArtwork.update((failed) => new Set(failed).add(failedUrl));
     }
 
     play(): void {

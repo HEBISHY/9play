@@ -7,7 +7,10 @@ import {
     PlaybackPositionData,
     XtreamSerieEpisode,
 } from '@iptvnator/shared/interfaces';
-import { EpisodeItemComponent } from './episode-item.component';
+import {
+    EpisodeItemComponent,
+    episodePosterCropPosition,
+} from './episode-item.component';
 import { SeasonDownloadPresenter } from './season-download-presenter';
 
 const episode = (info: Record<string, unknown> = {}): XtreamSerieEpisode =>
@@ -53,7 +56,7 @@ describe('EpisodeItemComponent', () => {
         fixture.componentRef.setInput('episode', episode());
     });
 
-    it('renders an unstarted list row: number, runtime, no badge, no bar', () => {
+    it('renders an unstarted list row: number, runtime, empty progress track', () => {
         fixture.detectChanges();
 
         expect(el().classList).toContain('episode-list-item');
@@ -62,7 +65,17 @@ describe('EpisodeItemComponent', () => {
             'PORTALS.DETAIL.DURATION_MINUTES'
         );
         expect(q('.episode-item__badge')).toBeNull();
-        expect(q('.episode-item__progress')).toBeNull();
+        // The track is always there; untouched means an empty fill and
+        // no percent label. No artwork: the placeholder tile keeps the
+        // 16:9 shape with the play disc on it.
+        expect(
+            (q('.episode-item__progress i') as HTMLElement).style.width
+        ).toBe('0%');
+        expect(q('[data-testid="episode-progress-percent"]')).toBeNull();
+        expect(q('.episode-item__thumb--placeholder')).not.toBeNull();
+        expect(q('.episode-item__thumb-number')?.textContent?.trim()).toBe('3');
+        expect(q('.episode-item__play-disc')).not.toBeNull();
+        expect(q('[data-testid="episode-watched-toggle"]')).not.toBeNull();
     });
 
     it('shows the bar and the time left for a started episode', () => {
@@ -76,6 +89,9 @@ describe('EpisodeItemComponent', () => {
         expect(q('.episode-item__meta')?.textContent).toContain(
             'WORKSPACE.DASHBOARD.REMAINING_MINUTES'
         );
+        expect(
+            q('[data-testid="episode-progress-percent"]')?.textContent?.trim()
+        ).toBe('33%');
         expect(q('.episode-item__badge')).toBeNull();
     });
 
@@ -87,8 +103,11 @@ describe('EpisodeItemComponent', () => {
         expect(q('[data-testid="episode-watched-badge"]')).not.toBeNull();
         const bar = q('[data-testid="episode-progress"]');
         expect(bar?.classList).toContain('episode-item__progress--watched');
+        expect((bar?.querySelector('i') as HTMLElement).style.width).toBe(
+            '98%'
+        );
         expect(
-            (bar?.querySelector('i') as HTMLElement).style.width
+            q('[data-testid="episode-progress-percent"]')?.textContent?.trim()
         ).toBe('98%');
         const toggle = q('[data-testid="episode-watched-toggle"]');
         expect(toggle?.getAttribute('aria-pressed')).toBe('true');
@@ -125,9 +144,7 @@ describe('EpisodeItemComponent', () => {
         const chip = q('[data-testid="episode-now-playing"]');
         expect(chip).not.toBeNull();
         expect(chip?.textContent).toContain('PORTALS.DETAIL.NOW_PLAYING');
-        expect(
-            chip?.closest('.episode-item__title-row')
-        ).not.toBeNull();
+        expect(chip?.closest('.episode-item__title-row')).not.toBeNull();
     });
 
     it('emits the watched toggle without playing', () => {
@@ -158,7 +175,7 @@ describe('EpisodeItemComponent', () => {
         expect(q('.episode-item__chip')?.textContent?.trim()).toBe('3');
     });
 
-    it('dims the still when the season has no distinct stills', () => {
+    it('crops the repeated poster when the season has no distinct stills', () => {
         fixture.componentRef.setInput(
             'episode',
             episode({ movie_image: 'poster.jpg' })
@@ -166,7 +183,56 @@ describe('EpisodeItemComponent', () => {
         fixture.componentRef.setInput('showStill', false);
         fixture.detectChanges();
 
-        expect(q('.episode-item__thumb--fallback img')).not.toBeNull();
+        const img = q(
+            '[data-testid="episode-poster-fallback"]'
+        ) as HTMLImageElement;
+        expect(img).not.toBeNull();
+        expect(img.getAttribute('src')).toBe('poster.jpg');
+        // Episode 3 gets its own crop window of the poster.
+        expect(img.style.objectPosition).toBe('62% 58%');
+        expect(q('.episode-item__thumb--poster')).not.toBeNull();
+    });
+
+    it('crops the series poster into an episode with no image at all', () => {
+        fixture.componentRef.setInput('showStill', false);
+        fixture.componentRef.setInput(
+            'posterUrl',
+            'https://img.test/series-poster.jpg'
+        );
+        fixture.detectChanges();
+
+        const img = q(
+            '[data-testid="episode-poster-fallback"]'
+        ) as HTMLImageElement;
+        expect(img.getAttribute('src')).toBe(
+            'https://img.test/series-poster.jpg'
+        );
+        expect(img.style.objectPosition).toBe(episodePosterCropPosition(3));
+    });
+
+    it('gives neighbouring episodes different poster crops', () => {
+        const positions = [1, 2, 3, 4].map(episodePosterCropPosition);
+        expect(new Set(positions).size).toBe(4);
+        expect(episodePosterCropPosition(5)).toBe(positions[0]);
+        expect(episodePosterCropPosition(0)).toBe(positions[0]);
+    });
+
+    it('falls back to the poster crop when the still itself fails', async () => {
+        fixture.componentRef.setInput(
+            'episode',
+            episode({ movie_image: 'broken-still.jpg' })
+        );
+        fixture.componentRef.setInput('posterUrl', 'poster.jpg');
+        fixture.detectChanges();
+        q('.episode-item__thumb img')?.dispatchEvent(new Event('error'));
+        await Promise.resolve();
+        await Promise.resolve();
+        fixture.detectChanges();
+
+        const img = q(
+            '[data-testid="episode-poster-fallback"]'
+        ) as HTMLImageElement;
+        expect(img?.getAttribute('src')).toBe('poster.jpg');
     });
 
     it('leaves a failed still out', async () => {
@@ -183,7 +249,8 @@ describe('EpisodeItemComponent', () => {
         fixture.detectChanges();
 
         expect(q('.episode-item__thumb img')).toBeNull();
-        expect(q('.episode-item__thumb--fallback')).not.toBeNull();
+        expect(q('.episode-item__thumb--placeholder')).not.toBeNull();
+        expect(q('[data-testid="episode-progress"]')).not.toBeNull();
     });
 
     it('restores a refused still via the main-process fetch, normalized', async () => {
@@ -245,63 +312,68 @@ describe('EpisodeItemComponent', () => {
             'The Storm'
         );
     });
-    describe('bare row', () => {
+    describe('episode without a still or plot', () => {
         beforeEach(() => {
             fixture.componentRef.setInput(
                 'episode',
                 episode({ plot: '', movie_image: '' })
             );
-            fixture.componentRef.setInput('bare', true);
+            fixture.componentRef.setInput('showStill', false);
+            fixture.componentRef.setInput('posterUrl', 'poster.jpg');
         });
 
-        it('drops the thumbnail and the description', () => {
-            fixture.componentRef.setInput(
-                'episode',
-                episode({ plot: 'A plot' })
-            );
+        it('renders the same unified row: thumbnail, play, toggle, progress', () => {
             fixture.detectChanges();
 
-            expect(el().classList).toContain('episode-item--bare');
-            expect(q('.episode-item__thumb')).toBeNull();
+            expect(q('.episode-item__thumb')).not.toBeNull();
+            expect(q('[data-testid="episode-poster-fallback"]')).not.toBeNull();
             expect(q('.episode-item__description')).toBeNull();
             expect(q('.episode-item__number')?.textContent?.trim()).toBe('3');
+            expect(q('.episode-item__play-disc')).not.toBeNull();
+            expect(q('[data-testid="episode-watched-toggle"]')).not.toBeNull();
             expect(q('[data-testid="episode-more-button"]')).not.toBeNull();
+            expect(
+                (q('.episode-item__progress i') as HTMLElement).style.width
+            ).toBe('0%');
         });
 
-        it('puts the watched check inline, with its full bar', () => {
+        it('puts the watched badge on the thumbnail, with its full bar', () => {
             fixture.componentRef.setInput('position', position(2760));
             fixture.detectChanges();
 
             expect(
-                q('.episode-item__title-row .episode-item__inline-check')
+                q('.episode-item__thumb [data-testid="episode-watched-badge"]')
             ).not.toBeNull();
-            const bar = q('.episode-item__inline-progress');
-            expect(bar?.classList).toContain(
-                'episode-item__inline-progress--watched'
+            const bar = q('[data-testid="episode-progress"]');
+            expect(bar?.classList).toContain('episode-item__progress--watched');
+            expect((bar?.querySelector('i') as HTMLElement).style.width).toBe(
+                '100%'
             );
-            expect(
-                (bar?.querySelector('i') as HTMLElement).style.width
-            ).toBe('100%');
         });
 
-        it('puts a 72px bar inline for a started episode', () => {
+        it('shows the cyan share and percent for a started episode', () => {
             fixture.componentRef.setInput('position', position(900));
             fixture.detectChanges();
 
             expect(
-                (q('.episode-item__inline-progress i') as HTMLElement).style
-                    .width
+                (q('.episode-item__progress i') as HTMLElement).style.width
             ).toBe('33%');
-            expect(q('.episode-item__inline-check')).toBeNull();
+            expect(
+                q(
+                    '[data-testid="episode-progress-percent"]'
+                )?.textContent?.trim()
+            ).toBe('33%');
+            expect(q('[data-testid="episode-watched-badge"]')).toBeNull();
         });
 
-        it('shows the start in the number column while launching', () => {
+        it('shows the start spinner in the play disc while launching', () => {
             fixture.componentRef.setInput('launching', true);
             fixture.detectChanges();
 
             expect(
-                q('.episode-item__number mat-progress-spinner')
+                q('.episode-item__play-disc mat-progress-spinner')
             ).not.toBeNull();
+            expect(q('.episode-item__number')?.textContent?.trim()).toBe('3');
         });
     });
 });

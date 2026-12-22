@@ -218,13 +218,11 @@
                         }
                     </div>
 
-                    @if (!episodesBare()) {
-                        <app-episode-view-toggle
-                            class="offline-detail__view-toggle"
-                            [mode]="viewMode()"
-                            (modeChange)="setViewMode($event)"
-                        />
-                    }
+                    <app-episode-view-toggle
+                        class="offline-detail__view-toggle"
+                        [mode]="viewMode()"
+                        (modeChange)="setViewMode($event)"
+                    />
                 </div>
 
                 @if (selectedSeason(); as season) {
@@ -232,10 +230,7 @@
                         role="tabpanel"
                         class="offline-detail__episode-list"
                         [class.offline-detail__episode-list--grid]="
-                            episodeLayout() === 'grid'
-                        "
-                        [class.offline-detail__episode-list--bare]="
-                            episodesBare()
+                            viewMode() === 'grid'
                         "
                         [id]="seasonTestId(season) + '-panel'"
                         [attr.aria-labelledby]="seasonTabId(season)"
@@ -254,9 +249,9 @@
                                     'offline-episode-' + item.id
                                 "
                                 [episode]="entry.episode"
-                                [layout]="episodeLayout()"
-                                [bare]="episodesBare()"
+                                [layout]="viewMode()"
                                 [showStill]="entry.hasStill"
+                                [posterUrl]="posterUrl()"
                                 [launching]="isPending(item)"
                                 [showWatchedToggle]="false"
                                 [showInfoAction]="false"

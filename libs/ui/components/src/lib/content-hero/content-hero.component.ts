@@ -69,9 +69,10 @@ export class ContentHeroComponent {
         this.backdropError() ? undefined : this.backdropSourceUrl()
     );
     /**
-     * No 16:9 backdrop, or the provider sent the poster twice: the poster,
-     * blurred and scaled, becomes the backdrop (the sharp copy stays on the
-     * left). Common for Xtream and Stalker portals.
+     * No 16:9 backdrop, or the provider sent the poster twice: poster-only
+     * hero — the poster itself, sharp and cover-cropped, is the artwork
+     * panel; there is no blurred wash behind it. Common for Xtream and
+     * Stalker portals.
      */
     readonly usesPosterBackdrop = computed(() => {
         const poster = this.posterUrl();

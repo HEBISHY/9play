@@ -49,8 +49,4 @@
 
 .episodes-list {
     @include episode-layout.list;
-
-    &--bare {
-        @include episode-layout.list-bare;
-    }
 }

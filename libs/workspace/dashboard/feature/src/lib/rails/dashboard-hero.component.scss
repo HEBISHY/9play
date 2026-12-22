@@ -122,67 +122,62 @@
     );
 }
 
-// The stage layer is ambience only: the artwork blurred and scaled past
-// its edges, filling the banner behind the text. It used to be the sharp
-// image itself, but the banner is far wider than any backdrop (a full
-// content width by ~44vh, roughly 2.7:1 on a desktop window), so
-// `object-fit: cover` cropped a 16:9 backdrop to its middle band and a
-// portrait poster served as a backdrop to a thin slice — the faces and
-// the design's own title were exactly what got cut.
+// A wide backdrop IS the hero: sharp, full-bleed cover, focused on the
+// upper-centre where faces/key art sit. The navy scrim below carries the
+// text. No blurred stage, no floating poster card over it (rejected
+// 2026-12-22: «ايه العك ده» — blur + small floating poster).
 .hero__backdrop-image {
     display: block;
     object-fit: cover;
     object-position: center 22%;
-    filter: blur(28px) saturate(1.25);
-    transform: scale(1.12);
-    transition: transform 8s ease-out;
-
-    .hero__backdrop--active & {
-        transform: scale(1.08);
-    }
 }
 
-// The sharp artwork on the side opposite the text, sized by its own
-// aspect ratio (`width: auto` against a fixed height): a 16:9 backdrop
-// keeps essentially its whole frame instead of the banner's crop, and
-// only an image wider than the cap below loses its far edges, centred.
-// The mask dissolves its text-side edge into the blurred stage; the
-// bottom runs into the fade tail, so there is no hard edge anywhere.
+// Keyart only renders for the poster-only and live cases below; with a
+// wide backdrop the backdrop image itself fills the hero.
 .hero__backdrop-keyart {
+    display: none;
     position: absolute;
-    top: 0;
-    inset-inline-end: 0;
-    height: calc(100% - var(--hero-tail) * 0.45);
-    width: auto;
-    max-width: 82%;
     object-fit: cover;
-    object-position: center 20%;
-    -webkit-mask-image: linear-gradient(
-        var(--hero-scrim-angle),
-        transparent 0%,
-        #000 26%
-    );
-    mask-image: linear-gradient(
-        var(--hero-scrim-angle),
-        transparent 0%,
-        #000 26%
-    );
 }
 
-// A portrait poster (or a poster design served as a backdrop, detected
-// on load) is shown entire: contained above the fade tail, no mask
-// eating its left half, as a card over its own blur.
-.hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
-    top: 24px;
-    inset-inline-end: calc(var(--hero-inset) + 12px);
-    height: calc(100% - var(--hero-tail) - 48px);
-    max-width: 44%;
-    object-fit: contain;
-    object-position: center top;
-    border-radius: 14px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-    -webkit-mask-image: none;
-    mask-image: none;
+// Poster-only: NO blurred wash, NO small floating card. The poster is a
+// large panel at full hero height, flush to the end edge; its text-side
+// edge dissolves by mask into a clean navy field, title/buttons opposite.
+.hero__backdrop--poster:not(.hero__backdrop--live) {
+    .hero__backdrop-image {
+        display: none;
+    }
+
+    .hero__backdrop-fallback {
+        background: linear-gradient(
+            100deg,
+            var(--hero-scrim) 0%,
+            color-mix(in srgb, var(--hero-scrim) 82%, #0b2a4a) 100%
+        );
+    }
+
+    .hero__backdrop-keyart {
+        display: block;
+        top: 0;
+        inset-inline-end: 0;
+        height: 100%;
+        width: auto;
+        max-width: 46%;
+        object-fit: cover;
+        object-position: center 18%;
+        border-radius: 0;
+        box-shadow: none;
+        -webkit-mask-image: linear-gradient(
+            var(--hero-scrim-angle),
+            transparent 0%,
+            #000 24%
+        );
+        mask-image: linear-gradient(
+            var(--hero-scrim-angle),
+            transparent 0%,
+            #000 24%
+        );
+    }
 }
 
 // Live channels: a logo is not a backdrop. The stage is a title-tinted
@@ -221,6 +216,7 @@
     }
 
     .hero__backdrop-keyart {
+        display: block;
         top: 50%;
         inset-inline-end: calc(var(--hero-inset) + 8%);
         width: min(22%, 240px);
@@ -767,7 +763,6 @@
 
     .hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
         max-width: 62%;
-        opacity: 0.8;
     }
 }
 
@@ -800,8 +795,9 @@
     }
 
     .hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
-        top: 12px;
-        height: calc(var(--hero-overlap-top) - 24px);
+        top: 0;
+        height: var(--hero-art-height);
+        max-width: 72%;
     }
 
     // A live slide's logo stays in the clear part of the art, above the
@@ -885,8 +881,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hero__backdrop,
-    .hero__backdrop-image {
+    .hero__backdrop {
         transition: none;
     }
 

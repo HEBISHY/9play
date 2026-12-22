@@ -1397,44 +1397,51 @@ between a header and its content and 56px after the last one. The Episodes
 counter reads "N episodes · M watched". The list/grid switch is the same
 segmented control with 30×26 icon segments; the list is the default view.
 
-Episodes render through `app-episode-item` as a flat list row or grid card,
-never a bordered box. A row is a number column, a 168px 16:9 thumbnail (with
-a light hairline border so its edge survives the light theme), the title with
-a "46 min · 12 Jan" meta line (time left once started, "Resume at 12:34" when
-no runtime is known) and the plot clamped to
-two lines at 74ch, and a 112px action slot. Rows are separated by a hairline
-that gives way around a hovered, focused or highlighted row. Watched episodes
-carry a check badge on the thumbnail and muted text, and never a bar; a
-started one gets a 3px bar and the time left. Mark watched, download and "…"
-(Episode details, Play from beginning) are always laid out and only fade in on
-`:hover`/`:focus-within`, so nothing shifts. The whole item is one stretched
-button: Tab focuses it and Enter plays. The playing episode, else the most
-recently watched unfinished one, is highlighted. Without distinct stills the
-thumbnails show a dimmed fallback, not a column of bright posters. The season
-picker never shows a season poster: chips up to four seasons, a menu button
-from five whose rows read "Season N" and "N episodes · M watched" (the second
-part left out at zero, and no count at all for a lazy Stalker VOD season the
-portal has not answered yet — `seasonLoadStates`). The selected season's
-synopsis sits under the header,
-offset 52px to the number column and 24px above the list, only when present;
-one that repeats the series description (or is cut short from it) is dropped,
-and without one no row renders.
+Episodes render through `app-episode-item` in one unified form — a card
+list row or grid card — whether or not an episode has a still of its own.
+A row is a number column, a 176px 16:9 thumbnail (with a light hairline
+border so its edge survives the light theme) carrying an always-visible
+play disc, the title with a "46 min · 12 Jan" meta line (time left once
+started, "Resume at 12:34" when no runtime is known) and the plot clamped
+to two lines at 74ch, and a 112px action slot. The progress track is
+always on the thumbnail: empty when untouched, a 5px cyan share plus a
+percent label once started, full green with a check badge and muted text
+once watched. Mark watched is always visible; download and "…"
+(Episode details, Play from beginning) are always laid out and only fade
+in on `:hover`/`:focus-within`, so nothing shifts. The whole item is one
+stretched button: Tab focuses it and Enter plays (resuming); the playing
+episode carries a "Now playing" chip and an accent edge, else the most
+recently watched unfinished one is highlighted. Without a distinct still
+— none sent, one repeated across the season, or one equal to the series
+poster or season cover — the thumbnail is a distinct crop of the season
+cover or series poster (`object-fit: cover`, the crop window cycling per
+episode number so neighbours never show the same slice); with no poster
+either, a placeholder tile with the episode number keeps the shape. The
+season picker never shows a season poster: chips up to four seasons, a
+menu button from five whose rows read "Season N" and "N episodes · M
+watched" (the second part left out at zero, and no count at all for a
+lazy Stalker VOD season the portal has not answered yet —
+`seasonLoadStates`). The selected season's synopsis sits under the
+header, offset 52px to the number column and 24px above the list, only
+when present; one that repeats the series description (or is cut short
+from it) is dropped, and without one no row renders.
 
-A season whose final episode data has no plot and no usable still (a still
-equal to the series poster or the season cover counts as none) renders bare:
-44px rows of number, title, meta and an inline check or 72px bar, the same
-action slot, and no grid toggle. Only some stills or plots missing keeps full
-rows (dimmed tile, line left out). While the provider list is outstanding,
-and while a TMDB lookup that could still fill a season that would otherwise
-render bare is outstanding, the episodes are skeleton rows at the full row's
-geometry (`app-episode-skeleton`); a season the provider already describes
-renders at once and the metadata lands in place. The state is decided from
-data (`episode-meta-state.util.ts`); the metadata wait is only capped
-(`EPISODE_METADATA_WAIT_MS`, 4s) because TMDB requests carry no timeout, and
-it never applies to a season without episodes, which no host enriches. At a
-pane width of 480px or less the thumbnail shrinks to 96px and the actions
-take their own row under the text. Keep these treatments in the shared season
-components so Xtream and Stalker share the same behavior.
+There is no second, thumbnail-less form for seasons without stills or
+plots, and the list/grid toggle always shows. While the provider list is
+outstanding, and while a TMDB lookup that could still give a wholly
+undescribed season real stills or plots is outstanding, the episodes are
+skeleton rows at the full row's geometry (`app-episode-skeleton`); a
+season the provider already describes renders at once and the metadata
+lands in place. The state is decided from data
+(`episode-meta-state.util.ts`); the metadata wait is only capped
+(`EPISODE_METADATA_WAIT_MS`, 4s) because TMDB requests carry no timeout,
+and it never applies to a season without episodes, which no host
+enriches. At a pane width of 480px or less the thumbnail shrinks to 96px
+and the actions take their own row under the text. Keep these treatments
+in the shared season components so Xtream, Stalker and the offline
+download detail share the same behavior; the fullscreen episode panel
+and the second-stream picker use the same poster crop and always-on
+progress track.
 
 Browser regression coverage measures the composited neutral edges and selected
 toggle fill, in addition to capturing light/dark grid and list screenshots.

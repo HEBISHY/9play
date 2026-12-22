@@ -4,11 +4,11 @@ import { resolveEpisodeInfo } from './season-watch-toggle.util';
 /**
  * How the selected season's episodes render:
  * - `loading`: metadata is still on its way — skeleton rows at final height;
- * - `full`: rows with thumbnails and plots (a missing still falls back to
- *   a dimmed tile, a missing plot leaves its line out);
- * - `bare`: no episode has a plot or a usable still — 44px text rows.
+ * - `full`: the one unified row for every episode (a missing still falls
+ *   back to a poster crop, a missing plot leaves its line out). There is
+ *   no second, thumbnail-less form for seasons without stills.
  */
-export type EpisodeMetaState = 'loading' | 'full' | 'bare';
+export type EpisodeMetaState = 'loading' | 'full';
 
 export interface EpisodeStillContext {
     /**
@@ -47,11 +47,11 @@ export interface EpisodeLoadingState {
 
 /**
  * Decided from the data, never from timing alone: `loading` while the
- * provider list is outstanding; once it is in, `bare` only when no episode
- * has a plot and none has a usable still — and `loading` instead of `bare`
- * while metadata that could still fill those rows is outstanding. A season
- * the provider already describes renders at once; the metadata then lands
- * in place.
+ * provider list is outstanding, and while metadata that could still give
+ * the rows real stills/plots is outstanding for a season that has
+ * neither. A season the provider already describes renders at once; the
+ * metadata then lands in place. Once settled, every season renders the
+ * same unified rows, poster crops standing in for missing stills.
  */
 export function resolveEpisodeMetaState(
     episodes: readonly XtreamSerieEpisode[],
@@ -64,11 +64,8 @@ export function resolveEpisodeMetaState(
     if (episodes.length === 0) {
         return 'full';
     }
-    const bare = episodes.every(
+    const undescribed = episodes.every(
         (episode) => !hasPlot(episode) && !usableStillUrl(episode, context)
     );
-    if (!bare) {
-        return 'full';
-    }
-    return loading.metadata ? 'loading' : 'bare';
+    return undescribed && loading.metadata ? 'loading' : 'full';
 }

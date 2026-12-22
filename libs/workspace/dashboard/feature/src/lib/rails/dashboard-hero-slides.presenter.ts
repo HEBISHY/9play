@@ -207,9 +207,19 @@ export class DashboardHeroSlidesPresenter {
         });
     }
 
+    /**
+     * The detail page shows the provider's own `backdrop_path` (fetched
+     * live in its info request, TMDB backdrop first when enriched). The
+     * dashboard rows only carry a saved `backdrop_url` — recorded when a
+     * detail page was opened — plus the TMDB extras above, so a title
+     * whose backdrop lives only in the provider info rendered empty or
+     * poster-only here while its detail hero was full. Ask the provider
+     * for the same artwork, for any movie/series slide still without a
+     * wide backdrop (not only Recently-added fallback slides).
+     */
     requestMissingArtwork(index: number): void {
         const source = this.sources()[index];
-        if (source?.kind !== 'added') return;
+        if (!source || source.item.type === 'live') return;
         if (this.heroTmdb.isEnabled()) {
             const key = this.heroTmdb.keyFor(source.item);
             if (!this.tmdbExtras().has(key)) return;
@@ -273,10 +283,7 @@ export class DashboardHeroSlidesPresenter {
             {
                 backdropUrl: savedHeroBackdrop(source, this.heroTmdb),
                 tmdbBackdropUrl: extras?.backdropUrl,
-                provider:
-                    source.kind === 'added'
-                        ? this.addedArtwork.get(source.item)
-                        : undefined,
+                provider: this.addedArtwork.get(item),
                 recoveredBackdropUrl:
                     item.source === 'stalker'
                         ? recovered?.backdropUrl

@@ -9,8 +9,8 @@ import { XtreamSerieEpisode } from '@iptvnator/shared/interfaces';
 import { DownloadsService } from '@iptvnator/services';
 import { SeasonContainerComponent } from './season-container.component';
 
-// Loading skeleton, full rows and bare rows of the season container,
-// decided from the episode data (see episode-meta-state.util.ts).
+// Loading skeletons and the one unified episode row of the season
+// container, decided from the episode data (see episode-meta-state.util.ts).
 
 const SERIES_POSTER = 'https://img.test/series.jpg';
 
@@ -32,7 +32,7 @@ function createEpisode(
 }
 
 /** A Stalker-like season: every "still" is the series poster, no plots. */
-const bareSeason = () => ({
+const undescribedSeason = () => ({
     '1': [1, 2, 3].map((id) =>
         createEpisode(id, { movie_image: SERIES_POSTER })
     ),
@@ -83,26 +83,38 @@ describe('SeasonContainerComponent metadata state', () => {
 
     afterEach(() => localStorage.clear());
 
-    it('renders bare rows without thumbnails and hides the grid toggle', () => {
-        setRequiredInputs(bareSeason());
+    it('renders the unified rows with poster crops when no still or plot exists', () => {
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
 
-        expect(component.metaState()).toBe('bare');
-        expect(all('app-episode-item.episode-item--bare')).toHaveLength(3);
-        expect(all('.episode-item__thumb')).toHaveLength(0);
-        expect(all('mat-button-toggle-group')).toHaveLength(0);
+        expect(component.metaState()).toBe('full');
+        expect(all('app-episode-item')).toHaveLength(3);
+        expect(all('.episode-item__thumb')).toHaveLength(3);
+        const crops = all('[data-testid="episode-poster-fallback"]');
+        expect(crops).toHaveLength(3);
+        // Each episode crops a different slice of the series poster.
+        expect(
+            new Set(
+                crops.map(
+                    (img) => (img as HTMLImageElement).style.objectPosition
+                )
+            ).size
+        ).toBe(3);
+        expect(all('.episode-item__play-disc')).toHaveLength(3);
+        expect(all('[data-testid="episode-progress"]')).toHaveLength(3);
+        expect(all('[data-testid="episode-watched-toggle"]')).toHaveLength(3);
+        expect(all('mat-button-toggle-group')).toHaveLength(1);
         expect(all('.play-random-episode')).toHaveLength(1);
-        expect(all('.episodes-list--bare')).toHaveLength(1);
     });
 
-    it('keeps bare rows in list form even when grid was the saved view', () => {
+    it('honours the saved grid view even without stills or plots', () => {
         component.setViewMode('grid');
-        setRequiredInputs(bareSeason());
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
 
-        expect(component.effectiveViewMode()).toBe('list');
-        expect(all('.episodes-grid')).toHaveLength(0);
-        expect(all('app-episode-item.episode-list-item')).toHaveLength(3);
+        expect(all('.episodes-grid')).toHaveLength(1);
+        expect(all('app-episode-item.episode-card')).toHaveLength(3);
+        expect(all('.episode-item__thumb')).toHaveLength(3);
     });
 
     it('treats a still that repeats the season cover as missing', () => {
@@ -119,10 +131,18 @@ describe('SeasonContainerComponent metadata state', () => {
         });
         fixture.detectChanges();
 
-        expect(component.metaState()).toBe('bare');
+        expect(component.metaState()).toBe('full');
+        // The season cover is the poster cropped into both rows.
+        const crops = all(
+            '[data-testid="episode-poster-fallback"]'
+        ) as HTMLImageElement[];
+        expect(crops.map((img) => img.getAttribute('src'))).toEqual([
+            'https://img.test/season-1.jpg',
+            'https://img.test/season-1.jpg',
+        ]);
     });
 
-    it('keeps full rows with a dimmed tile when only some stills are missing', () => {
+    it('keeps full rows with a poster crop when only some stills are missing', () => {
         setRequiredInputs({
             '1': [
                 createEpisode(1, { movie_image: 'https://img.test/e1.jpg' }),
@@ -133,7 +153,7 @@ describe('SeasonContainerComponent metadata state', () => {
 
         expect(component.metaState()).toBe('full');
         expect(all('.episode-item__thumb')).toHaveLength(2);
-        expect(all('.episode-item__thumb--fallback')).toHaveLength(1);
+        expect(all('.episode-item__thumb--poster')).toHaveLength(1);
         expect(all('.view-toggle')).toHaveLength(1);
     });
 
@@ -151,7 +171,7 @@ describe('SeasonContainerComponent metadata state', () => {
 
         expect(component.metaState()).toBe('full');
         expect(all('.episode-item__thumb')).toHaveLength(3);
-        expect(all('.episode-item__thumb--fallback')).toHaveLength(2);
+        expect(all('.episode-item__thumb--poster')).toHaveLength(2);
         expect(all('.view-toggle')).toHaveLength(1);
     });
 
@@ -174,10 +194,10 @@ describe('SeasonContainerComponent metadata state', () => {
 
     it('shows one skeleton row per episode while the metadata loads, then the rows', () => {
         fixture.componentRef.setInput('metadataLoading', true);
-        setRequiredInputs(bareSeason());
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
 
-        // Not judged bare from the provider list alone.
+        // Not settled from the provider list alone.
         expect(component.metaState()).toBe('loading');
         expect(all('[data-testid="episode-skeleton"]')).toHaveLength(3);
         expect(all('app-episode-item')).toHaveLength(0);
@@ -196,23 +216,24 @@ describe('SeasonContainerComponent metadata state', () => {
         expect(component.metaState()).toBe('full');
         expect(all('[data-testid="episode-skeleton"]')).toHaveLength(0);
         expect(all('app-episode-item')).toHaveLength(3);
-        expect(all('.episode-item__thumb--fallback')).toHaveLength(0);
+        expect(all('.episode-item__thumb--poster')).toHaveLength(0);
     });
 
-    it('falls back to bare only after the metadata answered with nothing', () => {
+    it('renders unified poster-crop rows after the metadata answered with nothing', () => {
         fixture.componentRef.setInput('metadataLoading', true);
-        setRequiredInputs(bareSeason());
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
         expect(component.metaState()).toBe('loading');
 
         fixture.componentRef.setInput('metadataLoading', false);
         fixture.detectChanges();
-        expect(component.metaState()).toBe('bare');
+        expect(component.metaState()).toBe('full');
+        expect(all('.episode-item__thumb')).toHaveLength(3);
     });
 
     it('reserves the action row only in skeleton list rows', () => {
         fixture.componentRef.setInput('metadataLoading', true);
-        setRequiredInputs(bareSeason());
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
 
         expect(all('.episode-skeleton__actions')).toHaveLength(3);
@@ -225,7 +246,7 @@ describe('SeasonContainerComponent metadata state', () => {
     it('follows the saved grid view with skeleton cards', () => {
         component.setViewMode('grid');
         fixture.componentRef.setInput('metadataLoading', true);
-        setRequiredInputs(bareSeason());
+        setRequiredInputs(undescribedSeason());
         fixture.detectChanges();
 
         expect(all('app-episode-skeleton.episodes-grid')).toHaveLength(1);
@@ -249,7 +270,7 @@ describe('SeasonContainerComponent metadata state', () => {
         jest.useFakeTimers();
         try {
             fixture.componentRef.setInput('metadataLoading', true);
-            setRequiredInputs(bareSeason());
+            setRequiredInputs(undescribedSeason());
             fixture.detectChanges();
             expect(component.metaState()).toBe('loading');
 
@@ -259,7 +280,7 @@ describe('SeasonContainerComponent metadata state', () => {
 
             jest.advanceTimersByTime(1);
             fixture.detectChanges();
-            expect(component.metaState()).toBe('bare');
+            expect(component.metaState()).toBe('full');
             expect(all('[data-testid="episode-skeleton"]')).toHaveLength(0);
             expect(all('.episode-item')).toHaveLength(3);
         } finally {

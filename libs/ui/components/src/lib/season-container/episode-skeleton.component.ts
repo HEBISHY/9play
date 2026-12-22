@@ -12,11 +12,10 @@ const DEFAULT_SKELETON_ROWS = 6;
 /**
  * Loading placeholders for the season container's episodes, at the exact
  * geometry of the full-density rows (or grid cards) they precede, so the
- * real items swap in without moving anything: a 168×94 thumbnail, a 90px
+ * real items swap in without moving anything: a 176×99 thumbnail, a 90px
  * title and 110px meta line, two description lines. No hover state, no
  * actions (the slot is reserved, and at phone width it is the row the
- * real actions take under the text). Bare mode is never anticipated — it
- * is decided once the data is final.
+ * real actions take under the text).
  */
 @Component({
     selector: 'app-episode-skeleton',

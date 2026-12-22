@@ -528,9 +528,11 @@ describe('DownloadOfflineDetailComponent', () => {
         localStorage.removeItem('iptvnator_episode_view_mode');
     });
 
-    it('keeps compact rows without the switch when no episode has a still or plot', async () => {
+    it('keeps the unified card rows and switch when no episode has a still or plot', async () => {
         localStorage.setItem('iptvnator_episode_view_mode', 'grid');
-        const seriesMetadata = snapshot('series', 'Northwind');
+        const seriesMetadata = snapshot('series', 'Northwind', {
+            posterUrl: 'https://images.example.test/northwind.jpg',
+        });
         await render([
             download(17, {
                 contentType: 'episode',
@@ -546,10 +548,16 @@ describe('DownloadOfflineDetailComponent', () => {
         ]);
         const root = fixture.nativeElement as HTMLElement;
 
-        expect(root.querySelector('app-episode-view-toggle')).toBeNull();
+        expect(root.querySelector('app-episode-view-toggle')).not.toBeNull();
         const row = root.querySelector('[data-testid="offline-episode-17"]');
-        expect(row?.classList).toContain('episode-item--bare');
-        expect(row?.classList).toContain('episode-list-item');
+        // Saved grid view honoured; the series poster is cropped in.
+        expect(row?.classList).toContain('episode-card');
+        expect(
+            row?.querySelector('[data-testid="episode-poster-fallback"]')
+        ).not.toBeNull();
+        expect(
+            row?.querySelector('[data-testid="episode-progress"]')
+        ).not.toBeNull();
         localStorage.removeItem('iptvnator_episode_view_mode');
     });
 
