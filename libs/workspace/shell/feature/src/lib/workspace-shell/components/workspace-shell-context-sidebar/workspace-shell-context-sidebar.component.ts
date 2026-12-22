@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ResizableDirective } from '@iptvnator/ui/components';
 import {
@@ -33,16 +34,23 @@ import {
     WorkspaceContextPanelLoader,
 } from './workspace-context-panel-loader.service';
 
-const LIVE_SECTIONS: ReadonlySet<PortalRailSection> = new Set([
+const CATEGORY_SECTIONS: ReadonlySet<PortalRailSection> = new Set([
     'live',
     'itv',
     'radio',
+    'vod',
+    'series',
+]);
+const RESTORE_HANDLE_SECTIONS: ReadonlySet<PortalRailSection> = new Set([
+    'vod',
+    'series',
 ]);
 
 @Component({
     selector: 'app-workspace-shell-context-sidebar',
     imports: [
         MatIcon,
+        MatTooltip,
         ResizableDirective,
         TranslatePipe,
         NgComponentOutlet,
@@ -86,12 +94,12 @@ export class WorkspaceShellContextSidebarComponent {
      */
     readonly frozen = input(false);
 
-    readonly isLiveCategoryRoute = computed(() => {
+    readonly isCategoryRoute = computed(() => {
         const section = this.section();
         return (
             this.variant() === 'category' &&
             section !== null &&
-            LIVE_SECTIONS.has(section)
+            CATEGORY_SECTIONS.has(section)
         );
     });
     /**
@@ -104,16 +112,31 @@ export class WorkspaceShellContextSidebarComponent {
             (this.portalStores.xtream()?.isContentBlocked() ?? false)
     );
     // The categories rail is the outermost panel, so it folds on the first
-    // collapse level already (`categories-hidden`). The live layouts render
-    // the way back (channels header or all-items header) in every state
-    // except a blocked Xtream portal, which keeps the rail visible.
+    // collapse level already (`categories-hidden`). One shared portal state
+    // covers live, movies and series. Live layouts render the way back in
+    // their headers; movies and series use the floating restore handle
+    // below. A blocked Xtream portal keeps the rail visible.
     readonly isContextPanelCollapsed = computed(() =>
         this.variant() === 'favorite-folders'
             ? this.liveSidebarStateService.isCollapsedFor('favorite-folders')()
-            : this.isLiveCategoryRoute() &&
+            : this.isCategoryRoute() &&
               !this.isLiveContentBlocked() &&
               this.liveSidebarStateService.areCategoriesHiddenFor('portal')()
     );
+    readonly showCategoriesRestoreHandle = computed(() => {
+        const section = this.section();
+        return (
+            this.isContextPanelCollapsed() &&
+            section !== null &&
+            RESTORE_HANDLE_SECTIONS.has(section) &&
+            !this.contextDrawer?.isOpen()
+        );
+    });
+
+    showCategories(): void {
+        this.liveSidebarStateService.showCategories('portal');
+    }
+
     /**
      * A folded rail is only 0px wide; its search, sort and category buttons
      * would still take Tab stops and screen-reader focus. `inert` removes

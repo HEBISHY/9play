@@ -277,7 +277,7 @@ describe('WorkspaceContextPanelComponent', () => {
                     '.context-header__action'
                 )
             ) as HTMLButtonElement[];
-        expect(actions()).toHaveLength(3);
+        expect(actions()).toHaveLength(4);
         expect(actions().every((button) => button.disabled)).toBe(true);
         expect(fixture.componentInstance.focusTarget()).toBeNull();
 
@@ -285,10 +285,10 @@ describe('WorkspaceContextPanelComponent', () => {
         xtreamIsLoadingCategories.set(false);
         fixture.detectChanges();
 
-        expect(actions()).toHaveLength(3);
+        expect(actions()).toHaveLength(4);
         expect(actions()[0].disabled).toBe(false);
         expect(actions()[1].disabled).toBe(false);
-        expect(fixture.componentInstance.focusTarget()).toBe(actions()[0]);
+        expect(fixture.componentInstance.focusTarget()).toBe(actions()[3]);
     });
 
     it('keeps local xtream loading states quiet when no import is running', () => {
@@ -743,12 +743,19 @@ describe('WorkspaceContextPanelComponent', () => {
             }
         });
 
-        it('keeps VOD and series rails without the chevron', () => {
-            fixture.componentRef.setInput('section', 'vod');
-            xtreamSelectedCategoryId.set(1);
-            fixture.detectChanges();
+        it('offers the chevron on VOD and series too, sharing the portal fold state', () => {
+            for (const section of ['vod', 'series']) {
+                liveSidebarService.setState('portal', 'expanded');
+                fixture.componentRef.setInput('section', section);
+                xtreamSelectedCategoryId.set(1);
+                fixture.detectChanges();
 
-            expect(hideButton()).toBeNull();
+                expect(hideButton()).not.toBeNull();
+                hideButton()?.click();
+                expect(liveSidebarService.stateOf('portal')()).toBe(
+                    'categories-hidden'
+                );
+            }
         });
 
         it('renders no chevron in the popover presentation, whose footer restores the rail instead', () => {
