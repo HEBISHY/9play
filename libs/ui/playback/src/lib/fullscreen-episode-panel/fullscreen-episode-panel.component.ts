@@ -16,7 +16,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateModule } from '@ngx-translate/core';
 import { ArtworkImageService } from '@iptvnator/services';
-import { SeasonTabsComponent } from '@iptvnator/ui/components';
+import {
+    SeasonTabsComponent,
+    episodePosterCropPosition,
+} from '@iptvnator/ui/components';
 import type {
     FullscreenEpisodePanelItem,
     FullscreenEpisodePanelSeason,
@@ -63,7 +66,7 @@ export class FullscreenEpisodePanelComponent {
     /**
      * Stills whose image request failed. A provider URL that 404s (or an
      * offline machine) must not leave a broken-image frame: the row falls
-     * back to the numeral tile it would have had without a still.
+     * back to a crop of the season poster, then the numeral tile.
      */
     readonly failedStills = signal<ReadonlySet<number>>(new Set());
     /**
@@ -271,6 +274,27 @@ export class FullscreenEpisodePanelComponent {
 
     hasStill(item: FullscreenEpisodePanelItem): boolean {
         return item.thumbnailUrl !== null && !this.failedStills().has(item.id);
+    }
+
+    /**
+     * Season poster cropped into a row without a still of its own (the
+     * same distinct-per-episode crop as the detail page list), or null
+     * when the season has no poster / it failed to load.
+     */
+    posterFallbackSrc(
+        season: FullscreenEpisodePanelSeason,
+        item: FullscreenEpisodePanelItem
+    ): string | null {
+        if (this.hasStill(item) || !season.posterUrl) {
+            return null;
+        }
+        return this.failedPosters().has(season.posterUrl)
+            ? null
+            : this.posterSrc(season.posterUrl);
+    }
+
+    posterCropPosition(item: FullscreenEpisodePanelItem): string {
+        return episodePosterCropPosition(item.episodeNumber);
     }
 
     onEpisodeClick(item: FullscreenEpisodePanelItem): void {

@@ -17,64 +17,67 @@
 
 @if (layout() === 'list') {
     <span class="episode-item__number" aria-hidden="true">
-        <!-- A bare row has no play disc: the number column shows the start. -->
-        @if (bare() && launching()) {
-            <mat-progress-spinner mode="indeterminate" diameter="16" />
-        } @else if (bare() && playing()) {
-            <mat-icon class="episode-item__number-icon">equalizer</mat-icon>
-        } @else {
-            {{ displayNumber() }}
-        }
+        {{ displayNumber() }}
     </span>
 }
 
-@if (!bare()) {
-    <div
-        class="episode-item__thumb episode-card__thumbnail"
-        [class.episode-item__thumb--fallback]="!showStill() || !stillUrl()"
-        aria-hidden="true"
-    >
-        @if (stillUrl(); as url) {
-            <img
-                [src]="url"
-                alt=""
-                loading="lazy"
-                (error)="onStillError(url)"
-            />
-        }
-        @if (layout() === 'grid') {
-            <span class="episode-item__chip">{{ displayNumber() }}</span>
-        }
-        @if (watched()) {
-            <span
-                class="episode-item__badge"
-                data-testid="episode-watched-badge"
-            >
-                <mat-icon>check</mat-icon>
-            </span>
-        }
-        @if (progressPercent() > 0) {
-            <span
-                class="episode-item__progress"
-                [class.episode-item__progress--watched]="watched()"
-                data-testid="episode-progress"
-            >
-                <i [style.width.%]="progressPercent()"></i>
-            </span>
-        }
-        <span class="episode-item__play">
-            <span class="episode-item__play-disc">
-                @if (launching()) {
-                    <mat-progress-spinner mode="indeterminate" diameter="16" />
-                } @else {
-                    <mat-icon>{{
-                        playing() ? 'equalizer' : 'play_arrow'
-                    }}</mat-icon>
-                }
-            </span>
+<!-- One shape for every episode: a 16:9 thumbnail with the play disc,
+     watched badge and progress track, still or poster crop or plain
+     placeholder alike. -->
+<div
+    class="episode-item__thumb episode-card__thumbnail"
+    [class.episode-item__thumb--poster]="artwork()?.posterCrop"
+    [class.episode-item__thumb--placeholder]="!artwork()"
+    aria-hidden="true"
+>
+    @if (artwork(); as art) {
+        <img
+            [src]="art.url"
+            alt=""
+            loading="lazy"
+            [attr.data-testid]="
+                art.posterCrop ? 'episode-poster-fallback' : null
+            "
+            [style.object-position]="
+                art.posterCrop ? posterCropPosition() : null
+            "
+            (error)="onArtworkError(art.url)"
+        />
+    } @else {
+        <span class="episode-item__thumb-number">
+            {{ displayNumber() }}
         </span>
-    </div>
-}
+    }
+    @if (layout() === 'grid') {
+        <span class="episode-item__chip">{{ displayNumber() }}</span>
+    }
+    @if (watched()) {
+        <span class="episode-item__badge" data-testid="episode-watched-badge">
+            <mat-icon>check</mat-icon>
+        </span>
+    }
+    <!-- The progress track is always there, so untouched, started and
+         watched episodes read as one list: empty, cyan share, full
+         green. -->
+    <span
+        class="episode-item__progress"
+        [class.episode-item__progress--watched]="watched()"
+        data-testid="episode-progress"
+    >
+        <i [style.width.%]="progressPercent()"></i>
+    </span>
+    <span class="episode-item__play">
+        <span class="episode-item__play-disc">
+            @if (launching()) {
+                <mat-progress-spinner mode="indeterminate" diameter="16" />
+            } @else {
+                <mat-icon>{{
+                    playing() ? 'equalizer' : 'play_arrow'
+                }}</mat-icon>
+            }
+        </span>
+    </span>
+</div>
 
 <div class="episode-item__text">
     <div class="episode-item__title-row">
@@ -101,28 +104,18 @@
                 {{ airDate() }}
             </small>
         }
-        @if (bare()) {
-            <!-- No thumbnail to carry the state: it follows the meta. -->
-            @if (watched()) {
-                <mat-icon
-                    class="episode-item__inline-check"
-                    data-testid="episode-watched-badge"
-                    >check</mat-icon
-                >
-            }
-            @if (progressPercent() > 0) {
-                <span
-                    class="episode-item__inline-progress"
-                    [class.episode-item__inline-progress--watched]="watched()"
-                    data-testid="episode-progress"
-                >
-                    <i [style.width.%]="progressPercent()"></i>
-                </span>
-            }
+        @if (progressPercent() > 0) {
+            <small
+                class="episode-item__progress-percent"
+                [class.episode-item__progress-percent--watched]="watched()"
+                data-testid="episode-progress-percent"
+            >
+                {{ progressPercent() }}%
+            </small>
         }
         <ng-content select="[episodeItemMeta]" />
     </div>
-    @if (!bare() && details?.plot) {
+    @if (details?.plot) {
         <p class="episode-item__description">{{ details?.plot }}</p>
     }
 </div>

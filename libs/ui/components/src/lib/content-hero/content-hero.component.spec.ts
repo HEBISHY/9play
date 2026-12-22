@@ -152,22 +152,25 @@ describe('ContentHeroComponent cinematic layout', () => {
         ).toBeNull();
     });
 
-    it('blurs the poster as backdrop when the backdrop is missing or is the poster', () => {
+    it('is poster-only (no blurred wash) when the backdrop is missing or is the poster', () => {
         fixture.componentRef.setInput('posterUrl', 'poster.jpg');
         fixture.detectChanges();
+        expect(host().querySelector('.hero--poster-only')).toBeTruthy();
         expect(
-            host().querySelector(
-                '.hero__backdrop--blurred img[src="poster.jpg"]'
-            )
+            host().querySelector('.hero__backdrop--poster-only')
+        ).toBeTruthy();
+        // The sharp poster panel itself carries the artwork.
+        expect(
+            host().querySelector('.poster img[src="poster.jpg"]')
         ).toBeTruthy();
 
         fixture.componentRef.setInput('backdropUrl', 'poster.jpg');
         fixture.detectChanges();
-        expect(host().querySelector('.hero__backdrop--blurred')).toBeTruthy();
+        expect(host().querySelector('.hero--poster-only')).toBeTruthy();
 
         fixture.componentRef.setInput('backdropUrl', 'wide.jpg');
         fixture.detectChanges();
-        expect(host().querySelector('.hero__backdrop--blurred')).toBeNull();
+        expect(host().querySelector('.hero--poster-only')).toBeNull();
         expect(
             host().querySelector('img.hero__backdrop-image[src="wide.jpg"]')
         ).toBeTruthy();

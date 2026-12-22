@@ -7,9 +7,12 @@
 // ============================================================================
 //
 // The backdrop fills the hero; a strong scrim on the text side and a fade
-// into the page background keep the copy readable. Without a 16:9 backdrop
-// (or when the provider sent the poster twice) the blurred poster takes its
-// place. The page surface and all text colours are the app theme's, so the
+// into the page background keep the copy readable, with no floating poster
+// card. Without a 16:9 backdrop (or when the provider sent the poster
+// twice) there is NO blurred wash: the poster becomes a large full-height
+// panel flush to the start edge, dissolving into a clean navy field, with
+// title/actions opposite (rejected blur+small poster, 2026-12-22). The
+// page surface and all text colours are the app theme's, so the
 // light theme gets a light scrim with dark text and the dark theme the
 // reverse, with the same geometry.
 
@@ -60,14 +63,43 @@
     min-height: calc(min(520px, 60vh) + var(--hero-tail, 0px));
     padding-bottom: var(--hero-tail, 0px);
     box-sizing: border-box;
-    // `overflow: hidden` clips the scaled blurred backdrop fallback.
+    // `overflow: hidden` clips the poster panel's dissolving edge.
     overflow: hidden;
     background: var(--surface-bg);
 
-    // Only the poster: nothing to show above the content, so the hero is
-    // sized by its content column over the blurred wash.
-    &--compact {
-        min-height: 0;
+    // Only the poster: same stage height as a backdrop hero, clean navy
+    // field; the poster panel (below) carries the artwork. Keyed on the
+    // poster-only state, not the latched compact layout: a backdrop that
+    // enrichment adds later fills the hero and the panel steps aside.
+    &--poster-only {
+        background: linear-gradient(
+            100deg,
+            color-mix(in srgb, var(--surface-bg) 82%, #0b2a4a) 0%,
+            var(--surface-bg) 62%
+        );
+
+        .hero__content {
+            max-width: none;
+            align-self: stretch;
+            padding-inline-start: clamp(360px, 38vw, 460px);
+        }
+
+        .hero__vignette {
+            background: linear-gradient(
+                180deg,
+                transparent 55%,
+                color-mix(in srgb, var(--surface-bg) 55%, transparent) 82%,
+                var(--surface-bg) 100%
+            );
+        }
+    }
+
+    // Wide backdrop (or no artwork at all): the backdrop fills the hero,
+    // no floating poster card beside the text.
+    &:not(&--poster-only)
+        .hero__content:not(.hero__content--skeleton)
+        .poster {
+        display: none;
     }
 
     &__backdrop {
@@ -87,10 +119,9 @@
             object-position: center 20%;
         }
 
-        // Fallback: the poster, blurred and scaled past its edges.
-        &--blurred {
-            filter: blur(22px) saturate(1.2);
-            transform: scale(1.12);
+        // Poster-only: never a blurred wash; the poster panel shows it.
+        &--poster-only {
+            display: none;
         }
     }
 
@@ -202,6 +233,32 @@
     width: var(--poster-width);
     aspect-ratio: 2 / 3;
     align-self: flex-end;
+
+    // Poster-only panel: full hero height, flush to the start edge, its
+    // inner edge dissolving into the navy field. LTR layout (app rule).
+    .hero--poster-only & {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 0;
+        height: 100%;
+        width: auto;
+        max-width: 42%;
+
+        .poster__image,
+        .poster__placeholder {
+            height: 100%;
+            aspect-ratio: auto;
+            border-radius: 0;
+            box-shadow: none;
+            object-position: center 18%;
+            -webkit-mask-image: linear-gradient(
+                90deg,
+                #000 76%,
+                transparent 100%
+            );
+            mask-image: linear-gradient(90deg, #000 76%, transparent 100%);
+        }
+    }
 
     &__image,
     &__placeholder {
@@ -440,6 +497,17 @@
 
     .hero__content {
         padding: 40px 20px 24px;
+    }
+
+    // Poster-only keeps its panel on narrow panes too, narrower, with
+    // the text column clear of it.
+    .hero--poster-only .poster {
+        display: block;
+        max-width: 46%;
+    }
+
+    .hero--poster-only .hero__content {
+        padding: 40px 20px 24px 48%;
     }
 
     .details {

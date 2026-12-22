@@ -193,12 +193,21 @@ describe('SecondStreamPicker presentation', () => {
             'Episode 5'
         );
         expect(
-            rows[1].querySelector('.picker__episode-thumb--fallback')
+            rows[1].querySelector('.picker__episode-thumb--poster')
         ).not.toBeNull();
         expect(
             rows[1].querySelector('.picker__episode-watched')?.textContent
         ).toContain('Watched');
-        expect(rows[1].querySelector('.picker__progress')).toBeNull();
+        // The progress track is on every row, poster crop included.
+        expect(
+            rows[1].querySelector<HTMLImageElement>('img')?.style.objectPosition
+        ).toBe('50% 12%');
+        expect(rows[1].querySelector('.picker__progress')).not.toBeNull();
+        expect(
+            rows[1]
+                .querySelector('.picker__progress > span')
+                ?.getAttribute('style')
+        ).toContain('100%');
         expect(rows[1].querySelector('button')).toBeNull();
         const choose = jest
             .spyOn(component, 'chooseEpisode')
@@ -213,7 +222,7 @@ describe('SecondStreamPicker presentation', () => {
         expect(rows[0].disabled).toBe(true);
     });
 
-    it('keeps early saved progress visible until the episode is watched', () => {
+    it('keeps early saved progress visible and fills the bar once watched', () => {
         const early = {
             ...episode,
             position: { ...episode.position, positionSeconds: 8 },
@@ -224,13 +233,13 @@ describe('SecondStreamPicker presentation', () => {
                 ...early,
                 position: { ...early.position, watched: true },
             })
-        ).toBe(0);
+        ).toBe(100);
         expect(
             component.vod.episodeProgress({
                 ...early,
                 position: { ...early.position, positionSeconds: 108 },
             })
-        ).toBe(0);
+        ).toBe(100);
     });
 
     it('blocks just the open episode while keeping its series available', async () => {

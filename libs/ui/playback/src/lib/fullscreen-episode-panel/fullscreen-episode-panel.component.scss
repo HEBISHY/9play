@@ -209,8 +209,8 @@
     object-fit: cover;
 }
 
-// No still (no TMDB match, provider repeats the poster): a large numeral
-// tile stands in, so the row reads as designed rather than as a broken image.
+// No still and no season poster to crop: a large numeral tile stands in,
+// so the row reads as designed rather than as a broken image.
 .episode-panel__number {
     font-size: 1.6rem;
     font-weight: 700;
@@ -219,31 +219,72 @@
     font-variant-numeric: tabular-nums;
 }
 
+// Play disc on every row (equalizer on the playing one), like the
+// detail-page list; the veil deepens only while playing.
 .episode-panel__playing-badge {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.45);
 
     mat-icon {
-        color: #ffffff;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--app-cta-bg, #2fc4f5);
+        color: var(--app-cta-fg, #03203f);
+        font-size: 17px;
+        box-shadow: 0 4px 14px rgba(5, 7, 11, 0.35);
+    }
+
+    &--playing {
+        background: rgba(0, 0, 0, 0.35);
     }
 }
 
+.episode-panel__watched-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(5, 7, 11, 0.7);
+    color: #4ade80;
+
+    mat-icon {
+        width: 13px;
+        height: 13px;
+        font-size: 13px;
+        line-height: 13px;
+        font-weight: 700;
+    }
+}
+
+// Always present, like the detail list: empty, cyan share, full green.
 .episode-panel__progress {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.28);
+    height: 5px;
+    background: rgba(5, 7, 11, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+    &--watched .episode-panel__progress-bar {
+        background: #4ade80;
+    }
 }
 
 .episode-panel__progress-bar {
     display: block;
     height: 100%;
+    border-radius: 0 3px 3px 0;
     background: var(--pc-progress);
 }
 

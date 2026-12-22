@@ -93,10 +93,6 @@ button,
         @include episode-layout.list;
     }
 
-    &--bare {
-        @include episode-layout.list-bare;
-    }
-
     &--grid {
         @include episode-layout.grid;
     }

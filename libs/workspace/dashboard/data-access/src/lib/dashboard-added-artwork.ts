@@ -4,7 +4,7 @@ import {
     getXtreamVodInfo,
     isXtreamAccountPlaylist,
     readProviderText,
-    type PortalAddedItem,
+    type PortalActivityItem,
 } from '@iptvnator/shared/interfaces';
 import { DashboardDataService } from './dashboard-data.service';
 
@@ -35,18 +35,19 @@ function detailArtwork(info: {
 
 // Refreshing the dashboard remaps rows to new objects. Include the catalog
 // identity and title so a reused stream ID cannot inherit a different film.
-function artworkKey(item: PortalAddedItem): string {
+function artworkKey(item: PortalActivityItem): string {
     return JSON.stringify([
         item.playlist_id,
         item.type,
         item.xtream_id,
         item.id,
-        item.added_at,
         item.title,
     ]);
 }
 
-/** Only the visible, otherwise blank hero slide needs a detail request. */
+/** Only the visible hero slide without a wide backdrop needs a detail
+ * request — the same provider info (and `backdrop_path`) its detail page
+ * renders, whatever list the slide came from. */
 export function createDashboardAddedArtwork() {
     const data = inject(DashboardDataService);
     const injector = inject(Injector);
@@ -55,7 +56,7 @@ export function createDashboardAddedArtwork() {
     const attempted = new Set<string>();
     const results = signal(new Map<string, DashboardAddedArtwork>());
 
-    async function request(item: PortalAddedItem): Promise<void> {
+    async function request(item: PortalActivityItem): Promise<void> {
         const id = Number(item.xtream_id);
         const key = artworkKey(item);
         if (
@@ -92,6 +93,6 @@ export function createDashboardAddedArtwork() {
 
     return {
         request,
-        get: (item: PortalAddedItem) => results().get(artworkKey(item)),
+        get: (item: PortalActivityItem) => results().get(artworkKey(item)),
     };
 }

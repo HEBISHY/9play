@@ -17,15 +17,14 @@ export interface OfflineEpisodeItem {
     /** `?` where the episode number is unknown; the number otherwise. */
     readonly numberLabel: string;
     readonly hasStill: boolean;
-    readonly hasPlot: boolean;
 }
 
 /**
  * The snapshot keeps the episode's title, plot and still at download time;
  * those are what the portal row shows too. Nothing here is fetched: the
  * still is the row's display URL (the cached copy once the artwork is on
- * disk, the stored remote URL until then) and falls back to the dimmed
- * thumbnail.
+ * disk, the stored remote URL until then); without one the host's series
+ * poster is cropped into the thumbnail instead.
  */
 export function toOfflineEpisodeItem(
     row: DownloadOfflineEpisode
@@ -59,7 +58,6 @@ export function toOfflineEpisodeItem(
         numberLabel:
             row.episodeNumber === null ? '?' : String(row.episodeNumber),
         hasStill: Boolean(stillUrl),
-        hasPlot: Boolean(plot),
     };
 }
 
@@ -67,14 +65,4 @@ export function offlineEpisodeItems(
     season: DownloadOfflineSeason | null | undefined
 ): readonly OfflineEpisodeItem[] {
     return season?.episodes.map(toOfflineEpisodeItem) ?? [];
-}
-
-/**
- * Like a portal season without stills or plots: compact rows, no
- * thumbnail column and no grid choice.
- */
-export function offlineEpisodesAreBare(
-    items: readonly OfflineEpisodeItem[]
-): boolean {
-    return items.every((item) => !item.hasStill && !item.hasPlot);
 }

@@ -43,14 +43,13 @@
                             (load)="onBackdropLoad(backdropUrl, $event)"
                             (error)="presenter.markImageFailed(backdropUrl)"
                         />
-                        <!-- The sharp artwork, sized by its own aspect
-                             ratio on the side opposite the text. The
-                             stage behind it is the same image blurred
-                             full-bleed, so the design itself is never
-                             stretched across the ultra-wide banner and
-                             cropped to a slice: a 16:9 backdrop keeps
-                             (nearly) its whole frame, a portrait poster
-                             is shown entire. -->
+                        <!-- Poster-only (or live logo) artwork: a large
+                             sharp panel on the side opposite the text,
+                             cover-cropped on the poster's important
+                             upper part. With a wide backdrop this stays
+                             hidden and the backdrop image itself fills
+                             the hero sharp, full-bleed. No blurred
+                             stage, no small floating poster card. -->
                         <img
                             class="hero__backdrop-keyart"
                             [src]="backdropUrl"

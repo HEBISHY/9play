@@ -57,10 +57,7 @@ import { DownloadOfflineFileCoordinatorService } from './download-offline-file-c
 import { DownloadOfflineProviderCoordinatorService } from './download-offline-provider-coordinator.service';
 import { createDownloadOfflineRouteContext } from './download-offline-route-context';
 import { DownloadOfflineSeasonSelectionService } from './download-offline-season-selection.service';
-import {
-    offlineEpisodeItems,
-    offlineEpisodesAreBare,
-} from './offline-episode-item';
+import { offlineEpisodeItems } from './offline-episode-item';
 
 @Component({
     selector: 'app-download-offline-detail',
@@ -245,15 +242,8 @@ export class DownloadOfflineDetailComponent {
     readonly episodeItems = computed(() =>
         offlineEpisodeItems(this.selectedSeason())
     );
-    /** No stills or plots in the season: compact rows, no grid choice. */
-    readonly episodesBare = computed(() =>
-        offlineEpisodesAreBare(this.episodeItems())
-    );
     /** Shared with the portal series view, so one choice covers both. */
     readonly viewMode = signal<EpisodeViewMode>(readSavedEpisodeViewMode());
-    readonly episodeLayout = computed<EpisodeViewMode>(() =>
-        this.episodesBare() ? 'list' : this.viewMode()
-    );
     readonly movieFileSize = computed(() => {
         const detail = this.detail();
         return detail?.kind === 'movie'

@@ -12,7 +12,7 @@ export type TmdbEpisodeMetadataStatus = 'pending' | 'settled';
  * episode rows: the show-level match (`show:<seriesId>`) and each season's
  * episode enrichment (`season:<seriesId>:<seasonKey>`). The detail view
  * keeps a season's rows as skeletons while a lookup that could upgrade them
- * is outstanding, instead of rendering bare rows that would grow later.
+ * is outstanding, instead of rendering poster-crop rows that would change later.
  */
 export interface TmdbEpisodeMetadataState {
     tmdbEpisodeMetadata: Readonly<Record<string, TmdbEpisodeMetadataStatus>>;
