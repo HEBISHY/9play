@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Помилка оновлення застосунку",
         "APP_UPDATE_CHECK": "Перевірити ще раз",
         "APP_UPDATE_DOWNLOAD": "Оновити",
+        "APP_UPDATE_DISMISS": "Сховати",
         "APP_UPDATE_INSTALL": "Перезавантажити застосунок",
         "APP_UPDATE_OPEN_RELEASE": "Відкрити випуск на GitHub",
         "APP_UPDATE_RELEASE_NOTES": "Що нового",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Всі фільми",
         "BROWSE_ALL_SERIES": "Всі серіали",
         "BROWSE_ALL_LIVE": "Всі прямі етери",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Немає радіостанцій",
+            "EMPTY_DESCRIPTION": "У цього джерела немає категорії радіо, тож станцій для відтворення немає.",
+            "PICK_TITLE": "Виберіть станцію",
+            "PICK_DESCRIPTION": "Виберіть станцію зі списку, щоб почати слухати."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Нові серії · {{when}}",
             "NEW_SERIES": "Новий серіал · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Більше дій",
             "RAIL_EXPLORE": "Досліджувати",
             "RAIL_SPORTS": "Спорт",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Джерела",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Починається раніше за матч, імовірно зі студії"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

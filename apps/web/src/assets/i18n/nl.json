@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "App-update mislukt",
         "APP_UPDATE_CHECK": "Opnieuw controleren",
         "APP_UPDATE_DOWNLOAD": "Bijwerken",
+        "APP_UPDATE_DISMISS": "Negeren",
         "APP_UPDATE_INSTALL": "Applicatie opnieuw starten",
         "APP_UPDATE_OPEN_RELEASE": "GitHub-release openen",
         "APP_UPDATE_RELEASE_NOTES": "Wat is nieuw",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Bekijk alle films",
         "BROWSE_ALL_SERIES": "Bekijk alle series",
         "BROWSE_ALL_LIVE": "Bekijk alle live tv",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Geen radiozenders",
+            "EMPTY_DESCRIPTION": "Deze bron heeft geen radiocategorie, dus er zijn geen zenders om af te spelen.",
+            "PICK_TITLE": "Kies een zender",
+            "PICK_DESCRIPTION": "Kies een zender uit de lijst om te beginnen met luisteren."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Nieuwe afleveringen · {{when}}",
             "NEW_SERIES": "Nieuwe serie · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Meer acties",
             "RAIL_EXPLORE": "Verkennen",
             "RAIL_SPORTS": "Sport",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Bronnen",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Begint vóór de wedstrijd, waarschijnlijk met een voorbeschouwing"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

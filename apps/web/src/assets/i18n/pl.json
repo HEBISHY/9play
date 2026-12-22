@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Aktualizacja aplikacji nie powiodła się",
         "APP_UPDATE_CHECK": "Sprawdź ponownie",
         "APP_UPDATE_DOWNLOAD": "Aktualizuj",
+        "APP_UPDATE_DISMISS": "Odrzuć",
         "APP_UPDATE_INSTALL": "Uruchom aplikację ponownie",
         "APP_UPDATE_OPEN_RELEASE": "Otwórz wydanie w GitHub",
         "APP_UPDATE_RELEASE_NOTES": "Co nowego",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Przeglądaj wszystkie filmy",
         "BROWSE_ALL_SERIES": "Przeglądaj wszystkie seriale",
         "BROWSE_ALL_LIVE": "Przeglądaj całą telewizję na żywo",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Brak stacji radiowych",
+            "EMPTY_DESCRIPTION": "To źródło nie ma kategorii radia, więc nie ma stacji do odtworzenia.",
+            "PICK_TITLE": "Wybierz stację",
+            "PICK_DESCRIPTION": "Wybierz stację z listy, aby zacząć słuchać."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Nowe odcinki · {{when}}",
             "NEW_SERIES": "Nowy serial · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Więcej działań",
             "RAIL_EXPLORE": "Odkrywaj",
             "RAIL_SPORTS": "Sport",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Źródła",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Zaczyna się przed meczem, zapewne od studia przedmeczowego"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

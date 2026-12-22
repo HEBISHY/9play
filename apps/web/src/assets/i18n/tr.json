@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Uygulama güncellemesi başarısız",
         "APP_UPDATE_CHECK": "Tekrar denetle",
         "APP_UPDATE_DOWNLOAD": "Güncelle",
+        "APP_UPDATE_DISMISS": "Yoksay",
         "APP_UPDATE_INSTALL": "Uygulamayı yeniden başlat",
         "APP_UPDATE_OPEN_RELEASE": "GitHub sürümünü aç",
         "APP_UPDATE_RELEASE_NOTES": "Yenilikler",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Tüm filmlere göz at",
         "BROWSE_ALL_SERIES": "Tüm dizilere göz at",
         "BROWSE_ALL_LIVE": "Tüm canlı TV'ye göz at",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Radyo istasyonu yok",
+            "EMPTY_DESCRIPTION": "Bu kaynakta radyo kategorisi yok, bu yüzden çalınacak istasyon bulunmuyor.",
+            "PICK_TITLE": "Bir istasyon seçin",
+            "PICK_DESCRIPTION": "Dinlemeye başlamak için listeden bir istasyon seçin."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Yeni bölümler · {{when}}",
             "NEW_SERIES": "Yeni dizi · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Diğer işlemler",
             "RAIL_EXPLORE": "Keşfet",
             "RAIL_SPORTS": "Spor",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Kaynaklar",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Maçtan önce başlıyor, büyük olasılıkla maç önü programıyla"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",
