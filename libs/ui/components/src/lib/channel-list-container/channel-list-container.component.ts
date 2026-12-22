@@ -231,7 +231,7 @@ export class ChannelListContainerComponent implements OnInit, OnDestroy {
     /** Item size for virtual scroll - compact when no EPG */
     readonly itemSize = computed(() => (this.shouldShowEpg() ? 68 : 52));
 
-    /** Active view (all, groups, favorites, recent) */
+    /** Active view (all, radio, groups, favorites, recent) */
     readonly activeView = input<string>('all');
     readonly channelsLoading = input(false);
     readonly recentItems = input<PlaylistRecentlyViewedItem[]>([]);
@@ -292,6 +292,7 @@ export class ChannelListContainerComponent implements OnInit, OnDestroy {
         const view = this.activeView();
         const url = this.currentUrl();
         if (view === 'all') return 'CHANNELS.ALL_CHANNELS';
+        if (view === 'radio') return 'WORKSPACE.SHELL.RAIL_RADIO';
         if (view === 'groups') return 'CHANNELS.GROUPS';
         if (view === 'recent') return 'PORTALS.SIDEBAR.RECENT';
         if (view === 'favorites') {
@@ -474,6 +475,15 @@ export class ChannelListContainerComponent implements OnInit, OnDestroy {
             (channel) => !hiddenSet.has(channel.group?.title ?? '')
         );
     });
+
+    /**
+     * Channels shown in Radio: the playlist's radio stations
+     * (`radio === 'true'`, played through the audio player), with the same
+     * parental-lock and hidden-group exclusions as All Channels.
+     */
+    readonly radioViewChannels = computed(() =>
+        this.allViewChannels().filter((channel) => channel.radio === 'true')
+    );
 
     /** Object with channels sorted by groups */
     readonly groupedChannels = computed(() =>

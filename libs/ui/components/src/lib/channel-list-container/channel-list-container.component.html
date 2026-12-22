@@ -6,7 +6,9 @@
         {{
             (activeView() === 'groups'
                 ? 'CHANNELS.GROUPS'
-                : 'CHANNELS.ALL_CHANNELS'
+                : activeView() === 'radio'
+                  ? 'WORKSPACE.SHELL.RAIL_RADIO'
+                  : 'CHANNELS.ALL_CHANNELS'
             ) | translate
         }}
     </h1>
@@ -22,7 +24,8 @@
         !compact() &&
         viewTitle() &&
         activeView() !== 'groups' &&
-        activeView() !== 'all'
+        activeView() !== 'all' &&
+        activeView() !== 'radio'
     ) {
         <header class="context-header">
             <div class="context-header__top">
@@ -46,6 +49,30 @@
                 [shouldShowEpg]="shouldShowEpg()"
                 [openOnDoubleClick]="openStreamOnDoubleClick()"
                 [itemSize]="itemSize()"
+                [activeChannelUrl]="activeChannelUrl()"
+                [favoriteIds]="favoriteIds()"
+                (channelSelected)="onChannelSelected($event)"
+                (channelPlaybackRequested)="onChannelPlaybackRequested($event)"
+                (favoriteToggled)="onFavoriteToggled($event)"
+                (sidebarToggleRequested)="sidebarToggleRequested.emit()"
+                (clearSearchRequested)="onClearSearchRequested()"
+            />
+        }
+        @case ('radio') {
+            <app-all-channels-view
+                [canFavorite]="canFavorite()"
+                [channels]="radioViewChannels()"
+                [searchTerm]="workspaceSearchTerm()"
+                [showHeader]="!compact()"
+                [pageHeading]="pageHeading()"
+                [titleKey]="'WORKSPACE.SHELL.RAIL_RADIO'"
+                [emptyHeadingKey]="'CHANNELS.NO_CHANNELS_FOUND'"
+                [channelEpgMap]="channelEpgMap()"
+                [channelIconMap]="channelIconMap()"
+                [progressTick]="progressTick()"
+                [shouldShowEpg]="false"
+                [openOnDoubleClick]="openStreamOnDoubleClick()"
+                [itemSize]="52"
                 [activeChannelUrl]="activeChannelUrl()"
                 [favoriteIds]="favoriteIds()"
                 (channelSelected)="onChannelSelected($event)"

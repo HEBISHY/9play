@@ -3,11 +3,11 @@
         <div class="all-channels-header__top">
             @if (pageHeading()) {
                 <h1 class="all-channels-title">
-                    {{ 'CHANNELS.ALL_CHANNELS' | translate }}
+                    {{ titleKey() | translate }}
                 </h1>
             } @else {
                 <h2 class="all-channels-title">
-                    {{ 'CHANNELS.ALL_CHANNELS' | translate }}
+                    {{ titleKey() | translate }}
                 </h2>
             }
             @if (canRevealPlayingChannel()) {
@@ -98,7 +98,7 @@
             size="panel"
             icon="folder_off"
             [headingLevel]="showHeader() && !pageHeading() ? 3 : 2"
-            [heading]="'CHANNELS.NO_VISIBLE_GROUPS' | translate"
+            [heading]="emptyHeadingKey() | translate"
         />
     } @else {
         <cdk-virtual-scroll-viewport

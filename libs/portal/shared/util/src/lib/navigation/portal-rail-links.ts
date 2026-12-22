@@ -162,6 +162,13 @@ export function buildPortalRailLinks(
                 section: 'all',
             },
             {
+                icon: 'radio',
+                tooltip: 'Radio (this playlist)',
+                path: [...root, 'radio'],
+                exact: true,
+                section: 'radio',
+            },
+            {
                 icon: 'folder',
                 tooltip: 'Groups (this playlist)',
                 path: [...root, 'groups'],

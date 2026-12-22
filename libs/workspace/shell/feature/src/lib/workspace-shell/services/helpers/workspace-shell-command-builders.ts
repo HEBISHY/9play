@@ -390,6 +390,15 @@ function getM3uNavigationCommands(
             priority: 100,
         }),
         createNavigationCommand(ctx, {
+            id: 'go-to-radio',
+            context,
+            targetSection: 'radio',
+            currentSection: section,
+            icon: 'radio',
+            labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+            priority: 105,
+        }),
+        createNavigationCommand(ctx, {
             id: 'go-to-groups',
             context,
             targetSection: 'groups',

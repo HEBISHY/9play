@@ -393,6 +393,57 @@ describe('CaptureInputComponent', () => {
         expect(component.noticeKey()).toBe('CAPTURE.PIP_UNSUPPORTED');
     });
 
+    it('never shrinks the whole app when native PiP is refused', async () => {
+        getUserMedia.mockResolvedValue(fakeStream().stream);
+        create();
+        await settle();
+        fixture.detectChanges();
+        const video = videoEl();
+        Object.defineProperty(document, 'pictureInPictureEnabled', {
+            configurable: true,
+            value: true,
+        });
+        Object.defineProperty(document, 'pictureInPictureElement', {
+            configurable: true,
+            value: null,
+        });
+        Object.defineProperty(document, 'exitPictureInPicture', {
+            configurable: true,
+            value: jest.fn(async () => undefined),
+        });
+        Object.defineProperty(video, 'readyState', {
+            configurable: true,
+            value: 4,
+        });
+        const requestPictureInPicture = jest.fn(async () => {
+            throw new Error('NotSupportedError');
+        });
+        Object.defineProperty(video, 'requestPictureInPicture', {
+            configurable: true,
+            value: requestPictureInPicture,
+        });
+        // The mini-window bridge exists (Electron) but external input must
+        // float the video only, like the main player — never shrink 9PLAY.
+        const togglePictureInPictureWindow = jest.fn(async () => ({
+            active: true,
+        }));
+        Object.defineProperty(window, 'electron', {
+            configurable: true,
+            value: { togglePictureInPictureWindow },
+        });
+
+        try {
+            await component.togglePictureInPicture();
+        } finally {
+            delete (window as { electron?: unknown }).electron;
+        }
+
+        expect(requestPictureInPicture).toHaveBeenCalledTimes(3);
+        expect(togglePictureInPictureWindow).not.toHaveBeenCalled();
+        expect(component.pipActive()).toBe(false);
+        expect(component.noticeKey()).toBe('CAPTURE.PIP_UNSUPPORTED');
+    });
+
     it('stops tracks and resets state on stop', async () => {
         const { stream, video, audio } = fakeStream();
         getUserMedia.mockResolvedValue(stream);

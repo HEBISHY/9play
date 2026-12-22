@@ -1577,8 +1577,19 @@ transfers PiP to a replacement video or closes another video's PiP.
 
 Standard element PiP displays the browser/OS video surface, not Angular shared
 control chrome. Subtitle rendering in that surface is browser-dependent.
-AirPlay, Cast, Document Picture-in-Picture, a PiP keyboard shortcut, and an
-Embedded MPV popup or native mini-window are out of scope.
+AirPlay, Cast, Document Picture-in-Picture, and a PiP keyboard shortcut are
+out of scope.
+
+When native PiP is refused or never answers, web players fall back to the
+Electron floating mini-window, which shrinks the whole app window (the same
+surface embedded MPV uses, having no `<video>` element). The external-input
+(capture) player is the exception: it attaches with
+`pictureInPictureWindowFallback: false`, so its PiP floats the capture video
+only, exactly like the main player, and never shrinks the app. Native-only
+entry waits briefly for metadata (a capture signal may still be locking) and
+retries a refused request up to three times; a request that times out is not
+retried, and total failure reports inactive so the caller can say so. An
+already-active mini-window can still be exited from a native-only player.
 
 ### Quality (bitrate/level) selection
 

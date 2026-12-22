@@ -7,10 +7,10 @@ import type { PlaylistMeta } from '@iptvnator/shared/interfaces';
  * but a beginner cannot tell `live_tv` from `tv` without hovering for a
  * tooltip — so the home page repeats them as plainly labelled buttons.
  * Labels reuse the rail's translation keys, so they follow the UI language
- * (Arabic: البث المباشر / الأفلام / المسلسلات).
+ * (Arabic: البث المباشر / الراديو / الأفلام / المسلسلات).
  */
 export interface DashboardSectionTab {
-    readonly id: 'live' | 'movies' | 'series' | 'all';
+    readonly id: 'live' | 'radio' | 'movies' | 'series' | 'all';
     readonly icon: string;
     readonly labelKey: string;
     readonly link: string[];
@@ -30,8 +30,15 @@ function sourceTitle(playlist: PlaylistMeta): string {
  * Tabs for the most recently used portal source (Xtream/Stalker), which is
  * the only kind that has separate Live/Movies/Series sections. Playlists
  * are expected most-recent-first (the dashboard's `recentPlaylists`).
- * With only M3U sources there is a single honest shortcut — all channels —
- * instead of Movies/Series buttons that would lead nowhere.
+ * Radio sits beside Live wherever the source kind has a radio section:
+ * Stalker portals expose one (`radio`), and an M3U list's radio channels
+ * (`radio === 'true'`) get their own filtered view. Xtream has no radio
+ * section in the app — its stations arrive as ordinary live categories —
+ * so it gets no Radio tab. Playlist metadata does not say whether a given
+ * Stalker/M3U source actually carries stations, so (like Movies/Series)
+ * the tab is offered for the source kind and the section itself shows its
+ * empty state when there are none. With only M3U sources there are no
+ * Movies/Series buttons, which would lead nowhere.
  */
 export function buildDashboardSectionTabs(
     playlists: readonly PlaylistMeta[]
@@ -53,6 +60,16 @@ export function buildDashboardSectionTabs(
                     // (same paths the sidebar rail links use).
                     link: [...root, provider === 'stalker' ? 'itv' : 'live'],
                 },
+                ...(provider === 'stalker'
+                    ? [
+                          {
+                              id: 'radio' as const,
+                              icon: 'radio',
+                              labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+                              link: [...root, 'radio'],
+                          },
+                      ]
+                    : []),
                 {
                     id: 'movies',
                     icon: 'movie',
@@ -79,6 +96,12 @@ export function buildDashboardSectionTabs(
                 icon: 'live_tv',
                 labelKey: 'WORKSPACE.SHELL.RAIL_ALL_CHANNELS',
                 link: ['/workspace', 'playlists', m3u._id, 'all'],
+            },
+            {
+                id: 'radio',
+                icon: 'radio',
+                labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+                link: ['/workspace', 'playlists', m3u._id, 'radio'],
             },
         ],
     };

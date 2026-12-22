@@ -98,7 +98,11 @@ export function resolveRouteLiveSidebarSurface(
 
     switch (provider) {
         case 'playlists':
-            return section === 'all' || section === 'groups' ? 'm3u' : null;
+            return section === 'all' ||
+                section === 'radio' ||
+                section === 'groups'
+                ? 'm3u'
+                : null;
         case 'xtreams':
             return section === 'live' ? 'portal' : null;
         case 'stalker':

@@ -106,6 +106,10 @@ export class AllChannelsViewComponent {
      * beside the list names the page itself (an M3U movie's detail).
      */
     readonly pageHeading = input(true);
+    /** Header title; the Radio view reuses this list under its own name. */
+    readonly titleKey = input('CHANNELS.ALL_CHANNELS');
+    /** Empty-list heading (no search term); Radio has no hidden groups. */
+    readonly emptyHeadingKey = input('CHANNELS.NO_VISIBLE_GROUPS');
 
     /** EPG map for channel enrichment */
     readonly channelEpgMap = input.required<Map<string, EpgProgram | null>>();

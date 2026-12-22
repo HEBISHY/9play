@@ -1071,6 +1071,38 @@ describe('ChannelListContainerComponent', () => {
         expect(fixture.componentInstance.showChannelViews()).toBe(true);
     });
 
+    it('lists only radio stations in the radio view, honouring hidden groups', () => {
+        const station: Channel = {
+            ...createChannel('station-1', 'https://example.com/station.mp3'),
+            group: { title: 'Radio' },
+            radio: 'true',
+        };
+        const hiddenStation: Channel = {
+            ...createChannel('station-2', 'https://example.com/hidden.mp3'),
+            // beforeEach hides the 'News' group.
+            group: { title: 'News' },
+            radio: 'true',
+        };
+        const tvChannel: Channel = {
+            ...createChannel('tv-1', 'https://example.com/tv.m3u8'),
+            group: { title: 'Radio' },
+        };
+
+        fixture.componentInstance.channelList = [
+            station,
+            hiddenStation,
+            tvChannel,
+        ];
+        fixture.componentRef.setInput('activeView', 'radio');
+
+        expect(fixture.componentInstance.radioViewChannels()).toEqual([
+            station,
+        ]);
+        expect(fixture.componentInstance.viewTitle()).toBe(
+            'WORKSPACE.SHELL.RAIL_RADIO'
+        );
+    });
+
     describe('rendered rows', () => {
         const program = (channel: string, stop: string): EpgProgram => ({
             start: '2026-04-11T10:00:00.000Z',

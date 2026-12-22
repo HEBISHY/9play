@@ -27,7 +27,8 @@ export interface CapturePlayerDeps {
 /**
  * The external-input player IS the main player: the same shared controls
  * bar (thin, auto-hiding), the same buttons, native picture-in-picture
- * with the floating mini-window fallback, and the same fullscreen.
+ * (video only, like the main player — never the mini-window fallback
+ * that shrinks the whole app), and the same fullscreen.
  *
  * It is a thin wrapper over the web-video adapter every other <video>
  * player uses, with only the capture-specific truth overridden:
@@ -109,14 +110,20 @@ export class CapturePlayerController implements PlayerController {
     constructor(private readonly deps: CapturePlayerDeps) {}
 
     attach(video: HTMLVideoElement): void {
-        this.adapter.attach(video, { isLive: () => true });
+        this.adapter.attach(video, {
+            isLive: () => true,
+            // Float the capture video only, exactly like the main player.
+            // The mini-window fallback shrinks the whole app window, which
+            // is not picture-in-picture for an external input.
+            pictureInPictureWindowFallback: false,
+        });
     }
 
     detach(): void {
         this.adapter.detach();
     }
 
-    /** Whether picture-in-picture (native or mini-window) is active. */
+    /** Whether native picture-in-picture is active. */
     pictureInPictureActive(): boolean {
         return this.state().pictureInPictureActive;
     }

@@ -68,6 +68,13 @@ export interface WebVideoControlsOptions extends WebVideoMetadataOptions {
      * engine without a manifest simply reports fewer rows.
      */
     getEngineStats?: () => WebVideoEngineStats | null;
+    /**
+     * Set to false for a player whose PiP must float the video only (the
+     * external-input / capture player): native picture-in-picture is
+     * retried and the floating mini-window fallback — which shrinks the
+     * whole app window — is never used. Defaults to true.
+     */
+    pictureInPictureWindowFallback?: boolean;
 }
 
 /** The app-wide picture store, as far as the adapter needs it. */
@@ -110,7 +117,16 @@ export class WebVideoControlsAdapter implements PlayerController {
             generation: this.bindingGeneration,
             video: this.video,
         }),
-        () => this.refresh()
+        () => this.refresh(),
+        undefined,
+        () => ({
+            allowWindowFallback:
+                this.opts.pictureInPictureWindowFallback !== false,
+            // A capture (getUserMedia) video can be refused transiently;
+            // native-only players retry instead of shrinking the app.
+            nativeEnterAttempts:
+                this.opts.pictureInPictureWindowFallback === false ? 3 : 1,
+        })
     );
     /**
      * Holds the host-supplied series-navigation signal reactively. Storing the

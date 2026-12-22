@@ -34,17 +34,30 @@ describe('buildDashboardSectionTabs', () => {
         ]);
     });
 
-    it('uses the Stalker itv section for live', () => {
+    it('uses the Stalker itv section for live and adds its radio section', () => {
         const result = buildDashboardSectionTabs([
             playlist({ macAddress: '00:1A:79:00:00:01' }),
         ]);
 
+        expect(result?.tabs.map((tab) => tab.id)).toEqual([
+            'live',
+            'radio',
+            'movies',
+            'series',
+        ]);
         expect(result?.tabs[0].link).toEqual([
             '/workspace',
             'stalker',
             'source-1',
             'itv',
         ]);
+        expect(result?.tabs[1]).toEqual(
+            expect.objectContaining({
+                icon: 'radio',
+                labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+                link: ['/workspace', 'stalker', 'source-1', 'radio'],
+            })
+        );
     });
 
     it('prefers the most recent portal source over a newer M3U list', () => {
@@ -60,7 +73,7 @@ describe('buildDashboardSectionTabs', () => {
         expect(result?.tabs[0].link).toContain('xtream-1');
     });
 
-    it('offers only all-channels when every source is M3U', () => {
+    it('offers all-channels and radio when every source is M3U', () => {
         const result = buildDashboardSectionTabs([
             playlist({ url: 'https://example.test/list.m3u' }),
         ]);
@@ -69,6 +82,12 @@ describe('buildDashboardSectionTabs', () => {
             expect.objectContaining({
                 id: 'all',
                 link: ['/workspace', 'playlists', 'source-1', 'all'],
+            }),
+            expect.objectContaining({
+                id: 'radio',
+                icon: 'radio',
+                labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+                link: ['/workspace', 'playlists', 'source-1', 'radio'],
             }),
         ]);
     });

@@ -149,6 +149,7 @@ function resolvePortalSearchMode(
 
     if (context.provider === 'playlists') {
         return section === 'all' ||
+            section === 'radio' ||
             section === 'groups' ||
             section === 'favorites' ||
             section === 'recent'
