@@ -10,9 +10,10 @@ describe('buildPortalRailLinks', () => {
         });
 
         expect(links.primary.map((link) => link.section)).toEqual([
-            'vod',
             'live',
+            'vod',
             'series',
+            'radio',
         ]);
         expect(links.secondary.map((link) => link.section)).toEqual([
             'recently-added',
@@ -20,7 +21,13 @@ describe('buildPortalRailLinks', () => {
             'downloads',
         ]);
 
-        expect(links.primary[0]?.tooltip).toBe('Movies (this playlist)');
+        expect(links.primary[0]?.tooltip).toBe('Live TV (this playlist)');
+        expect(links.primary[3]?.tooltip).toBe('Radio (this playlist)');
+        expect(links.primary[3]?.path).toEqual([
+            '/xtreams',
+            'xtream-1',
+            'radio',
+        ]);
         expect(links.secondary[2]?.tooltip).toBe('Downloads (this playlist)');
     });
 
@@ -33,9 +40,10 @@ describe('buildPortalRailLinks', () => {
         });
 
         expect(links.primary.map((link) => link.section)).toEqual([
-            'vod',
             'live',
+            'vod',
             'series',
+            'radio',
         ]);
         expect(links.secondary.map((link) => link.section)).toEqual([
             'recently-added',
@@ -55,15 +63,15 @@ describe('buildPortalRailLinks', () => {
         });
 
         expect(links.primary.map((link) => link.section)).toEqual([
-            'vod',
             'itv',
-            'radio',
+            'vod',
             'series',
+            'radio',
         ]);
         expect(links.secondary.map((link) => link.section)).toEqual(['search']);
 
-        expect(links.primary[1]?.tooltip).toBe('Live TV (this playlist)');
-        expect(links.primary[2]?.tooltip).toBe('Radio (this playlist)');
+        expect(links.primary[0]?.tooltip).toBe('Live TV (this playlist)');
+        expect(links.primary[3]?.tooltip).toBe('Radio (this playlist)');
         expect(links.secondary[0]?.tooltip).toBe('Search (this playlist)');
         expect(
             links.secondary.some((link) => link.section === 'downloads')

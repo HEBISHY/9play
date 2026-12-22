@@ -1,4 +1,5 @@
 import type { WritableSignal } from '@angular/core';
+import { isPointerInBottomRevealZone } from '../player-controls/controls-surface';
 import type { EmbeddedMpvMenuState } from './embedded-mpv-ui-state';
 
 const HIDE_CONTROLS_DELAY_MS = 2500;
@@ -21,6 +22,8 @@ export interface EmbeddedMpvLegacyInteractionsDeps {
 
 export class EmbeddedMpvLegacyInteractions {
     private controlsHideTimer: number | null = null;
+    /** Mouse resting on the dock itself: the bar stays until it leaves. */
+    private controlsHovered = false;
     private volumeCloseTimer: number | null = null;
     private viewportClickTimer: number | null = null;
     private attached = false;
@@ -44,7 +47,7 @@ export class EmbeddedMpvLegacyInteractions {
         if (
             playerRoot &&
             !event.composedPath().includes(playerRoot) &&
-            this.isPointerInsidePlayer(event)
+            this.isPointerInBottomZone(event)
         ) {
             this.revealControls();
         }
@@ -94,11 +97,45 @@ export class EmbeddedMpvLegacyInteractions {
         this.deps.menus.closeAll();
     }
 
-    onPlayerInteraction(): void {
+    /**
+     * Pointer activity on the player root. Movement/enter reveal only from
+     * the bottom strip near the dock (or over the dock itself); click and
+     * focus reveal from anywhere, as deliberate interactions.
+     */
+    onPlayerInteraction(event?: Event): void {
         if (!this.deps.isAvailable()) {
             return;
         }
+        if (
+            event &&
+            (event.type === 'pointermove' || event.type === 'pointerenter')
+        ) {
+            const pointer = event as PointerEvent;
+            if (pointer.pointerType === 'touch') {
+                return;
+            }
+            const target = event.target as HTMLElement | null;
+            const overDock = Boolean(
+                target?.closest('.embedded-mpv-player__controls')
+            );
+            if (!overDock && !this.isPointerInBottomZone(pointer)) {
+                return;
+            }
+        }
         this.revealControls();
+    }
+
+    /** Mouse entered/left the dock: hover pins the bar, leaving re-arms hide. */
+    setControlsHovered(hovered: boolean): void {
+        this.controlsHovered = hovered;
+        if (hovered) {
+            this.clearControlsHideTimer();
+            if (this.deps.isAvailable()) {
+                this.deps.controlsVisible.set(true);
+            }
+        } else {
+            this.scheduleControlsHide();
+        }
     }
 
     onViewportClick(event: MouseEvent): void {
@@ -189,6 +226,7 @@ export class EmbeddedMpvLegacyInteractions {
         }
         if (
             !this.deps.isPlaying() ||
+            this.controlsHovered ||
             this.deps.menus.anyOpen() ||
             Boolean(this.deps.statusLabel())
         ) {
@@ -206,6 +244,7 @@ export class EmbeddedMpvLegacyInteractions {
             this.controlsHideTimer = null;
             if (
                 this.deps.isPlaying() &&
+                !this.controlsHovered &&
                 !this.deps.menus.anyOpen() &&
                 !this.deps.statusLabel()
             ) {
@@ -240,7 +279,7 @@ export class EmbeddedMpvLegacyInteractions {
         this.viewportClickTimer = null;
     }
 
-    private isPointerInsidePlayer(event: PointerEvent): boolean {
+    private isPointerInBottomZone(event: PointerEvent): boolean {
         const playerRoot = this.deps.playerRoot();
         if (!playerRoot) {
             return false;
@@ -249,8 +288,7 @@ export class EmbeddedMpvLegacyInteractions {
         return (
             event.clientX >= rect.left &&
             event.clientX <= rect.right &&
-            event.clientY >= rect.top &&
-            event.clientY <= rect.bottom
+            isPointerInBottomRevealZone(rect, event.clientY)
         );
     }
 }

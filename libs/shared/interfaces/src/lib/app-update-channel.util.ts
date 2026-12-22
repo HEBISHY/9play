@@ -1,9 +1,12 @@
 /**
  * Desktop update channel. Electron only.
  *
- * `stable` follows the tagged releases of `9PLAY/iptvnator`; `nightly`
- * follows the prereleases that every master merge publishes to
- * `9PLAY/iptvnator`. The value is persisted with the other settings
+ * 9PLAY ships exactly one channel: `stable`, the tagged (non-prerelease)
+ * releases of `HEBISHY/9play`, read through the `latest` updater channel
+ * file (`latest.yml`). There is no nightly feed for 9PLAY, so a stored
+ * `nightly` value from an earlier build migrates to `stable` instead of
+ * pointing the updater at a channel file that is never published.
+ * The value is persisted with the other settings
  * in the renderer and mirrored into the main-process config by the
  * `SETTINGS_UPDATE` handler, because the startup update check runs before
  * any renderer exists to ask.
@@ -15,27 +18,24 @@
  */
 export type AppUpdateChannel = 'stable' | 'nightly';
 
-export const APP_UPDATE_CHANNELS: readonly AppUpdateChannel[] = [
-    'stable',
-    'nightly',
-];
+export const APP_UPDATE_CHANNELS: readonly AppUpdateChannel[] = ['stable'];
 
 export const DEFAULT_APP_UPDATE_CHANNEL: AppUpdateChannel = 'stable';
 
 /**
- * Prerelease identifier every nightly version carries
- * (`0.23.1-nightly.20260915.1234`). The nightly build sets the same name as
- * electron-builder's publish channel, which names the updater metadata
- * (`nightly-mac.yml`, `nightly.yml`, `nightly-linux.yml`), and
- * electron-updater matches release tags on the same identifier.
+ * Prerelease identifier upstream nightly versions carry
+ * (`0.23.1-nightly.20260915.1234`). 9PLAY never publishes such builds; the
+ * identifier only lets the UI recognise one if it is ever installed.
  */
 export const NIGHTLY_PRERELEASE_TAG = 'nightly';
 
-/** Collapses anything that is not a known channel to `stable`. */
-export function normalizeAppUpdateChannel(value: unknown): AppUpdateChannel {
-    return APP_UPDATE_CHANNELS.includes(value as AppUpdateChannel)
-        ? (value as AppUpdateChannel)
-        : DEFAULT_APP_UPDATE_CHANNEL;
+/**
+ * Collapses every stored value to `stable`: it is the only channel 9PLAY
+ * publishes, so a persisted `nightly` (or junk) must not strand the updater
+ * on a feed that does not exist.
+ */
+export function normalizeAppUpdateChannel(_value: unknown): AppUpdateChannel {
+    return DEFAULT_APP_UPDATE_CHANNEL;
 }
 
 interface AppUpdateRepository {
@@ -55,15 +55,14 @@ export function appUpdateRepository(
 }
 
 /**
- * Page a user can open to install by hand. `/releases/latest` never resolves
- * to a prerelease, and the nightly repository holds nothing else, so that
- * channel links to the release list instead.
+ * Page a user can open to install by hand. `/releases/latest` resolves to
+ * the newest non-prerelease release, which is exactly the build the
+ * updater offers.
  */
 export function appUpdateReleasesPageUrl(channel: AppUpdateChannel): string {
     const { owner, repo } = APP_UPDATE_REPOSITORIES[channel];
-    const base = `https://github.com/${owner}/${repo}/releases`;
 
-    return channel === 'stable' ? `${base}/latest` : base;
+    return `https://github.com/${owner}/${repo}/releases/latest`;
 }
 
 /** The channel's release list; the page to browse when one version is missing. */

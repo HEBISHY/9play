@@ -816,51 +816,55 @@ describe('WorkspaceShellFacade', () => {
         expect(facade.showContextPanel()).toBe(false);
     });
 
-    it('removes the dashboard rail link when dashboard is hidden', () => {
-        showDashboardSignal.set(false);
-
-        expect(facade.workspaceLinks()).toEqual([
-            {
-                icon: 'library_books',
-                tooltip: 'WORKSPACE.SHELL.RAIL_SOURCES',
-                path: ['/workspace/sources'],
-            },
-            {
-                icon: 'settings_input_hdmi',
-                tooltip: 'WORKSPACE.SHELL.RAIL_CAPTURE',
-                path: ['/workspace/capture'],
-                exact: true,
-            },
-            {
-                icon: 'search',
-                tooltip: 'WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH',
-                path: ['/workspace/search'],
-                exact: true,
-            },
-            {
-                icon: 'favorite',
-                tooltip: 'HOME.PLAYLISTS.GLOBAL_FAVORITES',
-                path: ['/workspace/global-favorites'],
-                exact: true,
-            },
-            {
-                icon: 'history',
-                tooltip: 'WORKSPACE.SHELL.RAIL_GLOBAL_RECENT',
-                path: ['/workspace/global-recent'],
-                exact: true,
-            },
+    it('orders the rail Home, Live, Movies, Series, Radio, …', () => {
+        expect(
+            facade.railLinks().map((link) => link.path.join('/'))
+        ).toEqual([
+            '/workspace/dashboard',
+            '/workspace/xtreams/pl-1/live',
+            '/workspace/xtreams/pl-1/vod',
+            '/workspace/xtreams/pl-1/series',
+            '/workspace/xtreams/pl-1/radio',
+            '/workspace/xtreams/pl-1/recently-added',
+            '/workspace/global-favorites',
+            '/workspace/global-recent',
+            '/workspace/global-recent',
+            '/workspace/downloads',
+            '/workspace/search',
+            '/workspace/capture',
+            '/workspace/settings/playback',
+            '/workspace/sources',
         ]);
     });
 
-    it('hides the Electron-only global search rail link in the web runtime', () => {
+    it('removes the dashboard rail link when dashboard is hidden', () => {
+        showDashboardSignal.set(false);
+
+        expect(facade.railLinks()[0].path).toEqual([
+            '/workspace',
+            'xtreams',
+            'pl-1',
+            'live',
+        ]);
+        expect(
+            facade
+                .railLinks()
+                .some((link) => link.path.join('/') === '/workspace/dashboard')
+        ).toBe(false);
+    });
+
+    it('uses the source search rail link in the web runtime', () => {
         runtime.isElectron = false;
         showDashboardSignal.set(false);
 
-        expect(facade.workspaceLinks().map((link) => link.path)).toEqual([
-            ['/workspace/sources'],
-            ['/workspace/capture'],
-            ['/workspace/global-favorites'],
-            ['/workspace/global-recent'],
+        const paths = facade.railLinks().map((link) => link.path.join('/'));
+        expect(paths).not.toContain('/workspace/search');
+        expect(paths).toContain('/workspace/xtreams/pl-1/search');
+        // HD TO USB and Player keep their slots after Search.
+        expect(paths.slice(-3)).toEqual([
+            '/workspace/capture',
+            '/workspace/settings/playback',
+            '/workspace/sources',
         ]);
     });
 

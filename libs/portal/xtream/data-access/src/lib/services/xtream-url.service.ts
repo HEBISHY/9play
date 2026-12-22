@@ -112,6 +112,24 @@ export class XtreamUrlService {
         return `${normalizedCredentials.serverUrl}/live/${normalizedCredentials.username}/${normalizedCredentials.password}/${xtreamId}.${streamFormat}`;
     }
 
+    /**
+     * Radio station URL: the live endpoint in its audio form. Stations
+     * play through the audio player (a plain `<audio>` element), which
+     * cannot take the m3u8/ts forms live TV uses, so the format is fixed
+     * to mp3 instead of following the stream-format setting. A station's
+     * own `direct_source`, when the panel provides one, wins over this.
+     */
+    constructRadioUrl(
+        credentials: XtreamCredentials,
+        xtreamId: number
+    ): string {
+        const normalizedCredentials = this.normalizeCredentials(credentials);
+        if (!normalizedCredentials) {
+            return '';
+        }
+        return `${normalizedCredentials.serverUrl}/live/${normalizedCredentials.username}/${normalizedCredentials.password}/${xtreamId}.mp3`;
+    }
+
     /** No probe: eligibility is explicit account evidence plus the user's Auto intent. */
     constructAutoLiveTsUrl(
         credentials: XtreamCredentials,

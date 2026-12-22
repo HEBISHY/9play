@@ -1215,8 +1215,11 @@ Escape remains a global dismissal action and closes popovers and the settings
 panel on every mounted
 controls instance.
 
-Auto-hide pauses while the pointer is over the controls bar or keyboard focus
-is anywhere inside it. Focus entering a hidden bar reveals it; moving focus
+Mouse movement reveals the bottom bar only from the bottom strip of the
+player (near the bar, `isPointerInBottomRevealZone`); movement over the rest
+of the picture does not raise it. Auto-hide pauses while the pointer is over
+the controls bar or keyboard focus is anywhere inside it, and resumes a few
+seconds after the pointer leaves the bar. Focus entering a hidden bar reveals it; moving focus
 between controls does not restart hiding, and leaving the bar resumes the normal
 hide delay. Only keyboard-originated focus pins the bar: Chromium also moves
 focus to a clicked `<button>`, and that focus is a side effect of the click,

@@ -1,4 +1,8 @@
-import { ControlsSurface } from './controls-surface';
+import {
+    ControlsSurface,
+    bottomRevealZoneHeight,
+    isPointerInBottomRevealZone,
+} from './controls-surface';
 
 /** jsdom has no PointerEvent; a MouseEvent with a pointerType matches how the
  * surface reads events (it only inspects the property). */
@@ -54,6 +58,44 @@ describe('ControlsSurface', () => {
         element.dispatchEvent(new MouseEvent('pointermove', { bubbles: true }));
         element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         expect(reveal).toHaveBeenCalledTimes(2);
+    });
+
+    it('reveals on movement only in the bottom strip, not anywhere', () => {
+        element.getBoundingClientRect = () =>
+            ({
+                top: 0,
+                bottom: 720,
+                height: 720,
+                left: 0,
+                right: 1280,
+                width: 1280,
+            }) as DOMRect;
+        surface.attachSurface(element);
+        // Top and middle of the picture: no reveal.
+        element.dispatchEvent(
+            new MouseEvent('pointermove', { bubbles: true, clientY: 40 })
+        );
+        element.dispatchEvent(
+            new MouseEvent('pointermove', { bubbles: true, clientY: 360 })
+        );
+        element.dispatchEvent(new MouseEvent('pointerenter', { clientY: 100 }));
+        expect(reveal).not.toHaveBeenCalled();
+        // Down near the bar: reveal.
+        element.dispatchEvent(
+            new MouseEvent('pointermove', { bubbles: true, clientY: 700 })
+        );
+        element.dispatchEvent(new MouseEvent('pointerenter', { clientY: 719 }));
+        expect(reveal).toHaveBeenCalledTimes(2);
+    });
+
+    it('sizes the bottom strip to the player height', () => {
+        expect(bottomRevealZoneHeight(1080)).toBe(128);
+        expect(bottomRevealZoneHeight(400)).toBe(88);
+        expect(bottomRevealZoneHeight(200)).toBe(56);
+        const rect = { top: 100, bottom: 500, height: 400 };
+        expect(isPointerInBottomRevealZone(rect, 411)).toBe(false);
+        expect(isPointerInBottomRevealZone(rect, 412)).toBe(true);
+        expect(isPointerInBottomRevealZone(rect, 501)).toBe(false);
     });
 
     it('toggles fullscreen on a double-click outside interactive elements', () => {

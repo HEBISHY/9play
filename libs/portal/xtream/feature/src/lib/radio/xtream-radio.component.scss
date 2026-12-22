@@ -1,0 +1,114 @@
+:host {
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.xtream-radio-page {
+    padding: var(--app-space-6) 28px var(--app-space-10);
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-6);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.xtream-radio-page__title {
+    margin: 0;
+    font-size: var(--app-text-2xl);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--app-heading-color, #d8dce8);
+}
+
+.xtream-radio-page__skeleton {
+    min-height: 240px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--app-on-surface) 4%, transparent);
+}
+
+.xtream-radio-page__body {
+    display: grid;
+    grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
+    gap: var(--app-space-6);
+    align-items: start;
+    min-width: 0;
+}
+
+.xtream-radio-page__stations {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+}
+
+.xtream-radio-page__station {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--app-body-color);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--app-hover-overlay);
+    }
+
+    &.is-selected {
+        color: var(--app-selection-text-color);
+        background: var(--app-selection-surface);
+    }
+}
+
+.xtream-radio-page__station-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    object-fit: contain;
+    flex: none;
+}
+
+.xtream-radio-page__station-fallback {
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.xtream-radio-page__station-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xtream-radio-page__player {
+    min-width: 0;
+}
+
+@media (max-width: 780px) {
+    .xtream-radio-page__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .xtream-radio-page__stations {
+        max-height: none;
+        order: 2;
+    }
+}

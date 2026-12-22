@@ -51,6 +51,15 @@ describe('XtreamUrlService', () => {
         window.electron = originalElectron;
     });
 
+    it('builds radio station URLs in mp3 form regardless of the live format', () => {
+        expect(
+            service.constructRadioUrl(
+                { ...credentials, allowedOutputFormats: ['m3u8', 'ts'] },
+                202
+            )
+        ).toBe('http://demo.example/live/demo/secret/202.mp3');
+    });
+
     it('normalizes portal base URLs and trims credentials for live streams', () => {
         const url = service.constructLiveUrl(
             {

@@ -1,10 +1,15 @@
 <nav class="rail-links" [attr.aria-label]="label()">
-    @for (link of links(); track link.section ?? link.path.join('/')) {
+    @for (
+        link of links();
+        track link.section ??
+            link.path.join('/') + '?' + (link.queryParams?.['view'] ?? '')
+    ) {
         <a
             #railTooltip="matTooltip"
             class="portal-rail-link nav-item"
             [routerLink]="link.path"
             [queryParams]="link.queryParams ?? null"
+            [state]="link.state"
             [routerLinkActive]="activeClass()"
             [routerLinkActiveOptions]="{
                 paths: link.exact ? 'exact' : 'subset',
@@ -21,6 +26,7 @@
             [class.is-active]="activeClass() === 'is-active' && isActive(link)"
         >
             <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+            <span class="rail-link-label">{{ link.tooltip }}</span>
         </a>
     }
 </nav>

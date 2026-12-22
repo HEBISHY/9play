@@ -165,6 +165,7 @@ function resolvePortalSearchMode(
         return section === 'vod' ||
             section === 'series' ||
             section === 'live' ||
+            section === 'radio' ||
             XTREAM_ROUTE_QUERY_SEARCH_SECTIONS.has(section)
             ? 'local-filter'
             : 'none';

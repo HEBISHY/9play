@@ -12,11 +12,11 @@
     [class.embedded-mpv-player--cursor-hidden]="
         !isFrameCopyEngine() && hideCursor()
     "
-    (pointerenter)="onPlayerInteraction()"
-    (pointermove)="onPlayerInteraction()"
-    (click)="onPlayerInteraction()"
+    (pointerenter)="onPlayerInteraction($event)"
+    (pointermove)="onPlayerInteraction($event)"
+    (click)="onPlayerInteraction($event)"
     (dblclick)="onPlayerDblClick($event)"
-    (focusin)="onPlayerInteraction()"
+    (focusin)="onPlayerInteraction($event)"
 >
     <div
         #viewport
@@ -137,6 +137,8 @@
             [class.embedded-mpv-player__controls--panel]="
                 dockPanels.active() !== null || menus.pictureOpen()
             "
+            (pointerenter)="onControlsHover(true)"
+            (pointerleave)="onControlsHover(false)"
         >
             @if (menus.pictureOpen() && capabilities().pictureAdjust) {
                 <div

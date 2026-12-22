@@ -17,12 +17,12 @@
     <app-workspace-shell-rail
         [attr.inert]="drawerOpen ? '' : null"
         [isMacOS]="facade.isMacOS"
-        [workspaceLinks]="facade.workspaceLinks()"
-        [primaryContextLinks]="facade.primaryContextLinks()"
-        [secondaryContextLinks]="facade.secondaryContextLinks()"
+        [links]="facade.railLinks()"
         [selectedSection]="facade.currentSection()"
-        [railProviderClass]="facade.railProviderClass()"
-        [isSettingsRoute]="facade.isSettingsRoute()"
+        [isSettingsRoute]="
+            facade.isSettingsRoute() &&
+            !facade.currentUrl().startsWith('/workspace/settings/playback')
+        "
     />
 
     <app-workspace-shell-header
@@ -43,7 +43,10 @@
         [hasNoPlaylists]="facade.hasNoPlaylists()"
         [isDownloadsView]="facade.isDownloadsView()"
         [activeDownloadsCount]="facade.activeDownloadsCount()"
-        [isSettingsRoute]="facade.isSettingsRoute()"
+        [isSettingsRoute]="
+            facade.isSettingsRoute() &&
+            !facade.currentUrl().startsWith('/workspace/settings/playback')
+        "
         [parentalLockState]="facade.parentalLockState()"
         [showContextDrawerToggle]="facade.hasContextPanelContent()"
         [isContextDrawerOpen]="drawerOpen"

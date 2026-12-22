@@ -42,11 +42,8 @@ class MockWorkspaceShellServerBannerComponent {}
 })
 class MockWorkspaceShellRailComponent {
     readonly isMacOS = input(false);
-    readonly workspaceLinks = input<unknown[]>([]);
-    readonly primaryContextLinks = input<unknown[]>([]);
-    readonly secondaryContextLinks = input<unknown[]>([]);
+    readonly links = input<unknown[]>([]);
     readonly selectedSection = input<string | null>(null);
-    readonly railProviderClass = input('');
     readonly isSettingsRoute = input(false);
 }
 
@@ -166,12 +163,10 @@ const mockSettingsStore = {
 class MockWorkspaceShellFacade {
     readonly backTarget = signal(null);
     goBack = jest.fn();
-    readonly workspaceLinks = signal([]);
-    readonly primaryContextLinks = signal([]);
-    readonly secondaryContextLinks = signal([]);
+    readonly railLinks = signal([]);
     readonly currentSection = signal<string | null>(null);
-    readonly railProviderClass = signal('rail-context-region');
     readonly isSettingsRoute = signal(false);
+    readonly currentUrl = signal('/workspace/dashboard');
     readonly playlistTitle = signal('Playlist A');
     readonly playlistSubtitle = signal('Subtitle');
     readonly canOpenPlaylistInfo = signal(true);

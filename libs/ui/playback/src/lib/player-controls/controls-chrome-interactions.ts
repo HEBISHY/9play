@@ -12,10 +12,10 @@ export interface ControlsChromeInteractionsConfig {
  * Pointer/focus state machine of the controls chrome.
  *
  * It answers one question for the auto-hide logic — "is the user currently
- * working the controls?" — and distinguishes pointer activity (reveals and
- * re-arms the stillness timer, never pins: a mouse resting motionless over
- * the bar must not keep it covering the picture forever) from keyboard
- * ownership (pins them open until focus leaves).
+ * working the controls?" — and distinguishes pointer hover over the chrome
+ * (pins it open while the mouse rests on the bar itself; leaving re-arms
+ * the stillness timer) from keyboard ownership (pins them open until focus
+ * leaves).
  *
  * Every chrome region binds to one shared instance (the bottom bar and the
  * top-right corner today): the pin belongs to the interaction, not to a DOM
@@ -32,12 +32,13 @@ export class ControlsChromeInteractions {
     constructor(private readonly config: ControlsChromeInteractionsConfig) {}
 
     /**
-     * True while the controls must stay on screen for the user's sake.
-     * Only keyboard ownership pins; pointer hover merely reveals and
-     * re-arms the auto-hide timer (stillness hides, movement shows).
+     * True while the controls must stay on screen for the user's sake:
+     * keyboard ownership, or the mouse resting on the bar itself — the bar
+     * must not vanish from under the pointer. It hides a few seconds after
+     * the pointer leaves ({@link onPointerLeave} re-arms the timer).
      */
     get engaged(): boolean {
-        return this.focused();
+        return this.focused() || this.hovered();
     }
 
     onPointerEnter(event?: Event): void {
@@ -51,9 +52,9 @@ export class ControlsChromeInteractions {
     }
 
     /**
-     * A real mouse moving over the chrome claims hover and re-arms the
-     * stillness timer: movement keeps the bar up, a resting mouse lets it
-     * hide. The enter that a tap emulates is ignored, and on a device with
+     * A real mouse moving over the chrome claims hover, which pins the bar
+     * up until the pointer leaves. The enter that a tap emulates is
+     * ignored, and on a device with
      * both touch and a mouse a genuine enter can land in that same window;
      * the next real move then restores hover.
      */

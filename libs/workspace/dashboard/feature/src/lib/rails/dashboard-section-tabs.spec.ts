@@ -11,7 +11,7 @@ const playlist = (overrides: Partial<PlaylistMeta>): PlaylistMeta =>
     }) as PlaylistMeta;
 
 describe('buildDashboardSectionTabs', () => {
-    it('labels Live, Movies and Series for an Xtream source', () => {
+    it('labels Live, Movies, Series and Radio for an Xtream source', () => {
         const result = buildDashboardSectionTabs([
             playlist({ serverUrl: 'https://provider.example.test' }),
         ]);
@@ -21,16 +21,19 @@ describe('buildDashboardSectionTabs', () => {
             'live',
             'movies',
             'series',
+            'radio',
         ]);
         expect(result?.tabs.map((tab) => tab.labelKey)).toEqual([
             'WORKSPACE.SHELL.RAIL_LIVE',
             'WORKSPACE.SHELL.RAIL_MOVIES',
             'WORKSPACE.SHELL.RAIL_SERIES',
+            'WORKSPACE.SHELL.RAIL_RADIO',
         ]);
         expect(result?.tabs.map((tab) => tab.link)).toEqual([
             ['/workspace', 'xtreams', 'source-1', 'live'],
             ['/workspace', 'xtreams', 'source-1', 'vod'],
             ['/workspace', 'xtreams', 'source-1', 'series'],
+            ['/workspace', 'xtreams', 'source-1', 'radio'],
         ]);
     });
 
@@ -41,9 +44,9 @@ describe('buildDashboardSectionTabs', () => {
 
         expect(result?.tabs.map((tab) => tab.id)).toEqual([
             'live',
-            'radio',
             'movies',
             'series',
+            'radio',
         ]);
         expect(result?.tabs[0].link).toEqual([
             '/workspace',
@@ -51,7 +54,7 @@ describe('buildDashboardSectionTabs', () => {
             'source-1',
             'itv',
         ]);
-        expect(result?.tabs[1]).toEqual(
+        expect(result?.tabs[3]).toEqual(
             expect.objectContaining({
                 icon: 'radio',
                 labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
@@ -69,7 +72,7 @@ describe('buildDashboardSectionTabs', () => {
             }),
         ]);
 
-        expect(result?.tabs).toHaveLength(3);
+        expect(result?.tabs).toHaveLength(4);
         expect(result?.tabs[0].link).toContain('xtream-1');
     });
 

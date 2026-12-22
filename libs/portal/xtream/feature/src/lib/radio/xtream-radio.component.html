@@ -1,0 +1,77 @@
+<div class="xtream-radio-page">
+    <header class="xtream-radio-page__header">
+        <h1 class="xtream-radio-page__title">
+            {{ 'WORKSPACE.SHELL.RAIL_RADIO' | translate }}
+        </h1>
+    </header>
+
+    @if (isLoading()) {
+        <div class="xtream-radio-page__skeleton" aria-hidden="true"></div>
+    } @else if (stations().length === 0) {
+        <app-state-view
+            icon="radio"
+            [heading]="'PORTALS.RADIO_PAGE.EMPTY_TITLE' | translate"
+            [description]="'PORTALS.RADIO_PAGE.EMPTY_DESCRIPTION' | translate"
+        />
+    } @else {
+        <div class="xtream-radio-page__body">
+            <ul class="xtream-radio-page__stations">
+                @for (station of visibleStations(); track station.stream_id) {
+                    <li>
+                        <button
+                            type="button"
+                            class="xtream-radio-page__station"
+                            [class.is-selected]="
+                                selected()?.stream_id === station.stream_id
+                            "
+                            [attr.aria-current]="
+                                selected()?.stream_id === station.stream_id
+                                    ? 'true'
+                                    : null
+                            "
+                            (click)="select(station)"
+                        >
+                            @if (station.stream_icon) {
+                                <img
+                                    class="xtream-radio-page__station-icon"
+                                    [src]="station.stream_icon"
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            } @else {
+                                <mat-icon
+                                    class="xtream-radio-page__station-fallback"
+                                    aria-hidden="true"
+                                    >radio</mat-icon
+                                >
+                            }
+                            <span class="xtream-radio-page__station-name">{{
+                                stationName(station)
+                            }}</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+
+            <section class="xtream-radio-page__player">
+                @if (selected(); as station) {
+                    <app-audio-player
+                        [url]="selectedUrl()"
+                        [icon]="station.stream_icon"
+                        [channelName]="stationName(station)"
+                        [dispatchAdjacentChannelAction]="false"
+                        (channelSwitchRequested)="switchStation($event)"
+                    />
+                } @else {
+                    <app-state-view
+                        icon="radio"
+                        [heading]="'PORTALS.RADIO_PAGE.PICK_TITLE' | translate"
+                        [description]="
+                            'PORTALS.RADIO_PAGE.PICK_DESCRIPTION' | translate
+                        "
+                    />
+                }
+            </section>
+        </div>
+    }
+</div>

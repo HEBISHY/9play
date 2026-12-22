@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "應用程式更新失敗",
         "APP_UPDATE_CHECK": "再次檢查",
         "APP_UPDATE_DOWNLOAD": "更新",
+        "APP_UPDATE_DISMISS": "忽略",
         "APP_UPDATE_INSTALL": "重新啟動應用程式",
         "APP_UPDATE_OPEN_RELEASE": "開啟 GitHub 發布頁",
         "APP_UPDATE_RELEASE_NOTES": "更新內容",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "瀏覽所有電影",
         "BROWSE_ALL_SERIES": "瀏覽所有影集",
         "BROWSE_ALL_LIVE": "瀏覽所有直播電視",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "沒有廣播電台",
+            "EMPTY_DESCRIPTION": "此來源沒有廣播分類，因此沒有可播放的電台。",
+            "PICK_TITLE": "選擇電台",
+            "PICK_DESCRIPTION": "從清單中選擇一個電台開始收聽。"
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "新集數 · {{when}}",
             "NEW_SERIES": "新劇集 · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "更多動作",
             "RAIL_EXPLORE": "探索",
             "RAIL_SPORTS": "體育",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "來源",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "早於比賽開始，可能包含賽前節目"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

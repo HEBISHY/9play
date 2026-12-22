@@ -29,6 +29,8 @@ export interface PortalRailLink {
     section?: PortalRailSection;
     /** Set on the no-source placeholder links, which all open Sources. */
     queryParams?: Record<string, string>;
+    /** Router state carried by the link (e.g. a collection view tab). */
+    state?: Record<string, unknown>;
 }
 
 interface BuildPortalRailLinksOptions {
@@ -55,13 +57,11 @@ export function buildPortalRailLinks(
         const primary: PortalRailLink[] = [];
         const secondary: PortalRailLink[] = [];
 
+        // Live, Movies, Series, Radio — the rail's fixed section order.
+        // Xtream radio stations arrive as a live category (see the radio
+        // page); the section is offered for the source kind like
+        // Movies/Series and shows its empty state without one.
         primary.push(
-            {
-                icon: 'movie',
-                tooltip: 'Movies (this playlist)',
-                path: [...root, 'vod'],
-                section: 'vod',
-            },
             {
                 icon: 'live_tv',
                 tooltip: 'Live TV (this playlist)',
@@ -69,10 +69,22 @@ export function buildPortalRailLinks(
                 section: 'live',
             },
             {
+                icon: 'movie',
+                tooltip: 'Movies (this playlist)',
+                path: [...root, 'vod'],
+                section: 'vod',
+            },
+            {
                 icon: 'tv',
                 tooltip: 'Series (this playlist)',
                 path: [...root, 'series'],
                 section: 'series',
+            },
+            {
+                icon: 'radio',
+                tooltip: 'Radio (this playlist)',
+                path: [...root, 'radio'],
+                section: 'radio',
             }
         );
 
@@ -106,28 +118,28 @@ export function buildPortalRailLinks(
     if (provider === 'stalker') {
         const primary: PortalRailLink[] = [
             {
-                icon: 'movie',
-                tooltip: 'Movies (this playlist)',
-                path: [...root, 'vod'],
-                section: 'vod',
-            },
-            {
                 icon: 'live_tv',
                 tooltip: 'Live TV (this playlist)',
                 path: [...root, 'itv'],
                 section: 'itv',
             },
             {
-                icon: 'radio',
-                tooltip: 'Radio (this playlist)',
-                path: [...root, 'radio'],
-                section: 'radio',
+                icon: 'movie',
+                tooltip: 'Movies (this playlist)',
+                path: [...root, 'vod'],
+                section: 'vod',
             },
             {
                 icon: 'tv',
                 tooltip: 'Series (this playlist)',
                 path: [...root, 'series'],
                 section: 'series',
+            },
+            {
+                icon: 'radio',
+                tooltip: 'Radio (this playlist)',
+                path: [...root, 'radio'],
+                section: 'radio',
             },
         ];
 

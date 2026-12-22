@@ -16,7 +16,6 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslateModule } from '@ngx-translate/core';
 import {
     AppUpdateChannel,
-    APP_UPDATE_CHANNELS,
     ELECTRON_BRIDGE_APP_UPDATE_STATUSES,
     ElectronBridgeAppUpdateStatus,
 } from '@iptvnator/shared/interfaces';
@@ -108,7 +107,7 @@ export class SettingsAboutSectionComponent {
         () =>
             this.isDesktop() &&
             this.form() !== null &&
-            this.updateChannelOptions().length > 0
+            this.updateChannelOptions().length > 1
     );
 
     /** A nightly build on the stable channel waits for the next stable release. */
@@ -129,9 +128,7 @@ export class SettingsAboutSectionComponent {
     draftUpdateChannel(): AppUpdateChannel | null {
         const value: unknown = this.form()?.get('updateChannel')?.value;
 
-        return APP_UPDATE_CHANNELS.includes(value as AppUpdateChannel)
-            ? (value as AppUpdateChannel)
-            : null;
+        return value === 'stable' || value === 'nightly' ? value : null;
     }
 
     /**

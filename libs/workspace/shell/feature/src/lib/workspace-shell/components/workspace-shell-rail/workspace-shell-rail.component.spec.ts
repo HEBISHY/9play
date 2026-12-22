@@ -97,8 +97,8 @@ describe('WorkspaceShellRailComponent', () => {
         fixture = TestBed.createComponent(WorkspaceShellRailComponent);
     });
 
-    it('renders provider context region and active settings shortcut state', () => {
-        fixture.componentRef.setInput('primaryContextLinks', [
+    it('renders the ordered links and active settings shortcut state', () => {
+        fixture.componentRef.setInput('links', [
             {
                 icon: 'movie',
                 tooltip: 'Movies',
@@ -106,29 +106,27 @@ describe('WorkspaceShellRailComponent', () => {
                 section: 'vod',
             },
         ]);
-        fixture.componentRef.setInput(
-            'railProviderClass',
-            'rail-context-region rail-context-region--xtreams'
-        );
         fixture.componentRef.setInput('isSettingsRoute', true);
         fixture.detectChanges();
 
         expect(
-            fixture.nativeElement.querySelector('.rail-context-region--xtreams')
-        ).not.toBeNull();
-        expect(
             fixture.nativeElement.querySelector('.rail-shortcut.is-active')
         ).not.toBeNull();
+        // Settings is named under its icon, like every section.
+        expect(
+            fixture.nativeElement.querySelector(
+                '.rail-shortcut .rail-link-label'
+            )?.textContent
+        ).toContain('WORKSPACE.SHELL.RAIL_SETTINGS');
     });
 
-    it('names the rail and each of its navigation groups', () => {
+    it('names the rail and its navigation group', () => {
         const link = {
             icon: 'movie',
             tooltip: 'Movies',
             path: ['/workspace', 'xtreams', 'pl-1', 'vod'],
         };
-        fixture.componentRef.setInput('primaryContextLinks', [link]);
-        fixture.componentRef.setInput('secondaryContextLinks', [link]);
+        fixture.componentRef.setInput('links', [link]);
         fixture.detectChanges();
 
         expect(
@@ -144,11 +142,7 @@ describe('WorkspaceShellRailComponent', () => {
             fixture.debugElement
                 .queryAll(By.directive(MockWorkspaceShellRailLinksComponent))
                 .map((links) => links.componentInstance.label())
-        ).toEqual([
-            'WORKSPACE.SHELL.RAIL_MAIN_NAVIGATION',
-            'WORKSPACE.SHELL.RAIL_SOURCE_SECTIONS',
-            'WORKSPACE.SHELL.RAIL_SOURCE_TOOLS',
-        ]);
+        ).toEqual(['WORKSPACE.SHELL.RAIL_MAIN_NAVIGATION']);
     });
 
     it('has no brand mark duplicating the first workspace link', () => {

@@ -16,7 +16,7 @@
     // content starts beside them. The macOS rail starts its first link here.
     --workspace-header-band: max(56px, var(--traffic-lights-clear-y, 0px));
     display: grid;
-    grid-template-columns: 60px 1fr;
+    grid-template-columns: 84px 1fr;
     grid-template-rows: var(--workspace-header-band) minmax(0, 1fr) auto;
     width: 100%;
     height: 100%;
@@ -40,7 +40,7 @@ app-workspace-shell-header {
     // traffic lights: their clearance minus the rail column. It equals the
     // header's 24px padding at 100 % zoom and is negative off macOS.
     --workspace-header-lights-inset: calc(
-        var(--traffic-lights-clear-x, 0px) - 60px
+        var(--traffic-lights-clear-x, 0px) - 84px
     );
 }
 
@@ -206,13 +206,13 @@ app-workspace-shell-context-sidebar {
 
 @media (max-width: 780px) {
     .workspace-shell {
-        grid-template-columns: 56px 1fr;
+        grid-template-columns: 72px 1fr;
         grid-template-rows: var(--workspace-header-band) 1fr auto;
     }
 
     app-workspace-shell-header {
         --workspace-header-lights-inset: calc(
-            var(--traffic-lights-clear-x, 0px) - 56px
+            var(--traffic-lights-clear-x, 0px) - 72px
         );
     }
 }
@@ -220,7 +220,7 @@ app-workspace-shell-context-sidebar {
 @include bp.width-below(phone) {
     .workspace-shell {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 56px minmax(0, 1fr) auto;
+        grid-template-rows: auto 64px minmax(0, 1fr) auto;
     }
 
     app-workspace-shell-rail {

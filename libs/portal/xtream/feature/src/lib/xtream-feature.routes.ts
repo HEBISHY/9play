@@ -51,6 +51,11 @@ const loadSearchResultsComponent: ComponentLoader = () =>
         (c) => c.SearchResultsComponent
     );
 
+const loadRadioComponent: ComponentLoader = () =>
+    import('./radio/xtream-radio.component').then(
+        (c) => c.XtreamRadioComponent
+    );
+
 const loadRecentlyAddedComponent: ComponentLoader = () =>
     import('./recently-added/recently-added.component').then(
         (c) => c.RecentlyAddedComponent
@@ -165,6 +170,10 @@ export function createXtreamRoutes(): Route[] {
                         {
                             path: 'discover',
                             loadComponent: loadXtreamDiscoverRouteComponent,
+                        },
+                        {
+                            path: 'radio',
+                            loadComponent: loadRadioComponent,
                         },
                         {
                             path: 'recently-added',

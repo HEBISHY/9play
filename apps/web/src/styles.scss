@@ -139,11 +139,11 @@ body.frameless-platform .workspace-header {
 }
 
 // In RTL the rail mirrors to the right edge, under the caption buttons:
-// the header only needs the strip that reaches past the 60px rail
-// (184px of buttons − 60px rail + 16px gap), and the rail itself
+// the header only needs the strip that reaches past the 84px rail
+// (184px of buttons − 84px rail + 16px gap), and the rail itself
 // reserves the header band below the buttons (rail stylesheet).
 html[dir='rtl'] body.frameless-platform .workspace-header {
-    padding-right: 140px;
+    padding-right: 116px;
 }
 
 // Arabic script is cursive: any letter-spacing breaks letter joining

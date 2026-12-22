@@ -77,6 +77,14 @@ describe('WorkspaceShellRailLinksComponent', () => {
         expect(element.querySelector('[aria-current="page"]')).toBeNull();
     });
 
+    it('shows each section name under its icon', () => {
+        const labels = render(null).querySelectorAll('.rail-link-label');
+
+        expect(
+            Array.from(labels, (label) => label.textContent?.trim())
+        ).toEqual(['Live TV', 'Movies']);
+    });
+
     it('marks the selected section as the current page', () => {
         const current = render('vod').querySelectorAll('[aria-current="page"]');
 

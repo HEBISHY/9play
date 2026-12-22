@@ -355,6 +355,8 @@
                             </div>
                         </div>
                     }
+                }
+                @if (isDesktop() && form()) {
                     @if (isNightlyBuildOnStableChannel()) {
                         <div class="setting-item__sub">
                             <div
@@ -407,9 +409,7 @@
         </div>
     </section>
 
-
-
-<!-- Developer credit. -->
+    <!-- Developer credit. -->
     <section class="settings-section">
         <div class="settings-card">
             <div class="setting-item" data-setting-id="developer" dir="ltr">

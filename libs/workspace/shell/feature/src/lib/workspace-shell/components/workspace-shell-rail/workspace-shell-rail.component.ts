@@ -39,13 +39,10 @@ import { WorkspaceShellRailLinksComponent } from '../workspace-shell-rail-links/
 })
 export class WorkspaceShellRailComponent {
     readonly isMacOS = input(false);
-    readonly workspaceLinks = input<PortalRailLink[]>([]);
-    readonly primaryContextLinks = input<PortalRailLink[]>([]);
-    readonly secondaryContextLinks = input<PortalRailLink[]>([]);
+    readonly links = input<PortalRailLink[]>([]);
     readonly selectedSection = input<
         PortalRailSection | string | null | undefined
     >(null);
-    readonly railProviderClass = input('rail-context-region');
     readonly isSettingsRoute = input(false);
 
     /** Self-hosted server storage: hidden while `inactive`. */

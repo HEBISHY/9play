@@ -110,7 +110,7 @@ export class WorkspaceShellFacade {
     readonly backTarget = this.backNavigation.target;
     readonly currentContext = this.routeState.currentContext;
     readonly currentSection = this.routeState.currentSection;
-    readonly workspaceLinks = this.routeState.workspaceLinks;
+    readonly railLinks = this.routeState.railLinks;
     readonly isDashboardRoute = this.routeState.isDashboardRoute;
     readonly isSourcesRoute = this.routeState.isSourcesRoute;
     readonly isSettingsRoute = this.routeState.isSettingsRoute;
@@ -145,15 +145,12 @@ export class WorkspaceShellFacade {
     readonly searchScopeLabel = this.search.searchScopeLabel;
     readonly searchStatusLabel = this.search.searchStatusLabel;
     readonly canClearCategoryScope = this.search.canClearCategoryScope;
-    readonly railProviderClass = this.routeState.railProviderClass;
     readonly parentalLockState = computed<'off' | 'locked' | 'unlocked'>(() => {
         if (!this.parentalLock.enabled()) {
             return 'off';
         }
         return this.parentalLock.unlocked() ? 'unlocked' : 'locked';
     });
-    readonly primaryContextLinks = this.routeState.primaryContextLinks;
-    readonly secondaryContextLinks = this.routeState.secondaryContextLinks;
     readonly isDownloadsView = this.routeState.isDownloadsView;
     readonly headerShortcut = this.header.headerShortcut;
     readonly canOpenPlaylistInfo = this.header.canOpenPlaylistInfo;

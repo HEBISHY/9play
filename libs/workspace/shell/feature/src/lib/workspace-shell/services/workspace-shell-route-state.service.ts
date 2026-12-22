@@ -17,7 +17,6 @@ import {
     WorkspaceFavoriteFoldersPanel,
 } from '@iptvnator/portal/shared/util';
 import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
-import { APP_ICONS } from '@iptvnator/ui/components/app-icons';
 import { isLabEnabled, LAB_DEFINITIONS } from '@iptvnator/shared/interfaces';
 import {
     injectTranslationTick,
@@ -36,6 +35,7 @@ import {
     resolveRailSectionContext,
 } from './helpers/workspace-shell-route-utils';
 import { translateRailLinks } from './helpers/workspace-shell-search-labels';
+import { buildOrderedRailLinks } from './helpers/workspace-shell-rail-order';
 
 @Injectable()
 export class WorkspaceShellRouteStateService {
@@ -66,60 +66,11 @@ export class WorkspaceShellRouteStateService {
     readonly showDashboard = computed(() =>
         this.startupPreferences.showDashboard()
     );
-    readonly workspaceLinks = computed<PortalRailLink[]>(() => {
+    /** Enabled labs' rail links; they sit after Sources in the rail order. */
+    private readonly labLinks = computed<PortalRailLink[]>(() => {
         this.languageTick();
-
-        const links: PortalRailLink[] = [];
-
-        if (this.showDashboard()) {
-            links.push({
-                icon: 'dashboard',
-                tooltip: this.translateText('WORKSPACE.SHELL.RAIL_DASHBOARD'),
-                path: ['/workspace/dashboard'],
-                exact: true,
-            });
-        }
-
-        links.push({
-            icon: 'library_books',
-            tooltip: this.translateText('WORKSPACE.SHELL.RAIL_SOURCES'),
-            path: ['/workspace/sources'],
-        });
-
-        links.push({
-            icon: 'settings_input_hdmi',
-            tooltip: this.translateText('WORKSPACE.SHELL.RAIL_CAPTURE'),
-            path: ['/workspace/capture'],
-            exact: true,
-        });
-
-        if (this.runtime.isElectron) {
-            links.push({
-                icon: 'search',
-                tooltip: this.translateText(
-                    'WORKSPACE.SHELL.RAIL_GLOBAL_SEARCH'
-                ),
-                path: ['/workspace/search'],
-                exact: true,
-            });
-        }
-
-        links.push({
-            icon: APP_ICONS.favorite,
-            tooltip: this.translateText('HOME.PLAYLISTS.GLOBAL_FAVORITES'),
-            path: ['/workspace/global-favorites'],
-            exact: true,
-        });
-
-        links.push({
-            icon: 'history',
-            tooltip: this.translateText('WORKSPACE.SHELL.RAIL_GLOBAL_RECENT'),
-            path: ['/workspace/global-recent'],
-            exact: true,
-        });
-
-        // Settings → Labs: a lab's link exists only while the lab is on.
         const labs = this.settingsStore.labs?.();
+        const links: PortalRailLink[] = [];
         for (const lab of LAB_DEFINITIONS) {
             if (!lab.route || !isLabEnabled(labs, lab.id)) continue;
             links.push({
@@ -128,7 +79,6 @@ export class WorkspaceShellRouteStateService {
                 path: [lab.route],
             });
         }
-
         return links;
     });
     readonly isDashboardRoute = computed(
@@ -264,14 +214,6 @@ export class WorkspaceShellRouteStateService {
             this.playlists()
         )
     );
-    readonly railProviderClass = computed(() => {
-        const context = this.railSectionContext();
-        if (!context) {
-            return 'rail-context-region';
-        }
-
-        return `rail-context-region rail-context-region--${context.provider}`;
-    });
     private readonly contextLinkGroups = computed(() => {
         this.languageTick();
 
@@ -301,12 +243,19 @@ export class WorkspaceShellRouteStateService {
             ),
         };
     });
-    readonly primaryContextLinks = computed<PortalRailLink[]>(
-        () => this.contextLinkGroups().primary
-    );
-    readonly secondaryContextLinks = computed<PortalRailLink[]>(
-        () => this.contextLinkGroups().secondary
-    );
+    /** The sidebar's links in their one fixed order (see the helper). */
+    readonly railLinks = computed<PortalRailLink[]>(() => {
+        this.languageTick();
+        const groups = this.contextLinkGroups();
+        return buildOrderedRailLinks({
+            showDashboard: this.showDashboard(),
+            isElectron: this.runtime.isElectron,
+            supportsDownloads: this.runtime.supportsDownloads,
+            contextLinks: [...groups.primary, ...groups.secondary],
+            labLinks: this.labLinks(),
+            translate: (key) => this.translateText(key),
+        });
+    });
     readonly isDownloadsView = computed(
         () =>
             this.currentSection() === 'downloads' ||

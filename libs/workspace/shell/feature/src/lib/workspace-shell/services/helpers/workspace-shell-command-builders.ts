@@ -327,29 +327,8 @@ function getPortalNavigationCommands(
     section: PortalRailSection
 ): WorkspaceCommandContribution[] {
     const liveSection = context.provider === 'stalker' ? 'itv' : 'live';
-    const radioCommand =
-        context.provider === 'stalker'
-            ? createNavigationCommand(ctx, {
-                  id: 'go-to-radio',
-                  context,
-                  targetSection: 'radio',
-                  currentSection: section,
-                  icon: 'radio',
-                  labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
-                  priority: 115,
-              })
-            : null;
-
+    // Live, Movies, Series, Radio — the rail's fixed section order.
     return [
-        createNavigationCommand(ctx, {
-            id: 'go-to-vod',
-            context,
-            targetSection: 'vod',
-            currentSection: section,
-            icon: 'movie',
-            labelKey: 'WORKSPACE.SHELL.RAIL_MOVIES',
-            priority: 100,
-        }),
         createNavigationCommand(ctx, {
             id: 'go-to-live',
             context,
@@ -357,9 +336,17 @@ function getPortalNavigationCommands(
             currentSection: section,
             icon: 'live_tv',
             labelKey: 'WORKSPACE.SHELL.RAIL_LIVE',
+            priority: 100,
+        }),
+        createNavigationCommand(ctx, {
+            id: 'go-to-vod',
+            context,
+            targetSection: 'vod',
+            currentSection: section,
+            icon: 'movie',
+            labelKey: 'WORKSPACE.SHELL.RAIL_MOVIES',
             priority: 110,
         }),
-        radioCommand,
         createNavigationCommand(ctx, {
             id: 'go-to-series',
             context,
@@ -368,6 +355,15 @@ function getPortalNavigationCommands(
             icon: 'video_library',
             labelKey: 'WORKSPACE.SHELL.RAIL_SERIES',
             priority: 120,
+        }),
+        createNavigationCommand(ctx, {
+            id: 'go-to-radio',
+            context,
+            targetSection: 'radio',
+            currentSection: section,
+            icon: 'radio',
+            labelKey: 'WORKSPACE.SHELL.RAIL_RADIO',
+            priority: 130,
         }),
     ].filter(
         (command): command is WorkspaceCommandContribution => command !== null

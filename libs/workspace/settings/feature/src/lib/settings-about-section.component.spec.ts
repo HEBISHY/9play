@@ -286,20 +286,18 @@ describe('SettingsAboutSectionComponent update channel', () => {
         fixture = TestBed.createComponent(SettingsAboutSectionComponent);
     });
 
-    it('binds the channel select to the shared settings form', () => {
+    it('hides the channel select while 9PLAY publishes one channel', () => {
         const form = new FormGroup({
             updateChannel: new FormControl('stable'),
             checkForUpdatesOnStartup: new FormControl(true),
         });
         configure({}, form);
 
-        expect(query('select-update-channel')).not.toBeNull();
+        expect(SETTINGS_UPDATE_CHANNEL_OPTIONS).toHaveLength(1);
+        expect(query('select-update-channel')).toBeNull();
         expect(query('app-update-channel-nightly-warning')).toBeNull();
-
-        form.controls.updateChannel.setValue('nightly');
-        fixture.detectChanges();
-
-        expect(query('app-update-channel-nightly-warning')).not.toBeNull();
+        // The startup-check toggle is not part of the channel choice.
+        expect(query('app-update-check-on-startup-toggle')).not.toBeNull();
     });
 
     it('binds the startup update check toggle to the shared settings form', () => {

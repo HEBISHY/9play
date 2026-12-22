@@ -3,6 +3,31 @@ import {
     clickPointerOrigin,
 } from './pointer-focus-release';
 
+/**
+ * Height of the strip along the player's bottom edge where mouse movement
+ * reveals the bottom bar. Movement anywhere else on the picture must not
+ * bring the bar up; the strip scales down on short inline players so it
+ * never covers most of a small stage.
+ */
+export function bottomRevealZoneHeight(playerHeight: number): number {
+    return Math.min(128, Math.max(56, playerHeight * 0.22));
+}
+
+/** Whether a pointer at `clientY` is in the bottom reveal strip of `rect`. */
+export function isPointerInBottomRevealZone(
+    rect: Pick<DOMRect, 'top' | 'bottom' | 'height'>,
+    clientY: number
+): boolean {
+    // No layout (tests, SSR): keep the old reveal-on-activity behavior.
+    if (rect.height <= 0) {
+        return true;
+    }
+    return (
+        clientY >= rect.bottom - bottomRevealZoneHeight(rect.height) &&
+        clientY <= rect.bottom
+    );
+}
+
 /** No `matchMedia` (tests, SSR) counts as hover-capable, the old behavior. */
 function anyPointerCanHover(): boolean {
     if (
@@ -15,7 +40,7 @@ function anyPointerCanHover(): boolean {
 }
 
 export interface ControlsSurfaceHandlers {
-    /** Reveal the controls (pointer move / enter / click on the surface). */
+    /** Reveal the controls (bottom-zone pointer move / enter, or click). */
     reveal: () => void;
     /** Toggle fullscreen on an unhandled double-click. */
     toggleFullscreen: () => void;
@@ -59,7 +84,8 @@ interface PointerPress {
 
 /**
  * Owns the surface + document interaction wiring for the controls: reveal on
- * pointer activity, click-to-pause on the viewport, fullscreen on double-click,
+ * pointer activity in the bottom strip, click-to-pause on the viewport,
+ * fullscreen on double-click,
  * and popover dismissal on an outside pointer-down. The component binds
  * {@link attachSurface} from an effect and can provide a separate inside root
  * for controls rendered as a sibling of the playback surface.
@@ -134,6 +160,18 @@ export class ControlsSurface {
         // hidden" and touch reveal/hide semantics would be unreachable.
         const reveal = (event: PointerEvent) => {
             if (event.pointerType === 'touch') {
+                return;
+            }
+            // Only the bottom strip reveals on movement: waving the mouse
+            // over the picture must not raise the bar. The bar itself (the
+            // inside root) always counts, wherever it sits.
+            if (
+                !this.isInsideRoot(event) &&
+                !isPointerInBottomRevealZone(
+                    surface.getBoundingClientRect(),
+                    event.clientY
+                )
+            ) {
                 return;
             }
             this.handlers.reveal();

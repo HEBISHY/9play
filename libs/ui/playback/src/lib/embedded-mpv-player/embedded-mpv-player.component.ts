@@ -724,8 +724,12 @@ export class EmbeddedMpvPlayerComponent implements OnDestroy {
         this.clearRecordingMessageTimer();
     }
 
-    onPlayerInteraction(): void {
-        this.legacyInteractions.onPlayerInteraction();
+    onPlayerInteraction(event?: Event): void {
+        this.legacyInteractions.onPlayerInteraction(event);
+    }
+
+    onControlsHover(hovered: boolean): void {
+        this.legacyInteractions.setControlsHovered(hovered);
     }
 
     onViewportClick(event: MouseEvent): void {

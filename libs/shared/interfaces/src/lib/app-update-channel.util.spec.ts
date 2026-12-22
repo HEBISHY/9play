@@ -12,8 +12,9 @@ import {
 } from './app-update-channel.util';
 
 describe('app update channel util', () => {
-    it('collapses unknown channels to stable', () => {
-        expect(normalizeAppUpdateChannel('nightly')).toBe('nightly');
+    it('collapses every stored channel to the single stable channel', () => {
+        // 9PLAY publishes no nightly feed; a stored nightly migrates.
+        expect(normalizeAppUpdateChannel('nightly')).toBe('stable');
         expect(normalizeAppUpdateChannel('stable')).toBe('stable');
         expect(normalizeAppUpdateChannel('canary')).toBe('stable');
         expect(normalizeAppUpdateChannel(undefined)).toBe('stable');
@@ -22,28 +23,28 @@ describe('app update channel util', () => {
 
     it('maps each channel to its repository and pages', () => {
         expect(appUpdateRepository('stable')).toEqual({
-            owner: '4gray',
-            repo: 'iptvnator',
+            owner: 'HEBISHY',
+            repo: '9play',
         });
         expect(appUpdateRepository('nightly')).toEqual({
-            owner: '4gray',
-            repo: 'iptvnator-nightly',
+            owner: 'HEBISHY',
+            repo: '9play',
         });
         // /releases/latest never resolves to a prerelease.
         expect(appUpdateReleasesPageUrl('stable')).toBe(
-            'https://github.com/4gray/iptvnator/releases/latest'
+            'https://github.com/HEBISHY/9play/releases/latest'
         );
         expect(appUpdateReleasesPageUrl('nightly')).toBe(
-            'https://github.com/4gray/iptvnator-nightly/releases'
+            'https://github.com/HEBISHY/9play/releases/latest'
         );
         expect(appUpdateReleasesApiUrl('nightly')).toBe(
-            'https://api.github.com/repos/4gray/iptvnator-nightly/releases'
+            'https://api.github.com/repos/HEBISHY/9play/releases'
         );
         expect(appUpdateReleasesListUrl('stable')).toBe(
-            'https://github.com/4gray/iptvnator/releases'
+            'https://github.com/HEBISHY/9play/releases'
         );
         expect(appUpdateReleasesListUrl('nightly')).toBe(
-            'https://github.com/4gray/iptvnator-nightly/releases'
+            'https://github.com/HEBISHY/9play/releases'
         );
     });
 

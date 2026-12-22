@@ -110,14 +110,12 @@ export const SETTINGS_STARTUP_WINDOW_MODE_OPTIONS: StartupWindowModeOption[] = [
     },
 ];
 
+// 9PLAY publishes one update channel; the settings section hides the
+// selector while this list holds a single entry.
 export const SETTINGS_UPDATE_CHANNEL_OPTIONS: UpdateChannelOption[] = [
     {
         value: 'stable',
         labelKey: 'SETTINGS.APP_UPDATE_CHANNEL_STABLE',
-    },
-    {
-        value: 'nightly',
-        labelKey: 'SETTINGS.APP_UPDATE_CHANNEL_NIGHTLY',
     },
 ];
 

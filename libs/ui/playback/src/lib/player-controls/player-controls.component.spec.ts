@@ -310,7 +310,7 @@ describe('PlayerControlsComponent', () => {
             jest.useRealTimers();
         });
 
-        it('hides after stillness even with the pointer resting on the bar, and movement re-shows it', () => {
+        it('stays while the pointer rests on the bar, hides after it leaves, and bottom movement re-shows it', () => {
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
             bar()?.dispatchEvent(new MouseEvent('pointerenter'));
@@ -323,13 +323,19 @@ describe('PlayerControlsComponent', () => {
             fixture.detectChanges();
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
-            // ...but a motionless mouse resting on the bar does not pin it
-            // over the picture forever.
+            // A motionless mouse resting on the bar keeps it up: the bar
+            // must not vanish from under the pointer.
+            jest.advanceTimersByTime(10000);
+            fixture.detectChanges();
+            expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
+
+            // Leaving the bar re-arms the stillness hide.
+            bar()?.dispatchEvent(new MouseEvent('pointerleave'));
             jest.advanceTimersByTime(10000);
             fixture.detectChanges();
             expect(fixture.componentInstance.controlsAreVisible()).toBe(false);
 
-            // Movement brings it back.
+            // Movement over the bar (bottom strip) brings it back.
             bar()?.dispatchEvent(new MouseEvent('pointermove'));
             fixture.detectChanges();
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
@@ -415,7 +421,12 @@ describe('PlayerControlsComponent', () => {
             expect(fixture.componentInstance.chrome.hovered()).toBe(true);
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
-            // Stillness hides it again; hover alone never pins.
+            // Hover pins it while the mouse rests there; leaving hides it
+            // after the stillness delay.
+            jest.advanceTimersByTime(10000);
+            fixture.detectChanges();
+            expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
+            bar()?.dispatchEvent(typed('pointerleave', 'mouse'));
             jest.advanceTimersByTime(10000);
             fixture.detectChanges();
             expect(fixture.componentInstance.controlsAreVisible()).toBe(false);
