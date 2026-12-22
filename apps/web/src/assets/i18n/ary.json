@@ -1194,6 +1194,7 @@
             "SAVED_TO": "تحفظ في {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "شغّل صورة داخل صورة",
             "EXIT_PICTURE_IN_PICTURE": "خرج من صورة داخل صورة",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "دخل لملء الشاشة",
             "EXIT_FULLSCREEN": "خرج من ملء الشاشة",
             "CHANNEL_LIST": "لائحة القنوات",

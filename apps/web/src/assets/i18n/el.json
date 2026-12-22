@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Αποθηκεύτηκε στο {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Έναρξη εικόνας εντός εικόνας",
             "EXIT_PICTURE_IN_PICTURE": "Έξοδος από εικόνα εντός εικόνας",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Μετάβαση σε πλήρη οθόνη",
             "EXIT_FULLSCREEN": "Έξοδος από πλήρη οθόνη",
             "CHANNEL_LIST": "Λίστα καναλιών",

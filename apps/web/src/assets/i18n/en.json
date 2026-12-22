@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Saved to {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Enter picture-in-picture",
             "EXIT_PICTURE_IN_PICTURE": "Exit picture-in-picture",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Enter fullscreen",
             "EXIT_FULLSCREEN": "Exit fullscreen",
             "CHANNEL_LIST": "Channel list",
@@ -3445,7 +3446,7 @@
         "ERROR_PERMISSION": "Permission denied. Allow camera/microphone access for 9PLAY, then try again.",
         "ERROR_NOT_FOUND": "No capture device found. Connect it by USB, then press Refresh devices.",
         "ERROR_BUSY": "The device is busy in another app. Close that app, then try again.",
-        "SHORTCUTS": "Shortcuts: Space start/stop · F fullscreen · P floating window · M mute · ↑/↓ volume · S screenshot · R record · H hide controls · double-click fullscreen",
+        "SHORTCUTS": "Shortcuts: Space play/pause · F fullscreen · P picture-in-picture · M mute · ↑/↓ volume · S screenshot · R record · double-click fullscreen",
         "ERROR": "Could not open the device. Check it is connected and not used by another app, then try again."
     }
 }

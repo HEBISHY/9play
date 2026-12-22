@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Захавана ў {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Уключыць рэжым «выява ў выяве»",
             "EXIT_PICTURE_IN_PICTURE": "Выйсці з рэжыму «выява ў выяве»",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Увайсці ў поўнаэкранны рэжым",
             "EXIT_FULLSCREEN": "Выйсці з поўнаэкраннага рэжыму",
             "CHANNEL_LIST": "Спіс каналаў",
