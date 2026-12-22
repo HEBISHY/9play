@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Збережено в {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Увімкнути режим «картинка в картинці»",
             "EXIT_PICTURE_IN_PICTURE": "Вийти з режиму «картинка в картинке»",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "На весь екран",
             "EXIT_FULLSCREEN": "Вийти з повноекранного режиму",
             "CHANNEL_LIST": "Список каналів",

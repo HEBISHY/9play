@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Zapisano w {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Włącz obraz w obrazie",
             "EXIT_PICTURE_IN_PICTURE": "Wyłącz obraz w obrazie",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Włącz pełny ekran",
             "EXIT_FULLSCREEN": "Wyłącz pełny ekran",
             "CHANNEL_LIST": "Lista kanałów",

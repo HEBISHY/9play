@@ -1194,6 +1194,7 @@
             "SAVED_TO": "{{path}} konumuna kaydedildi",
             "ENTER_PICTURE_IN_PICTURE": "Resim içinde resim modunu aç",
             "EXIT_PICTURE_IN_PICTURE": "Resim içinde resim modundan çık",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Tam ekrana geç",
             "EXIT_FULLSCREEN": "Tam ekrandan çık",
             "CHANNEL_LIST": "Kanal listesi",
