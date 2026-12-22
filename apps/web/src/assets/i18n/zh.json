@@ -1194,6 +1194,7 @@
             "SAVED_TO": "已保存至 {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "进入画中画",
             "EXIT_PICTURE_IN_PICTURE": "退出画中画",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "进入全屏",
             "EXIT_FULLSCREEN": "退出全屏",
             "CHANNEL_LIST": "频道列表",

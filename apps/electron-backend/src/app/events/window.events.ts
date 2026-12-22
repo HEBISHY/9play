@@ -5,13 +5,17 @@
  * coupling to the static main-window reference.
  */
 
-import { BrowserWindow, ipcMain } from 'electron';
+import { BrowserWindow, ipcMain, screen } from 'electron';
 import {
     WINDOW_GET_ZOOM_LEVEL,
     WINDOW_ZOOM_LEVEL_APPLIED,
 } from '@iptvnator/shared/interfaces';
 import { handleBridgeInvoke } from './bridge-invoke-handler';
 import { toggleFullScreen } from '../services/native-fullscreen-transitions';
+import {
+    togglePictureInPictureWindow,
+    type PictureInPictureHostWindow,
+} from '../services/picture-in-picture-window';
 import {
     markZoomLevelApplied,
     readPersistedZoomLevel,
@@ -114,4 +118,21 @@ ipcMain.on(WINDOW_GET_ZOOM_LEVEL, (event) => {
 // between the two cannot save Chromium's per-URL default over the user's level.
 ipcMain.on(WINDOW_ZOOM_LEVEL_APPLIED, (event) => {
     markZoomLevelApplied(event.sender);
+});
+
+// Floating mini-window picture-in-picture. Embedded MPV has no <video>
+// element for requestPictureInPicture, and native video PiP can be refused
+// on some Windows setups; shrinking the app window to a small always-on-top
+// player always works and restores the previous bounds on the next toggle.
+handleBridgeInvoke(ipcMain, 'togglePictureInPictureWindow', (event) => {
+    const win = getSenderWindow(event);
+    const workArea = win
+        ? screen.getDisplayMatching(win.getBounds()).workArea
+        : null;
+    return {
+        active: togglePictureInPictureWindow(
+            win as PictureInPictureHostWindow | null,
+            workArea
+        ),
+    };
 });

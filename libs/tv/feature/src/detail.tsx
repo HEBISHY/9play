@@ -13,6 +13,7 @@ import {
     resumeLabel,
     seriesAction,
     episodeCode,
+    episodeDisplayTitle,
 } from '@iptvnator/tv/util';
 import { MetadataCredits } from './metadata-credits';
 import { MetadataChips } from './metadata-chips';
@@ -157,7 +158,7 @@ export function Detail({
                                 title={
                                     options === item
                                         ? mediaTitle(item)
-                                        : `${episodeCode(options)} · ${options.title}`
+                                        : `${episodeCode(options)} · ${episodeDisplayTitle(options)}`
                                 }
                                 focusKey="detail-more"
                             >

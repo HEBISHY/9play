@@ -5,6 +5,7 @@ import {
     type DownloadMovieSnapshotInput,
 } from '@iptvnator/portal/shared/util';
 import {
+    cleanEpisodeTitle,
     normalizeXtreamServerUrl,
     XTREAM_CLIENT_USER_AGENT,
     type XtreamSerieEpisode,
@@ -148,7 +149,14 @@ export function createXtreamSeriesDownloadAdapter(
 
                     const seriesTitle =
                         downloadMetadataString(options.title) || 'Series';
-                    const episodeTitle = downloadMetadataString(episode.title);
+                    // Cleaned, or the stored title repeats the series
+                    // and code and may end in a literal `undefined`:
+                    // "Series - S01E01 - Series S01E01 undefined".
+                    const episodeTitle =
+                        cleanEpisodeTitle(
+                            downloadMetadataString(episode.title),
+                            seriesTitle
+                        ) || undefined;
                     const episodePlot = downloadMetadataString(info?.plot);
                     const stillUrl = downloadMetadataString(info?.movie_image);
                     const episodeTitleSuffix =

@@ -54,7 +54,8 @@ export class StalkerSeriesTmdbSeasonsService {
      */
     overlay(
         seasons: Record<string, XtreamSerieEpisode[]>,
-        tmdbId: number | null | undefined
+        tmdbId: number | null | undefined,
+        seriesTitle?: string | null
     ): Record<string, XtreamSerieEpisode[]> {
         const fetched = this.seasonsByKey();
         if (!tmdbId || fetched.size === 0) {
@@ -67,7 +68,7 @@ export class StalkerSeriesTmdbSeasonsService {
             merged[seasonKey] =
                 !episodes.some((episode) => episode.seasonUnknown) &&
                 forSeason?.length
-                    ? mergeEpisodesWithTmdb(episodes, forSeason)
+                    ? mergeEpisodesWithTmdb(episodes, forSeason, seriesTitle)
                     : episodes;
         }
         return merged;

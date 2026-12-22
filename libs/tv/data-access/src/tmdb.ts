@@ -263,7 +263,10 @@ export class TvMetadata {
                                   ...e,
                                   title:
                                       match.name?.trim() &&
-                                      isGenericEpisodeTitle(e.title)
+                                      isGenericEpisodeTitle(
+                                          e.title,
+                                          e.seriesTitle || parent.title
+                                      )
                                           ? match.name
                                           : e.title,
                                   description:

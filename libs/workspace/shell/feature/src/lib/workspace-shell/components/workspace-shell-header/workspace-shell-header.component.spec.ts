@@ -566,23 +566,29 @@ describe('WorkspaceShellHeaderComponent', () => {
             expect(backButton()).toBeNull();
         });
 
-        it('sits before the playlist title, fenced off from the brand, and emits Back requests', () => {
+        it('leads the header at the far left, before the brand, and emits Back requests', () => {
             const requested = jest.fn();
             component.backRequested.subscribe(requested);
             setBackTarget('Back to Downloads', true);
 
             const button = backButton();
-            // The brand leads the header; Back belongs to the content
-            // controls, separated from the logo by its divider.
-            expect(
-                fixture.nativeElement.querySelector('header')?.firstElementChild
-                    ?.classList
-            ).toContain('header-brand');
-            expect(button?.previousElementSibling?.classList).toContain(
+            // Back is the header's first element, left of the logo and
+            // separated from it by its divider; the brand then leads the
+            // content controls (the playlist switcher follows it here,
+            // where no phone drawer toggle renders).
+            const header = fixture.nativeElement.querySelector('header');
+            expect(header?.firstElementChild).toBe(button);
+            expect(button?.nextElementSibling?.classList).toContain(
                 'header-back-divider'
             );
-            expect(button?.nextElementSibling?.tagName.toLowerCase()).toBe(
+            const brand = button?.nextElementSibling?.nextElementSibling;
+            expect(brand?.classList).toContain('header-brand');
+            expect(brand?.nextElementSibling?.tagName.toLowerCase()).toBe(
                 'app-playlist-switcher'
+            );
+            // The brand slides aside when Back appears instead of jumping.
+            expect(header?.getAttribute('layoutslidetargets')).toContain(
+                '.header-brand'
             );
             expect(button?.type).toBe('button');
             button?.click();
@@ -653,16 +659,21 @@ describe('WorkspaceShellHeaderComponent', () => {
             ).not.toBeNull();
         });
 
-        it('keeps the drawer toggle before Back for a page whose sections live in the drawer', () => {
+        it('keeps the drawer toggle after the brand for a page whose sections live in the drawer', () => {
             fixture.componentRef.setInput('showContextDrawerToggle', true);
             setBackTarget(null, false, 'beside');
 
             expect(drawerToggle()).not.toBeNull();
-            expect(drawerToggle()?.nextElementSibling?.classList).toContain(
+            // Back stays at the far left; the brand sits between it and
+            // the phone drawer toggle.
+            expect(backButton()?.nextElementSibling?.classList).toContain(
                 'header-back-divider'
             );
-            expect(backButton()?.previousElementSibling).toBe(
-                drawerToggle()?.nextElementSibling
+            expect(
+                backButton()?.nextElementSibling?.nextElementSibling?.classList
+            ).toContain('header-brand');
+            expect(drawerToggle()?.previousElementSibling?.classList).toContain(
+                'header-brand'
             );
             expect(backButton()?.classList).not.toContain(
                 'header-back--yields'
@@ -677,7 +688,10 @@ describe('WorkspaceShellHeaderComponent', () => {
             // Hidden by the ≤640px rule; above it the toggle itself is hidden.
             // The divider yields with it, so no orphan rule is left behind.
             expect(backButton()?.classList).toContain('header-back--yields');
-            expect(backButton()?.previousElementSibling?.classList).toContain(
+            expect(backButton()?.nextElementSibling?.classList).toContain(
+                'header-back-divider'
+            );
+            expect(backButton()?.nextElementSibling?.classList).toContain(
                 'header-back--yields'
             );
 

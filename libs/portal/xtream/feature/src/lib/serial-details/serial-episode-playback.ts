@@ -1,8 +1,9 @@
 import type { XtreamPlaylistData } from '@iptvnator/portal/xtream/data-access';
-import type {
-    PlayerContentInfo,
-    ResolvedPortalPlayback,
-    XtreamSerieEpisode,
+import {
+    cleanEpisodeTitle,
+    type PlayerContentInfo,
+    type ResolvedPortalPlayback,
+    type XtreamSerieEpisode,
 } from '@iptvnator/shared/interfaces';
 import {
     resolveSeriesPlaybackEpisodeState,
@@ -56,7 +57,15 @@ export function buildSerialEpisodePlayback(
 
     const playback: ResolvedPortalPlayback = {
         streamUrl: request.streamUrl,
-        title: episode.title,
+        // The player header names the series and adds the SxxEyy label
+        // (and the cleaned episode name) beside it. The raw provider
+        // episode title repeats all three — "Blood and Sand - S04E05 -
+        // Blood and Sand", "Series S01E01 undefined" — so it never
+        // becomes the playback title.
+        title:
+            selectedItem.info.name?.trim() ||
+            cleanEpisodeTitle(episode.title) ||
+            episode.title,
         thumbnail: selectedItem.info.cover,
         startTime: request.startTime,
         contentInfo,

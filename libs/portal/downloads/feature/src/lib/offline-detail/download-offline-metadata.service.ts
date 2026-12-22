@@ -12,7 +12,10 @@ import {
     createMovieDownloadSnapshot,
     createSeriesEpisodeDownloadSnapshot,
 } from '@iptvnator/portal/shared/util';
-import type { DownloadMetadataSnapshot } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    type DownloadMetadataSnapshot,
+} from '@iptvnator/shared/interfaces';
 import {
     mapProviderToDownloadSnapshot,
     mergeSnapshotWithTmdb,
@@ -61,8 +64,10 @@ function metadataWriteKey(detail: DownloadOfflineDetail): string {
 }
 
 function episodeTitle(item: DownloadItem): string {
-    const parts = item.title.split(/\s+-\s+S\d+E\d+\s+-\s+/i);
-    return parts[parts.length - 1] ?? item.title;
+    // Cleaned against the series name the standardized stored title
+    // starts with, so a snapshot rebuilt from an old download does not
+    // keep "Series S01E01 undefined" as the episode name.
+    return cleanEpisodeTitle(item.title, seriesTitle(item));
 }
 
 function seriesTitle(item: DownloadItem): string {

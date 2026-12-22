@@ -185,6 +185,7 @@ export class SerialDetailsComponent implements OnDestroy {
             episodesBySeason: this.selectedItem()?.episodes,
             currentEpisodeId: this.playback.inlineEpisodeState()?.episode.id,
             playbackPositions: this.episodePlaybackPositions(),
+            seriesTitle: this.selectedItem()?.info.name,
         })
     );
 

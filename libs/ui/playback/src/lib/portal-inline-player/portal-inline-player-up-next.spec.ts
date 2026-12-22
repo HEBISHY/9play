@@ -435,6 +435,17 @@ describe('PortalInlinePlayerComponent up next rail', () => {
                 '[data-testid="up-next-episode"]'
             ).length
         ).toBe(2);
+        // The rail docks on the LEFT of the player: in the app's LTR
+        // layout that is before the screen in DOM (and tab) order.
+        const viewport = fixture.nativeElement.querySelector(
+            '.player-shell__viewport'
+        ) as HTMLElement;
+        const children = Array.from(viewport.children);
+        expect(children.indexOf(railEl())).toBeLessThan(
+            children.findIndex((child) =>
+                child.classList.contains('player-shell__screen')
+            )
+        );
     });
 
     it('gates on the width the rail actually gets, after padding and gap', async () => {

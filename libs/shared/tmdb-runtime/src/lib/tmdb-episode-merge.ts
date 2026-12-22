@@ -30,7 +30,8 @@ function hasProviderRuntime(info: Partial<XtreamSerieEpisodeInfo>): boolean {
 
 export function mergeEpisodesWithTmdb(
     episodes: readonly XtreamSerieEpisode[],
-    tmdbEpisodes: readonly TmdbEpisode[]
+    tmdbEpisodes: readonly TmdbEpisode[],
+    seriesTitle?: string | null
 ): XtreamSerieEpisode[] {
     if (!tmdbEpisodes.length) {
         return [...episodes];
@@ -58,7 +59,7 @@ export function mergeEpisodesWithTmdb(
             // Real episode names beat generic "Episode 4" placeholders,
             // but a meaningful provider title is kept
             title:
-                tmdb.name && isGenericEpisodeTitle(episode.title)
+                tmdb.name && isGenericEpisodeTitle(episode.title, seriesTitle)
                     ? tmdb.name
                     : episode.title,
             info: {

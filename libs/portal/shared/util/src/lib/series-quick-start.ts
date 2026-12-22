@@ -1,6 +1,7 @@
 import {
-    PlaybackPositionData,
-    XtreamSerieEpisode,
+    cleanEpisodeTitle,
+    type PlaybackPositionData,
+    type XtreamSerieEpisode,
 } from '@iptvnator/shared/interfaces';
 import { isPortalPlaybackInProgress } from './portal-playback-positions';
 import {
@@ -38,98 +39,130 @@ export interface SeriesQuickStartAction {
  * offers the first one skipped before it, and completes when none is left.
  */
 export function getSeriesQuickStartAction(
-    request: SeriesProgressRequest
+    request: SeriesProgressRequest & { readonly seriesTitle?: string | null }
 ): SeriesQuickStartAction | null {
-    return toSeriesQuickStartAction(getSeriesNextUp(request));
+    return toSeriesQuickStartAction(
+        getSeriesNextUp(request),
+        request.seriesTitle
+    );
 }
 
 export function toSeriesQuickStartAction(
-    nextUp: SeriesNextUp | null
+    nextUp: SeriesNextUp | null,
+    seriesTitle?: string | null
 ): SeriesQuickStartAction | null {
     if (!nextUp) {
         return null;
     }
     if (nextUp.kind === 'caught-up') {
         return nextUp.skipped
-            ? continueAction(nextUp.skipped)
-            : createQuickStartAction({
-                  kind: SERIES_QUICK_START_ACTION_KIND.Completed,
-                  labelKey: 'XTREAM.SERIES_WATCHED',
-                  icon: 'check_circle',
-                  episode: nextUp.last.episode,
-                  position: nextUp.last.position,
-                  disabled: true,
-              });
+            ? continueAction(nextUp.skipped, seriesTitle)
+            : createQuickStartAction(
+                  {
+                      kind: SERIES_QUICK_START_ACTION_KIND.Completed,
+                      labelKey: 'XTREAM.SERIES_WATCHED',
+                      icon: 'check_circle',
+                      episode: nextUp.last.episode,
+                      position: nextUp.last.position,
+                      disabled: true,
+                  },
+                  seriesTitle
+              );
     }
     if (nextUp.kind === 'next') {
-        return continueAction(nextUp.entry);
+        return continueAction(nextUp.entry, seriesTitle);
     }
     const { episode, position } = nextUp.entry;
     if (nextUp.kind === 'start') {
-        return createQuickStartAction({
-            kind: SERIES_QUICK_START_ACTION_KIND.PlayFirst,
-            labelKey: 'XTREAM.PLAY_FIRST_EPISODE',
+        return createQuickStartAction(
+            {
+                kind: SERIES_QUICK_START_ACTION_KIND.PlayFirst,
+                labelKey: 'XTREAM.PLAY_FIRST_EPISODE',
+                icon: 'play_arrow',
+                episode,
+                position,
+                disabled: false,
+            },
+            seriesTitle
+        );
+    }
+    if (isPortalPlaybackInProgress(position)) {
+        return resumeAction(nextUp.entry, seriesTitle);
+    }
+    // Launched, with no progress saved yet.
+    return createQuickStartAction(
+        {
+            kind: SERIES_QUICK_START_ACTION_KIND.PlayRecent,
+            labelKey: 'XTREAM.PLAY_EPISODE',
+            labelParams: { episode: Number(episode.episode_num) },
             icon: 'play_arrow',
             episode,
             position,
             disabled: false,
-        });
-    }
-    if (isPortalPlaybackInProgress(position)) {
-        return resumeAction(nextUp.entry);
-    }
-    // Launched, with no progress saved yet.
-    return createQuickStartAction({
-        kind: SERIES_QUICK_START_ACTION_KIND.PlayRecent,
-        labelKey: 'XTREAM.PLAY_EPISODE',
-        labelParams: { episode: Number(episode.episode_num) },
-        icon: 'play_arrow',
-        episode,
-        position,
-        disabled: false,
-    });
+        },
+        seriesTitle
+    );
 }
 
-function continueAction(entry: SeriesEpisodeEntry): SeriesQuickStartAction {
+function continueAction(
+    entry: SeriesEpisodeEntry,
+    seriesTitle?: string | null
+): SeriesQuickStartAction {
     return isPortalPlaybackInProgress(entry.position)
-        ? resumeAction(entry)
-        : createQuickStartAction({
-              kind: SERIES_QUICK_START_ACTION_KIND.PlayNext,
-              labelKey: 'XTREAM.PLAY_NEXT_EPISODE',
-              icon: 'play_arrow',
-              episode: entry.episode,
-              position: entry.position,
-              disabled: false,
-          });
+        ? resumeAction(entry, seriesTitle)
+        : createQuickStartAction(
+              {
+                  kind: SERIES_QUICK_START_ACTION_KIND.PlayNext,
+                  labelKey: 'XTREAM.PLAY_NEXT_EPISODE',
+                  icon: 'play_arrow',
+                  episode: entry.episode,
+                  position: entry.position,
+                  disabled: false,
+              },
+              seriesTitle
+          );
 }
 
-function resumeAction(entry: SeriesEpisodeEntry): SeriesQuickStartAction {
-    return createQuickStartAction({
-        kind: SERIES_QUICK_START_ACTION_KIND.Resume,
-        labelKey: 'XTREAM.RESUME_EPISODE',
-        icon: 'play_arrow',
-        episode: entry.episode,
-        position: entry.position,
-        disabled: false,
-    });
+function resumeAction(
+    entry: SeriesEpisodeEntry,
+    seriesTitle?: string | null
+): SeriesQuickStartAction {
+    return createQuickStartAction(
+        {
+            kind: SERIES_QUICK_START_ACTION_KIND.Resume,
+            labelKey: 'XTREAM.RESUME_EPISODE',
+            icon: 'play_arrow',
+            episode: entry.episode,
+            position: entry.position,
+            disabled: false,
+        },
+        seriesTitle
+    );
 }
 
 function createQuickStartAction(
-    action: Omit<SeriesQuickStartAction, 'episodeLabel'>
+    action: Omit<SeriesQuickStartAction, 'episodeLabel'>,
+    seriesTitle?: string | null
 ): SeriesQuickStartAction {
     return {
         ...action,
-        episodeLabel: getEpisodeLabel(action.episode),
+        episodeLabel: getEpisodeLabel(action.episode, seriesTitle),
     };
 }
 
-function getEpisodeLabel(episode: XtreamSerieEpisode): string {
+function getEpisodeLabel(
+    episode: XtreamSerieEpisode,
+    seriesTitle?: string | null
+): string {
     const episodeCode = formatSeriesEpisodeCode(
         episode.season,
         episode.episode_num,
         episode.seasonUnknown
     );
-    const title = episode.title.trim();
+    // The code already names the episode; the raw provider title would
+    // repeat the series name and code ("S01E01 · Series S01E01
+    // undefined"). Only the editorial name, when there is one, follows.
+    const title = cleanEpisodeTitle(episode.title, seriesTitle);
 
     return title ? `${episodeCode} · ${title}` : episodeCode;
 }

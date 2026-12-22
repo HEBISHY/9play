@@ -1,4 +1,7 @@
-import type { ResolvedPortalPlayback } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    type ResolvedPortalPlayback,
+} from '@iptvnator/shared/interfaces';
 export interface SeriesEpisodeMetadata {
     label: string;
     seasonNumber: number;
@@ -120,7 +123,8 @@ export function resolveSeriesPlaybackEpisodeState<
 export function getSeriesEpisodeMetadata<
     TEpisode extends SeriesPlaybackEpisodeLike,
 >(
-    state: SeriesPlaybackEpisodeState<TEpisode> | null
+    state: SeriesPlaybackEpisodeState<TEpisode> | null,
+    seriesTitle?: string | null
 ): SeriesEpisodeMetadata | null {
     if (!state) {
         return null;
@@ -134,8 +138,29 @@ export function getSeriesEpisodeMetadata<
         ),
         seasonNumber: state.seasonNumber,
         episodeNumber: state.episodeNumber,
-        title: state.episode.title,
+        // Cleaned: the label beside it already says SxxEyy, and the raw
+        // provider title repeats the series name, the code and often a
+        // literal `undefined` for a missing name. Empty means the player
+        // shows the label alone.
+        title: cleanEpisodeTitle(state.episode.title, seriesTitle) || undefined,
     };
+}
+
+/**
+ * "S04E05 - The Arena", or the label alone when the provider had no
+ * episode name. Cleaned at the surface too: a host may pass the raw
+ * provider title, which repeats the series name and code the header
+ * and label already show (and may end in a literal `undefined`).
+ */
+export function formatSeriesEpisodeMetadataText(
+    metadata: SeriesEpisodeMetadata | null,
+    seriesTitle?: string | null
+): string {
+    if (!metadata) return '';
+    const episodeTitle = cleanEpisodeTitle(metadata.title, seriesTitle);
+    return episodeTitle
+        ? `${metadata.label} - ${episodeTitle}`
+        : metadata.label;
 }
 
 export function getSeriesPlaybackNavigation(

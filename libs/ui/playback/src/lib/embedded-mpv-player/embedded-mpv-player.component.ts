@@ -47,6 +47,11 @@ import type {
 } from '../second-stream/second-stream-open-stream';
 import { embeddedMpvTimelineSegments } from './embedded-mpv-chapter-segments';
 import { EmbeddedMpvControlsAdapter } from './embedded-mpv-controls.adapter';
+import {
+    pictureInPictureWindowActive,
+    pictureInPictureWindowAvailable,
+    togglePictureInPictureWindow,
+} from '../player-controls/picture-in-picture-window';
 import { EmbeddedMpvDockPanelComponent } from './embedded-mpv-dock-panel.component';
 import { EmbeddedMpvDockPanelState } from './embedded-mpv-dock-panels';
 import { EmbeddedMpvLegacyInteractions } from './embedded-mpv-legacy-interactions';
@@ -204,6 +209,9 @@ export class EmbeddedMpvPlayerComponent implements OnDestroy {
 
     readonly volume = signal(readStoredVolume());
     readonly isFullscreen = signal(false);
+    /** Floating mini-window PiP (native MPV has no <video> for native PiP). */
+    readonly pictureInPictureActive = pictureInPictureWindowActive;
+    readonly canPictureInPicture = pictureInPictureWindowAvailable();
     readonly controlsVisible = signal(true);
 
     readonly speedPresets = SPEED_PRESETS;
@@ -733,6 +741,12 @@ export class EmbeddedMpvPlayerComponent implements OnDestroy {
     async togglePaused(): Promise<void> {
         this.legacyInteractions.revealControls();
         await this.controller.togglePaused();
+    }
+
+    async togglePictureInPicture(): Promise<void> {
+        this.legacyInteractions.revealControls();
+        await togglePictureInPictureWindow();
+        this.controller.triggerBoundsSync();
     }
 
     async toggleFullscreen(): Promise<void> {

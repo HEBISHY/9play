@@ -602,6 +602,36 @@
                         </button>
                     }
 
+                    @if (canPictureInPicture) {
+                        <button
+                            mat-icon-button
+                            type="button"
+                            class="embedded-mpv-player__control-button"
+                            data-test-id="embedded-mpv-picture-in-picture"
+                            (click)="togglePictureInPicture()"
+                            [attr.aria-pressed]="pictureInPictureActive()"
+                            [attr.aria-label]="
+                                (pictureInPictureActive()
+                                    ? 'EMBEDDED_MPV.PLAYER.EXIT_PICTURE_IN_PICTURE'
+                                    : 'EMBEDDED_MPV.PLAYER.ENTER_PICTURE_IN_PICTURE'
+                                ) | translate
+                            "
+                            [matTooltip]="
+                                (pictureInPictureActive()
+                                    ? 'EMBEDDED_MPV.PLAYER.EXIT_PICTURE_IN_PICTURE'
+                                    : 'EMBEDDED_MPV.PLAYER.ENTER_PICTURE_IN_PICTURE'
+                                ) | translate
+                            "
+                            matTooltipPosition="above"
+                        >
+                            <mat-icon>{{
+                                pictureInPictureActive()
+                                    ? 'picture_in_picture_alt'
+                                    : 'picture_in_picture'
+                            }}</mat-icon>
+                        </button>
+                    }
+
                     <button
                         mat-icon-button
                         type="button"

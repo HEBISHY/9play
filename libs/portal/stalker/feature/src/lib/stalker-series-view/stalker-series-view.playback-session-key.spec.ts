@@ -843,7 +843,7 @@ describe('StalkerSeriesViewComponent playback session key', () => {
 
         expect(resolveVodPlayback).toHaveBeenLastCalledWith(
             '/media/file_provider-episode.mpg',
-            'Lazy series - Current TMDB title',
+            'Lazy series',
             'poster.jpg',
             3,
             expect.any(Number),

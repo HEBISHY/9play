@@ -114,3 +114,26 @@ it.each(['Episode 1', 'Серия 2', 'Эпизод 3', 'S04E01', '1', ''])(
 );
 it('keeps meaningful episode titles', () =>
     expect(isGenericEpisodeTitle('The Pilot')).toBe(false));
+
+it.each([
+    'Harbor Lights S01E01 undefined',
+    'Harbor Lights - S01E01 - undefined',
+    'Blood and Sand - S04E05 - Blood and Sand',
+    'Harbor Lights - S01E01',
+    'undefined',
+    'S01E01 - null',
+])('recognizes a decorated provider placeholder %s', (title) =>
+    expect(isGenericEpisodeTitle(title)).toBe(true)
+);
+
+it('keeps a real name behind provider decorations', () => {
+    expect(
+        isGenericEpisodeTitle('Harbor Lights - S01E01 - The Beginning')
+    ).toBe(false);
+    expect(
+        isGenericEpisodeTitle(
+            'Blood and Sand - S04E05 - The Arena',
+            'Blood and Sand'
+        )
+    ).toBe(false);
+});

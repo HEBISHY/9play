@@ -1,4 +1,5 @@
 import {
+    episodeDisplayTitle,
     progressLabel,
     watchPercent,
     watchState,
@@ -20,12 +21,13 @@ export function EpisodeCard({
 }) {
     const progress = tv.data.positions[e.id];
     const state = watchState(progress);
+    const title = episodeDisplayTitle(e);
     return (
         <button
             data-focus={e.id}
             data-episode-index={index}
             class={`episode ${e.episodeStill ? 'with-still' : ''} ${state}`}
-            aria-label={`Episode ${e.episode ?? 1}: ${e.title}${
+            aria-label={`Episode ${e.episode ?? 1}: ${title}${
                 !progress || state === 'unwatched'
                     ? ''
                     : ` · ${progressLabel(progress)}`
@@ -68,7 +70,7 @@ export function EpisodeCard({
             </span>
             <span class="episode-title">
                 <span class="episode-index">{e.episode ?? 1} · </span>
-                <strong>{e.title}</strong>
+                <strong>{title}</strong>
             </span>
             <span class="episode-meta">
                 {!progress || state === 'unwatched'

@@ -534,6 +534,25 @@ describe('SeasonContainerComponent', () => {
         );
     });
 
+    it('cleans provider decorations out of the episode info title', () => {
+        const decorated = createEpisode({
+            title: 'Blood and Sand - S04E05 - Blood and Sand',
+            season: 4,
+            episode_num: 5,
+        });
+        expect(
+            buildEpisodeInfoDialogData(decorated, '4', 'Blood and Sand').title
+        ).toBe('Blood and Sand');
+        const named = createEpisode({
+            title: 'Blood and Sand S04E05 - The Arena',
+            season: 4,
+            episode_num: 5,
+        });
+        expect(
+            buildEpisodeInfoDialogData(named, '4', 'Blood and Sand').title
+        ).toBe('The Arena');
+    });
+
     it('opens the episode info dialog and plays on the dialog play action', () => {
         dialogOpen.mockReturnValue({
             afterClosed: () => of(EPISODE_INFO_PLAY),
@@ -848,7 +867,7 @@ describe('SeasonContainerComponent', () => {
                 createEpisode({ id: '104', episode_num: 4, title: 'Paused' }),
                 createEpisode({ id: '105', episode_num: 5, title: 'Local' }),
                 createEpisode({ id: '106', episode_num: 6, title: 'Unknown' }),
-                createEpisode({ id: '107', episode_num: 7, title: 'N/A' }),
+                createEpisode({ id: '107', episode_num: 7, title: 'NotApplicable' }),
                 createEpisode({ id: '108', episode_num: 8, title: 'Failed' }),
                 createEpisode({ id: '109', episode_num: 9, title: 'Canceled' }),
                 createEpisode({ id: '110', episode_num: 10, title: 'Missing' }),
@@ -911,7 +930,7 @@ describe('SeasonContainerComponent', () => {
                 [104, false, 'Resume Paused', 'play_arrow'],
                 [105, false, 'Play local: Local', 'folder_open'],
                 [106, true, 'Download Unknown', 'block'],
-                [107, true, 'Download N/A', 'block'],
+                [107, true, 'Download NotApplicable', 'block'],
                 [108, false, 'Download Failed', 'download'],
                 [109, false, 'Download Canceled', 'download'],
                 [110, false, 'Download Missing', 'download'],

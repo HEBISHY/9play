@@ -27,6 +27,7 @@ import {
     WINDOW_SET_CLOSE_GUARD,
     WINDOW_TOGGLE_FULLSCREEN,
     WINDOW_TOGGLE_MAXIMIZE,
+    WINDOW_TOGGLE_PICTURE_IN_PICTURE,
 } from './ipc-commands';
 import { M3U_SOURCE_PROBE } from './source-health';
 
@@ -63,6 +64,7 @@ export const ELECTRON_BRIDGE_INVOKE_CHANNELS = {
     minimizeWindow: WINDOW_MINIMIZE,
     toggleMaximizeWindow: WINDOW_TOGGLE_MAXIMIZE,
     toggleFullScreenWindow: WINDOW_TOGGLE_FULLSCREEN,
+    togglePictureInPictureWindow: WINDOW_TOGGLE_PICTURE_IN_PICTURE,
     closeWindow: WINDOW_CLOSE,
     getWindowState: WINDOW_GET_STATE,
     setWindowCloseGuard: WINDOW_SET_CLOSE_GUARD,

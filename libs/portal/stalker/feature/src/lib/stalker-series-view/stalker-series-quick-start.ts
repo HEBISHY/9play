@@ -34,6 +34,7 @@ interface StalkerQuickStartRequest {
     mappedSeasons: Record<string, XtreamSerieEpisode[]>;
     playbackPositions: Map<number, PlaybackPositionData>;
     vodSeriesSeasons: ReadonlyArray<VodSeriesSeasonVm>;
+    seriesTitle?: string | null;
 }
 
 export function getStalkerSeriesQuickStartButton(
@@ -43,7 +44,7 @@ export function getStalkerSeriesQuickStartButton(
         seasons: request.mappedSeasons,
         playbackPositions: request.playbackPositions,
     });
-    const action = toSeriesQuickStartAction(nextUp);
+    const action = toSeriesQuickStartAction(nextUp, request.seriesTitle);
     const orderedVodSeriesSeasons = getOrderedVodSeriesSeasons(
         request.vodSeriesSeasons
     );

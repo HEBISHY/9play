@@ -263,6 +263,7 @@ describe('CaptureInputComponent', () => {
         await settle();
 
         component.setVolume(0.4);
+        fixture.detectChanges();
         expect(component.volumePercent()).toBe(40);
         expect(localStorage.getItem('9play.capture.volume')).toBe('0.4');
 
@@ -278,7 +279,7 @@ describe('CaptureInputComponent', () => {
         expect(component.volumePercent()).toBe(0);
     });
 
-    it('auto-hides both bars outside fullscreen and shows them on movement', async () => {
+    it('auto-hides the top bar and shared player bar and shows them on movement', async () => {
         jest.useFakeTimers();
         getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
@@ -287,17 +288,16 @@ describe('CaptureInputComponent', () => {
         expect(component.isFullscreen()).toBe(false);
 
         expect(component.controlsVisible()).toBe(true);
+        // The bottom bar is the main player's shared controls.
+        expect(
+            fixture.nativeElement.querySelector('app-player-controls')
+        ).not.toBeNull();
         jest.advanceTimersByTime(3100);
         fixture.detectChanges();
         expect(component.controlsVisible()).toBe(false);
         expect(
             fixture.nativeElement.querySelector(
                 '.capture__topbar.capture__bar--hidden'
-            )
-        ).not.toBeNull();
-        expect(
-            fixture.nativeElement.querySelector(
-                '.capture__controls.capture__bar--hidden'
             )
         ).not.toBeNull();
 
@@ -333,67 +333,49 @@ describe('CaptureInputComponent', () => {
         expect(panel.querySelector('.capture__shortcuts')).not.toBeNull();
     });
 
-    it('floats the video in a Document PiP window and restores it', async () => {
+    it('floats with the main player picture-in-picture and restores it', async () => {
         getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
         await settle();
         fixture.detectChanges();
-
-        let pagehide: (() => void) | null = null;
-        const pipDocument = document.implementation.createHTMLDocument('pip');
-        const pipWindow = {
-            document: pipDocument,
-            addEventListener: jest.fn((_event: string, handler: () => void) => {
-                pagehide = handler;
-            }),
-            close: jest.fn(() => pagehide?.()),
-        };
-        const requestWindow = jest.fn(async () => pipWindow);
-        Object.defineProperty(window, 'documentPictureInPicture', {
-            configurable: true,
-            value: { requestWindow },
-        });
 
         const video = videoEl();
-        await component.togglePictureInPicture();
-        expect(requestWindow).toHaveBeenCalledWith({
-            width: 640,
-            height: 360,
-        });
-        expect(video.parentNode).toBe(pipDocument.body);
-        expect(component.pipActive()).toBe(true);
-
-        await component.togglePictureInPicture();
-        expect(pipWindow.close).toHaveBeenCalled();
-        expect(video.parentNode).toBe(
-            fixture.nativeElement.querySelector('.capture__stage')
-        );
-        expect(component.pipActive()).toBe(false);
-    });
-
-    it('falls back to video PiP when Document PiP fails', async () => {
-        getUserMedia.mockResolvedValue(fakeStream().stream);
-        create();
-        await settle();
-        fixture.detectChanges();
-
-        Object.defineProperty(window, 'documentPictureInPicture', {
+        let pipElement: Element | null = null;
+        Object.defineProperty(document, 'pictureInPictureEnabled', {
             configurable: true,
-            value: {
-                requestWindow: jest.fn(async () => {
-                    throw new Error('no gesture');
-                }),
-            },
+            value: true,
         });
-        const requestPictureInPicture = jest.fn(async () => undefined);
-        Object.defineProperty(videoEl(), 'requestPictureInPicture', {
+        Object.defineProperty(document, 'pictureInPictureElement', {
+            configurable: true,
+            get: () => pipElement,
+        });
+        Object.defineProperty(document, 'exitPictureInPicture', {
+            configurable: true,
+            value: jest.fn(async () => {
+                pipElement = null;
+                video.dispatchEvent(new Event('leavepictureinpicture'));
+            }),
+        });
+        const requestPictureInPicture = jest.fn(async () => {
+            pipElement = video;
+            video.dispatchEvent(new Event('enterpictureinpicture'));
+            return {} as PictureInPictureWindow;
+        });
+        Object.defineProperty(video, 'requestPictureInPicture', {
             configurable: true,
             value: requestPictureInPicture,
+        });
+        Object.defineProperty(video, 'readyState', {
+            configurable: true,
+            value: 4,
         });
 
         await component.togglePictureInPicture();
         expect(requestPictureInPicture).toHaveBeenCalled();
         expect(component.pipActive()).toBe(true);
+
+        await component.togglePictureInPicture();
+        expect(component.pipActive()).toBe(false);
     });
 
     it('explains when no floating window is available', async () => {

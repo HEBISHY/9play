@@ -8,7 +8,10 @@ import type {
     XtreamSerieEpisode,
     XtreamSerieEpisodeInfo,
 } from '@iptvnator/shared/interfaces';
-import { ELECTRON_BRIDGE_EPISODE_IDENTITY_SCOPES } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    ELECTRON_BRIDGE_EPISODE_IDENTITY_SCOPES,
+} from '@iptvnator/shared/interfaces';
 import { createStalkerSeriesDownloadSnapshot } from './stalker-series-download-metadata';
 
 type StalkerDownloadPlaylist = Pick<
@@ -150,9 +153,17 @@ export function createStalkerSeriesDownloadAdapter(
                             : `S${String(seasonNumber).padStart(2, '0')}`
                     }E${String(episodeNumber).padStart(2, '0')}`;
 
+                    // Cleaned, or the stored title repeats the series
+                    // and code and may end in a literal `undefined`.
+                    const episodeTitle = cleanEpisodeTitle(
+                        episode.title,
+                        seriesTitle
+                    );
                     return {
                         ...identity,
-                        title: `${seriesTitle} - ${episodeCode} - ${episode.title}`,
+                        title: episodeTitle
+                            ? `${seriesTitle} - ${episodeCode} - ${episodeTitle}`
+                            : `${seriesTitle} - ${episodeCode}`,
                         url,
                         posterUrl: info?.movie_image,
                         metadataSnapshot: createStalkerSeriesDownloadSnapshot({

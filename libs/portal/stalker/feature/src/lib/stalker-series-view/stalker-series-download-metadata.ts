@@ -1,9 +1,10 @@
-import type {
-    DownloadMetadataPerson,
-    DownloadMetadataSnapshot,
-    TmdbEnrichedCastMember,
-    XtreamSerieEpisode,
-    XtreamSerieEpisodeInfo,
+import {
+    cleanEpisodeTitle,
+    type DownloadMetadataPerson,
+    type DownloadMetadataSnapshot,
+    type TmdbEnrichedCastMember,
+    type XtreamSerieEpisode,
+    type XtreamSerieEpisodeInfo,
 } from '@iptvnator/shared/interfaces';
 import type { StalkerSelectedVodItem } from '@iptvnator/portal/stalker/data-access';
 import {
@@ -95,7 +96,9 @@ export function createStalkerSeriesDownloadSnapshot(
             ...(input.episode.seasonUnknown ? { seasonUnknown: true } : {}),
             seasonNumber,
             episodeNumber,
-            title: input.episode.title,
+            title:
+                cleanEpisodeTitle(input.episode.title, input.seriesTitle) ||
+                undefined,
             plot: episodeInfo?.plot,
             stillUrl: episodeInfo?.movie_image,
         },

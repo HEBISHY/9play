@@ -90,10 +90,15 @@
     app-region: no-drag;
 }
 
-// Back sits with the content controls, just before the playlist title,
-// fenced off from the brand by the divider below so the two never read as
-// one logo lockup. A 40px square with an 8px radius, like the header
-// actions after it, not Material's circle.
+// Back leads the header, at its far left before the brand, fenced off
+// from the logo by the divider after it so the two never read as one logo
+// lockup. The rail is a separate grid column left of the header and the
+// header's leading padding separates Back from it, so moving Back here
+// adds no width and crowds neither the rail nor the brand (the slot is
+// the same 40px button + divider it occupied after the brand). The
+// divider and button colours are theme tokens, so both themes match.
+// A 40px square with an 8px radius, like the header actions, not
+// Material's circle.
 .header-back-divider {
     flex: none;
     width: 1px;
@@ -114,8 +119,9 @@
     );
     flex-shrink: 0;
     app-region: no-drag;
-    // Fades in while the controls after it slide aside (LayoutSlideDirective)
-    // instead of showing under the switcher that is still moving away.
+    // Fades in while the brand and the controls after it slide aside
+    // (LayoutSlideDirective) instead of showing under the brand that is
+    // still moving away.
     animation: header-back-enter 180ms ease;
 
     @media (prefers-reduced-motion: reduce) {

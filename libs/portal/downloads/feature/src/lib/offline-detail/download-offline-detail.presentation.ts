@@ -1,4 +1,5 @@
 import type { DownloadItem } from '@iptvnator/services';
+import { cleanEpisodeTitle } from '@iptvnator/shared/interfaces';
 import type {
     DownloadMetadataPerson,
     DownloadMetadataSnapshot,
@@ -102,7 +103,19 @@ export function offlineEpisodeTitle(
     item: OfflineDetailItem,
     metadataTitle?: string
 ): string {
-    return metadataTitle?.trim() || item.title;
+    // The row already shows the series name and SxxEyy coordinate. The
+    // snapshot title and the stored download title ("Series - S01E01 -
+    // Series S01E01 undefined") both repeat them, so clean whichever is
+    // used; '' lets the row fall back to its "Episode N" label.
+    // The stored title is standardized ("Series - S01E01 - Name"), so
+    // what stands before its code is the series name to clean against.
+    const seriesTitle = /^(.+?)\s+-\s+(?:S\d+E\d+|E\d+)\b/i.exec(
+        item.title
+    )?.[1];
+    return (
+        cleanEpisodeTitle(metadataTitle, seriesTitle) ||
+        cleanEpisodeTitle(item.title, seriesTitle)
+    );
 }
 
 export function offlineFileByteCount(

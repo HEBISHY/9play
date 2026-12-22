@@ -199,6 +199,11 @@ export class EmbeddedMpvLegacyInteractions {
             return;
         }
         this.controlsHideTimer = window.setTimeout(() => {
+            // Clear the handle first: leaving the fired id in place made
+            // every later scheduleControlsHide() return early, so one
+            // blocked attempt (menu open / status showing at fire time)
+            // pinned the dock on screen for the rest of the session.
+            this.controlsHideTimer = null;
             if (
                 this.deps.isPlaying() &&
                 !this.deps.menus.anyOpen() &&
@@ -206,6 +211,8 @@ export class EmbeddedMpvLegacyInteractions {
             ) {
                 this.deps.controlsVisible.set(false);
             }
+            // Blocked at fire time: the next session update / interaction
+            // reschedules, now that the stale handle no longer blocks it.
         }, HIDE_CONTROLS_DELAY_MS);
     }
 

@@ -257,7 +257,8 @@ export class SerialDetailsMenuService {
         };
         return {
             streamUrl: this.xtreamStore.constructEpisodeStreamUrl(episode),
-            title: episode.title,
+            // Series name, like the inline player's playback title.
+            title: item.info?.name || episode.title,
             thumbnail: item.info?.cover,
             ...(quickStart.position?.positionSeconds &&
             quickStart.kind === 'resume'

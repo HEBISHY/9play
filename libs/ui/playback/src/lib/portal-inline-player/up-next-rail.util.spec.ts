@@ -198,11 +198,41 @@ describe('buildUpNextRailItems', () => {
                 ],
             },
             currentEpisodeId: 11,
+            seriesTitle: 'Harbor Lights',
         });
 
         expect(items[0].thumbnailUrl).toBe('https://cdn.example.com/a.jpg');
-        expect(items[0].title).toBe('Harbor Lights');
+        // Series name, code and the literal `undefined` all clean away;
+        // the label alone names the episode.
+        expect(items[0].title).toBe('');
         expect(items[0].label).toBe('S01E01');
+    });
+
+    it('cleans a repeated series name out of rail and metadata titles', () => {
+        const episodesBySeason = {
+            '4': [
+                episode(45, 4, 5, {
+                    title: 'Blood and Sand - S04E05 - Blood and Sand',
+                }),
+                episode(46, 4, 6, {
+                    title: 'Blood and Sand - S04E06 - The Arena',
+                }),
+            ],
+        };
+        const items = buildUpNextRailItems({
+            episodesBySeason,
+            currentEpisodeId: 45,
+            seriesTitle: 'Blood and Sand',
+        });
+        expect(items.map((item) => item.title)).toEqual(['', 'The Arena']);
+
+        const state = resolveSeriesPlaybackEpisodeState({
+            episodesBySeason,
+            currentEpisodeId: 45,
+        });
+        expect(
+            getSeriesEpisodeMetadata(state, 'Blood and Sand')?.title
+        ).toBeUndefined();
     });
 
     it('carries the raw episode object through for host playback', () => {

@@ -171,6 +171,21 @@ describe('createXtreamSeriesDownloadAdapter', () => {
         expect(request.metadataSnapshot?.episode).not.toHaveProperty('title');
     });
 
+    it('cleans provider decorations out of the stored download title', async () => {
+        const candidate = createXtreamSeriesDownloadAdapter(
+            OPTIONS
+        ).createCandidate(
+            episode({ title: 'Signal House S02E03 undefined' }),
+            '2'
+        );
+        if (!candidate) throw new Error('expected a candidate');
+
+        const request = await candidate.prepare();
+
+        expect(request.title).toBe('Signal House - S02E03');
+        expect(request.metadataSnapshot?.episode).not.toHaveProperty('title');
+    });
+
     it('keeps the Xtream client user-agent fallback for episode downloads', async () => {
         const adapter = createXtreamSeriesDownloadAdapter({
             ...OPTIONS,

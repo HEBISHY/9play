@@ -436,6 +436,30 @@ describe('getSeriesQuickStartAction', () => {
         expect(action?.episodeLabel).toBe('S01E01');
     });
 
+    it('cleans the provider decorations out of the episode label', () => {
+        const firstEpisode = episode(
+            101,
+            4,
+            5,
+            'Blood and Sand - S04E05 - Blood and Sand'
+        );
+        const action = getSeriesQuickStartAction({
+            seasons: { '4': [firstEpisode] },
+            playbackPositions: new Map(),
+            seriesTitle: 'Blood and Sand',
+        });
+        expect(action?.episodeLabel).toBe('S04E05');
+
+        const named = getSeriesQuickStartAction({
+            seasons: {
+                '4': [episode(102, 4, 6, 'Blood and Sand S04E06 undefined')],
+            },
+            playbackPositions: new Map(),
+            seriesTitle: 'Blood and Sand',
+        });
+        expect(named?.episodeLabel).toBe('S04E06');
+    });
+
     it('returns null when no playable episodes exist', () => {
         const action = getSeriesQuickStartAction({
             seasons: {

@@ -47,9 +47,10 @@ import {
     type SeasonLoadStates,
 } from './portal-inline-player-episode-panel.host';
 import { WebPlayerViewComponent } from '../web-player-view/web-player-view.component';
-import type {
-    SeriesEpisodeMetadata,
-    SeriesPlaybackNavigation,
+import {
+    formatSeriesEpisodeMetadataText,
+    type SeriesEpisodeMetadata,
+    type SeriesPlaybackNavigation,
 } from './series-playback-navigation';
 import { VodSourcesChipComponent } from '@iptvnator/ui/components';
 import {
@@ -148,11 +149,17 @@ export class PortalInlinePlayerComponent {
     private readonly settingsStore = inject(SettingsStore);
     // Strip only live-channel titles — VOD/series titles ("Mission:
     // Impossible - Fallout") must never lose their leading segment.
-    readonly title = computed(() =>
-        applyChannelNameStrip(
-            this.playback()?.title,
-            this.playback()?.isLive && this.settingsStore.stripCountryPrefix?.()
-        )
+    // An episode's header names the series; the label and cleaned episode
+    // name follow it. A host handing over the raw provider episode title
+    // ("Blood and Sand - S04E05 - Blood and Sand") must not repeat it here.
+    readonly title = computed(
+        () =>
+            (this.episodeMetadata() ? this.seriesTitle()?.trim() : null) ||
+            applyChannelNameStrip(
+                this.playback()?.title,
+                this.playback()?.isLive &&
+                    this.settingsStore.stripCountryPrefix?.()
+            )
     );
     readonly streamUrl = computed(() => this.playback()?.streamUrl ?? '');
     readonly startTime = computed(() => this.playback()?.startTime ?? 0);
@@ -227,16 +234,12 @@ export class PortalInlinePlayerComponent {
         () => this.playback()?.contentInfo
     );
     readonly hasPlayback = computed(() => !!this.playback()?.streamUrl);
-    readonly episodeMetadataText = computed(() => {
-        const metadata = this.episodeMetadata();
-        if (!metadata) {
-            return '';
-        }
-
-        return metadata.title
-            ? `${metadata.label} - ${metadata.title}`
-            : metadata.label;
-    });
+    readonly episodeMetadataText = computed(() =>
+        formatSeriesEpisodeMetadataText(
+            this.episodeMetadata(),
+            this.seriesTitle()
+        )
+    );
     readonly playerMediaTitle = computed<PlayerMediaTitle | null>(() => {
         const metadata = this.episodeMetadata();
         const primary = (

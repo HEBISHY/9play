@@ -50,7 +50,12 @@ export function toOfflineEpisodeItem(
             season: row.seasonNumber ?? 0,
             direct_source: '',
         },
-        label: `${offlineEpisodeCoordinate(row.seasonNumber, row.episodeNumber)} ${title}`,
+        label: [
+            offlineEpisodeCoordinate(row.seasonNumber, row.episodeNumber),
+            title,
+        ]
+            .filter(Boolean)
+            .join(' '),
         numberLabel:
             row.episodeNumber === null ? '?' : String(row.episodeNumber),
         hasStill: Boolean(stillUrl),

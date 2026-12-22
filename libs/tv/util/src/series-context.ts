@@ -1,7 +1,20 @@
+import { cleanEpisodeTitle } from '@iptvnator/shared/interfaces';
 import type { Media, UserData } from './index';
 
 export const mediaTitle = (item: Media) =>
     item.kind === 'episode' ? item.seriesTitle || item.title : item.title;
+
+/**
+ * The episode's own name, cleaned of the provider decorations that
+ * repeat the series name and episode code (and of a literal
+ * `undefined` for a missing name). '' when the provider had no name.
+ */
+export const episodeName = (item: Media): string =>
+    cleanEpisodeTitle(item.title, item.seriesTitle);
+
+/** `episodeName`, with the "Episode N" label when there is no name. */
+export const episodeDisplayTitle = (item: Media): string =>
+    episodeName(item) || `Episode ${item.episode ?? 1}`;
 
 export function seriesForEpisode(item: Media, parents: Media[] = []) {
     if (item.kind !== 'episode') return undefined;

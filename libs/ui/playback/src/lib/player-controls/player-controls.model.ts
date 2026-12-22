@@ -171,7 +171,12 @@ export interface PlayerControlsCommands {
     setAspectRatio(value: string): void;
     setVideoFit(mode: VideoFitMode): void;
     toggleRecording(): void;
-    togglePictureInPicture(): void;
+    /**
+     * Toggle picture-in-picture. Resolves to whether PiP is active
+     * afterwards when the engine can report it, so the controls can
+     * surface a message instead of a silently dead button.
+     */
+    togglePictureInPicture(): void | Promise<boolean>;
     /** Skips buffered live data so playback runs close to the broadcast. */
     jumpToLiveEdge(): void;
     /**

@@ -67,9 +67,11 @@ describe('toOfflineEpisodeItem', () => {
             } as Partial<DownloadOfflineEpisode>)
         );
 
-        expect(mapped.episode.title).toBe('Northwind - S01E02');
+        // The stored standardized title repeats the series name and
+        // code the row already shows, so no episode name is left.
+        expect(mapped.episode.title).toBe('');
         expect(mapped.episode.info).toEqual({});
-        expect(mapped.label).toBe('S??E?? Northwind - S01E02');
+        expect(mapped.label).toBe('S??E??');
         expect(mapped.numberLabel).toBe('?');
         expect(mapped.hasStill).toBe(false);
     });

@@ -99,6 +99,13 @@
                     [style.--ambient-image]="ambientImageStyle()"
                 ></div>
             }
+            @if (upNextRailVisible()) {
+                <app-up-next-rail
+                    class="player-shell__rail"
+                    [items]="upNextRailItems()"
+                    (episodeSelected)="onUpNextEpisodeSelected($event)"
+                />
+            }
             <div class="player-shell__screen">
                 <app-web-player-view
                     #webPlayerView
@@ -130,13 +137,6 @@
                     <ng-container [ngTemplateOutlet]="chrome" />
                 }
             </div>
-            @if (upNextRailVisible()) {
-                <app-up-next-rail
-                    class="player-shell__rail"
-                    [items]="upNextRailItems()"
-                    (episodeSelected)="onUpNextEpisodeSelected($event)"
-                />
-            }
         </div>
     </section>
 }

@@ -297,7 +297,10 @@ export class StalkerSecondStreamService {
         }
         return {
             streamUrl,
-            title: episode?.title || item.name,
+            // Series/movie name: for an episode the player adds the
+            // label; the raw episode title repeats series, code and
+            // often a literal `undefined`.
+            title: item.name,
             thumbnail: item.posterUrl,
             isLive: false,
             catalogIdentity:

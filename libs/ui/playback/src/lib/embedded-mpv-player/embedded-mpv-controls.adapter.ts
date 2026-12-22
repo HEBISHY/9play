@@ -43,6 +43,11 @@ import { EmbeddedMpvSubtitleSettings } from './embedded-mpv-subtitle-settings';
 import { EmbeddedMpvPictureSettings } from './embedded-mpv-picture-settings';
 import { toPlayerStreamStats } from './embedded-mpv-stream-stats';
 import { EmbeddedMpvLiveEdge } from './embedded-mpv-live-edge';
+import {
+    pictureInPictureWindowActive,
+    pictureInPictureWindowAvailable,
+    togglePictureInPictureWindow,
+} from '../player-controls/picture-in-picture-window';
 
 type VolumeController = Pick<
     EmbeddedMpvSessionController,
@@ -156,7 +161,9 @@ export class EmbeddedMpvControlsAdapter implements PlayerController {
             aspectRatio: optionalCapabilities?.aspectOverride ?? false,
             videoFit: context.videoFit?.available() ?? false,
             recording: optionalCapabilities?.recording ?? false,
-            pictureInPicture: false,
+            // Embedded MPV has no <video> element for native PiP; the
+            // floating mini-window is its picture-in-picture.
+            pictureInPicture: pictureInPictureWindowAvailable(),
             fullscreen: true,
             seriesNavigation: !isLive && context.seriesNavigation() !== null,
             streamStats: this.hasStreamStats(),
@@ -248,8 +255,10 @@ export class EmbeddedMpvControlsAdapter implements PlayerController {
                 ),
                 transitionKey: this.recordingTransitionKey(),
             },
-            pictureInPictureActive: false,
-            canPictureInPicture: false,
+            pictureInPictureActive: pictureInPictureWindowActive(),
+            canPictureInPicture:
+                pictureInPictureWindowAvailable() &&
+                support?.supported === true,
             canPreviousEpisode:
                 hasSeriesNavigation && seriesNavigation?.canPrevious === true,
             canNextEpisode:
@@ -281,7 +290,7 @@ export class EmbeddedMpvControlsAdapter implements PlayerController {
         setVideoFit: (mode) => this.configuredContext()?.videoFit?.select(mode),
         setAspectRatio: (value) => void this.controller.setAspect(value),
         toggleRecording: () => void this.toggleRecording(),
-        togglePictureInPicture: () => undefined,
+        togglePictureInPicture: () => togglePictureInPictureWindow(),
         jumpToLiveEdge: () => void this.jumpToLiveEdge(),
         setPictureAdjustments: (values, commit) =>
             commit

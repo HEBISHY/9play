@@ -3,8 +3,41 @@
     [class.is-settings-route]="isSettingsRoute()"
     [appLayoutSlide]="leadingNavigationKey()"
     [layoutSlideRecordOn]="controlsLayoutKey()"
-    layoutSlideTargets=".context-drawer-toggle, .playlist-switcher, .search-field, .header-actions"
+    layoutSlideTargets=".header-brand, .context-drawer-toggle, .playlist-switcher, .search-field, .header-actions"
 >
+    <!-- The page's Back, or browser history while an in-app previous page
+         exists, at the far left of the header, before the brand. The rail
+         is its own grid column to the left of the header, and the header's
+         leading padding (the macOS traffic-lights inset where that is
+         wider) keeps Back clear of both. A divider after it keeps it
+         clearly apart from the logo so it never reads as part of the
+         brand. The header never scrolls, so the control stays put over
+         long pages. -->
+    @if (backTarget(); as back) {
+        @let backLabel = back.label() || ('BACK' | translate);
+        <button
+            type="button"
+            class="header-back"
+            [class.header-back--yields]="backYieldsToDrawerToggle()"
+            mat-icon-button
+            data-test-id="workspace-header-back"
+            (click)="backRequested.emit()"
+            (keydown.escape)="onBackEscape($event)"
+            [matTooltip]="
+                back.escapeShortcut() ? backLabel + ' (Esc)' : backLabel
+            "
+            [attr.aria-label]="backLabel"
+            [attr.aria-keyshortcuts]="back.escapeShortcut() ? 'Escape' : null"
+        >
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <span
+            class="header-back-divider"
+            [class.header-back--yields]="backYieldsToDrawerToggle()"
+            aria-hidden="true"
+        ></span>
+    }
+
     <span class="header-brand" aria-label="9PLAY">
         <img
             class="header-brand-logo brand-symbol-transparent"
@@ -21,9 +54,10 @@
 
     <!-- Phone-only (≤640px, CSS-hidden above): on phones the context panel
          is an off-canvas drawer, and this button is the only way to open
-         it. A detail page's Back takes its slot (one navigation icon, as in
+         it. A detail page's Back replaces it (one navigation icon, as in
          Material's top app bar); the list Back returns to shows it again.
-         Settings keeps both, and the history fallback yields to it. -->
+         Settings keeps both — Back at the far left, this toggle after the
+         brand — and the history fallback yields to it. -->
     @if (showDrawerToggle()) {
         <button
             #contextDrawerToggle
@@ -43,37 +77,6 @@
             <mat-icon>{{
                 isFavoriteFolderDrawer() ? 'folder_open' : 'menu_open'
             }}</mat-icon>
-        </button>
-    }
-
-    <!-- The page's Back, or browser history while an in-app previous page
-         exists, at the start of the content controls, just before the
-         playlist title. A divider keeps it clearly apart from the brand
-         (and the phone drawer toggle) so it never reads as part of the
-         logo. The header never scrolls, so the control stays put over
-         long pages. -->
-    @if (backTarget(); as back) {
-        @let backLabel = back.label() || ('BACK' | translate);
-        <span
-            class="header-back-divider"
-            [class.header-back--yields]="backYieldsToDrawerToggle()"
-            aria-hidden="true"
-        ></span>
-        <button
-            type="button"
-            class="header-back"
-            [class.header-back--yields]="backYieldsToDrawerToggle()"
-            mat-icon-button
-            data-test-id="workspace-header-back"
-            (click)="backRequested.emit()"
-            (keydown.escape)="onBackEscape($event)"
-            [matTooltip]="
-                back.escapeShortcut() ? backLabel + ' (Esc)' : backLabel
-            "
-            [attr.aria-label]="backLabel"
-            [attr.aria-keyshortcuts]="back.escapeShortcut() ? 'Escape' : null"
-        >
-            <mat-icon>arrow_back</mat-icon>
         </button>
     }
 

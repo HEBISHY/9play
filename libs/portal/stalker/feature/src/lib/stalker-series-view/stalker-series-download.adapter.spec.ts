@@ -91,6 +91,17 @@ describe('createStalkerSeriesDownloadAdapter', () => {
         expect(prepared?.title).toBe('Signal House - E03 - The Call');
         expect(prepared?.metadataSnapshot?.episode?.seasonUnknown).toBe(true);
     });
+    it('cleans provider decorations out of the stored download title', async () => {
+        const adapter = createStalkerSeriesDownloadAdapter(options());
+        const candidate = adapter.createCandidate(
+            episode({ title: 'Signal House - S02E03 - Signal House' }),
+            '2'
+        );
+        const prepared = await candidate?.prepare();
+        expect(prepared?.title).toBe('Signal House - S02E03');
+        expect(prepared?.metadataSnapshot?.episode?.title).toBeUndefined();
+    });
+
     it('still finds an existing flat collection download with its historical season coordinate', () => {
         const adapter = createStalkerSeriesDownloadAdapter({
             ...options(),

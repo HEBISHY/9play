@@ -185,13 +185,14 @@ test.describe('portrait phone 375x812', () => {
         await expectRailLinksInsideTopBar(page);
     });
 
-    test('@mobile settings keeps the drawer toggle beside the header Back and the section list inside the drawer', async ({
+    test('@mobile settings keeps the drawer toggle with the header Back and the section list inside the drawer', async ({
         page,
     }) => {
         await page.goto('/workspace/settings');
 
-        // Back is the header's leading button. The drawer holds the section
-        // list, so its toggle stays beside Back instead of giving way.
+        // Back is the header's leading button, left of the brand. The
+        // drawer holds the section list, so its toggle stays visible after
+        // the brand instead of giving way.
         const back = page.locator('[data-test-id="workspace-header-back"]');
         const toggle = page.locator('[data-test-id="context-drawer-toggle"]');
         await expect(back).toBeVisible();

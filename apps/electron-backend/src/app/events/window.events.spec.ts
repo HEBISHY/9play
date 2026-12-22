@@ -36,6 +36,11 @@ jest.mock('electron', () => ({
     BrowserWindow: {
         fromWebContents: (...args: unknown[]) => mockFromWebContents(...args),
     },
+    screen: {
+        getDisplayMatching: jest.fn(() => ({
+            workArea: { x: 0, y: 0, width: 1920, height: 1040 },
+        })),
+    },
 }));
 
 function createFakeWindow(
@@ -110,6 +115,7 @@ describe('WindowEvents', () => {
             'WINDOW:MINIMIZE',
             'WINDOW:TOGGLE_FULLSCREEN',
             'WINDOW:TOGGLE_MAXIMIZE',
+            'WINDOW:TOGGLE_PICTURE_IN_PICTURE',
             'WINDOW:ZOOM_LEVEL_APPLIED',
         ]);
     });

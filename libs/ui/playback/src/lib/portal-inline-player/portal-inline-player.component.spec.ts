@@ -141,6 +141,30 @@ describe('PortalInlinePlayerComponent', () => {
         expect(events).toEqual(['ended', 'previous', 'next']);
     });
 
+    it('does not repeat the series name and code from a raw episode title', () => {
+        fixture.componentRef.setInput('playback', {
+            streamUrl: 'https://example.test/series/405.mp4',
+            title: 'Blood and Sand - S04E05 - Blood and Sand',
+        });
+        fixture.componentRef.setInput('episodeMetadata', {
+            label: 'S04E05',
+            title: 'Blood and Sand - S04E05 - Blood and Sand',
+            seasonNumber: 4,
+            episodeNumber: 5,
+        });
+        fixture.componentRef.setInput('seriesTitle', 'Blood and Sand');
+        fixture.detectChanges();
+
+        expect(component.title()).toBe('Blood and Sand');
+        expect(component.episodeMetadataText()).toBe('S04E05');
+        const heading = fixture.nativeElement.querySelector(
+            '.player-shell__title'
+        ) as HTMLElement;
+        expect(heading.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+            'Blood and Sand · S04E05'
+        );
+    });
+
     it('forwards the exact resolved playback fallback request unchanged', () => {
         const playback: ResolvedPortalPlayback = {
             streamUrl: 'https://example.test/live.m3u8',

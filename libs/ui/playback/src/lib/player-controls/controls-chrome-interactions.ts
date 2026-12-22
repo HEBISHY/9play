@@ -12,8 +12,10 @@ export interface ControlsChromeInteractionsConfig {
  * Pointer/focus state machine of the controls chrome.
  *
  * It answers one question for the auto-hide logic — "is the user currently
- * working the controls?" — and distinguishes pointer activity (reveals, never
- * pins) from keyboard ownership (pins them open until focus leaves).
+ * working the controls?" — and distinguishes pointer activity (reveals and
+ * re-arms the stillness timer, never pins: a mouse resting motionless over
+ * the bar must not keep it covering the picture forever) from keyboard
+ * ownership (pins them open until focus leaves).
  *
  * Every chrome region binds to one shared instance (the bottom bar and the
  * top-right corner today): the pin belongs to the interaction, not to a DOM
@@ -29,9 +31,13 @@ export class ControlsChromeInteractions {
 
     constructor(private readonly config: ControlsChromeInteractionsConfig) {}
 
-    /** True while the controls must stay on screen for the user's sake. */
+    /**
+     * True while the controls must stay on screen for the user's sake.
+     * Only keyboard ownership pins; pointer hover merely reveals and
+     * re-arms the auto-hide timer (stillness hides, movement shows).
+     */
     get engaged(): boolean {
-        return this.hovered() || this.focused();
+        return this.focused();
     }
 
     onPointerEnter(event?: Event): void {
@@ -41,21 +47,22 @@ export class ControlsChromeInteractions {
             return;
         }
         this.hovered.set(true);
-        this.config.reveal({ scheduleHide: false });
+        this.config.reveal();
     }
 
     /**
-     * A real mouse moving over the chrome claims hover. The enter that a tap
-     * emulates is ignored, and on a device with both touch and a mouse a
-     * genuine enter can land in that same window; the next real move then
-     * restores hover, so the controls stay up under a resting mouse.
+     * A real mouse moving over the chrome claims hover and re-arms the
+     * stillness timer: movement keeps the bar up, a resting mouse lets it
+     * hide. The enter that a tap emulates is ignored, and on a device with
+     * both touch and a mouse a genuine enter can land in that same window;
+     * the next real move then restores hover.
      */
     onPointerMove(event: Event): void {
-        if (this.hovered() || this.config.surface.isEmulatedHover(event)) {
+        if (this.config.surface.isEmulatedHover(event)) {
             return;
         }
         this.hovered.set(true);
-        this.config.reveal({ scheduleHide: false });
+        this.config.reveal();
     }
 
     onPointerLeave(): void {

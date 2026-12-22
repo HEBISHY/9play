@@ -53,4 +53,78 @@ describe('cleanEpisodeTitle', () => {
             'Harbor Lights Out'
         );
     });
+
+    it('drops everything before the episode code when a name follows it', () => {
+        expect(
+            cleanEpisodeTitle('Some Provider Prefix - S02E03 - The Storm')
+        ).toBe('The Storm');
+        expect(cleanEpisodeTitle('Harbor Lights S01E01 The Beginning')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('[S01E01] The Beginning')).toBe(
+            'The Beginning'
+        );
+    });
+
+    it('removes a placeholder segment in any separated position', () => {
+        expect(cleanEpisodeTitle('undefined - The Beginning')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('The Beginning - null')).toBe('The Beginning');
+        expect(cleanEpisodeTitle('S01E01 - undefined - The Beginning')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('undefined - S01E01 - The Beginning')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('The Beginning - undefined - S01E01')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('Harbor Lights - undefined - S01E01')).toBe(
+            'Harbor Lights'
+        );
+        expect(
+            cleanEpisodeTitle(
+                'Harbor Lights - undefined - S01E01',
+                'Harbor Lights'
+            )
+        ).toBe('');
+        expect(cleanEpisodeTitle('The Beginning (undefined)')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('(null) The Beginning')).toBe('The Beginning');
+        expect(cleanEpisodeTitle('S01E01 undefined The Beginning')).toBe(
+            'The Beginning'
+        );
+        expect(cleanEpisodeTitle('null')).toBe('');
+        expect(cleanEpisodeTitle('S01E01 - null')).toBe('');
+    });
+
+    it('removes the series name repeated after the episode code', () => {
+        // The reported player title: series, code, series again.
+        expect(
+            cleanEpisodeTitle(
+                'Blood and Sand - S04E05 - Blood and Sand',
+                'Blood and Sand'
+            )
+        ).toBe('');
+        // Also without being told the series name: what follows the code
+        // repeats what stood before it.
+        expect(
+            cleanEpisodeTitle('Blood and Sand - S04E05 - Blood and Sand')
+        ).toBe('');
+        expect(
+            cleanEpisodeTitle(
+                'Blood and Sand - S04E05 - Blood and Sand - The Arena',
+                'Blood and Sand'
+            )
+        ).toBe('The Arena');
+        expect(
+            cleanEpisodeTitle('S04E05 - Blood and Sand', 'Blood and Sand')
+        ).toBe('');
+        expect(
+            cleanEpisodeTitle('The Arena - Blood and Sand', 'Blood and Sand')
+        ).toBe('The Arena');
+        expect(cleanEpisodeTitle('Blood and Sand', 'Blood and Sand')).toBe('');
+    });
 });

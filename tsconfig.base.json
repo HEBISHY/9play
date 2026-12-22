@@ -114,6 +114,9 @@
             "@iptvnator/ui/playback/web-engines": [
                 "libs/ui/playback/src/lib/web-player-view/load-web-engines.ts"
             ],
+            "@iptvnator/ui/playback/player-controls": [
+                "libs/ui/playback/src/lib/player-controls/index.ts"
+            ],
             "@iptvnator/ui/playback": ["libs/ui/playback/src/index.ts"],
             "@iptvnator/playlist/import/feature": [
                 "libs/playlist/import/feature/src/index.ts"

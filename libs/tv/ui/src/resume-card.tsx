@@ -1,4 +1,9 @@
-import { Progress, mediaTitle, progressLabel } from '@iptvnator/tv/util';
+import {
+    episodeName,
+    mediaTitle,
+    progressLabel,
+    type Progress,
+} from '@iptvnator/tv/util';
 import { TvIcon } from './icon';
 
 export function ResumeCard({
@@ -19,6 +24,7 @@ export function ResumeCard({
     next?: boolean;
 }) {
     const { item, seconds, duration } = progress;
+    const name = item.kind === 'episode' ? episodeName(item) : '';
     const knownDuration = Number.isFinite(duration) && duration > 0;
     return (
         <article class="resume-entry" aria-label={mediaTitle(item)}>
@@ -70,8 +76,8 @@ export function ResumeCard({
                 <strong>{mediaTitle(item)}</strong>
                 {item.kind === 'episode' ? (
                     <span class="muted resume-episode">
-                        S{item.season ?? 1} · E{item.episode ?? 1} ·{' '}
-                        {item.title}
+                        S{item.season ?? 1} · E{item.episode ?? 1}
+                        {name ? ` · ${name}` : null}
                     </span>
                 ) : null}
                 {sourceName ? <span class="muted">{sourceName}</span> : null}

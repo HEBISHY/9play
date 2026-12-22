@@ -310,24 +310,29 @@ describe('PlayerControlsComponent', () => {
             jest.useRealTimers();
         });
 
-        it('does NOT hide while the bar is hovered, then hides after leave', () => {
+        it('hides after stillness even with the pointer resting on the bar, and movement re-shows it', () => {
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
             bar()?.dispatchEvent(new MouseEvent('pointerenter'));
             fixture.detectChanges();
 
-            jest.advanceTimersByTime(10000);
+            // Movement over the bar keeps it up...
+            jest.advanceTimersByTime(2000);
+            bar()?.dispatchEvent(new MouseEvent('pointermove'));
+            jest.advanceTimersByTime(2000);
             fixture.detectChanges();
-            // Still visible: the pointer rests over the bar.
             expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
-            bar()?.dispatchEvent(new MouseEvent('pointerleave'));
-            fixture.detectChanges();
-
+            // ...but a motionless mouse resting on the bar does not pin it
+            // over the picture forever.
             jest.advanceTimersByTime(10000);
             fixture.detectChanges();
-            // Now it auto-hides.
             expect(fixture.componentInstance.controlsAreVisible()).toBe(false);
+
+            // Movement brings it back.
+            bar()?.dispatchEvent(new MouseEvent('pointermove'));
+            fixture.detectChanges();
+            expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
         });
 
         it('still hides after a tap whose emulated hover lands on the bar', () => {
@@ -408,10 +413,12 @@ describe('PlayerControlsComponent', () => {
             bar()?.dispatchEvent(typed('pointermove', 'mouse'));
             fixture.detectChanges();
             expect(fixture.componentInstance.chrome.hovered()).toBe(true);
+            expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
 
+            // Stillness hides it again; hover alone never pins.
             jest.advanceTimersByTime(10000);
             fixture.detectChanges();
-            expect(fixture.componentInstance.controlsAreVisible()).toBe(true);
+            expect(fixture.componentInstance.controlsAreVisible()).toBe(false);
         });
 
         it('reveals on focus, stays visible within the bar, and hides after focus leaves', () => {

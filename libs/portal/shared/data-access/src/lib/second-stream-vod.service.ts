@@ -277,7 +277,10 @@ export class SecondStreamVodService {
             item: series,
             playback: {
                 streamUrl,
-                title: row.episode.title || series.name,
+                // Series name: the player adds the episode label; the
+                // raw episode title repeats series, code and often a
+                // literal `undefined`.
+                title: series.name,
                 thumbnail: series.posterUrl,
                 isLive: false,
                 startTime: resumeTime(saved),

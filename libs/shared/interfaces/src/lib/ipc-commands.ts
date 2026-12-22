@@ -146,6 +146,9 @@ export const WINDOW_TOGGLE_MAXIMIZE = 'WINDOW:TOGGLE_MAXIMIZE';
 export const WINDOW_TOGGLE_FULLSCREEN = 'WINDOW:TOGGLE_FULLSCREEN';
 export const WINDOW_CLOSE = 'WINDOW:CLOSE';
 export const WINDOW_GET_STATE = 'WINDOW:GET_STATE';
+// Floating mini-window (picture-in-picture fallback for players with no
+// <video> element, e.g. embedded MPV, or when native PiP is refused).
+export const WINDOW_TOGGLE_PICTURE_IN_PICTURE = 'WINDOW:TOGGLE_PICTURE_IN_PICTURE';
 export const WINDOW_STATE_CHANGED = 'WINDOW:STATE_CHANGED';
 // Main → renderer only: the window received a platform Back gesture (Windows
 // and Linux `app-command` `browser-backward`, macOS trackpad `swipe` left),

@@ -1,22 +1,17 @@
 import { signal } from '@angular/core';
 
 export interface CaptureKeyActions {
-    toggleFullscreen(): void;
     togglePictureInPicture(): void;
-    toggleMute(): void;
     screenshot(): void;
     toggleRecording(): void;
-    toggleControls(): void;
-    stepVolume(delta: number): void;
-    toggleStartStop(): void;
     running(): boolean;
-    controlsVisible(): boolean;
     pokeControls(): void;
 }
 
 /**
  * Overlay bars + transient notice. Both bars show on any mouse
- * movement and hide after 3s of stillness while running — inside
+ * movement and hide after 2.5s of stillness while running (the same
+ * delay as the shared player controls) — inside
  * and outside fullscreen alike. They stay while the settings
  * drawer is open or keyboard focus is inside the stage.
  */
@@ -34,7 +29,7 @@ export class CaptureOverlay {
 
     poke(): void {
         this.controlsVisible.set(true);
-        this.scheduleHide(3000);
+        this.scheduleHide(2500);
     }
 
     /** Cursor left the picture: hide sooner, unless busy in settings. */
@@ -61,13 +56,26 @@ export class CaptureOverlay {
         if (this.hideTimer) clearTimeout(this.hideTimer);
         if (!this.running()) return;
         this.hideTimer = setTimeout(() => {
+            this.hideTimer = null;
             const active = document.activeElement;
-            const focusInside =
+            // Only keyboard focus pins the bars. A button clicked with the
+            // mouse keeps DOM focus forever, and counting that as "busy"
+            // left the bottom bar covering the picture until the next
+            // click; mouse-clicked controls do not match :focus-visible.
+            const keyboardFocusInside =
                 active instanceof HTMLElement &&
                 active !== this.stage() &&
-                this.stage().contains(active);
-            if (!this.settingsOpen() && !focusInside)
+                this.stage().contains(active) &&
+                active.matches(':focus-visible');
+            if (!this.settingsOpen() && !keyboardFocusInside) {
                 this.controlsVisible.set(false);
+                return;
+            }
+            // Busy right now (settings drawer / keyboard): keep checking
+            // instead of giving up, so the bars still hide once the user
+            // is done and the mouse is still. Any movement pokes and
+            // replaces this timer.
+            this.scheduleHide(1000);
         }, delay);
     }
 }
@@ -86,18 +94,9 @@ export function handleCaptureKey(
     )
         return;
     const key = event.key.toLowerCase();
-    if (key === 'f') actions.toggleFullscreen();
-    else if (key === 'p') actions.togglePictureInPicture();
-    else if (key === 'm') actions.toggleMute();
+    if (key === 'p') actions.togglePictureInPicture();
     else if (key === 's') actions.screenshot();
     else if (key === 'r' && actions.running()) actions.toggleRecording();
-    else if (key === 'h') actions.toggleControls();
-    else if (key === 'arrowup' || key === 'arrowdown') {
-        event.preventDefault();
-        actions.stepVolume(key === 'arrowup' ? 0.05 : -0.05);
-    } else if (key === ' ' && !target?.closest('button')) {
-        event.preventDefault();
-        actions.toggleStartStop();
-    } else return;
-    if (key !== 'h' || actions.controlsVisible()) actions.pokeControls();
+    else return;
+    actions.pokeControls();
 }

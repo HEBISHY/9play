@@ -11,6 +11,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import type { DownloadItem } from '@iptvnator/services';
+import { cleanEpisodeTitle } from '@iptvnator/shared/interfaces';
 import { TranslatePipe } from '@ngx-translate/core';
 import type {
     DownloadItemAction,
@@ -93,7 +94,12 @@ export class DownloadedSeriesDialogComponent {
 
     protected episodeIdentity(item: DownloadItem): string {
         const label = this.episodeLabel(item);
-        return label ? `${label} — ${item.title}` : item.title;
+        // The stored title repeats the series name and code (and may
+        // end in a literal `undefined`); only the episode name follows
+        // the label.
+        const name = cleanEpisodeTitle(item.title, this.group.title);
+        if (label) return name ? `${label} — ${name}` : label;
+        return name || this.group.title || item.title;
     }
 
     protected formatBytes(bytes: number | undefined): string {

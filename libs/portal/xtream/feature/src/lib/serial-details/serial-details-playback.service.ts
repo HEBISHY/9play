@@ -147,6 +147,7 @@ export class SerialDetailsPlaybackService {
         return getSeriesQuickStartAction({
             seasons: item.episodes ?? {},
             playbackPositions: this.episodePlaybackPositions(),
+            seriesTitle: item.info.name,
         });
     });
     readonly inlineEpisodeState =
@@ -157,7 +158,10 @@ export class SerialDetailsPlaybackService {
             )
         );
     readonly inlineEpisodeMetadata = computed(() =>
-        getSeriesEpisodeMetadata(this.inlineEpisodeState())
+        getSeriesEpisodeMetadata(
+            this.inlineEpisodeState(),
+            this.selectedItem()?.info.name
+        )
     );
     readonly inlineSeriesNavigation = computed(() =>
         getSeriesPlaybackNavigation(

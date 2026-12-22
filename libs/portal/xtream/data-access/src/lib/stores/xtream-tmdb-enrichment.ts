@@ -344,7 +344,11 @@ export async function enrichSerialSeasonWithTmdb<TItem extends SelectionRecord>(
 
     try {
         const mergedEpisodes = tmdbEpisodes.length
-            ? mergeEpisodesWithTmdb(currentEpisodes, tmdbEpisodes)
+            ? mergeEpisodesWithTmdb(
+                  currentEpisodes,
+                  tmdbEpisodes,
+                  current.info?.name
+              )
             : null;
         // The detail view re-fires enrichment on every selection write, so
         // a repeat cache-served run must converge: write only what actually

@@ -530,7 +530,7 @@ describe('SecondStreamVodService', () => {
             item: series,
             playback: {
                 streamUrl: 'https://media.example.test/direct.mp4',
-                title: episode.title,
+                title: series.name,
                 thumbnail: undefined,
                 isLive: false,
                 startTime: 120,

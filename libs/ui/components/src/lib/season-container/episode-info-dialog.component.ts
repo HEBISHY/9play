@@ -7,7 +7,10 @@ import {
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
-import { XtreamSerieEpisode } from '@iptvnator/shared/interfaces';
+import {
+    cleanEpisodeTitle,
+    type XtreamSerieEpisode,
+} from '@iptvnator/shared/interfaces';
 import { DialogShellComponent } from '@iptvnator/ui/dialog';
 import { DialogFooterDirective } from '@iptvnator/ui/dialog';
 
@@ -27,7 +30,8 @@ export interface EpisodeInfoDialogData {
 
 export function buildEpisodeInfoDialogData(
     episode: XtreamSerieEpisode,
-    fallbackSeasonKey: string | undefined
+    fallbackSeasonKey: string | undefined,
+    seriesTitle?: string | null
 ): EpisodeInfoDialogData {
     const info =
         !episode.info || Array.isArray(episode.info) ? undefined : episode.info;
@@ -39,7 +43,14 @@ export function buildEpisodeInfoDialogData(
         ).padStart(2, '0')}`,
         seasonNumber: episode.seasonUnknown ? undefined : seasonNumber,
         episodeNumber,
-        title: episode.title,
+        // The dialog header is the episode's own name; the raw provider
+        // title repeats the series name and code and may end in a
+        // literal `undefined`. With no editorial name left, the series
+        // name (or the SxxEyy label) heads the dialog instead.
+        title:
+            cleanEpisodeTitle(episode.title, seriesTitle) ||
+            seriesTitle?.trim() ||
+            `${episode.seasonUnknown ? '' : `S${String(seasonNumber).padStart(2, '0')}`}E${String(episodeNumber).padStart(2, '0')}`,
         plot: info?.plot || undefined,
         duration: info?.duration || undefined,
         airDate: info?.releasedate || undefined,

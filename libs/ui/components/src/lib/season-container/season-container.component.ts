@@ -423,7 +423,8 @@ export class SeasonContainerComponent implements OnInit {
                 ...dialogSize('md'),
                 data: buildEpisodeInfoDialogData(
                     episode,
-                    this.selectedSeason()
+                    this.selectedSeason(),
+                    this.seriesTitle()
                 ),
                 autoFocus: false,
             })

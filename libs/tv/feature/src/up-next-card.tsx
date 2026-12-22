@@ -11,6 +11,7 @@ import { AutoplayStreak } from '@iptvnator/shared/interfaces';
 import { focusKey, restoreFocus } from '@iptvnator/tv/ui';
 import {
     episodeCode,
+    episodeDisplayTitle,
     isBackKey,
     upNextCard,
     upNextCountdownLabel,
@@ -310,6 +311,7 @@ export function UpNextCard({
 }) {
     const share = upNextRingShare(card);
     const code = episodeCode(card.next);
+    const title = episodeDisplayTitle(card.next);
     const still = card.next.episodeStill;
     const [failedStill, setFailedStill] = useState<string>();
     return (
@@ -318,7 +320,7 @@ export function UpNextCard({
             class={`tv-up-next${collapsed ? ' tv-up-next--collapsed' : ''}`}
             data-focus={FOCUS_KEY}
             onClick={play}
-            aria-label={`Up next: ${code}${card.next.title ? ` – ${card.next.title}` : ''}`}
+            aria-label={`Up next: ${code} – ${title}`}
         >
             {collapsed ? null : (
                 <span class="tv-up-next__thumb" aria-hidden="true">
@@ -378,7 +380,7 @@ export function UpNextCard({
                 </span>
                 {collapsed ? null : (
                     <>
-                        <span class="tv-up-next__title">{card.next.title}</span>
+                        <span class="tv-up-next__title">{title}</span>
                         <span class="tv-up-next__hint">
                             OK to play · Back to hide
                         </span>

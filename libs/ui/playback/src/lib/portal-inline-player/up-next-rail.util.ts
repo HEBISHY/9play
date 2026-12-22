@@ -38,6 +38,8 @@ export interface BuildUpNextRailItemsOptions<
     /** Id of the episode currently playing inline; no rail without one. */
     currentEpisodeId: string | number | null | undefined;
     playbackPositions?: ReadonlyMap<number, PlaybackPositionData> | null;
+    /** Series name, so a provider title repeating it cleans away. */
+    seriesTitle?: string | null;
     /** Lazy seasons whose successors are still unknown. */
     pendingSeasons?: Readonly<Record<string, 'loading' | 'unloaded'>>;
     /** Max entries including the playing episode. */
@@ -56,6 +58,7 @@ export function buildUpNextRailItems<TEpisode extends UpNextEpisodeLike>({
     currentEpisodeId,
     playbackPositions,
     pendingSeasons,
+    seriesTitle,
     limit = DEFAULT_LIMIT,
 }: BuildUpNextRailItemsOptions<TEpisode>): UpNextRailItem<TEpisode>[] {
     if (
@@ -81,7 +84,7 @@ export function buildUpNextRailItems<TEpisode extends UpNextEpisodeLike>({
             ),
             // The label already carries SxxEyy; a provider title repeating
             // it (plus a literal `undefined` name) cleans to the name.
-            title: cleanEpisodeTitle(episode.title),
+            title: cleanEpisodeTitle(episode.title, seriesTitle),
             thumbnailUrl: getEpisodeThumbnail(episode),
             progressPercent: getProgressPercent(
                 playbackPositions?.get(Number(episode.id))

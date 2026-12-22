@@ -174,17 +174,21 @@ The shell is intentionally split into four persistent regions:
     4. No brand mark: it only repeated the first workspace link (Dashboard,
        or Sources when the dashboard is off).
 2. Top header:
-    1. Leading Back slot: the current page's registered Back, else browser
-       history while an in-app previous page exists, else nothing. The mouse
-       Back button, Alt+← / Cmd+[ and the Electron window gestures run it.
-       See [Header Back](#header-back).
-    2. Playlist switcher.
-    3. Route-aware search input and command palette trigger. Where search
+    1. Leading Back slot, at the far left before the brand: the current
+       page's registered Back, else browser history while an in-app
+       previous page exists, else nothing. The mouse Back button,
+       Alt+← / Cmd+[ and the Electron window gestures run it. See
+       [Header Back](#header-back).
+    2. The 9PLAY brand (symbol and name), separated from Back by a divider
+       while Back shows. The rail is its own column left of the header, so
+       Back crowds neither it nor the brand.
+    3. Playlist switcher.
+    4. Route-aware search input and command palette trigger. Where search
        cannot run the field is left out, never shown disabled, and a
        standalone palette button keeps the pointer way into the palette.
-    4. Contextual actions: the route's layout action (such as the guide),
+    5. Contextual actions: the route's layout action (such as the guide),
        the live rail toggle and the parental lock.
-    5. Global actions: Add source, the Downloads shortcut in Electron and
+    6. Global actions: Add source, the Downloads shortcut in Electron and
        the "More actions" overflow menu. A divider separates them from the
        contextual group and disappears when that group is empty.
 
@@ -256,8 +260,8 @@ translated back to the position it had and animates its transform to none
 (FLIP), so nothing waits for the animation and Chromium records no layout
 shift for a transform. The shell's `.workspace-body` slides
 `.workspace-content-frame` when `showContextPanel` changes; the header slides
-the drawer toggle, switcher, search and action groups when its leading
-navigation (Back, drawer toggle) changes.
+the brand, drawer toggle, switcher, search and action groups when its
+leading navigation (Back, drawer toggle) changes.
 
 1. **Previous positions.** `offsetLeft` values, which ignore transforms, are
    recorded after every render in which the slide key or the record key
@@ -274,7 +278,7 @@ navigation (Back, drawer toggle) changes.
    `layout-slide-active` and the uncovered widths as `--layout-slide-start`
    and `--layout-slide-end`; the frame's stylesheet extends the content
    surface over that strip with an `::after` below the scroller.
-3. **Back fades in** over the same 180 ms, so the switcher still sliding away
+3. **Back fades in** over the same 180 ms, so the brand still sliding away
    from its slot does not draw over the arrow.
 4. **Reduced motion.** Under `prefers-reduced-motion` there is no animation:
    the jump (and its layout shift) remains.
@@ -429,8 +433,8 @@ When there is nowhere to go, the slot is empty rather than a disabled arrow.
 Sessions often start on a page that never navigates (an M3U playlist or live
 TV), where a disabled arrow would stay for the whole session. When Back first
 appears or leaves, which happens only at the start of the history and together
-with a route change, the switcher and search slide by the slot's width instead
-of jumping (see [Layout slides](#layout-slides)).
+with a route change, the brand, switcher and search slide by the slot's width
+instead of jumping (see [Layout slides](#layout-slides)).
 There is no Forward button: Stalker inline details are store state, not
 history entries, so Forward would skip them.
 

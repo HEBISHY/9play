@@ -1,4 +1,5 @@
 import { inject, signal } from '@angular/core';
+import { cleanEpisodeTitle } from '@iptvnator/shared/interfaces';
 import { resolveEpisodeInfo } from '@iptvnator/ui/components';
 import {
     SecondStreamVodService,
@@ -24,6 +25,16 @@ export class SecondStreamPickerVod {
     readonly hasMore = signal(false);
     readonly episodeInfo = (row: SecondStreamEpisode) =>
         resolveEpisodeInfo(row.episode);
+    /**
+     * The episode's own name for the row: the series name heads the list
+     * and the season/episode line sits under it, so the raw provider
+     * title ("Series S01E01 undefined") cleans down to the editorial
+     * name, or '' for the caller's "Episode N" fallback.
+     */
+    readonly episodeTitle = (
+        row: SecondStreamEpisode,
+        seriesTitle?: string | null
+    ) => cleanEpisodeTitle(row.episode.title, seriesTitle);
     readonly episodeWatched = (row: SecondStreamEpisode) =>
         isPortalPlaybackWatched(row.position);
     readonly episodeProgress = (row: SecondStreamEpisode) =>

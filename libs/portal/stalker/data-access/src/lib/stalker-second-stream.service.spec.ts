@@ -534,7 +534,7 @@ describe('Stalker second stream', () => {
             });
             const playback = await service.resolve(playlist, item, episode);
             expect(playback).toMatchObject({
-                title: 'Synthetic episode',
+                title: 'Synthetic series',
                 isLive: false,
                 contentInfo: {
                     playlistId: playlist._id,

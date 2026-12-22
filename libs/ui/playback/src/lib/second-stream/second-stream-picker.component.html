@@ -205,7 +205,7 @@
                             </span>
                             <span class="picker__vod-text">
                                 <strong>{{
-                                    row.episode.title ||
+                                    vod.episodeTitle(row, series.name) ||
                                         ('PORTALS.DETAIL.EPISODE_NUMBER'
                                             | translate
                                                 : {

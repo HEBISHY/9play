@@ -18,7 +18,8 @@ import { CaptureSettings } from './capture-input.settings';
 import { CaptureOverlay, handleCaptureKey } from './capture-input.controls';
 import { CaptureDevicePickerComponent } from './capture-device-picker.component';
 import { CaptureDeviceMemory } from './capture-input.devices';
-import { CapturePictureInPicture } from './capture-input.pip';
+import { CapturePlayerController } from './capture-input.player';
+import { PlayerControlsComponent } from '@iptvnator/ui/playback/player-controls';
 import {
     CaptureMonitor,
     CaptureRecorder,
@@ -45,6 +46,8 @@ type CaptureStatus = 'checking' | 'idle' | 'starting' | 'live' | 'lost';
         NgTemplateOutlet,
         TranslatePipe,
         CaptureDevicePickerComponent,
+        // The main player's own controls bar: capture is the same player.
+        PlayerControlsComponent,
     ],
 })
 export class CaptureInputComponent implements AfterViewInit, OnDestroy {
@@ -74,7 +77,9 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     /** True until the first frames arrive (or a short grace passes):
      *  the picture is "waiting for signal", never "no input" yet. */
     readonly signalPending = signal(false);
-    readonly pipActive = signal(false);
+    readonly pipActive = computed(
+        () => this.player.state().pictureInPictureActive
+    );
     readonly hasAudio = signal(false);
     readonly errorKey = signal<string | null>(null);
     readonly isFullscreen = signal(false);
@@ -101,10 +106,26 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     private generation = 0;
     private userStopped = false;
     private signalTimer: ReturnType<typeof setTimeout> | null = null;
-    private readonly pip = new CapturePictureInPicture(
-        (active) => this.pipActive.set(active),
-        (key) => this.showNotice(key)
-    );
+    /**
+     * The shared main-player controls, bound to the capture <video>:
+     * same thin auto-hiding bottom bar, PiP, fullscreen and buttons as
+     * every other player in the app.
+     */
+    readonly player = new CapturePlayerController({
+        running: this.running,
+        starting: computed(
+            () => this.status() === 'starting' || this.status() === 'checking'
+        ),
+        recording: this.recording,
+        recordSeconds: this.recordSeconds,
+        canRecord: this.canRecord,
+        volume: computed(() => (this.muted() ? 0 : this.volume())),
+        start: () => void this.start(),
+        setVolume: (value) => this.setVolume(value),
+        toggleRecording: () => this.toggleRecording(),
+    });
+    private readonly playerControls = viewChild(PlayerControlsComponent);
+
     private readonly monitor = new CaptureMonitor(
         (fps) => this.fps.set(fps),
         (level) => this.audioLevel.set(level)
@@ -119,7 +140,6 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
             document.fullscreenElement === this.stage().nativeElement
         );
     private readonly onDeviceChange = () => void this.onDevicesChanged();
-    private readonly onPipChange = () => this.pipActive.set(this.pip.active);
 
     ngAfterViewInit(): void {
         this.applyVolume();
@@ -128,9 +148,7 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
             'devicechange',
             this.onDeviceChange
         );
-        const el = this.video().nativeElement;
-        el.addEventListener('enterpictureinpicture', this.onPipChange);
-        el.addEventListener('leavepictureinpicture', this.onPipChange);
+        this.player.attach(this.video().nativeElement);
         void this.autoStart();
     }
 
@@ -162,7 +180,7 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.generation++;
-        this.pip.close();
+        this.player.detach();
         this.stopRecording();
         this.teardownStream();
         document.removeEventListener(
@@ -175,9 +193,6 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
         );
         this.overlay.destroy();
         if (this.signalTimer) clearTimeout(this.signalTimer);
-        const el = this.video().nativeElement;
-        el.removeEventListener('enterpictureinpicture', this.onPipChange);
-        el.removeEventListener('leavepictureinpicture', this.onPipChange);
     }
 
     async start(): Promise<void> {
@@ -271,7 +286,7 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     stop(): void {
         this.generation++;
         this.userStopped = true;
-        this.pip.close();
+        if (this.pipActive()) void this.player.togglePictureInPicture();
         this.stopRecording();
         this.teardownStream();
         this.video().nativeElement.srcObject = null;
@@ -313,15 +328,6 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
         this.settings.setFit(value);
     }
 
-    toggleMute(): void {
-        this.settings.toggleMute();
-        this.applyVolume();
-    }
-
-    onVolumeInput(event: Event): void {
-        this.setVolume(Number((event.target as HTMLInputElement).value) / 100);
-    }
-
     setVolume(value: number): void {
         this.settings.setVolume(value);
         this.applyVolume();
@@ -329,15 +335,14 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
 
     async togglePictureInPicture(): Promise<void> {
         if (!this.running() && !this.pipActive()) return;
-        await this.pip.toggle(
-            this.video().nativeElement,
-            this.stage().nativeElement
-        );
+        const wasActive = this.pipActive();
+        const active = await this.player.togglePictureInPicture();
+        if (active === wasActive) this.showNotice('CAPTURE.PIP_UNSUPPORTED');
         this.pokeControls();
     }
 
     async toggleFullscreen(): Promise<void> {
-        if (this.pipActive()) this.pip.close();
+        if (this.pipActive()) await this.player.togglePictureInPicture();
         try {
             if (document.fullscreenElement) await document.exitFullscreen();
             else await this.stage().nativeElement.requestFullscreen();
@@ -362,6 +367,11 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
 
     pokeControls(): void {
         this.overlay.poke();
+        // Keep the shared bottom bar in step with the top bar; while the
+        // settings drawer is open both stay up.
+        this.playerControls()?.reveal({
+            scheduleHide: !this.settingsOpen(),
+        });
     }
 
     onStageLeave(): void {
@@ -388,17 +398,10 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
     @HostListener('document:keydown', ['$event'])
     onKeydown(event: KeyboardEvent): void {
         handleCaptureKey(event, {
-            toggleFullscreen: () => void this.toggleFullscreen(),
             togglePictureInPicture: () => void this.togglePictureInPicture(),
-            toggleMute: () => this.toggleMute(),
             screenshot: () => this.screenshot(),
             toggleRecording: () => this.toggleRecording(),
-            toggleControls: () => this.controlsVisible.update((v) => !v),
-            stepVolume: (d) => this.setVolume(this.volume() + d),
-            toggleStartStop: () =>
-                this.running() ? this.stop() : void this.start(),
             running: () => this.running(),
-            controlsVisible: () => this.controlsVisible(),
             pokeControls: () => this.pokeControls(),
         });
     }

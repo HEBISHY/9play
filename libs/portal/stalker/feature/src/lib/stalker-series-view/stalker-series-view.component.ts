@@ -806,7 +806,8 @@ export class StalkerSeriesViewComponent implements OnDestroy {
             // overviews, stills) — a no-op while nothing is fetched
             const overlaid = this.tmdbSeasons.overlay(
                 base,
-                displayItem?.info?.tmdb_id
+                displayItem?.info?.tmdb_id,
+                displayItem?.info?.name
             );
             this.languageTick();
             return withEpisodeTitleFallback(overlaid, (episode) =>
@@ -821,6 +822,7 @@ export class StalkerSeriesViewComponent implements OnDestroy {
             mappedSeasons: this.mappedSeasons(),
             playbackPositions: this.episodePlaybackPositions(),
             vodSeriesSeasons: this.vodSeriesSeasons(),
+            seriesTitle: this.displayItem()?.info.name,
         });
     });
     /** The hero's button: held while a start is pending, a second press would double it. */
@@ -850,7 +852,10 @@ export class StalkerSeriesViewComponent implements OnDestroy {
     });
     readonly playbackSessionKey = signal('');
     readonly inlineEpisodeMetadata = computed(() =>
-        getSeriesEpisodeMetadata(this.inlineEpisodeState())
+        getSeriesEpisodeMetadata(
+            this.inlineEpisodeState(),
+            this.displayItem()?.info.name
+        )
     );
     readonly inlineSeriesNavigation = computed(() =>
         getSeriesPlaybackNavigation(
@@ -865,6 +870,7 @@ export class StalkerSeriesViewComponent implements OnDestroy {
             currentEpisodeId: this.inlineEpisodeState()?.episode.id,
             pendingSeasons: this.vodSeasonLoadStates(),
             playbackPositions: this.episodePlaybackPositions(),
+            seriesTitle: this.displayItem()?.info.name,
         })
     );
 
@@ -1082,11 +1088,11 @@ export class StalkerSeriesViewComponent implements OnDestroy {
         this.syncSeriesPlaybackOwner(this.seriesPlaybackOwnerKey());
 
         const mappedEpisode = episodeState.episode as StalkerMappedEpisode;
-        const isLazyVod = mappedEpisode.custom_sid === 'vod-series';
         const command = mappedEpisode.originalCmd;
-        const title = isLazyVod
-            ? `${item.info.name} - ${mappedEpisode.title || this.episodeLabel(episodeState.episodeNumber)}`
-            : item.info.name;
+        // Series name alone: the player adds the SxxEyy label and the
+        // cleaned episode name. Appending the raw episode title here
+        // repeated both ("Blood and Sand - S04E05 - Blood and Sand").
+        const title = item.info.name;
         const trackingId = Number(mappedEpisode.id);
         const startTime = fromStart
             ? 0

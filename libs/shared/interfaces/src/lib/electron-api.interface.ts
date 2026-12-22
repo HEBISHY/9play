@@ -267,6 +267,11 @@ export interface ElectronBridgeWindowState {
     isFullScreen: boolean;
 }
 
+export interface ElectronBridgePictureInPictureState {
+    /** True while the window is shrunk to the floating mini-player. */
+    active: boolean;
+}
+
 /**
  * The window event behind a Back request: `app-command` (`browser-backward`,
  * Windows and Linux: mouse Back buttons and the keyboard Browser Back key)
@@ -920,6 +925,14 @@ export interface ElectronBridgeApi {
      * manager has acted.
      */
     toggleFullScreenWindow: () => Promise<ElectronBridgeWindowState>;
+    /**
+     * Toggles the floating mini-window: shrinks the app window to a small
+     * always-on-top player in the corner, or restores the previous bounds.
+     * This is the picture-in-picture path for embedded MPV (no <video>
+     * element for requestPictureInPicture) and the fallback when native
+     * video PiP is refused. Optional: older bridges do not offer it.
+     */
+    togglePictureInPictureWindow?: () => Promise<ElectronBridgePictureInPictureState>;
     closeWindow: () => Promise<void>;
     /** Opens the fixed native application menu for frameless desktop windows. */
     showApplicationMenu?: () => Promise<void>;

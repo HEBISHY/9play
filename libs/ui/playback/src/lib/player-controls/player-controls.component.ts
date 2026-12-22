@@ -395,8 +395,32 @@ export class PlayerControlsComponent implements OnDestroy {
     togglePictureInPicture(): void {
         this.reveal();
         const state = this.state();
-        if (this.capabilities().pictureInPicture && state.canPictureInPicture) {
-            this.controller().commands.togglePictureInPicture();
+        if (
+            !this.capabilities().pictureInPicture ||
+            !state.canPictureInPicture
+        ) {
+            return;
+        }
+        const wasActive = state.pictureInPictureActive;
+        const result = this.controller().commands.togglePictureInPicture();
+        if (result) {
+            void result.then(
+                (active) => {
+                    // No state change means PiP was refused everywhere:
+                    // say so instead of leaving a silently dead button.
+                    if (active === wasActive) {
+                        this.feedback.flash(
+                            'picture_in_picture',
+                            this.translate.instant(
+                                'EMBEDDED_MPV.PLAYER.PICTURE_IN_PICTURE_FAILED'
+                            ),
+                            2500
+                        );
+                        this.reveal();
+                    }
+                },
+                () => undefined
+            );
         }
     }
     async toggleFullscreen(): Promise<void> {
