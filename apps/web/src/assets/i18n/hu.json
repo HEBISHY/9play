@@ -1194,6 +1194,7 @@
             "SAVED_TO": "A felvételt ide mentettük: {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Kép a képben mód bekapcsolása",
             "EXIT_PICTURE_IN_PICTURE": "Kilépés a kép a képben módból",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Váltás teljes képernyőre",
             "EXIT_FULLSCREEN": "Kilépés a teljes képernyős módból",
             "CHANNEL_LIST": "Csatornalista",

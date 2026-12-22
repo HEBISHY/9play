@@ -1194,6 +1194,7 @@
             "SAVED_TO": "{{path}}に保存しました",
             "ENTER_PICTURE_IN_PICTURE": "ピクチャーインピクチャーを開始",
             "EXIT_PICTURE_IN_PICTURE": "ピクチャーインピクチャーを終了",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "全画面表示",
             "EXIT_FULLSCREEN": "全画面表示を終了",
             "CHANNEL_LIST": "チャンネルリスト",

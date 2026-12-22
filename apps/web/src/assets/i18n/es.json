@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Guardada en {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Activar imagen en imagen",
             "EXIT_PICTURE_IN_PICTURE": "Salir de imagen en imagen",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Entrar en pantalla completa",
             "EXIT_FULLSCREEN": "Salir de pantalla completa",
             "CHANNEL_LIST": "Lista de canales",

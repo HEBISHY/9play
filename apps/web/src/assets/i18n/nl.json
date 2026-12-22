@@ -1194,6 +1194,7 @@
             "SAVED_TO": "Opgeslagen in {{path}}",
             "ENTER_PICTURE_IN_PICTURE": "Beeld-in-beeld starten",
             "EXIT_PICTURE_IN_PICTURE": "Beeld-in-beeld sluiten",
+            "PICTURE_IN_PICTURE_FAILED": "Picture-in-picture is not available for this player",
             "ENTER_FULLSCREEN": "Volledig scherm openen",
             "EXIT_FULLSCREEN": "Volledig scherm sluiten",
             "CHANNEL_LIST": "Zenderlijst",
