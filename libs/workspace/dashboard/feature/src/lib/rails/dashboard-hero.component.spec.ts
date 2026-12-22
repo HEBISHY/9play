@@ -143,12 +143,42 @@ describe('DashboardHeroComponent', () => {
             },
         ]);
         fixture.detectChanges();
-        expect(artwork()?.querySelector('.hero__backdrop-keyart')).toBeNull();
+        // The wide backdrop is the sharp keyart too (sized by its own
+        // aspect ratio over its own blur), not stretched full-bleed.
         expect(
             artwork()
-                ?.querySelector('.hero__backdrop-image')
+                ?.querySelector('.hero__backdrop-keyart')
                 ?.getAttribute('src')
         ).toBe(wide);
+        expect(artwork()?.classList).not.toContain('hero__backdrop--poster');
+    });
+
+    it('gives a portrait image served as a backdrop the poster treatment', () => {
+        const portrait = 'https://images.example.test/portrait.jpg';
+        slides.set([
+            {
+                ...slide('a', 'First'),
+                backdropUrl: portrait,
+                backdropSource: 'backdrop' as const,
+                hasBackdrop: true,
+            },
+        ]);
+        render();
+
+        const artwork = host().querySelector('.hero__backdrop--active');
+        expect(artwork?.classList).not.toContain('hero__backdrop--poster');
+
+        const image = artwork?.querySelector(
+            '.hero__backdrop-image'
+        ) as HTMLImageElement;
+        Object.defineProperty(image, 'naturalWidth', { value: 600 });
+        Object.defineProperty(image, 'naturalHeight', { value: 900 });
+        image.dispatchEvent(new Event('load'));
+        fixture.detectChanges();
+
+        expect(
+            host().querySelector('.hero__backdrop--active')?.classList
+        ).toContain('hero__backdrop--poster');
     });
 
     it('shows a sharp poster for a Continue watching slide without a backdrop', () => {

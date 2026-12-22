@@ -85,8 +85,13 @@
 }
 
 .playlist-switcher {
+    // The switcher ellipsizes its name, so it yields before the search
+    // field does: fixed at 260px it starved the input on Windows, where
+    // the frameless window controls also reserve their strip, and the
+    // Arabic placeholder was clipped to a few letters.
     width: min(260px, 32vw);
-    flex-shrink: 0;
+    flex: 0 2 260px;
+    min-width: 110px;
     app-region: no-drag;
 }
 
@@ -143,8 +148,12 @@
 }
 
 .search-field {
-    flex: 1;
-    min-width: 160px;
+    // A real basis, not just `flex: 1`: the placeholder is a full phrase
+    // ("البحث في كل المصادر..."), and with a 0 basis the field lost the
+    // shrink fight against the switcher and the action cluster, leaving
+    // the input narrower than its own placeholder.
+    flex: 1 1 340px;
+    min-width: 240px;
     max-width: 560px;
     height: 36px;
     border-radius: 10px;
@@ -175,7 +184,9 @@
     }
 
     .search-chip {
-        max-width: 200px;
+        // Capped well below the old 200px: a long scope label must
+        // ellipsize itself, never take the placeholder's room.
+        max-width: 140px;
         padding: 0 10px;
         height: 24px;
         border-radius: 999px;
@@ -269,9 +280,11 @@
     }
 
     input {
-        // A 64px basis gives the input its share when the field is tight; a
-        // basis of 0 let a long scope chip take the whole text area.
-        flex: 1 1 64px;
+        // A 180px basis — roughly the Arabic placeholder at this size —
+        // gives the input its share when the field is tight; the old 64px
+        // basis let the scope chip and the palette trigger squeeze the
+        // placeholder down to an unreadable fragment on Windows.
+        flex: 1 1 180px;
         // An <input> carries an intrinsic min-width from its `size`, and
         // `min-width: auto` on a flex item honours it: in a narrow header
         // the input refused to shrink, squeezed the scope chip to "L…" and
@@ -292,7 +305,10 @@
 
         &::placeholder {
             color: var(--mat-sys-on-surface-variant);
-            opacity: 0.7;
+            opacity: 0.85;
+            // If a very narrow window still cannot fit the phrase, it
+            // ellipsizes cleanly instead of cutting mid-letter.
+            text-overflow: ellipsis;
         }
     }
 
@@ -490,6 +506,57 @@
     }
 }
 
+// On Windows/Linux the "Ctrl+K" label is ~50px against macOS's "⌘K";
+// beside the frameless window controls that width came out of the
+// placeholder. The bolt icon takes its place at every width there; the
+// tooltip keeps the shortcut.
+:host-context(body.frameless-platform) .search-field {
+    .command-trigger {
+        min-width: 28px;
+        padding: 0 4px;
+    }
+
+    .command-trigger__shortcut {
+        display: none;
+    }
+
+    .command-trigger__icon {
+        display: inline-flex;
+    }
+}
+
+// Between the laptop breakpoint and a wide window the header holds the
+// brand, the switcher, the badge, search and the actions — plus the
+// frameless controls' strip on Windows. The switcher (which ellipsizes)
+// narrows first so the search placeholder stays whole; this is also the
+// width Home's expanded rail leaves the header on a 1280px window.
+@media (max-width: 1400px) {
+    .playlist-switcher {
+        flex-basis: 190px;
+    }
+
+    .search-field {
+        min-width: 280px;
+    }
+}
+
+// Tighter still, the status chip goes and the scope chip ellipsizes
+// harder: the placeholder itself names the scope, so the chips are the
+// expendable part, not the phrase the user reads.
+@media (max-width: 1150px) {
+    .search-field {
+        min-width: 220px;
+
+        .search-chip--status {
+            display: none;
+        }
+
+        .search-chip--scope {
+            max-width: 96px;
+        }
+    }
+}
+
 @include bp.width-below(laptop) {
     // A 900px Windows/Linux header gives 196px to the window controls. With
     // a fixed 260px switcher the search field was left 146px and its scope
@@ -509,7 +576,7 @@
         padding-inline: 10px;
 
         .search-chip {
-            max-width: 150px;
+            max-width: 96px;
         }
     }
 
@@ -553,6 +620,7 @@
 
     .search-field {
         flex: 1 1 150px;
+        min-width: 150px;
         gap: 6px;
         padding-inline: 10px;
 

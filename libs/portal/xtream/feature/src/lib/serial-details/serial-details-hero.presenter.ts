@@ -86,6 +86,31 @@ export class SerialDetailsHeroPresenter {
         language: this.languageTick,
     });
 
+    /**
+     * The hero's primary button in Shahid wording: an episode already
+     * started reads "Resume playback" (استئناف التشغيل) over its code and
+     * time left; anything else keeps the shared label ("Play" over the
+     * first/next episode, the completed state). The shared hero state
+     * still decides WHICH episode and what remains — only the resume
+     * wording is this page's.
+     */
+    readonly primaryAction = computed(() => {
+        const action = this.hero.primaryAction();
+        if (!action) {
+            return null;
+        }
+        const kind = this.quickStart()?.kind ?? null;
+        if (kind !== 'resume') {
+            return { ...action, kind };
+        }
+        this.languageTick();
+        return {
+            ...action,
+            kind,
+            label: this.translate.instant('XTREAM.RESUME_PLAYBACK'),
+        };
+    });
+
     readonly similarRailItems = computed<SimilarRailItem[]>(() => [
         ...(this.bindings()?.similarItems() ?? []).map((item) => ({
             key: `c${item.id}`,

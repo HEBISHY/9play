@@ -172,9 +172,7 @@ export class VodDetailsHeroPresenter {
                 formatRemainingLabel(bindings.position())
             );
             return {
-                label: this.translate.instant(
-                    'WORKSPACE.DASHBOARD.HERO_CONTINUE'
-                ),
+                label: this.translate.instant('XTREAM.RESUME_PLAYBACK'),
                 meta: remaining ?? bindings.formatPosition() ?? null,
                 icon,
                 state,

@@ -41,7 +41,10 @@
         background-color 0.2s ease,
         color 0.2s ease,
         box-shadow 0.2s ease,
-        transform 0.2s ease;
+        transform 0.2s ease,
+        padding 0.26s ease,
+        gap 0.26s ease,
+        min-height 0.26s ease;
 
     &:hover {
         color: var(--rail-link-hover-color, var(--mat-sys-on-surface));
@@ -60,6 +63,53 @@
         line-height: 1.15;
         text-align: center;
         overflow-wrap: anywhere;
+        transition: font-size 0.26s ease;
+    }
+}
+
+// Expanded rail (Home, wide windows only — the shell keeps the collapsed
+// column below the laptop breakpoint): one readable row per section,
+// icon first then its name beside it, in the rail's fixed LTR order.
+// The label keeps its own bidi direction inside the row, so an Arabic
+// name reads correctly starting right after the icon.
+@media (min-width: 961px) {
+    .rail-links.is-expanded {
+        align-items: stretch;
+        gap: 2px;
+
+        .portal-rail-link {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 46px;
+            padding: 6px 14px;
+            gap: 12px;
+            flex-direction: row;
+            justify-content: flex-start;
+
+            mat-icon {
+                font-size: 22px;
+                width: 22px;
+                height: 22px;
+            }
+
+            .rail-link-label {
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 1.3;
+                text-align: start;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                overflow-wrap: normal;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-rail-link,
+    .portal-rail-link .rail-link-label {
+        transition: none;
     }
 }
 

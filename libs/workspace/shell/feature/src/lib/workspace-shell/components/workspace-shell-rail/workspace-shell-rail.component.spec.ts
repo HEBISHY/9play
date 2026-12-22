@@ -28,6 +28,7 @@ import { WorkspaceShellRailComponent } from './workspace-shell-rail.component';
     standalone: true,
 })
 class MockWorkspaceShellRailLinksComponent {
+    readonly expanded = input(false);
     readonly label = input<string>();
     readonly links = input<unknown[]>([]);
     readonly selectedSection = input<string | null>(null);
@@ -117,6 +118,29 @@ describe('WorkspaceShellRailComponent', () => {
             fixture.nativeElement.querySelector(
                 '.rail-shortcut .rail-link-label'
             )?.textContent
+        ).toContain('WORKSPACE.SHELL.RAIL_SETTINGS');
+    });
+
+    it('expands on Home and collapses elsewhere, forwarding to the links', () => {
+        const rail = () =>
+            fixture.nativeElement.querySelector('.app-rail') as HTMLElement;
+        const links = () =>
+            fixture.debugElement.query(
+                By.directive(MockWorkspaceShellRailLinksComponent)
+            ).componentInstance as MockWorkspaceShellRailLinksComponent;
+
+        fixture.detectChanges();
+        expect(rail().classList).not.toContain('is-expanded');
+        expect(links().expanded()).toBe(false);
+
+        fixture.componentRef.setInput('expanded', true);
+        fixture.detectChanges();
+        expect(rail().classList).toContain('is-expanded');
+        expect(links().expanded()).toBe(true);
+        // Settings keeps its name in the expanded footer row.
+        expect(
+            fixture.nativeElement.querySelector('.rail-footer .rail-link-label')
+                ?.textContent
         ).toContain('WORKSPACE.SHELL.RAIL_SETTINGS');
     });
 

@@ -42,6 +42,7 @@ class MockWorkspaceShellServerBannerComponent {}
 })
 class MockWorkspaceShellRailComponent {
     readonly isMacOS = input(false);
+    readonly expanded = input(false);
     readonly links = input<unknown[]>([]);
     readonly selectedSection = input<string | null>(null);
     readonly isSettingsRoute = input(false);
@@ -165,6 +166,7 @@ class MockWorkspaceShellFacade {
     goBack = jest.fn();
     readonly railLinks = signal([]);
     readonly currentSection = signal<string | null>(null);
+    readonly isDashboardRoute = signal(true);
     readonly isSettingsRoute = signal(false);
     readonly currentUrl = signal('/workspace/dashboard');
     readonly playlistTitle = signal('Playlist A');
@@ -354,6 +356,27 @@ describe('WorkspaceShellComponent', () => {
         ).componentInstance as MockExternalPlaybackDockComponent;
         externalDock.dismissClicked.emit();
         expect(facade.dismissActiveExternalSession).toHaveBeenCalledTimes(1);
+
+        // Home (dashboard) expands the rail; any other section collapses
+        // it, and returning Home expands it again.
+        const shell = fixture.nativeElement.querySelector(
+            '.workspace-shell'
+        ) as HTMLElement;
+        const rail = fixture.debugElement.query(
+            By.directive(MockWorkspaceShellRailComponent)
+        ).componentInstance as MockWorkspaceShellRailComponent;
+        expect(shell.classList).toContain('rail-expanded');
+        expect(rail.expanded()).toBe(true);
+
+        facade.isDashboardRoute.set(false);
+        fixture.detectChanges();
+        expect(shell.classList).not.toContain('rail-expanded');
+        expect(rail.expanded()).toBe(false);
+
+        facade.isDashboardRoute.set(true);
+        fixture.detectChanges();
+        expect(shell.classList).toContain('rail-expanded');
+        expect(rail.expanded()).toBe(true);
     });
 
     it('renders the xtream import overlay child only when the facade flag is true', async () => {

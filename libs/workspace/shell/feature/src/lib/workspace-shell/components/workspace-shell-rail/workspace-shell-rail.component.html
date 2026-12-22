@@ -1,15 +1,18 @@
 <!-- No brand mark: it linked to the page the first workspace link opens.
      The page's Back lives in the header's leading slot. -->
 <!-- dir="ltr": the rail's order and side never mirror, whatever the UI
-     language; each section's name sits under its icon. -->
+     language. Expanded (Home) each section's name sits beside its icon;
+     collapsed it sits under the icon. -->
 <aside
     dir="ltr"
     class="app-rail"
+    [class.is-expanded]="expanded()"
     [class.is-macos]="isMacOS()"
     [attr.aria-label]="'WORKSPACE.SHELL.RAIL_LABEL' | translate"
 >
     <app-workspace-shell-rail-links
         activeClass="is-active"
+        [expanded]="expanded()"
         [selectedSection]="selectedSection()"
         [label]="'WORKSPACE.SHELL.RAIL_MAIN_NAVIGATION' | translate"
         [links]="links()"
@@ -99,6 +102,7 @@
             routerLink="/workspace/settings"
             [class.is-active]="isSettingsRoute()"
             [matTooltip]="'WORKSPACE.SHELL.RAIL_SETTINGS' | translate"
+            [matTooltipDisabled]="expanded()"
             [matTooltipPosition]="'right'"
             [attr.aria-label]="'WORKSPACE.SHELL.OPEN_SETTINGS' | translate"
         >

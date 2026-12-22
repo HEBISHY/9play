@@ -36,8 +36,12 @@
         </ng-template>
 
         <ng-template appDetailActions>
-            @if (hero.primaryAction(); as primary) {
+            @if (heroPresenter.primaryAction(); as primary) {
                 <app-detail-action-button
+                    class="series-primary-action"
+                    [class.series-primary-action--resume]="
+                        primary.kind === 'resume'
+                    "
                     [label]="primary.label"
                     [meta]="primary.meta"
                     [icon]="primary.icon"

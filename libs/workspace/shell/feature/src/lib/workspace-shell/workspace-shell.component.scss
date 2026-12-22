@@ -9,14 +9,36 @@
     min-height: 0;
 }
 
+// Registered so the rail width can transition: Home expands the rail and
+// every other section collapses it, and the content beside it slides
+// with the column instead of jumping to its new width.
+@property --workspace-rail-width {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 84px;
+}
+
 .workspace-shell {
     // The header band. On macOS it also holds the traffic lights, which app
     // zoom does not scale: zoomed out, it stays tall enough to contain them
     // (`TrafficLightsClearanceDirective` publishes the clearance), so no
     // content starts beside them. The macOS rail starts its first link here.
     --workspace-header-band: max(56px, var(--traffic-lights-clear-y, 0px));
+    // Collapsed rail: icon + small name under it. `.rail-expanded`
+    // (the dashboard/Home route) widens it to icon + readable name
+    // beside it; narrow windows keep the collapsed width either way.
+    --workspace-rail-width: 84px;
     display: grid;
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: var(--workspace-rail-width) 1fr;
+    transition: --workspace-rail-width 260ms ease;
+
+    &.rail-expanded {
+        --workspace-rail-width: 224px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
     grid-template-rows: var(--workspace-header-band) minmax(0, 1fr) auto;
     width: 100%;
     height: 100%;
@@ -40,7 +62,7 @@ app-workspace-shell-header {
     // traffic lights: their clearance minus the rail column. It equals the
     // header's 24px padding at 100 % zoom and is negative off macOS.
     --workspace-header-lights-inset: calc(
-        var(--traffic-lights-clear-x, 0px) - 84px
+        var(--traffic-lights-clear-x, 0px) - var(--workspace-rail-width)
     );
 }
 
@@ -204,16 +226,20 @@ app-workspace-shell-context-sidebar {
     }
 }
 
-@media (max-width: 780px) {
-    .workspace-shell {
-        grid-template-columns: 72px 1fr;
-        grid-template-rows: var(--workspace-header-band) 1fr auto;
+// Below the laptop breakpoint the wide rail would starve the content,
+// so Home keeps the collapsed rail there too (the rail's own expanded
+// styles are gated to the same width).
+@media (max-width: 960px) {
+    .workspace-shell.rail-expanded {
+        --workspace-rail-width: 84px;
     }
+}
 
-    app-workspace-shell-header {
-        --workspace-header-lights-inset: calc(
-            var(--traffic-lights-clear-x, 0px) - 72px
-        );
+@media (max-width: 780px) {
+    .workspace-shell,
+    .workspace-shell.rail-expanded {
+        --workspace-rail-width: 72px;
+        grid-template-rows: var(--workspace-header-band) 1fr auto;
     }
 }
 

@@ -24,34 +24,6 @@
             <lib-dashboard-hero />
         }
 
-        <!-- Labelled section shortcuts: the sidebar rail carries these as
-             icons only, which a first-time viewer cannot decode. -->
-        @if (sectionTabs(); as sections) {
-            <nav
-                class="section-tabs"
-                data-test-id="dashboard-section-tabs"
-                [attr.aria-label]="
-                    'WORKSPACE.SHELL.RAIL_SOURCE_SECTIONS' | translate
-                "
-            >
-                @for (tab of sections.tabs; track tab.id) {
-                    <a
-                        class="section-tab"
-                        [routerLink]="tab.link"
-                        [attr.data-test-id]="'dashboard-section-tab-' + tab.id"
-                    >
-                        <mat-icon aria-hidden="true">{{ tab.icon }}</mat-icon>
-                        <span>{{ tab.labelKey | translate }}</span>
-                    </a>
-                }
-                @if (sections.sourceTitle) {
-                    <span class="section-tabs__source">
-                        {{ sections.sourceTitle }}
-                    </span>
-                }
-            </nav>
-        }
-
         <!-- Continue watching (movies + series) -->
         @if (
             dashboardRails().continueWatching &&

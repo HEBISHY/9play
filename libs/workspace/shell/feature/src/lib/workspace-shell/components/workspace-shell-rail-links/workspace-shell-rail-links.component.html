@@ -1,4 +1,8 @@
-<nav class="rail-links" [attr.aria-label]="label()">
+<nav
+    class="rail-links"
+    [class.is-expanded]="expanded()"
+    [attr.aria-label]="label()"
+>
     @for (
         link of links();
         track link.section ??
@@ -18,6 +22,7 @@
                 matrixParams: 'ignored',
             }"
             [matTooltip]="link.tooltip"
+            [matTooltipDisabled]="expanded()"
             [matTooltipPosition]="'right'"
             (click)="railTooltip.hide(0)"
             [attr.aria-label]="link.tooltip"
