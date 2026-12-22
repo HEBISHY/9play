@@ -131,7 +131,7 @@ handleBridgeInvoke(ipcMain, 'togglePictureInPictureWindow', (event) => {
         : null;
     return {
         active: togglePictureInPictureWindow(
-            win as PictureInPictureHostWindow | null,
+            win as unknown as PictureInPictureHostWindow | null,
             workArea
         ),
     };
