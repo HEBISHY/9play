@@ -8,19 +8,23 @@
 }
 
 // Movies/series have no channels header to carry the way back, so the
-// folded categories rail leaves this handle over the poster grid.
+// folded categories rail leaves this handle as a slim tab on the left
+// edge, vertically centred: at the top it covered the grid's title row
+// ("all items" and its count).
 .context-restore-handle {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
     z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 28px;
+    height: 56px;
     border: 1px solid var(--app-card-border, rgba(255, 255, 255, 0.14));
-    border-radius: 12px;
+    border-left: none;
+    border-radius: 0 12px 12px 0;
     background: var(--app-card-bg, var(--mat-sys-surface-container));
     color: var(--app-on-surface, var(--mat-sys-on-surface));
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
