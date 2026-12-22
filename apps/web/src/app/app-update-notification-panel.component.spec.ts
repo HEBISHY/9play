@@ -21,9 +21,8 @@ import {
 } from './app-update-notification-panel.component';
 
 // The card imports the dialog on demand, so the spec does too.
-const { AppUpdateReleaseNotesDialogComponent } = await import(
-    '@iptvnator/workspace/release-notes/ui'
-);
+const { AppUpdateReleaseNotesDialogComponent } =
+    await import('@iptvnator/workspace/release-notes/ui');
 
 const availableStatus: ElectronBridgeAppUpdateStatus = {
     currentVersion: '0.22.0',
@@ -242,6 +241,55 @@ describe('AppUpdateNotificationPanelComponent', () => {
         expect(fixture.componentInstance.status()?.status).toBe(
             ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloading
         );
+    });
+
+    it('dismisses the update from the explicit dismiss button', async () => {
+        await showUpdate(availableStatus);
+
+        const dismiss = fixture.nativeElement.querySelector(
+            '[data-test-id="app-update-notification-dismiss"]'
+        ) as HTMLButtonElement;
+        expect(dismiss.textContent).toContain('SETTINGS.APP_UPDATE_DISMISS');
+        dismiss.click();
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.dismissedVersion()).toBe('0.23.0');
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="app-update-notification"]'
+            )
+        ).toBeNull();
+    });
+
+    it('installs automatically once an update-now download lands', async () => {
+        window.electron.installAppUpdate = jest.fn().mockResolvedValue({
+            ...availableStatus,
+            status: ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded,
+        });
+        await showUpdate(availableStatus);
+
+        (
+            fixture.nativeElement.querySelector(
+                '[data-test-id="app-update-notification-download"]'
+            ) as HTMLButtonElement
+        ).click();
+        await fixture.whenStable();
+        expect(window.electron.installAppUpdate).not.toHaveBeenCalled();
+
+        // Set the panel status directly: the single-handler mock was
+        // claimed by AppUpdateInstallService's own subscription when the
+        // card first injected it, so a pushed status would miss the panel.
+        fixture.componentInstance.status.set({
+            ...availableStatus,
+            status: ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded,
+        });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        await new Promise((resolve) => setTimeout(resolve));
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(window.electron.installAppUpdate).toHaveBeenCalledTimes(1);
     });
 
     it('keeps a failed download visible and retries the check from the card', async () => {

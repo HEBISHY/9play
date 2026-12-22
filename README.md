@@ -1,170 +1,59 @@
-# 9PLAY
-
 <p align="center">
-  <img src="./apps/web/src/assets/icons/favicon.256x256.png" width="96" height="96" alt="9PLAY icon" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./apps/web/src/assets/icons/9play-logo-dark-theme.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./apps/web/src/assets/icons/9play-logo-light-theme.png" />
+    <img src="./apps/web/src/assets/icons/9play-logo-light-theme.png" width="200" height="200" alt="9PLAY IPTV PLAYER logo" />
+  </picture>
 </p>
 
-**A free, open-source IPTV player for macOS, Windows, Linux and the browser.**
-Bring your M3U playlists, Xtream Codes account or Stalker portal to watch live
-TV, browse movies and series, and pick up where you left off.
+<h1 align="center">9PLAY IPTV PLAYER</h1>
 
-[Gallery](docs/screenshots.md)
+<p align="center"><strong>Developed by Alaa Hebishy</strong></p>
 
-
-![9PLAY live channels with the inline player and program timeline](./apps/website/public/screenshots/screenshot-player.webp)
+<p align="center">
+  A Windows IPTV player for your own M3U playlists, Xtream Codes account or
+  Stalker portal — live TV, movies, series and radio in one place, with an
+  Arabic interface, dark and light themes, and your favorites and
+  continue-watching always at hand.
+</p>
 
 > [!IMPORTANT]
 > 9PLAY is a **player**: it does not provide or sell subscriptions, channels,
-> playlists or other media. Screenshots show demonstration content.
+> playlists or other media. You bring your own sources.
 
 ## Download
 
-Get the latest stable desktop release from the
-[download page](https://4gray.github.io/iptvnator/download/) or
-[GitHub Releases](https://github.com/4gray/iptvnator/releases).
+**[Download 9PLAY for Windows](https://drive.google.com/uc?id=1ba1IrMgHhQj-n9qLHrXxGktGrOkKzGag&export=download)**
 
-| macOS | Windows | Linux |
-| --- | --- | --- |
-| [Apple Silicon / Intel](https://4gray.github.io/iptvnator/download/macos/) | [Installer / portable](https://4gray.github.io/iptvnator/download/windows/) | [AppImage, deb, rpm and more](https://4gray.github.io/iptvnator/download/linux/) |
-
-For package-manager commands, experimental Linux Embedded MPV support and
-nightly builds, see [Installation](docs/installation.md).
+A single Windows program — download it, run it, add your source, and watch.
 
 ## Features
 
 - **Your sources together:** local or remote M3U/M3U8 playlists, Xtream Codes,
   and Stalker / Ministra portals.
 - **Live TV:** channel groups, search and favorites, with a multi-channel
-  programme guide for M3U and Xtream. XMLTV imports and catch-up run on desktop.
-- **Movies and series:** posters, seasons, watch history and resume positions;
-  optional TMDB metadata with your own API key.
-- **Playback options:** built-in web players, external MPV/VLC/IINA and
-  experimental Embedded MPV on desktop.
-- **Watch later:** desktop downloads for movies and episodes, plus
-  continue-watching and favorites across sources.
-- **Make it yours:** light and dark themes, 21 language options, keyboard
-  shortcuts and a command palette (`Ctrl/Cmd+K`).
-- **Use your screen:** desktop apps, a self-hosted PWA and a phone remote for
-  the desktop player.
+  programme guide.
+- **Movies and series:** posters, seasons and episodes, watch history and
+  resume positions.
+- **Radio:** a dedicated radio section beside live TV, movies and series.
+- **HD TO USB:** watch an external HDMI/USB input in the main player, with a
+  floating picture-in-picture window.
+- **Make it yours:** Arabic interface, dark and light themes, favorites,
+  continue-watching, recently watched, downloads and search.
 
-[Full feature list and platform limits](docs/features.md) ·
-[Keyboard shortcuts](docs/keyboard-shortcuts.md) ·
-[All screenshots](docs/screenshots.md)
+## Development
 
-## Self-hosted PWA
+Build and development instructions live in
+[docs/development/README.md](docs/development/README.md); repository rules for
+contributors and coding agents are in [AGENTS.md](AGENTS.md).
 
-Run the browser app and its backend together with Docker:
+## License and attribution
 
-```bash
-docker compose -f docker/docker-compose.yml up --build -d
-```
+9PLAY is based on the open-source IPTVnator project by 4gray and is
+distributed under the [MIT License](LICENSE.md). The original copyright
+notice — Copyright (c) 2019-2026 4gray — and the full license text are kept
+in [LICENSE.md](LICENSE.md), as the license requires.
 
-Open <http://localhost:4333>. No separate backend container is needed. You can
-also [run a server from the desktop app](docker/README.md#run-the-server-from-the-desktop-app).
-Connected clients can share sources. Favorites, Recently Viewed and supported
-watch progress each have their own synchronization opt-in. A household can add
-profiles, so each person keeps their own favorites, history and progress; a kids
-profile keeps the parental lock on.
-
-The PWA does not include M3U XMLTV, Embedded MPV, managed external-player
-launching, the download manager or Electron remote-control features.
-See [Docker setup and client connections](docker/README.md) for configuration,
-reverse proxies, playback troubleshooting and platform limits.
-
-## Smart TV
-
-### LG webOS and Samsung Tizen
-
-LG webOS and Samsung Tizen share a dedicated, experimental TV client for M3U,
-Xtream Codes and Stalker / Ministra sources. It connects to your sources without
-a separate server; Stalker portals on Samsung TVs, phone setup and the shared
-source library use a compatible 9PLAY web backend. Developer Mode works
-without root.
-
-- [LG webOS installation](apps/tv/README.md#installation)
-- [Samsung Tizen installation and signing](apps/tv/tizen/README.md)
-
-**LG webOS with Homebrew Channel**
-
-On an already-rooted LG, open **Homebrew Channel → Settings → Add repository**
-and add either or both URLs once:
-
-| Channel | Repository URL | App to select |
-| --- | --- | --- |
-| Stable | `https://4gray.github.io/iptvnator/webos/repo.json` | 9PLAY TV |
-| Nightly | `https://4gray.github.io/iptvnator/webos/nightly/repo.json` | 9PLAY TV Nightly |
-
-Return to the app list, select the app and choose **Install → Launch**.
-Reopen Homebrew Channel and select **Update** on that app for new builds.
-Nightly follows the latest successfully published build from `master` and
-may contain bugs. You can keep Stable installed. Each app has its own
-local settings and playlists, so set up your sources separately.
-
-You are responsible for changes to your TV. Read the
-[installation precautions and version checks](apps/tv/README.md#install-with-homebrew-channel)
-before installing.
-
-**Connecting your sources**
-
-Add sources from your phone by scanning a QR code, or connect the TV to your
-self-hosted 9PLAY source library. Favorites, history and resume positions
-currently stay on the TV.
-
-See the [TV README](apps/tv/README.md) for compatibility, phone setup, source
-synchronization and screenshots.
-
-### Fire TV / Android TV shell (experimental)
-
-The Android shell bundles the same PWA used in the browser with an embedded
-backend. It's designed primarily for Fire TV Stick and Android TV devices with a
-D-pad remote. You can try it on tablets. Compact phone screens still need layout
-work.
-
-The `Build TV shell APK` workflow can publish a GitHub release, marked as a
-pre-release by default. For APK builds, installation and remote controls, see
-the [Android shell guide](./tv-shell/README.md).
-
-### Enigma2 receivers
-
-Dreaminator is a standalone IPTV plugin and browser-based playlist manager for
-Enigma2 receivers. Organize channels in a browser and watch with the receiver's
-remote. Tested on the Dreambox DM520 and Vu+ Uno 4K SE.
-
-[Dreaminator on GitHub](https://github.com/4gray/dreaminator) ·
-[Dreaminator on the 9PLAY blog](https://4gray.github.io/iptvnator/blog/dreaminator-enigma2/)
-
-## Help and development
-
-- [User guides](https://4gray.github.io/iptvnator/guides/) — sources, EPG,
-  playback, downloads and updates.
-- [Troubleshooting](docs/troubleshooting.md) — macOS and Linux startup fixes.
-- [Build and develop](docs/development/README.md) — Node/pnpm setup, local
-  Electron/PWA runs and diagnostics.
-- [Developer and agent documentation](docs/maintenance/agent-context-map.md) —
-  subsystem contracts; [AGENTS.md](AGENTS.md) and the
-  [agent workflow](docs/development/agent-workflow.md) cover contribution rules.
-- [Report a bug](https://github.com/4gray/iptvnator/issues) or join
-  [Telegram](https://t.me/iptvnator) / [Bluesky](https://bsky.app/profile/iptvnator.bsky.social).
-
-## Support the project
-
-Support development through [GitHub Sponsors](https://github.com/sponsors/4gray),
-[Ko-fi](https://ko-fi.com/4gray), or a star on GitHub.
-
-## Contributors
-
-[![GitHub commit contributors](https://img.shields.io/github/contributors/4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
-
-<details>
-<summary>Show contributors</summary>
-
-[![Contributor avatars](https://contrib.rocks/image?repo=4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
-
-</details>
-
-## License and trademark
-
-The source code is [MIT licensed](LICENSE.md). The 9PLAY name and logo are
-unregistered trademarks of the project owner and are not covered by that
-license. Forks and redistributions, including app-store submissions, must use
-a different name and their own icon. See [TRADEMARK.md](TRADEMARK.md).
+The IPTVnator name and logo are trademarks of the original project owner and
+are not used to identify 9PLAY; 9PLAY uses its own name and logo. See
+[TRADEMARK.md](TRADEMARK.md).

@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Η ενημέρωση της εφαρμογής απέτυχε",
         "APP_UPDATE_CHECK": "Έλεγχος ξανά",
         "APP_UPDATE_DOWNLOAD": "Ενημέρωση",
+        "APP_UPDATE_DISMISS": "Παράβλεψη",
         "APP_UPDATE_INSTALL": "Επανεκκίνηση εφαρμογής",
         "APP_UPDATE_OPEN_RELEASE": "Άνοιγμα GitHub release",
         "APP_UPDATE_RELEASE_NOTES": "Τι νέο υπάρχει",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Περιήγηση σε όλες τις ταινίες",
         "BROWSE_ALL_SERIES": "Περιήγηση σε όλες τις σειρές",
         "BROWSE_ALL_LIVE": "Περιήγηση σε όλη τη ζωντανή TV",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Δεν υπάρχουν ραδιοφωνικοί σταθμοί",
+            "EMPTY_DESCRIPTION": "Αυτή η πηγή δεν έχει κατηγορία ραδιοφώνου, οπότε δεν υπάρχουν σταθμοί για αναπαραγωγή.",
+            "PICK_TITLE": "Επιλέξτε σταθμό",
+            "PICK_DESCRIPTION": "Επιλέξτε έναν σταθμό από τη λίστα για να ξεκινήσετε την ακρόαση."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Νέα επεισόδια · {{when}}",
             "NEW_SERIES": "Νέα σειρά · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Περισσότερες ενέργειες",
             "RAIL_EXPLORE": "Εξερεύνηση",
             "RAIL_SPORTS": "Αθλητικά",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Πηγές",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Ξεκινά πριν από τον αγώνα, πιθανότατα με εκπομπή πριν από το ματς"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

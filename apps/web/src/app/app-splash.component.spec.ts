@@ -86,19 +86,17 @@ describe('AppSplashComponent', () => {
         expect(fixture.nativeElement.querySelector('.splash')).toBeNull();
     });
 
-    it('falls back to muted playback when sound autoplay is blocked', async () => {
+    it('plays muted (the animation is silent)', async () => {
         const play = jest
             .spyOn(HTMLMediaElement.prototype, 'play')
-            .mockRejectedValueOnce(new Error('blocked'))
             .mockResolvedValue(undefined);
         document.body.classList.add('dark-theme');
         create();
 
         video()?.dispatchEvent(new Event('loadedmetadata'));
         await Promise.resolve();
-        await Promise.resolve();
 
-        expect(play).toHaveBeenCalledTimes(2);
+        expect(play).toHaveBeenCalledTimes(1);
         expect(video()?.muted).toBe(true);
         expect(fixture.componentInstance.visible()).toBe(true);
     });
@@ -106,7 +104,7 @@ describe('AppSplashComponent', () => {
     it('never blocks the app: safety timeout dismisses it', () => {
         document.body.classList.add('dark-theme');
         create();
-        jest.advanceTimersByTime(7000 + 450);
+        jest.advanceTimersByTime(4000 + 450);
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.splash')).toBeNull();
     });

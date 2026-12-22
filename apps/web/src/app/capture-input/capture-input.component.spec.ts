@@ -279,7 +279,7 @@ describe('CaptureInputComponent', () => {
         expect(component.volumePercent()).toBe(0);
     });
 
-    it('auto-hides the top bar and shared player bar and shows them on movement', async () => {
+    it('auto-hides the bars and shows them only on bottom-strip movement', async () => {
         jest.useFakeTimers();
         getUserMedia.mockResolvedValue(fakeStream().stream);
         create();
@@ -301,11 +301,59 @@ describe('CaptureInputComponent', () => {
             )
         ).not.toBeNull();
 
-        // Mouse movement anywhere on the page brings them back.
-        fixture.nativeElement
-            .querySelector('.capture')
-            .dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        // Movement over the middle of the picture brings nothing back.
+        const stage = fixture.nativeElement.querySelector('.capture__stage');
+        stage.getBoundingClientRect = () =>
+            ({
+                top: 0,
+                bottom: 720,
+                height: 720,
+                left: 0,
+                right: 1280,
+                width: 1280,
+            }) as DOMRect;
+        const section = fixture.nativeElement.querySelector('.capture');
+        section.dispatchEvent(
+            new MouseEvent('mousemove', {
+                bubbles: true,
+                clientX: 640,
+                clientY: 360,
+            })
+        );
+        expect(component.controlsVisible()).toBe(false);
+
+        // Movement down near the bottom bar brings them back.
+        section.dispatchEvent(
+            new MouseEvent('mousemove', {
+                bubbles: true,
+                clientX: 640,
+                clientY: 700,
+            })
+        );
         expect(component.controlsVisible()).toBe(true);
+
+        // Resting the mouse on the top bar pins the bars up...
+        fixture.nativeElement.querySelector('.capture__topbar').dispatchEvent(
+            new MouseEvent('mousemove', {
+                bubbles: true,
+                clientX: 640,
+                clientY: 20,
+            })
+        );
+        jest.advanceTimersByTime(10000);
+        expect(component.controlsVisible()).toBe(true);
+
+        // ...and moving off it into the middle lets them hide again.
+        section.dispatchEvent(
+            new MouseEvent('mousemove', {
+                bubbles: true,
+                clientX: 640,
+                clientY: 360,
+            })
+        );
+        jest.advanceTimersByTime(3100);
+        expect(component.controlsVisible()).toBe(false);
+        component.pokeControls();
 
         // Leaving the picture hides sooner; settings keep them up.
         component.onStageLeave();

@@ -816,6 +816,7 @@
         "APP_UPDATE_ERROR": "Памылка абнаўлення праграмы",
         "APP_UPDATE_CHECK": "Праверыць яшчэ раз",
         "APP_UPDATE_DOWNLOAD": "Абнавіць",
+        "APP_UPDATE_DISMISS": "Схаваць",
         "APP_UPDATE_INSTALL": "Перазапусціць праграму",
         "APP_UPDATE_OPEN_RELEASE": "Адкрыць рэліз GitHub",
         "APP_UPDATE_RELEASE_NOTES": "Што новага",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "Прагледзець усе фільмы",
         "BROWSE_ALL_SERIES": "Прагледзець усе серыялы",
         "BROWSE_ALL_LIVE": "Прагледзець увесь прамы эфір",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "Няма радыёстанцый",
+            "EMPTY_DESCRIPTION": "У гэтай крыніцы няма катэгорыі радыё, таму станцый для прайгравання няма.",
+            "PICK_TITLE": "Выберыце станцыю",
+            "PICK_DESCRIPTION": "Выберыце станцыю са спісу, каб пачаць слухаць."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "Новыя серыі · {{when}}",
             "NEW_SERIES": "Новы серыял · {{when}}",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "Яшчэ дзеянні",
             "RAIL_EXPLORE": "Даследаваць",
             "RAIL_SPORTS": "Спорт",
-            "RAIL_CAPTURE": "External input"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "Крыніцы",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "Пачынаецца раней за матч, хутчэй за ўсё са студыі"
     },
     "CAPTURE": {
-        "TITLE": "External input / Camera",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "Open an HDMI/USB capture device or a camera and watch it here, with sound.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "Start",

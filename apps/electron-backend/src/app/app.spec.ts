@@ -405,6 +405,7 @@ describe('Electron app security helpers', () => {
                 expect.not.objectContaining({ fullscreen: true })
             );
 
+            expect(mainWindow.center).toHaveBeenCalledTimes(1);
             fireReadyToShow(mainWindow);
 
             expect(mainWindow.maximize).not.toHaveBeenCalled();
@@ -427,7 +428,7 @@ describe('Electron app security helpers', () => {
             expect(mainWindow.center).toHaveBeenCalledTimes(1);
         });
 
-        it('restores bounds on a connected secondary display', () => {
+        it('opens centered on a connected secondary display, keeping saved size', () => {
             const bounds = { x: -1100, y: 20, width: 1000, height: 650 };
             jest.mocked(screen.getAllDisplays).mockReturnValueOnce([
                 screen.getPrimaryDisplay(),
@@ -445,7 +446,8 @@ describe('Electron app security helpers', () => {
             expect(BrowserWindow).toHaveBeenCalledWith(
                 expect.objectContaining(bounds)
             );
-            expect(mainWindow.center).not.toHaveBeenCalled();
+            // Startup always centers (on the saved display), size kept.
+            expect(mainWindow.center).toHaveBeenCalledTimes(1);
         });
 
         it('shows the window at did-finish-load when ready-to-show has not come yet', () => {

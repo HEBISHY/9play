@@ -5,7 +5,10 @@ import {
     ElectronBridgeAppUpdateStatus,
 } from '@iptvnator/shared/interfaces';
 import { AppUpdateReleaseCatalog } from './app-update-release-catalog';
-import { AppUpdateService } from './app-update.service';
+import {
+    APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS,
+    AppUpdateService,
+} from './app-update.service';
 
 class FakeUpdater extends EventEmitter {
     autoDownload = true;
@@ -175,7 +178,7 @@ describe('AppUpdateService', () => {
         await expect(service.checkForUpdates()).resolves.toEqual({
             currentVersion: '0.22.0',
             manualDownloadUrl:
-                'https://github.com/4gray/iptvnator/releases/latest',
+                'https://github.com/HEBISHY/9play/releases/latest',
             status: ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Unsupported,
             supportedSelfUpdate: false,
             channel: 'stable',
@@ -199,7 +202,7 @@ describe('AppUpdateService', () => {
         expect(service.getStatus()).toEqual({
             currentVersion: '0.0',
             manualDownloadUrl:
-                'https://github.com/4gray/iptvnator/releases/latest',
+                'https://github.com/HEBISHY/9play/releases/latest',
             status: ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Unsupported,
             supportedSelfUpdate: false,
             channel: 'stable',
@@ -225,7 +228,7 @@ describe('AppUpdateService', () => {
         expect(service.getStatus()).toEqual({
             currentVersion: '0.22.0',
             manualDownloadUrl:
-                'https://github.com/4gray/iptvnator/releases/latest',
+                'https://github.com/HEBISHY/9play/releases/latest',
             status: ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Unsupported,
             supportedSelfUpdate: false,
             channel: 'stable',
@@ -252,7 +255,7 @@ describe('AppUpdateService', () => {
 
         expect(updaterFactory).not.toHaveBeenCalled();
         expect(fetcher).toHaveBeenCalledWith(
-            'https://api.github.com/repos/4gray/iptvnator/releases?per_page=10&page=1',
+            'https://api.github.com/repos/HEBISHY/9play/releases?per_page=10&page=1',
             expect.any(Object)
         );
         expect(service.getStatus()).toEqual(
@@ -400,7 +403,7 @@ describe('AppUpdateService', () => {
 
         expect(updater.checkForUpdates).not.toHaveBeenCalled();
         expect(fetcher).toHaveBeenCalledWith(
-            'https://api.github.com/repos/4gray/iptvnator/releases?per_page=10&page=1',
+            'https://api.github.com/repos/HEBISHY/9play/releases?per_page=10&page=1',
             expect.objectContaining({
                 headers: expect.objectContaining({
                     Accept: 'application/vnd.github+json',
@@ -462,6 +465,31 @@ describe('AppUpdateService', () => {
         expect(updater.autoDownload).toBe(false);
         expect(updater.downloadUpdate).not.toHaveBeenCalled();
         expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-checks periodically while the app stays open', async () => {
+        jest.useFakeTimers();
+        try {
+            const { service, updater } = createService();
+
+            await service.checkForUpdatesOnStartup();
+            expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
+            updater.emit('update-not-available', { version: '0.22.0' });
+
+            await jest.advanceTimersByTimeAsync(
+                APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS
+            );
+            expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
+
+            // A downloaded update waiting for install is not re-checked away.
+            service.handleUpdateDownloaded({ version: '0.23.0' });
+            await jest.advanceTimersByTimeAsync(
+                APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS
+            );
+            expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('skips the startup check when it is turned off but still checks on request', async () => {
@@ -608,7 +636,8 @@ describe('AppUpdateService', () => {
         expect(status.status).toBe(
             ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded
         );
-        expect(updater.quitAndInstall).toHaveBeenCalledTimes(1);
+        // Silent install + relaunch: one click, no installer wizard.
+        expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
     });
 
     it('ignores a second install while quitting and accepts a retry after failure', () => {
@@ -713,8 +742,8 @@ describe('AppUpdateService', () => {
 
         expect(updater.setFeedURL).toHaveBeenCalledWith({
             provider: 'github',
-            owner: '4gray',
-            repo: 'iptvnator',
+            owner: 'HEBISHY',
+            repo: '9play',
         });
         expect(updater.allowPrerelease).toBe(false);
         expect(updater.channel).toBe('latest');

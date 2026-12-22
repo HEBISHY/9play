@@ -12,8 +12,11 @@ type SplashVariant = 'dark' | 'light';
 
 /** How long to wait for the saved theme to be applied before guessing. */
 const THEME_WAIT_MS = 800;
-/** Hard stop: the splash must never block the app, whatever happens. */
-const SAFETY_TIMEOUT_MS = 7000;
+/**
+ * Hard stop: the splash must never block the app, whatever happens.
+ * Covers the theme wait plus the 2.6s animation, with load margin.
+ */
+const SAFETY_TIMEOUT_MS = 4000;
 const FADE_MS = 450;
 
 /**
@@ -39,6 +42,7 @@ const FADE_MS = 450;
                         class="splash-video"
                         [src]="'assets/splash/9play-splash-' + current + '.mp4'"
                         autoplay
+                        muted
                         playsinline
                         preload="auto"
                         (loadedmetadata)="play()"
@@ -57,14 +61,14 @@ const FADE_MS = 450;
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Same vertical gradient as the dark video's background. */
-            background: linear-gradient(#000c2d, #001555);
+            /* Same navy as the dark video's background. */
+            background: #0b1e35;
             opacity: 1;
             transition: opacity ${FADE_MS}ms ease;
         }
         .splash--light {
-            /* Same vertical gradient as the light video's background. */
-            background: linear-gradient(#f4f9ff, #d4eafa);
+            /* Same pale blue as the light video's background. */
+            background: #eef6ff;
         }
         .splash--fading {
             opacity: 0;
@@ -101,17 +105,14 @@ export class AppSplashComponent implements OnInit, OnDestroy {
         this.cleanup();
     }
 
-    /** Try with sound first; if the platform blocks it, play muted. */
+    /** The animation is silent; muted playback is never autoplay-blocked. */
     play(): void {
         const video = this.video()?.nativeElement;
         if (!video || this.fading()) {
             return;
         }
-        video.muted = false;
-        this.attemptPlay(video)?.catch(() => {
-            video.muted = true;
-            this.attemptPlay(video)?.catch(() => this.dismiss());
-        });
+        video.muted = true;
+        this.attemptPlay(video)?.catch(() => this.dismiss());
     }
 
     dismiss(): void {

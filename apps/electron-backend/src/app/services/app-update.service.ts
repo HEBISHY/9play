@@ -24,6 +24,12 @@ export const APP_UPDATE_MANUAL_DOWNLOAD_URL = appUpdateReleasesPageUrl(
     DEFAULT_APP_UPDATE_CHANNEL
 );
 
+/**
+ * How often a long-running install re-checks for a release. The startup
+ * check alone misses every release published while the app stays open.
+ */
+export const APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
 interface AppUpdateAppAdapter {
     getVersion(): string;
     isPackaged: boolean;
@@ -174,6 +180,7 @@ export class AppUpdateService {
     private channel: AppUpdateChannel;
     private checkForUpdatesPromise: Promise<ElectronBridgeAppUpdateStatus> | null =
         null;
+    private periodicCheckTimer: ReturnType<typeof setInterval> | null = null;
     private recheckAfterCurrent = false;
     private status: ElectronBridgeAppUpdateStatus;
     /** True between prepareQuit() and the quit — or the error that voids it. */
@@ -304,7 +311,37 @@ export class AppUpdateService {
             return this.getStatus();
         }
 
+        this.startPeriodicChecks();
+
         return this.checkForUpdates();
+    }
+
+    /**
+     * Re-checks every {@link APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS} so a
+     * release published while the app stays open still raises the update
+     * card. A check already running, a download in flight and a downloaded
+     * update waiting for install are left alone. The timer is unref'd: it
+     * must never keep the process alive on its own.
+     */
+    private startPeriodicChecks(): void {
+        if (this.periodicCheckTimer !== null) {
+            return;
+        }
+
+        this.periodicCheckTimer = setInterval(() => {
+            const { status } = this.status;
+
+            if (
+                status === ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Checking ||
+                status === ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloading ||
+                status === ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded
+            ) {
+                return;
+            }
+
+            void this.checkForUpdates();
+        }, APP_UPDATE_PERIODIC_CHECK_INTERVAL_MS);
+        this.periodicCheckTimer.unref?.();
     }
 
     /** Release notes for a version; see `AppUpdateReleaseCatalogs`. */
@@ -358,7 +395,10 @@ export class AppUpdateService {
             this.options.prepareQuit?.();
 
             try {
-                this.updater.quitAndInstall();
+                // Silent NSIS install, then relaunch: "update now" is one
+                // click, not a walk through the installer wizard. Other
+                // platforms ignore the flags.
+                this.updater.quitAndInstall(true, true);
             } catch (error) {
                 this.handleError(error);
             }

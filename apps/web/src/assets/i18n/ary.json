@@ -815,7 +815,8 @@
         "APP_UPDATE_MANUAL_AVAILABLE": "الإصدار {{version}} متوفر للتثبيت اليدوي",
         "APP_UPDATE_ERROR": "فشل تحديث التطبيق",
         "APP_UPDATE_CHECK": "عاود تحقق",
-        "APP_UPDATE_DOWNLOAD": "حدّث",
+        "APP_UPDATE_DOWNLOAD": "حدّث دابا",
+        "APP_UPDATE_DISMISS": "تجاهل",
         "APP_UPDATE_INSTALL": "عاود شعل التطبيق",
         "APP_UPDATE_OPEN_RELEASE": "حل إصدار GitHub",
         "APP_UPDATE_RELEASE_NOTES": "شنو الجديد",
@@ -1800,6 +1801,12 @@
         "BROWSE_ALL_MOVIES": "تصفح جميع الأفلام",
         "BROWSE_ALL_SERIES": "تصفح جميع السلاسل",
         "BROWSE_ALL_LIVE": "تصفح جميع البث المباشر",
+        "RADIO_PAGE": {
+            "EMPTY_TITLE": "لا توجد محطات راديو",
+            "EMPTY_DESCRIPTION": "لا يحتوي هذا المصدر على فئة راديو، فلا توجد محطات للتشغيل.",
+            "PICK_TITLE": "اختر محطة",
+            "PICK_DESCRIPTION": "اختر محطة من القائمة لبدء الاستماع."
+        },
         "RECENTLY_ADDED_PAGE": {
             "NEW_EPISODES": "حلقات جداد · {{when}}",
             "NEW_SERIES": "مسلسل جديد · {{when}}",
@@ -2407,7 +2414,7 @@
             "RAIL_SOURCES": "المصادر",
             "RAIL_GLOBAL_FAVORITES": "المفضلة",
             "RAIL_GLOBAL_RECENT": "متشافين مؤخراً",
-            "RAIL_GLOBAL_SEARCH": "بحث عام",
+            "RAIL_GLOBAL_SEARCH": "البحث",
             "RAIL_SETTINGS": "الإعدادات",
             "OPEN_SETTINGS": "حل الإعدادات",
             "RAIL_LIBRARY": "المكتبة",
@@ -2415,7 +2422,7 @@
             "RAIL_LIVE": "البث المباشر",
             "RAIL_SERIES": "السلاسل",
             "RAIL_RECENTLY_ADDED": "تزادو مؤخراً",
-            "RAIL_SEARCH": "بحث متقدم",
+            "RAIL_SEARCH": "البحث",
             "RAIL_RECENT": "متشافين مؤخراً",
             "RAIL_FAVORITES": "المفضلة",
             "RAIL_DOWNLOADS": "التحميلات",
@@ -2571,7 +2578,7 @@
             "MORE_ACTIONS": "إجراءات أخرى",
             "RAIL_EXPLORE": "ستكشف",
             "RAIL_SPORTS": "الرياضة",
-            "RAIL_CAPTURE": "مدخل خارجي"
+            "RAIL_CAPTURE": "HD TO USB"
         },
         "SOURCES": {
             "TITLE": "المصادر",
@@ -3399,7 +3406,7 @@
         "EARLY_START": "كيبدا قبل الماتش، غالبا بالاستوديو"
     },
     "CAPTURE": {
-        "TITLE": "مدخل خارجي / كاميرا",
+        "TITLE": "HD TO USB",
         "DESCRIPTION": "افتح جهاز التقاط HDMI/USB أو كاميرا وشاهده هنا بالصوت.",
         "EMPTY": "No input yet. Connect the capture device, then press Start.",
         "START": "تشغيل",

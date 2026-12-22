@@ -19,7 +19,10 @@ import { CaptureOverlay, handleCaptureKey } from './capture-input.controls';
 import { CaptureDevicePickerComponent } from './capture-device-picker.component';
 import { CaptureDeviceMemory } from './capture-input.devices';
 import { CapturePlayerController } from './capture-input.player';
-import { PlayerControlsComponent } from '@iptvnator/ui/playback/player-controls';
+import {
+    PlayerControlsComponent,
+    isPointerInBottomRevealZone,
+} from '@iptvnator/ui/playback/player-controls';
 import {
     CaptureMonitor,
     CaptureRecorder,
@@ -374,7 +377,41 @@ export class CaptureInputComponent implements AfterViewInit, OnDestroy {
         });
     }
 
+    /**
+     * Mouse movement reveals by zone, never from anywhere: the bottom
+     * strip raises both bars, the top strip (or the top bar / drawer
+     * itself) only the top bar, and the middle of the picture neither.
+     * Resting the mouse on either bar pins the overlay bars up.
+     */
+    onMouseMove(event: MouseEvent): void {
+        const target = event.target as HTMLElement | null;
+        const overBar = Boolean(
+            target?.closest(
+                '.capture__topbar, .capture__drawer, .player-controls__bar'
+            )
+        );
+        this.overlay.setHovered(overBar);
+        if (overBar) {
+            this.overlay.poke();
+            return;
+        }
+        const rect = this.stage().nativeElement.getBoundingClientRect();
+        const insideStage =
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom;
+        if (!insideStage) return;
+        if (isPointerInBottomRevealZone(rect, event.clientY)) {
+            this.pokeControls();
+        } else if (event.clientY <= rect.top + Math.min(96, rect.height / 4)) {
+            // Top strip: top bar only — the bottom bar keeps its own timer.
+            this.overlay.poke();
+        }
+    }
+
     onStageLeave(): void {
+        this.overlay.setHovered(false);
         this.overlay.leave();
     }
 

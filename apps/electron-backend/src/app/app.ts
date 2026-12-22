@@ -574,9 +574,12 @@ export default class App {
         // can be in flight; from here on it follows the window's events.
         trackNativeFullScreen(App.mainWindow);
         App.notifyMainWindowCreated(App.mainWindow);
-        if (!savedWindowBounds) {
-            App.mainWindow.center();
-        }
+        // Always open centered on screen at startup, whatever position was
+        // saved last time (the saved size is kept). center() centers on
+        // the display the window is on, so a saved secondary-display
+        // position still opens on that display, centered. Maximized /
+        // fullscreen startup modes take over after show() as before.
+        App.mainWindow.center();
 
         // Shown at ready-to-show or did-finish-load, whichever comes first
         // (see main-window-first-show.ts).

@@ -2,9 +2,11 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    effect,
     inject,
     input,
     output,
+    signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -90,6 +92,16 @@ const logger = createLogger('App update');
                     {{ 'SETTINGS.APP_UPDATE_RELEASE_NOTES' | translate }}
                 </button>
 
+                <button
+                    mat-flat-button
+                    class="app-update-notification__secondary"
+                    type="button"
+                    (click)="dismissed.emit()"
+                    data-test-id="app-update-notification-dismiss"
+                >
+                    {{ 'SETTINGS.APP_UPDATE_DISMISS' | translate }}
+                </button>
+
                 @if (status().status === appUpdateStatuses.Downloaded) {
                     <button
                         mat-flat-button
@@ -131,6 +143,29 @@ export class AppUpdateNotificationCardComponent {
     readonly dismissed = output<void>();
 
     readonly appUpdateStatuses = ELECTRON_BRIDGE_APP_UPDATE_STATUSES;
+
+    /**
+     * "Update now" means download, install and relaunch from the one
+     * click: once the download this card started lands, install it without
+     * asking again. A download started elsewhere (settings) still waits
+     * for its own install button.
+     */
+    private readonly updateNowRequested = signal(false);
+    private installStarted = false;
+
+    constructor() {
+        effect(() => {
+            if (
+                this.updateNowRequested() &&
+                !this.installStarted &&
+                this.status().status ===
+                    ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded
+            ) {
+                this.installStarted = true;
+                void this.installUpdate();
+            }
+        });
+    }
     readonly labelKey = computed(() => {
         switch (this.status().status) {
             case ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Error:
@@ -206,7 +241,19 @@ export class AppUpdateNotificationCardComponent {
             return;
         }
 
-        this.statusChange.emit(await window.electron.downloadAppUpdate());
+        this.updateNowRequested.set(true);
+        const next = await window.electron.downloadAppUpdate();
+        this.statusChange.emit(next);
+
+        // The download may already be finished (cached installer): the
+        // effect only sees later status pushes, so check this reply too.
+        if (
+            next.status === ELECTRON_BRIDGE_APP_UPDATE_STATUSES.Downloaded &&
+            !this.installStarted
+        ) {
+            this.installStarted = true;
+            await this.installUpdate();
+        }
     }
 
     async installUpdate(): Promise<void> {

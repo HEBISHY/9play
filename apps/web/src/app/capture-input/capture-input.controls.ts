@@ -9,16 +9,20 @@ export interface CaptureKeyActions {
 }
 
 /**
- * Overlay bars + transient notice. Both bars show on any mouse
- * movement and hide after 2.5s of stillness while running (the same
- * delay as the shared player controls) — inside
- * and outside fullscreen alike. They stay while the settings
- * drawer is open or keyboard focus is inside the stage.
+ * Overlay bars + transient notice. The bottom bar shows only when the
+ * mouse moves into the bottom strip of the stage (the shared player
+ * controls apply the same rule to themselves); the top bar also answers
+ * movement near the top. Both hide after 2.5s of stillness while running
+ * (the same delay as the shared player controls) — inside and outside
+ * fullscreen alike. They stay while the mouse rests on a bar, the
+ * settings drawer is open, or keyboard focus is inside the stage.
  */
 export class CaptureOverlay {
     readonly controlsVisible = signal(true);
     readonly noticeKey = signal<string | null>(null);
     private hideTimer: ReturnType<typeof setTimeout> | null = null;
+    /** Mouse resting on the top or bottom bar: bars stay until it leaves. */
+    private hovered = false;
     private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(
@@ -39,6 +43,19 @@ export class CaptureOverlay {
 
     show(): void {
         this.controlsVisible.set(true);
+    }
+
+    /** Mouse entered/left a bar: hover pins the bars, leaving re-arms hide. */
+    setHovered(hovered: boolean): void {
+        if (this.hovered === hovered) return;
+        this.hovered = hovered;
+        if (hovered) {
+            if (this.hideTimer) clearTimeout(this.hideTimer);
+            this.hideTimer = null;
+            this.controlsVisible.set(true);
+        } else {
+            this.scheduleHide(2500);
+        }
     }
 
     showNotice(key: string): void {
@@ -67,11 +84,11 @@ export class CaptureOverlay {
                 active !== this.stage() &&
                 this.stage().contains(active) &&
                 active.matches(':focus-visible');
-            if (!this.settingsOpen() && !keyboardFocusInside) {
+            if (!this.hovered && !this.settingsOpen() && !keyboardFocusInside) {
                 this.controlsVisible.set(false);
                 return;
             }
-            // Busy right now (settings drawer / keyboard): keep checking
+            // Busy right now (bar hover / settings drawer / keyboard): keep checking
             // instead of giving up, so the bars still hide once the user
             // is done and the mouse is still. Any movement pokes and
             // replaces this timer.
