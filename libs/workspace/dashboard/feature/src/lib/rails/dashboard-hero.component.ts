@@ -82,6 +82,17 @@ export class DashboardHeroComponent {
     private readonly focusWithin = signal(false);
     private readonly documentHidden = signal(false);
     readonly userPaused = signal(false);
+    /**
+     * Artwork URLs whose loaded image turned out portrait (or near-square),
+     * whatever field they arrived in. Providers routinely serve a poster
+     * design as `backdrop_url`; stretched over the full-bleed stage with
+     * `object-fit: cover` only a thin horizontal slice of it survived, so
+     * a portrait image gets the poster treatment (sharp, whole, on the
+     * side over its own blur) once its natural size is known.
+     */
+    private readonly portraitArtworkUrls = signal<ReadonlySet<string>>(
+        new Set()
+    );
     readonly reducedMotion = signal(false);
 
     readonly activeIndex = computed(() => {
@@ -138,6 +149,29 @@ export class DashboardHeroComponent {
             media.addEventListener('change', onChange);
             inject(DestroyRef).onDestroy(() =>
                 media.removeEventListener('change', onChange)
+            );
+        }
+    }
+
+    /** True when this slide's artwork must be shown whole, not cropped. */
+    isPortraitArtwork(slide: DashboardHeroSlide): boolean {
+        return (
+            slide.contentType !== 'live' &&
+            !!slide.backdropUrl &&
+            this.portraitArtworkUrls().has(slide.backdropUrl)
+        );
+    }
+
+    onBackdropLoad(url: string, event: Event): void {
+        const image = event.target as HTMLImageElement;
+        // Below ~1.22:1 the stage would crop away most of the design.
+        if (
+            image.naturalWidth > 0 &&
+            image.naturalHeight > image.naturalWidth * 0.82 &&
+            !this.portraitArtworkUrls().has(url)
+        ) {
+            this.portraitArtworkUrls.update(
+                (urls) => new Set([...urls, url])
             );
         }
     }

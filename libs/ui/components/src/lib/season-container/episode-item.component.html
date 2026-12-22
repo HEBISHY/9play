@@ -54,7 +54,11 @@
             </span>
         }
         @if (progressPercent() > 0) {
-            <span class="episode-item__progress">
+            <span
+                class="episode-item__progress"
+                [class.episode-item__progress--watched]="watched()"
+                data-testid="episode-progress"
+            >
                 <i [style.width.%]="progressPercent()"></i>
             </span>
         }
@@ -75,6 +79,17 @@
 <div class="episode-item__text">
     <div class="episode-item__title-row">
         <h3 class="episode-item__title">{{ displayTitle() }}</h3>
+        @if (playing()) {
+            <!-- The episode on screen right now, named in words beside
+                 its title — not only an equalizer over the still. -->
+            <span
+                class="episode-item__now-playing"
+                data-testid="episode-now-playing"
+            >
+                <mat-icon aria-hidden="true">equalizer</mat-icon>
+                {{ 'PORTALS.DETAIL.NOW_PLAYING' | translate }}
+            </span>
+        }
         @if (timeLabel() || airDate()) {
             <small class="episode-item__meta">
                 @if (timeLabel(); as time) {
@@ -94,8 +109,13 @@
                     data-testid="episode-watched-badge"
                     >check</mat-icon
                 >
-            } @else if (progressPercent() > 0) {
-                <span class="episode-item__inline-progress">
+            }
+            @if (progressPercent() > 0) {
+                <span
+                    class="episode-item__inline-progress"
+                    [class.episode-item__inline-progress--watched]="watched()"
+                    data-testid="episode-progress"
+                >
                     <i [style.width.%]="progressPercent()"></i>
                 </span>
             }

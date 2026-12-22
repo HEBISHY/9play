@@ -1,7 +1,12 @@
 @let drawerOpen = facade.showContextPanel() && contextDrawer.isOpen();
 
+<!-- Home (the dashboard route) gets the wide rail with the section name
+     beside its icon; every other section collapses it to icon + small
+     name underneath. The width animates (see the stylesheet), so the
+     content slides instead of jumping. -->
 <div
     class="workspace-shell"
+    [class.rail-expanded]="facade.isDashboardRoute()"
     appPlaylistDropZone
     #dropZone="playlistDropZone"
     [appTrafficLightsClearance]="facade.isMacOS"
@@ -17,6 +22,7 @@
     <app-workspace-shell-rail
         [attr.inert]="drawerOpen ? '' : null"
         [isMacOS]="facade.isMacOS"
+        [expanded]="facade.isDashboardRoute()"
         [links]="facade.railLinks()"
         [selectedSection]="facade.currentSection()"
         [isSettingsRoute]="

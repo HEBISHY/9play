@@ -81,6 +81,48 @@ import { SerialDetailsDownloadAdapterService } from './serial-details-download-a
                 height: 100%;
                 min-height: 0;
             }
+
+            /*
+             * Shahid-style primary action: one big cyan pill. The shared
+             * detail button keeps its behaviour; this page only enlarges
+             * it and paints it with the 9PLAY cyan CTA tokens (navy text
+             * on cyan in the dark theme, navy pill in the light one).
+             * LTR always, like the rest of the shell.
+             */
+            :host ::ng-deep .series-primary-action .play-btn {
+                height: auto;
+                min-height: 54px;
+                padding: 8px 26px 8px 20px;
+                border-radius: 999px;
+                background: var(--app-cta-bg, #2fc4f5);
+                color: var(--app-cta-fg, #03203f);
+                font-size: var(--app-text-lg);
+                font-weight: 700;
+                box-shadow: 0 10px 28px
+                    color-mix(in srgb, var(--app-cta-bg, #2fc4f5) 35%, transparent);
+            }
+
+            :host ::ng-deep .series-primary-action .play-btn:hover:not(:disabled) {
+                background: var(--app-cta-hover-bg, #5fd4f8);
+            }
+
+            :host ::ng-deep .series-primary-action .play-btn__icon {
+                width: 26px;
+                height: 26px;
+                font-size: 26px;
+                line-height: 26px;
+            }
+
+            :host ::ng-deep .series-primary-action .play-btn__meta {
+                color: var(--app-cta-meta-fg, rgba(3, 32, 63, 0.72));
+                font-size: var(--app-text-xs);
+                font-weight: 600;
+            }
+
+            /* The completed state is information, not a call to action. */
+            :host ::ng-deep .series-primary-action .play-btn:disabled {
+                box-shadow: none;
+            }
         `,
     ],
     providers: [

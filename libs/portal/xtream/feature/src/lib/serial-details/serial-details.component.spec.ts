@@ -319,7 +319,7 @@ describe('SerialDetailsComponent', () => {
         expect(openResolvedPlayback).toHaveBeenCalledWith(
             expect.objectContaining({
                 streamUrl: 'http://xtream.example/series/1001.mp4',
-                title: 'Episode 1',
+                title: 'Series One',
                 startTime: undefined,
                 contentInfo: expect.objectContaining({
                     contentXtreamId: 1001,
@@ -356,9 +356,13 @@ describe('SerialDetailsComponent', () => {
             );
 
         expect(quickStartButton?.textContent).toContain(
-            'WORKSPACE.DASHBOARD.HERO_CONTINUE'
+            'XTREAM.RESUME_PLAYBACK'
         );
+        // The episode and the time left ride under the resume label.
         expect(quickStartButton?.textContent).toContain('S01E01');
+        expect(quickStartButton?.textContent).toContain(
+            'WORKSPACE.DASHBOARD.REMAINING_MINUTES'
+        );
 
         quickStartButton?.click();
 
@@ -555,7 +559,7 @@ describe('SerialDetailsComponent', () => {
                 '[data-testid="series-quick-start"]'
             );
         expect(quickStartButton()?.textContent).not.toContain(
-            'WORKSPACE.DASHBOARD.HERO_CONTINUE'
+            'XTREAM.RESUME_PLAYBACK'
         );
 
         positionUpdateCallback({
@@ -571,7 +575,7 @@ describe('SerialDetailsComponent', () => {
         fixture.detectChanges();
 
         expect(quickStartButton()?.textContent).toContain(
-            'WORKSPACE.DASHBOARD.HERO_CONTINUE'
+            'XTREAM.RESUME_PLAYBACK'
         );
         expect(quickStartButton()?.textContent).toContain('S01E01');
     });
@@ -734,7 +738,7 @@ describe('SerialDetailsComponent', () => {
         expect(inlinePlayer.playback()).toEqual(
             expect.objectContaining({
                 streamUrl: 'http://xtream.example/series/1002.mp4',
-                title: 'Episode 2',
+                title: 'Series One',
                 contentInfo: expect.objectContaining({
                     contentXtreamId: 1002,
                     seasonNumber: 1,
