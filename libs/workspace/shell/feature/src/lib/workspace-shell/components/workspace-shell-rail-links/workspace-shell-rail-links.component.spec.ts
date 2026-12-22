@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { WorkspaceShellRailLinksComponent } from './workspace-shell-rail-links.component';
 
 describe('WorkspaceShellRailLinksComponent', () => {
-    function render(selectedSection: string | null) {
+    function render(selectedSection: string | null, expanded = false) {
         TestBed.configureTestingModule({
             imports: [WorkspaceShellRailLinksComponent],
             providers: [provideRouter([])],
@@ -12,6 +12,7 @@ describe('WorkspaceShellRailLinksComponent', () => {
             WorkspaceShellRailLinksComponent
         );
         fixture.componentRef.setInput('label', 'Source sections');
+        fixture.componentRef.setInput('expanded', expanded);
         fixture.componentRef.setInput('selectedSection', selectedSection);
         fixture.componentRef.setInput('links', [
             {
@@ -83,6 +84,16 @@ describe('WorkspaceShellRailLinksComponent', () => {
         expect(
             Array.from(labels, (label) => label.textContent?.trim())
         ).toEqual(['Live TV', 'Movies']);
+    });
+
+    it('marks the nav expanded on Home, collapsed elsewhere', () => {
+        expect(render(null).querySelector('nav')?.classList).not.toContain(
+            'is-expanded'
+        );
+        TestBed.resetTestingModule();
+        expect(render(null, true).querySelector('nav')?.classList).toContain(
+            'is-expanded'
+        );
     });
 
     it('marks the selected section as the current page', () => {

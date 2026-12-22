@@ -79,13 +79,17 @@ describe('EpisodeItemComponent', () => {
         expect(q('.episode-item__badge')).toBeNull();
     });
 
-    it('marks a watched episode with the badge and without a bar', () => {
+    it('marks a watched episode with the badge and a full watched bar', () => {
         fixture.componentRef.setInput('position', position(2700));
         fixture.detectChanges();
 
         expect(el().classList).toContain('episode-item--watched');
         expect(q('[data-testid="episode-watched-badge"]')).not.toBeNull();
-        expect(q('.episode-item__progress')).toBeNull();
+        const bar = q('[data-testid="episode-progress"]');
+        expect(bar?.classList).toContain('episode-item__progress--watched');
+        expect(
+            (bar?.querySelector('i') as HTMLElement).style.width
+        ).toBe('98%');
         const toggle = q('[data-testid="episode-watched-toggle"]');
         expect(toggle?.getAttribute('aria-pressed')).toBe('true');
         expect(toggle?.classList).toContain(
@@ -108,6 +112,22 @@ describe('EpisodeItemComponent', () => {
         target.click();
         expect(played).toHaveBeenCalledTimes(1);
         expect(target.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('names the playing episode with a now-playing chip beside its title', () => {
+        fixture.detectChanges();
+        expect(q('[data-testid="episode-now-playing"]')).toBeNull();
+
+        fixture.componentRef.setInput('playing', true);
+        fixture.detectChanges();
+
+        expect(el().classList).toContain('episode-item--playing');
+        const chip = q('[data-testid="episode-now-playing"]');
+        expect(chip).not.toBeNull();
+        expect(chip?.textContent).toContain('PORTALS.DETAIL.NOW_PLAYING');
+        expect(
+            chip?.closest('.episode-item__title-row')
+        ).not.toBeNull();
     });
 
     it('emits the watched toggle without playing', () => {
@@ -248,14 +268,20 @@ describe('EpisodeItemComponent', () => {
             expect(q('[data-testid="episode-more-button"]')).not.toBeNull();
         });
 
-        it('puts the watched check inline, without a bar', () => {
+        it('puts the watched check inline, with its full bar', () => {
             fixture.componentRef.setInput('position', position(2760));
             fixture.detectChanges();
 
             expect(
                 q('.episode-item__title-row .episode-item__inline-check')
             ).not.toBeNull();
-            expect(q('.episode-item__inline-progress')).toBeNull();
+            const bar = q('.episode-item__inline-progress');
+            expect(bar?.classList).toContain(
+                'episode-item__inline-progress--watched'
+            );
+            expect(
+                (bar?.querySelector('i') as HTMLElement).style.width
+            ).toBe('100%');
         });
 
         it('puts a 72px bar inline for a started episode', () => {

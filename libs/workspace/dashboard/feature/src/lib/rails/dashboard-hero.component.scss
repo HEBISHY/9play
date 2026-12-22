@@ -67,7 +67,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: end;
     box-sizing: border-box;
-    min-height: calc(clamp(320px, 42vh, 520px) + var(--hero-tail));
+    min-height: calc(clamp(340px, 44vh, 540px) + var(--hero-tail));
     padding-bottom: var(--hero-tail);
     // Flush with the content area's top and sides; the rails page's own
     // top padding and gutters are cancelled. The negative bottom margin
@@ -125,48 +125,67 @@
     );
 }
 
+// The stage layer is ambience only: the artwork blurred and scaled past
+// its edges, filling the banner behind the text. It used to be the sharp
+// image itself, but the banner is far wider than any backdrop (a full
+// content width by ~44vh, roughly 2.7:1 on a desktop window), so
+// `object-fit: cover` cropped a 16:9 backdrop to its middle band and a
+// portrait poster served as a backdrop to a thin slice — the faces and
+// the design's own title were exactly what got cut.
 .hero__backdrop-image {
     display: block;
     object-fit: cover;
     object-position: center 22%;
-    transform: scale(1.04);
+    filter: blur(28px) saturate(1.25);
+    transform: scale(1.12);
     transition: transform 8s ease-out;
 
     .hero__backdrop--active & {
-        transform: scale(1);
+        transform: scale(1.08);
     }
 }
 
-// No 16:9 backdrop (Xtream/Stalker often lack one): the poster, blurred and
-// scaled past its edges, is the backdrop.
-.hero__backdrop--poster .hero__backdrop-image {
-    filter: blur(24px) saturate(1.2);
-    transform: scale(1.12);
-}
-
-.hero__backdrop--poster.hero__backdrop--active .hero__backdrop-image {
-    transform: scale(1.1);
-}
-
-// Recently added posters and live logos stay sharp on the right.
+// The sharp artwork on the side opposite the text, sized by its own
+// aspect ratio (`width: auto` against a fixed height): a 16:9 backdrop
+// keeps essentially its whole frame instead of the banner's crop, and
+// only an image wider than the cap below loses its far edges, centred.
+// The mask dissolves its text-side edge into the blurred stage; the
+// bottom runs into the fade tail, so there is no hard edge anywhere.
 .hero__backdrop-keyart {
     position: absolute;
     top: 0;
     inset-inline-end: 0;
-    height: 100%;
-    width: min(46%, 640px);
+    height: calc(100% - var(--hero-tail) * 0.45);
+    width: auto;
+    max-width: 82%;
     object-fit: cover;
-    object-position: center 18%;
+    object-position: center 20%;
     -webkit-mask-image: linear-gradient(
         var(--hero-scrim-angle),
         transparent 0%,
-        #000 45%
+        #000 26%
     );
     mask-image: linear-gradient(
         var(--hero-scrim-angle),
         transparent 0%,
-        #000 45%
+        #000 26%
     );
+}
+
+// A portrait poster (or a poster design served as a backdrop, detected
+// on load) is shown entire: contained above the fade tail, no mask
+// eating its left half, as a card over its own blur.
+.hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
+    top: 24px;
+    inset-inline-end: calc(var(--hero-inset) + 12px);
+    height: calc(100% - var(--hero-tail) - 48px);
+    max-width: 44%;
+    object-fit: contain;
+    object-position: center top;
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    -webkit-mask-image: none;
+    mask-image: none;
 }
 
 // Live channels: a logo is not a backdrop. The stage is a title-tinted
@@ -243,11 +262,11 @@
                 180deg,
                 color-mix(in srgb, var(--hero-scrim) 30%, transparent) 0%,
                 transparent 20%,
-                transparent calc(100% - var(--hero-tail) - 160px),
-                color-mix(in srgb, var(--hero-scrim) 70%, transparent)
+                transparent calc(100% - var(--hero-tail) - 64px),
+                color-mix(in srgb, var(--hero-scrim) 45%, transparent)
                     calc(100% - var(--hero-tail)),
-                color-mix(in srgb, var(--hero-scrim) 92%, transparent)
-                    calc(100% - var(--hero-tail) + 50px),
+                color-mix(in srgb, var(--hero-scrim) 88%, transparent)
+                    calc(100% - var(--hero-tail) + 56px),
                 var(--hero-scrim) calc(100% - var(--hero-tail) * 0.4)
             );
 }
@@ -752,8 +771,13 @@
     }
 
     .hero__backdrop-keyart {
-        width: 70%;
-        opacity: 0.6;
+        max-width: 100%;
+        opacity: 0.55;
+    }
+
+    .hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
+        max-width: 62%;
+        opacity: 0.8;
     }
 }
 
@@ -779,6 +803,15 @@
 
     .hero__backdrop-image {
         object-position: center 30%;
+    }
+
+    .hero__backdrop-keyart {
+        height: var(--hero-art-height);
+    }
+
+    .hero__backdrop--poster:not(.hero__backdrop--live) .hero__backdrop-keyart {
+        top: 12px;
+        height: calc(var(--hero-overlap-top) - 24px);
     }
 
     // A live slide's logo stays in the clear part of the art, above the

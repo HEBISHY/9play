@@ -39,6 +39,8 @@ import { WorkspaceShellRailLinksComponent } from '../workspace-shell-rail-links/
 })
 export class WorkspaceShellRailComponent {
     readonly isMacOS = input(false);
+    /** Wide rail (Home): name beside the icon. Collapsed: name under it. */
+    readonly expanded = input(false);
     readonly links = input<PortalRailLink[]>([]);
     readonly selectedSection = input<
         PortalRailSection | string | null | undefined
