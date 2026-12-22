@@ -45,11 +45,8 @@
     // scrim turned into a grey slab behind dark text.
     --hero-fallback-from: 55% 90%;
     --hero-fallback-to: 60% 78%;
-    --hero-pill-bg: color-mix(
-        in srgb,
-        var(--app-on-surface, #e6e1e5) 12%,
-        transparent
-    );
+    --hero-on: var(--app-on-surface, #e6e1e5);
+    --hero-pill-bg: color-mix(in srgb, var(--hero-on) 12%, transparent);
     // The artwork continues this far below the slide, under the first
     // rail's heading and the top of its cards, so the fade into the page
     // ends there instead of at the hero's edge. The rails page pulls the
@@ -211,7 +208,6 @@
             var(--hero-scrim);
     }
 
-    &.hero__backdrop--active .hero__backdrop-image,
     .hero__backdrop-image {
         top: 10%;
         bottom: 10%;
@@ -359,10 +355,6 @@
     line-height: 1.05;
     letter-spacing: -0.5px;
     color: var(--hero-heading);
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
     overflow-wrap: anywhere;
 }
 
@@ -403,6 +395,10 @@
     font-size: var(--app-text-md);
     line-height: 1.5;
     color: var(--hero-body);
+}
+
+.hero__title,
+.hero__description {
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -418,7 +414,7 @@
     overflow: hidden;
     background: color-mix(
         in srgb,
-        var(--app-on-surface, #e6e1e5) 18%,
+        var(--hero-on) 18%,
         transparent
     );
 
@@ -501,21 +497,17 @@
     }
 
     &--secondary {
-        background: color-mix(
-            in srgb,
-            var(--app-on-surface, #e6e1e5) 12%,
-            transparent
-        );
+        background: var(--hero-pill-bg);
         color: var(--hero-heading);
         border: 1px solid
-            color-mix(in srgb, var(--app-on-surface, #e6e1e5) 14%, transparent);
+            color-mix(in srgb, var(--hero-on) 14%, transparent);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
 
         &:hover {
             background: color-mix(
                 in srgb,
-                var(--app-on-surface, #e6e1e5) 20%,
+                var(--hero-on) 20%,
                 transparent
             );
         }
@@ -544,17 +536,21 @@
     backdrop-filter: blur(10px);
 }
 
-.hero__pause {
+.hero__pause,
+.hero__dot {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
     background: transparent;
-    color: var(--hero-body);
     cursor: pointer;
+}
+
+.hero__pause {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--hero-body);
     transition:
         color 0.15s ease,
         background-color 0.15s ease;
@@ -588,14 +584,8 @@
 // unclipped: a wider active button, and a pill that grew in width, moved
 // the dots on every rotation (layout shifts on an idle dashboard).
 .hero__dot {
-    display: grid;
-    place-items: center;
     width: 26px;
     height: 24px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
 
     &::before {
         content: '';
@@ -605,7 +595,7 @@
         border-radius: 3px;
         background: color-mix(
             in srgb,
-            var(--app-on-surface, #e6e1e5) 32%,
+            var(--hero-on) 32%,
             transparent
         );
         // The middle 6px of the bar: a round dot.
@@ -618,7 +608,7 @@
     &:hover::before {
         background: color-mix(
             in srgb,
-            var(--app-on-surface, #e6e1e5) 55%,
+            var(--hero-on) 55%,
             transparent
         );
     }
