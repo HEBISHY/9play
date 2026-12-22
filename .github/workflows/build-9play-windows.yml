@@ -45,6 +45,14 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
+            - name: Stamp 9PLAY release version
+              id: version
+              shell: bash
+              run: |
+                  VERSION="$(node tools/release/9play-version.mjs --apply --run-number "${{ github.run_number }}")"
+                  echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+                  echo "9PLAY version: ${VERSION}"
+
             - name: Inject build commit
               env:
                   BUILD_COMMIT: ${{ github.sha }}
@@ -106,10 +114,16 @@ jobs:
                   set -euo pipefail
                   ls -lh dist/executables/
                   EXE="$(find dist/executables -maxdepth 2 -name '*-setup.exe' | head -n 1)"
-                  test -n "${EXE}"
-                  test -s "${EXE}"
+                  LATEST_YML="$(find dist/executables -maxdepth 2 -name 'latest.yml' | head -n 1)"
+                  BLOCKMAP="$(find dist/executables -maxdepth 2 -name '*.blockmap' | head -n 1)"
+                  test -n "${EXE}" && test -s "${EXE}"
+                  test -n "${LATEST_YML}" && test -s "${LATEST_YML}"
+                  test -n "${BLOCKMAP}" && test -s "${BLOCKMAP}"
+                  grep -q "^version: ${{ steps.version.outputs.version }}$" "${LATEST_YML}"
+                  grep -q "$(basename "${EXE}")" "${LATEST_YML}"
                   echo "Installer: ${EXE}"
                   sha256sum "${EXE}"
+                  cat "${LATEST_YML}"
 
             - name: Upload installer artifact
               uses: actions/upload-artifact@v7
@@ -128,9 +142,12 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   set -euo pipefail
-                  TAG="v0.26.0-9play.${{ github.run_number }}"
+                  VERSION="${{ steps.version.outputs.version }}"
+                  TAG="v${VERSION}"
                   EXE="$(find dist/executables -maxdepth 2 -name '*-setup.exe' | head -n 1)"
-                  gh release create "${TAG}" "${EXE}" \
-                      --title "9PLAY 0.26.0 Windows Installer" \
-                      --notes "9PLAY Windows x64 installer built from ${{ github.sha }}." \
-                      --prerelease
+                  LATEST_YML="$(find dist/executables -maxdepth 2 -name 'latest.yml' | head -n 1)"
+                  BLOCKMAP="$(find dist/executables -maxdepth 2 -name '*.blockmap' | head -n 1)"
+                  gh release create "${TAG}" "${EXE}" "${LATEST_YML}" "${BLOCKMAP}" \
+                      --title "9PLAY ${VERSION} Windows" \
+                      --notes "9PLAY ${VERSION} Windows x64 installer built from ${{ github.sha }}. Installed copies update from inside the app." \
+                      --latest
