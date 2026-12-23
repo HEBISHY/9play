@@ -115,22 +115,15 @@
 
 .portal-rail-link.is-active,
 .portal-rail-link.active {
-    color: var(--rail-link-active-color, var(--app-selection-color));
-    background: linear-gradient(
-        145deg,
-        var(--rail-link-active-bg-strong, var(--app-selection-surface-strong)),
-        var(--rail-link-active-bg, var(--app-selection-surface))
-    );
+    color: #f1f6f4;
+    background: linear-gradient(145deg, #114c5a, rgba(17, 76, 90, 0.72));
     box-shadow:
-        inset 0 0 0 1px
-            var(--rail-link-active-border, var(--app-selection-border)),
-        0 10px 20px -16px
-            var(--rail-link-active-glow, var(--app-selection-glow));
+        inset -3px 0 0 #ffc801,
+        inset 0 0 0 1px rgba(217, 232, 226, 0.14),
+        0 14px 28px -18px rgba(17, 76, 90, 0.9);
     transform: translateY(-1px);
 
-    mat-icon {
-        color: var(--rail-link-active-icon, var(--app-selection-color));
-    }
+
 }
 
 // The rail turns into a horizontal top bar below this width, so the links
@@ -158,5 +151,63 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+    }
+}
+
+// Coloured icon tiles (oceanic identity): every section keeps its own
+// tile colour from the palette — forsythia, saffron, arctic, mint and
+// teal — in both the collapsed column and the expanded rail.
+.portal-rail-link {
+    --tile-bg: #d9e8e2;
+    --tile-fg: #114c5a;
+
+    mat-icon {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 10px;
+        background: var(--tile-bg);
+        color: var(--tile-fg);
+        box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    &[data-icon='dashboard'],
+    &[data-icon='play_arrow'] {
+        --tile-bg: #ffc801;
+        --tile-fg: #172b36;
+    }
+
+    &[data-icon='live_tv'],
+    &[data-icon='favorite'],
+    &[data-icon='favorite_border'] {
+        --tile-bg: #ff9932;
+        --tile-fg: #172b36;
+    }
+
+    &[data-icon='tv'],
+    &[data-icon='library_books'],
+    &[data-icon='playlist_play'] {
+        --tile-bg: #2a7d8f;
+        --tile-fg: #f1f6f4;
+    }
+
+    &[data-icon='radio'],
+    &[data-icon='settings_input_hdmi'] {
+        --tile-bg: #d9e8e2;
+        --tile-fg: #114c5a;
+    }
+
+    &[data-icon='new_releases'] {
+        --tile-bg: #114c5a;
+        --tile-fg: #d9e8e2;
+    }
+}
+
+@media (min-width: 961px) {
+    .rail-links.is-expanded .portal-rail-link mat-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
     }
 }

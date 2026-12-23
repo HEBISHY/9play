@@ -3,23 +3,23 @@
 @use '../../../libs/ui/styles/scales';
 
 @mixin light($preview: false) {
-    --app-shell-bg: #e6edf7;
-    --app-rail-bg: #e6edf7;
-    --app-content-bg: #f2f6fb;
-    --app-widget-bg: #ffffff;
-    --app-heading-color: #06245c;
-    --app-muted-color: #49607f;
-    --app-selection-color: #0088cc;
+    --app-shell-bg: #d9e8e2;
+    --app-rail-bg: #f1f6f4;
+    --app-content-bg: #eef4f1;
+    --app-widget-bg: #fbfdfc;
+    --app-heading-color: #114c5a;
+    --app-muted-color: #3f6470;
+    --app-selection-color: #114c5a;
 
     @if not $preview {
         // ── Light theme design tokens ─────────────────────────────────────────
-        --app-header-bg: #e6edf7;
+        --app-header-bg: #f1f6f4;
         --app-rail-border: transparent;
         --app-on-surface: #1d1b1e;
         --app-hover-overlay: rgba(0, 0, 0, 0.06);
         --app-search-bg: rgba(255, 255, 255, 0.7);
-        --app-search-border: rgba(0, 0, 0, 0.1);
-        --app-selection-text-color: #006aa3;
+        --app-search-border: rgba(17, 76, 90, 0.16);
+        --app-selection-text-color: #0d3d49;
         --app-selection-on-color: #eef4ff;
         --app-selection-surface: color-mix(
             in srgb,
@@ -43,12 +43,12 @@
         );
         // Watch progress in app chrome (rail cards, catalog capsules, the hero).
         // Over video the player's fixed `--pc-progress` applies instead.
-        --app-progress-color: var(--app-selection-color);
+        --app-progress-color: #ff9932;
         // Keyboard focus ring (`libs/ui/styles/_focus-ring.scss`), drawn 2px
         // outside the focused element. A deeper blue than the selection colour:
         // at least 3.6:1 on every light surface and selection tint, where
         // #2f7bff falls to 2.6:1 on the stronger tint.
-        --app-focus-ring: #0077b6;
+        --app-focus-ring: #9a6a00;
 
         // Status hues (`--app-status-*`, libs/ui/styles/_scales.scss).
         @include scales.status-light;
@@ -57,17 +57,18 @@
         --app-content-shadow: -2px 4px 12px rgba(0, 0, 0, 0.06);
 
         // Widget surfaces — no borders, layered backgrounds
-        --app-widget-header-bg: #fafbfc;
+        --app-widget-header-bg: #f1f6f4;
         --app-widget-border: transparent;
         --app-widget-shadow:
-            0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+            0 2px 6px rgba(17, 76, 90, 0.06),
+            0 14px 30px -18px rgba(17, 76, 90, 0.25);
         --app-widget-header-border: rgba(0, 0, 0, 0.06);
-        --app-card-hover-bg: #f0f2f5;
+        --app-card-hover-bg: #e4efeb;
         --app-separator: rgba(0, 0, 0, 0.14);
 
         // Typography — subdued, not pure black
-        --app-body-color: #3d5170;
-        --app-eyebrow-color: #49607f;
+        --app-body-color: #2c4a54;
+        --app-eyebrow-color: #3f6470;
         // Muted text on a tint (selected or hovered rows, count badges,
         // neutral pills), where the plain muted colour falls under 4.5:1:
         // halfway to the heading, so it still reads as secondary.
@@ -78,8 +79,8 @@
         );
 
         // Provider accent colors
-        --app-provider-xtream: #0088cc;
-        --app-provider-stalker: #10b981;
+        --app-provider-xtream: #114c5a;
+        --app-provider-stalker: #1f8a70;
         --app-provider-m3u: #d97706;
 
         // Subscription-expiry chips (dashboard source cards). Text/surface pairs
@@ -96,21 +97,21 @@
         // Hero
         --app-accent-gradient: linear-gradient(
             135deg,
-            rgba(0, 136, 204, 0.10) 0%,
-            rgba(92, 214, 255, 0.05) 100%
+            rgba(17, 76, 90, 0.12) 0%,
+            rgba(255, 200, 1, 0.08) 100%
         );
-        --app-hero-surface: rgba(47, 123, 255, 0.04);
+        --app-hero-surface: rgba(17, 76, 90, 0.08);
 
         // Detail / hero call to action. The dark theme's light primary (#f2f4f8
         // on #0a0e14) inverts to a dark button on the light theme, so it reads as
         // the one solid CTA on either page background.
-        --app-cta-bg: #06245c;
-        --app-cta-fg: #f5f6f8;
-        --app-cta-hover-bg: #0a3378;
-        --app-cta-meta-fg: rgba(245, 246, 248, 0.68);
+        --app-cta-bg: #ffc801;
+        --app-cta-fg: #172b36;
+        --app-cta-hover-bg: #ff9932;
+        --app-cta-meta-fg: rgba(23, 43, 54, 0.68);
         // Star rating chip: a deep amber, since the chip's 12px text needs
         // 4.5:1 over hero artwork under the light scrim (#a16207 measured 3.4:1).
-        --app-rating-color: #7a4a00;
+        --app-rating-color: #8a5a00;
 
         // Source lists (Sources page, playlist switcher) and their popovers.
         --app-line-strong: rgba(0, 0, 0, 0.12);
@@ -131,13 +132,13 @@
 }
 
 @mixin dark($preview: false) {
-    --app-shell-bg: #030f2b;
-    --app-rail-bg: #061a40;
-    --app-content-bg: #081e49;
-    --app-widget-bg: #0e2a5e;
-    --app-heading-color: #eef6ff;
-    --app-muted-color: #a8c2e0;
-    --app-selection-color: #2fc4f5;
+    --app-shell-bg: #0d1f2a;
+    --app-rail-bg: #172b36;
+    --app-content-bg: #10242f;
+    --app-widget-bg: #1c3644;
+    --app-heading-color: #f1f6f4;
+    --app-muted-color: #b9d2d8;
+    --app-selection-color: #ffc801;
 
     @if not $preview {
         // ── Dark graphite theme ────────────────────────────────────────────
@@ -146,14 +147,14 @@
         // Darkest → lightest: #0d0f12 → #141720 → #1c2030 → #222840
 
         // App shell & navigation
-        --app-header-bg: #061a40;
+        --app-header-bg: #172b36;
         --app-rail-border: transparent;
-        --app-on-surface: #e6e1e5;
-        --app-hover-overlay: rgba(255, 255, 255, 0.08);
-        --app-search-bg: rgba(255, 255, 255, 0.05);
-        --app-search-border: rgba(255, 255, 255, 0.09);
-        --app-selection-text-color: #8fe0fb;
-        --app-selection-on-color: #071225;
+        --app-on-surface: #f1f6f4;
+        --app-hover-overlay: rgba(217, 232, 226, 0.08);
+        --app-search-bg: rgba(241, 246, 244, 0.06);
+        --app-search-border: rgba(217, 232, 226, 0.14);
+        --app-selection-text-color: #ffd94d;
+        --app-selection-on-color: #172b36;
         --app-selection-surface: color-mix(
             in srgb,
             var(--app-selection-color) 18%,
@@ -176,10 +177,10 @@
         );
         // Re-declared so it resolves against this context's selection colour
         // rather than inheriting the light value computed on `html`.
-        --app-progress-color: var(--app-selection-color);
+        --app-progress-color: #ff9932;
         // Keyboard focus ring: at least 4.1:1 on every dark surface and
         // selection tint.
-        --app-focus-ring: #2fc4f5;
+        --app-focus-ring: #ffc801;
 
         // Status hues (`--app-status-*`, libs/ui/styles/_scales.scss).
         @include scales.status-dark;
@@ -189,18 +190,20 @@
 
         // Widget surfaces — NO border, surface contrast does the work
         // Widgets sit on content-bg (#161a22), so widget-bg is notably lighter
-        --app-widget-header-bg: #12336e;
-        --app-widget-border: transparent;
-        --app-widget-shadow: none;
-        --app-widget-header-border: rgba(255, 255, 255, 0.05);
-        --app-card-hover-bg: #153a7a;
-        --app-separator: rgba(255, 255, 255, 0.14);
+        --app-widget-header-bg: #21404e;
+        --app-widget-border: rgba(217, 232, 226, 0.07);
+        --app-widget-shadow:
+            0 18px 40px -18px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(241, 246, 244, 0.05);
+        --app-widget-header-border: rgba(217, 232, 226, 0.07);
+        --app-card-hover-bg: #24485a;
+        --app-separator: rgba(217, 232, 226, 0.14);
 
         // Typography — NOT pure white. Warm graphite-tinted whites
         // soft off-white, not #fff
-        --app-body-color: #8b93a8; // muted blue-grey
+        --app-body-color: #c3d8dc; // soft mint-grey
         // readable secondary metadata
-        --app-eyebrow-color: #a1aabd; // eyebrow labels
+        --app-eyebrow-color: #9fc3c9; // eyebrow labels
         // Re-declared so it resolves against this context's colours.
         --app-muted-on-tint-color: color-mix(
             in srgb,
@@ -209,9 +212,9 @@
         );
 
         // Provider accents (slightly brighter for dark bg)
-        --app-provider-xtream: #2fc4f5;
-        --app-provider-stalker: #34d399;
-        --app-provider-m3u: #fbbf24;
+        --app-provider-xtream: #ffc801;
+        --app-provider-stalker: #7fd1c0;
+        --app-provider-m3u: #ff9932;
 
         // Subscription-expiry chips — brighter text for the dark surfaces;
         // expired matches the --app-status-live accent family.
@@ -226,22 +229,22 @@
         // Hero section
         --app-accent-gradient: linear-gradient(
             135deg,
-            rgba(47, 196, 245, 0.14) 0%,
-            rgba(92, 214, 255, 0.07) 100%
+            rgba(17, 76, 90, 0.35) 0%,
+            rgba(255, 200, 1, 0.08) 100%
         );
-        --app-hero-surface: rgba(14, 42, 94, 0.9);
+        --app-hero-surface: rgba(17, 76, 90, 0.92);
 
         // Detail / hero call to action (light primary) and rating accent
-        --app-cta-bg: #2fc4f5;
-        --app-cta-fg: #03203f;
-        --app-cta-hover-bg: #5fd4f8;
-        --app-cta-meta-fg: #5a6274;
-        --app-rating-color: #ffcf5c;
+        --app-cta-bg: #ffc801;
+        --app-cta-fg: #172b36;
+        --app-cta-hover-bg: #ff9932;
+        --app-cta-meta-fg: rgba(23, 43, 54, 0.68);
+        --app-rating-color: #ffc801;
 
         // Source lists and popovers. The selected-row tokens are
         // re-declared so they resolve against this context's selection
         // colour, not the light values computed on `html`.
-        --app-line-strong: rgba(255, 255, 255, 0.1);
+        --app-line-strong: rgba(217, 232, 226, 0.14);
         --app-danger-text: var(--app-status-danger);
         --app-danger-surface: rgba(255, 91, 110, 0.14);
         --app-neutral-tag-surface: rgba(255, 255, 255, 0.08);
@@ -249,7 +252,7 @@
         --app-list-selected-fg: var(--app-selection-color);
         --app-list-selected-outline: transparent;
         --app-popover-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
-        --app-popover-backdrop: rgba(4, 6, 10, 0.5);
+        --app-popover-backdrop: rgba(9, 20, 27, 0.55);
     }
 }
 

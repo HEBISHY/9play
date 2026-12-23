@@ -63,8 +63,8 @@ $dark-theme: mat.define-theme(
         color: (
             theme-type: dark,
             use-system-variables: true,
-            primary: mat.$cyan-palette,
-            tertiary: mat.$cyan-palette,
+            primary: mat.$yellow-palette,
+            tertiary: mat.$orange-palette,
         ),
         typography: (
             plain-family: $app-font-stack,

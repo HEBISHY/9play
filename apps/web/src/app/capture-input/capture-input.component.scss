@@ -57,7 +57,7 @@
     /* Small picture that always fits the viewport height too. */
     width: min(100%, calc((100dvh - 190px) * 16 / 9));
     aspect-ratio: 16 / 9;
-    background: radial-gradient(120% 120% at 50% 0%, #0e2a5e 0%, #030f2b 70%);
+    background: radial-gradient(120% 120% at 50% 0%, #114c5a 0%, #172b36 70%);
     border: 1px solid rgba(53, 196, 255, 0.25);
     border-radius: 16px;
     overflow: hidden;
@@ -384,7 +384,7 @@
 
 .capture__drawer app-capture-device-picker {
     --picker-label: #a8c2e0;
-    --picker-bg: #0e2a5e;
+    --picker-bg: #1c3644;
     --picker-fg: #eef6ff;
     --picker-border: rgba(53, 196, 255, 0.4);
 }
