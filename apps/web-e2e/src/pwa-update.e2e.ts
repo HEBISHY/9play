@@ -1,4 +1,5 @@
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { servePwaUpdateFixture } from './pwa-update.fixture';
 
 // eslint-disable-next-line playwright/no-skipped-test -- Requires the actual production worker and build.

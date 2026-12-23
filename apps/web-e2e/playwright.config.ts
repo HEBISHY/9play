@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
+import { e2eLanguageStorageState } from './src/e2e-language-seed';
 
 const isStaticPwaE2E = process.env['IPTVNATOR_E2E_STATIC_PWA'] === '1';
 const staticPwaPort = process.env['IPTVNATOR_E2E_STATIC_PORT'] ?? '4300';
@@ -61,6 +62,7 @@ export default defineConfig({
     /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
     use: {
         baseURL,
+        storageState: e2eLanguageStorageState(new URL(baseURL).origin),
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
     },

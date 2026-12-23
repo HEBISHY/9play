@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, seedE2eLanguage, test } from './fixtures';
 import { configureMockProviderBackend } from './provider-target-route';
 import {
     addXtreamPortal,
@@ -23,6 +23,7 @@ test('@xtream @pwa standalone workspace and series details stop vertical overscr
     });
     try {
         const [page] = context.pages();
+        await seedE2eLanguage(page);
         await configureMockProviderBackend(page);
         await interceptXtreamRequests(page);
         await page.goto('/');
