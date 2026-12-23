@@ -22,7 +22,7 @@ test.use({ serviceWorkers: 'block' });
 
 async function openLiveCategory(page: Page, path: string) {
     await page.goto(path);
-    await page.locator('.context-panel .category-item').nth(1).click();
+    await page.locator('.context-panel .category-item[data-category-id]').nth(1).click();
     const rows = page.locator('#live-channels [data-test-id="channel-item"]');
     await expect(rows.first()).toBeVisible();
     return rows;

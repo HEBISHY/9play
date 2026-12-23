@@ -35,6 +35,7 @@ describe('createXtreamLiveRootGrid', () => {
             active?: boolean;
             supportsEpg?: boolean;
             cached?: Map<number, EpgItem[]>;
+            enqueue?: jest.Mock;
         } = {}
     ) {
         const cached = overrides.cached ?? new Map<number, EpgItem[]>();
@@ -48,7 +49,7 @@ describe('createXtreamLiveRootGrid', () => {
             getCached: jest.fn((streamId: number) =>
                 cached.has(streamId) ? cached.get(streamId) : null
             ),
-            enqueue: jest.fn(async () => undefined),
+            enqueue: overrides.enqueue ?? jest.fn(async () => undefined),
             invalidate: jest.fn(),
             isResultFor: jest.fn(() => true),
         };
@@ -80,6 +81,7 @@ describe('createXtreamLiveRootGrid', () => {
         };
         const joinRefresh = jest.fn(() => () => undefined);
         const nowMs = signal(NOW);
+        const active = signal(overrides.active ?? true);
         const playingId = signal<number | null>(101);
 
         const grid = TestBed.runInInjectionContext(() =>
@@ -88,7 +90,7 @@ describe('createXtreamLiveRootGrid', () => {
                     { xtream_id: 101, name: 'Aurora News' },
                     { xtream_id: 102, name: 'Civic One' },
                 ]),
-                active: () => overrides.active ?? true,
+                active,
                 supportsEpg: () => overrides.supportsEpg ?? true,
                 playlist: signal({
                     id: 'playlist-1',
@@ -118,6 +120,7 @@ describe('createXtreamLiveRootGrid', () => {
             marks,
             refill,
             nowMs,
+            active,
             playingId,
         };
     }
@@ -270,5 +273,40 @@ describe('createXtreamLiveRootGrid', () => {
             isFavorite: false,
         });
         expect(grid.items()[1]['isFavorite']).toBe(true);
+    });
+
+    it('ends loading when the queue silently drops the request (failure/timeout)', () => {
+        const { grid, nowMs } = setup();
+        expect(grid.epgLoading()).toBe(true);
+
+        // No result ever arrives: the mark expires on its own.
+        nowMs.set(NOW + 61_000);
+        expect(grid.epgLoading()).toBe(false);
+    });
+
+    it('ends loading when enqueue rejects', async () => {
+        const { grid } = setup({
+            enqueue: jest.fn(async () => {
+                throw new Error('provider down');
+            }),
+        });
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(grid.epgLoading()).toBe(false);
+    });
+
+    it('ends loading when leaving the grid and re-requests on return', () => {
+        const { grid, queue, active } = setup();
+        expect(grid.epgLoading()).toBe(true);
+        expect(queue.enqueue).toHaveBeenCalledTimes(1);
+
+        active.set(false);
+        TestBed.flushEffects();
+        expect(grid.epgLoading()).toBe(false);
+
+        active.set(true);
+        TestBed.flushEffects();
+        expect(queue.enqueue).toHaveBeenCalledTimes(2);
+        expect(grid.epgLoading()).toBe(true);
     });
 });

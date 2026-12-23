@@ -94,7 +94,11 @@ export function createXtreamLiveRootGrid(deps: XtreamLiveRootGridDeps) {
     const logger = createLogger('XtreamLiveRootGrid');
     const destroyRef = inject(DestroyRef);
     const programs = signal<ReadonlyMap<number, EpgProgram>>(new Map());
-    const pending = signal<ReadonlySet<number>>(new Set());
+    // Pending stream id -> deadline. The shared queue drops requests
+    // silently (fetch failure, superseded enqueue, cooldown), so a
+    // pending mark must expire on its own or the loading indicator
+    // would stick forever; late results still apply when they land.
+    const pending = signal<ReadonlyMap<number, number>>(new Map());
     const favoriteIds = signal<ReadonlySet<number>>(new Set());
     const favoritesReady = signal(false);
     const favoritesRevision = signal(0);
@@ -126,12 +130,29 @@ export function createXtreamLiveRootGrid(deps: XtreamLiveRootGridDeps) {
         deps.refill.release(deps.playlist()?.id, streamId);
     }
 
+    const PENDING_TIMEOUT_MS = 60_000;
+
     function dropPending(streamId: number): void {
         if (!pending().has(streamId)) return;
         pending.update((current) => {
-            const next = new Set(current);
+            const next = new Map(current);
             next.delete(streamId);
             return next;
+        });
+    }
+
+    /** End loading for marks that expired or left the rendered slice. */
+    function prunePending(items: readonly GridItem[]): void {
+        const now = deps.nowMs();
+        const visible = new Set(items.map(streamIdOf));
+        pending.update((current) => {
+            const next = new Map(
+                [...current].filter(
+                    ([streamId, deadline]) =>
+                        deadline > now && visible.has(streamId)
+                )
+            );
+            return next.size === current.size ? current : next;
         });
     }
 
@@ -197,8 +218,15 @@ export function createXtreamLiveRootGrid(deps: XtreamLiveRootGridDeps) {
     }
 
     function markPending(items: readonly GridItem[]): void {
+        const deadline = deps.nowMs() + PENDING_TIMEOUT_MS;
         pending.update(
-            (current) => new Set([...current, ...items.map(streamIdOf)])
+            (current) =>
+                new Map([
+                    ...current,
+                    ...items.map(
+                        (item) => [streamIdOf(item), deadline] as const
+                    ),
+                ])
         );
     }
 
@@ -251,15 +279,23 @@ export function createXtreamLiveRootGrid(deps: XtreamLiveRootGridDeps) {
             if (playlist?.id !== programsPlaylistId) {
                 programsPlaylistId = playlist?.id ?? null;
                 programs.set(new Map());
-                pending.set(new Set());
+                pending.set(new Map());
             }
             if (appliedOffset !== null && appliedOffset !== offset) {
                 // "Now" moved in the provider clock: re-pick every card.
                 programs.set(new Map());
-                pending.set(new Set());
+                pending.set(new Map());
             }
             appliedOffset = offset;
-            if (active && supportsEpg) requestEpg(items);
+            if (!active || !supportsEpg) {
+                // Leaving the grid (or turning EPG off) ends loading:
+                // the queue is latest-wins, so marks left behind would
+                // never be answered. Returning re-requests what is stale.
+                if (pending().size > 0) pending.set(new Map());
+                return;
+            }
+            prunePending(items);
+            requestEpg(items);
         });
     });
 
@@ -351,7 +387,13 @@ export function createXtreamLiveRootGrid(deps: XtreamLiveRootGridDeps) {
 
     return {
         items,
-        epgLoading: computed(() => deps.supportsEpg() && pending().size > 0),
+        epgLoading: computed(
+            () =>
+                deps.supportsEpg() &&
+                [...pending().values()].some(
+                    (deadline) => deadline > deps.nowMs()
+                )
+        ),
         favoritesReady: favoritesReady.asReadonly(),
         async toggleFavorite(item: GridItem): Promise<void> {
             const playlist = deps.playlist();

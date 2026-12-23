@@ -327,6 +327,19 @@ export function withSelection() {
                  * Selects from per-type pre-computed maps so switching content tabs
                  * is O(1) — no full array scan on every tab switch.
                  */
+                /**
+                 * Items the unscoped (All items) view actually renders for
+                 * the selected type: every visible-category item on
+                 * SQLite, and the full catalog on API-backed (PWA)
+                 * sources — including channels whose category is missing
+                 * or unknown, which per-category badges cannot name.
+                 * Counting rendered rows, not badge sums, keeps the total
+                 * free of both shortfalls and double counts.
+                 */
+                selectedTypeVisibleItemCount: computed(
+                    () => sortedContent().length
+                ),
+
                 getCategoryItemCounts: computed(() => {
                     const type = store.selectedContentType();
                     return type === 'live'

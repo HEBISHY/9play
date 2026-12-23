@@ -1847,7 +1847,7 @@ export async function waitForXtreamCatalog(
     await waitForXtreamImportToFinish(page, options);
 
     const categories = page.locator(
-        'app-workspace-context-panel .category-item'
+        'app-workspace-context-panel .category-item[data-category-id]'
     );
     await expect(categories.first()).toBeVisible({ timeout: 20000 });
 

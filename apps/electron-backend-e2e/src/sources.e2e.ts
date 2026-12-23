@@ -194,7 +194,7 @@ test.describe('Electron Sources View', () => {
             await page
                 .getByRole('link', { name: 'Live TV', exact: true })
                 .click();
-            await page.locator('.context-panel .category-item').first().click();
+            await page.locator('.context-panel .category-item[data-category-id]').first().click();
             const media = page.waitForResponse(
                 (r) =>
                     r.url().startsWith(liveFormatMock + '/live/') &&

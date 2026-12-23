@@ -488,7 +488,7 @@ test('keeps Live TV scrolling, row actions and resizing independently accessible
         await addXtreamPortal(page);
         await waitForXtreamCatalog(page);
         await page.getByRole('link', { name: 'Live TV', exact: true }).click();
-        const categories = page.locator('.context-panel .category-item');
+        const categories = page.locator('.context-panel .category-item[data-category-id]');
         const category = categories.first();
         await category.click();
         const viewport = page.locator('.scroll-viewport-portals');

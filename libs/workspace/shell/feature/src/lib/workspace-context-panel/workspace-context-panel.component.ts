@@ -213,6 +213,8 @@ export class WorkspaceContextPanelComponent {
 
     readonly xtreamCategories = this.xtreamStore.getCategoriesBySelectedType;
     readonly xtreamCategoryItemCounts = this.xtreamStore.getCategoryItemCounts;
+    readonly xtreamVisibleItemCount =
+        this.xtreamStore.selectedTypeVisibleItemCount;
     readonly xtreamSelectedCategoryId = this.xtreamStore.selectedCategoryId;
     readonly xtreamSelectedTypeContentState =
         this.xtreamStore.selectedTypeContentState;
@@ -244,9 +246,11 @@ export class WorkspaceContextPanelComponent {
      * the active category. Movies/series keep their existing entry
      * points, and Stalker already carries a provider "All" entry, so
      * neither gets a second one. A provider category that is itself
-     * the all entry (`*`) also suppresses the row. The count sums the
-     * listed categories' badges, so it names the channels the rail
-     * actually offers — never hidden or withheld ones.
+     * the all entry (`*`) also suppresses the row. The count is the
+     * number of rows the unscoped grid renders (visible categories on
+     * SQLite; the full catalog, unknown-category channels included,
+     * on API-backed sources) — never hidden or withheld ones, and
+     * never a badge sum that could miss or double-count a channel.
      */
     readonly xtreamLiveAllItems = computed(() => {
         if (
@@ -256,18 +260,14 @@ export class WorkspaceContextPanelComponent {
             return null;
         }
         const categories = this.xtreamCategories();
-        if (categories.some((category) => this.isAllCategory(category))) {
+        if (
+            categories.length === 0 ||
+            categories.some((category) => this.isAllCategory(category))
+        ) {
             return null;
         }
-        const counts = this.xtreamCategoryItemCounts();
         return {
-            count: categories.reduce(
-                (total, category) =>
-                    total +
-                    (counts.get(Number(category.id ?? category.category_id)) ??
-                        0),
-                0
-            ),
+            count: this.xtreamVisibleItemCount(),
             selected: this.xtreamSelectedCategoryId() == null,
         };
     });

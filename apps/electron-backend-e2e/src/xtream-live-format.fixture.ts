@@ -45,7 +45,7 @@ export async function addLiveFormatPortal(page: Page) {
         .click();
     await page.waitForURL(/xtreams.*vod/);
     await page.getByRole('link', { name: 'Live TV', exact: true }).click();
-    await page.locator('.context-panel .category-item').first().click();
+    await page.locator('.context-panel .category-item[data-category-id]').first().click();
     await expect(liveChannels(page).first()).toBeVisible();
 }
 

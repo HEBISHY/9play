@@ -7,7 +7,7 @@ export interface SidebarCategorySnapshot {
 }
 
 const VISIBLE_SIDEBAR_CATEGORIES =
-    'app-workspace-context-panel .category-item:visible';
+    'app-workspace-context-panel .category-item[data-category-id]:visible';
 
 /**
  * Reads the visible sidebar categories in one DOM snapshot.

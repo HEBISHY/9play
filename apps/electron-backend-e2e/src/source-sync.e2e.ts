@@ -775,7 +775,7 @@ test('opens shared Xtream and Stalker sources on PWA and independent Electron pr
         await waitForXtreamWorkspaceReady(desktop.mainWindow);
         await routePlayableStreams(desktop.mainWindow);
         await openWorkspaceSection(desktop.mainWindow, 'Live TV');
-        await desktop.mainWindow.locator('.category-item').first().click();
+        await desktop.mainWindow.locator('.category-item[data-category-id]').first().click();
         await startAndConfirmPlayback(desktop.mainWindow, () =>
             desktop.mainWindow.getByTestId('channel-item').first().click()
         );

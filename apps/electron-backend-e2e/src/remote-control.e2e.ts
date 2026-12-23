@@ -103,7 +103,7 @@ test.describe('Electron Remote Control', () => {
                     })
                     .click();
                 const categories = page.locator(
-                    '.context-panel .category-item:not([data-category-id="*"])'
+                    '.context-panel .category-item[data-category-id]:not([data-category-id="*"])'
                 );
                 await expect(categories.nth(1)).toBeVisible();
                 const originalCategory = categories.first();

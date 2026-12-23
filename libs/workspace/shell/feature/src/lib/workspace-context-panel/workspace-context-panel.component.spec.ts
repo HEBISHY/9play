@@ -76,6 +76,7 @@ describe('WorkspaceContextPanelComponent', () => {
         { id: 2, name: 'Sports' },
     ]);
     const xtreamCategoryItemCounts = signal(new Map<number, number>());
+    const xtreamVisibleItemCount = signal(0);
     const xtreamSelectedCategoryId = signal<number | null>(null);
     const xtreamSelectedTypeContentState =
         signal<XtreamContentLoadState>('loading');
@@ -87,6 +88,7 @@ describe('WorkspaceContextPanelComponent', () => {
     const xtreamStore = {
         getCategoriesBySelectedType: xtreamCategories,
         getCategoryItemCounts: xtreamCategoryItemCounts,
+        selectedTypeVisibleItemCount: xtreamVisibleItemCount,
         selectedCategoryId: xtreamSelectedCategoryId,
         selectedTypeContentState: xtreamSelectedTypeContentState,
         selectedTypeContentReady: computed(
@@ -962,9 +964,12 @@ describe('WorkspaceContextPanelComponent', () => {
                     [2, 4],
                 ])
             );
+            // 7 badged channels plus 2 whose category is unknown to the
+            // rail (API-backed/PWA): the grid renders all 9.
+            xtreamVisibleItemCount.set(9);
         });
 
-        it('sits above the categories with the summed count, highlighted while unscoped', () => {
+        it('sits above the categories with the rendered-row count, highlighted while unscoped', () => {
             xtreamSelectedCategoryId.set(null);
             fixture.detectChanges();
 
@@ -972,7 +977,7 @@ describe('WorkspaceContextPanelComponent', () => {
             expect(row).not.toBeNull();
             expect(row?.textContent).toContain('PORTALS.ALL_ITEMS');
             expect(row?.querySelector('.item-count')?.textContent?.trim()).toBe(
-                '7'
+                '9'
             );
             expect(row?.classList.contains('selected')).toBe(true);
             expect(row?.getAttribute('aria-current')).toBe('true');
@@ -1025,6 +1030,16 @@ describe('WorkspaceContextPanelComponent', () => {
             fixture.detectChanges();
             fixture.componentInstance.onXtreamCategoryClicked({ id: 2 });
             expect(xtreamStore.setSelectedCategory).toHaveBeenCalledWith(null);
+        });
+
+        it('is suppressed when no category is visible, leaving the empty state', () => {
+            xtreamCategories.set([]);
+            fixture.detectChanges();
+            expect(allItemsRow()).toBeNull();
+            xtreamCategories.set([
+                { id: 1, name: 'News' },
+                { id: 2, name: 'Sports' },
+            ]);
         });
 
         it('is not duplicated in vod, series, or stalker sections', () => {

@@ -505,7 +505,7 @@ test.describe('xtream portal routes on a phone', () => {
         // sidebar appearing is the completion signal — not a URL change.
         await page.goto(page.url().replace(/\/vod.*$/, '/live'));
         const firstCategory = page
-            .locator('.context-panel .category-item')
+            .locator('.context-panel .category-item[data-category-id]')
             .first();
         await expect(firstCategory).toBeVisible();
         await firstCategory.click();
