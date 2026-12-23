@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "Bitte wählen Sie einen Sender aus, um die Wiedergabe zu starten",
         "COUNT_OF_TOTAL": "{{shown}} von {{total}}",
         "NO_MATCHES_FOR": "Keine Sender für „{{term}}“",
+        "NO_MATCHES_IN_CATEGORY": "Keine Sender für „{{term}}“ in dieser Kategorie",
         "NO_MATCHES_HINT": "Prüfe die Schreibweise oder lösche die Suche, um alle Sender hier zu sehen.",
         "SORT_BY": "Sortieren nach",
         "SORT_CHANNELS": "Sender sortieren",
