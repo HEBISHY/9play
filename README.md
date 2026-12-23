@@ -25,9 +25,9 @@
 
 **[Download 9PLAY for Windows](https://github.com/HEBISHY/9play/releases/latest)**
 
-The installer is published on GitHub Releases and the installed app updates
-itself from there. A mirror of the same installer is on
-[Google Drive](https://drive.google.com/uc?id=1ba1IrMgHhQj-n9qLHrXxGktGrOkKzGag&export=download).
+GitHub Releases is the official source for downloads and updates: the
+installer is published there, and the installed app updates itself from
+there.
 
 A single Windows program — download it, run it, add your source, and watch.
 
