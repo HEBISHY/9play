@@ -31,6 +31,33 @@ not claim the original work as its own.
 Do not advertise a platform, store listing or download channel as 9PLAY
 until a build from this repository is actually published there.
 
+## Brand assets (checked in, all platforms)
+
+The 27 binary brand assets are checked into the tree at their real paths,
+so every platform build (Windows, Linux, macOS, web/PWA, TV) uses them
+with no restore step:
+
+- `apps/web/src/assets/icons/9play-logo*.png` and
+  `9play-symbol-*.png` — the approved 9PLAY logo (merged 9p mark, by
+  Alaa Hebishy) in dark/light theme variants.
+- `apps/web/src/assets/icons/icon*.png`, `favicon.*`,
+  `android-chrome-*.png`, `apple-touch-icon.png` — app icons derived
+  from the same approved logo, replacing the upstream icon files at the
+  same paths.
+- `apps/web/src/assets/splash/9play-splash-{dark,light}.mp4` — 9PLAY
+  splash videos.
+- `apps/tv/public/icon.png` and `large-icon.png` — TV icons derived
+  from the same approved logo.
+
+Provenance: these files were previously carried as a base64-split
+archive (`tools/packaging/9play-binary-assets.tar.gz.b64.part-*`) that
+only the Windows workflow restored, because the tooling available at
+the time could not push binary files. They are public brand artwork —
+no secrets or sensitive data — and were verified byte-for-byte against
+that archive before it was removed. Replacing the upstream icon files
+does not change upstream rights: `LICENSE.md` (© 4gray, MIT) and
+`TRADEMARK.md` are unchanged and still shipped.
+
 ## Identifiers deliberately kept (not user-visible branding)
 
 Changing these would break updates, installed apps, saved data or pairing,

@@ -484,6 +484,25 @@ test(
             "steps.scope.outputs.run == 'true'"
         );
 
+        const dockerText = fs.readFileSync(
+            new URL('../../.github/workflows/docker.yml', import.meta.url),
+            'utf8'
+        );
+        assert.match(
+            dockerText,
+            /APPROVED_REPOSITORY: HEBISHY\/9play/,
+            'docker publish guard names the approved 9PLAY repository'
+        );
+        assert.doesNotMatch(
+            dockerText,
+            /4gray\/iptvnator:/,
+            'docker workflow never tags an image with the upstream name'
+        );
+        assert.doesNotMatch(
+            dockerText,
+            /publish="true"|DOCKERHUB_/,
+            'docker workflow cannot publish or read Docker Hub secrets'
+        );
         const dockerSteps = docker.jobs.build.steps;
         const qemuStep = dockerSteps.find(
             ({ name }) => name === 'Set up QEMU'
