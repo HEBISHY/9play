@@ -6,6 +6,14 @@
 :host {
     display: block;
     min-width: 0;
+    // The header adapts to its own width, not the window's: the rail
+    // (84px collapsed, 224px expanded on Home) and the frameless window
+    // controls' 196px strip both come out of the window before the
+    // header sees a pixel, so viewport breakpoints alone left the row
+    // over-full — brand, switcher, subscription badge, search and the
+    // actions crowded and clipped each other on narrow windows.
+    container-type: inline-size;
+    container-name: workspace-header;
 }
 
 .workspace-header {
@@ -716,4 +724,146 @@
 .header-shortcut.is-active {
     background: var(--app-selection-surface);
     color: var(--app-selection-color);
+}
+
+// ─── Header-width tiers ──────────────────────────────────────────────────────
+// Keyed to the header's own inline size (see :host), so Home's expanded
+// rail and the frameless controls' strip are already accounted for. The
+// yielding order is deliberate: the switcher ellipsizes its name, the
+// badge drops its date line, the brand keeps its symbol and yields its
+// wordmark, and the search chips yield before the input — while search,
+// the source switcher, the day count and every action stay present and
+// usable (actions move into the overflow menu, never disappear). Above
+// 1080px nothing here applies and the header is exactly as before.
+@container workspace-header (max-width: 1080px) {
+    .playlist-switcher {
+        flex-basis: 170px;
+        min-width: 96px;
+    }
+
+    .search-field {
+        min-width: 230px;
+    }
+}
+
+@container workspace-header (max-width: 920px) {
+    .workspace-header {
+        gap: 10px;
+        padding-inline-start: max(
+            16px,
+            var(--workspace-header-lights-inset, 0px)
+        );
+    }
+
+    // The symbol stays; the wordmark beside it is the expendable part.
+    .header-brand-text {
+        display: none;
+    }
+
+    .playlist-switcher {
+        flex-basis: 150px;
+        min-width: 92px;
+    }
+
+    .search-field {
+        min-width: 200px;
+
+        .search-chip--status {
+            display: none;
+        }
+
+        // The placeholder already names the scope; a plain scope chip is
+        // redundant here and its width comes straight out of the input.
+        // A dismissible chip stays — it is the way to clear the filter
+        // it represents.
+        .search-chip--scope:not(.search-chip--dismissible) {
+            display: none;
+        }
+    }
+}
+
+@container workspace-header (max-width: 800px) {
+    .workspace-header {
+        gap: 8px;
+    }
+
+    .playlist-switcher {
+        flex-basis: 120px;
+        min-width: 80px;
+    }
+
+    .search-field {
+        min-width: 160px;
+        gap: 6px;
+        padding-inline: 10px;
+    }
+
+    .header-actions {
+        gap: 0;
+    }
+
+    .header-actions-cluster {
+        gap: 4px;
+    }
+}
+
+@container workspace-header (max-width: 700px) {
+    .playlist-switcher {
+        flex-basis: 104px;
+        min-width: 76px;
+    }
+
+    .search-field {
+        min-width: 132px;
+    }
+}
+
+@container workspace-header (max-width: 600px) {
+    .workspace-header {
+        gap: 6px;
+        padding-inline-start: max(
+            10px,
+            var(--workspace-header-lights-inset, 0px)
+        );
+    }
+
+    .header-brand-logo {
+        height: 38px;
+    }
+
+    .playlist-switcher {
+        flex-basis: 92px;
+        min-width: 68px;
+    }
+
+    .search-field {
+        min-width: 116px;
+        padding-inline: 8px;
+    }
+}
+
+@container workspace-header (max-width: 520px) {
+    .playlist-switcher {
+        flex-basis: 80px;
+        min-width: 60px;
+    }
+
+    .search-field {
+        min-width: 96px;
+    }
+}
+
+@container workspace-header (max-width: 460px) {
+    .workspace-header {
+        gap: 5px;
+    }
+
+    .playlist-switcher {
+        flex-basis: 64px;
+        min-width: 52px;
+    }
+
+    .search-field {
+        min-width: 84px;
+    }
 }
