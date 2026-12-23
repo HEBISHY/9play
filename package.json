@@ -5,7 +5,7 @@
         "node": "^22.23.4 || ^24.22.1"
     },
     "license": "MIT",
-    "description": "IPTV player application.",
+    "description": "9PLAY — a player for your own M3U playlists, Xtream Codes account or Stalker portal. It does not provide or sell subscriptions, channels or playlists.",
     "homepage": "https://github.com/HEBISHY/9play",
     "author": {
         "name": "Alaa Hebishy"

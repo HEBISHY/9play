@@ -8,7 +8,7 @@
 
 <h1 align="center">9PLAY IPTV PLAYER</h1>
 
-<p align="center"><strong>Developed by Alaa Hebishy</strong></p>
+<p align="center"><strong>Developed by Alaa Hebishy</strong><br />Based on the open-source IPTVnator project by 4gray (MIT)</p>
 
 <p align="center">
   A Windows IPTV player for your own M3U playlists, Xtream Codes account or
@@ -23,7 +23,11 @@
 
 ## Download
 
-**[Download 9PLAY for Windows](https://drive.google.com/uc?id=1ba1IrMgHhQj-n9qLHrXxGktGrOkKzGag&export=download)**
+**[Download 9PLAY for Windows](https://github.com/HEBISHY/9play/releases/latest)**
+
+The installer is published on GitHub Releases and the installed app updates
+itself from there. A mirror of the same installer is on
+[Google Drive](https://drive.google.com/uc?id=1ba1IrMgHhQj-n9qLHrXxGktGrOkKzGag&export=download).
 
 A single Windows program — download it, run it, add your source, and watch.
 

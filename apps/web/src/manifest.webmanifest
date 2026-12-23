@@ -1,6 +1,6 @@
 {
     "name": "9PLAY",
-    "description": "9PLAY is a tool to watch and manage your IPTV playlists.",
+    "description": "9PLAY is a player for your own IPTV playlists and sources. It does not provide or sell subscriptions, channels or playlists.",
     "short_name": "9PLAY",
     "theme_color": "#1b1c1c",
     "background_color": "#1b1c1c",

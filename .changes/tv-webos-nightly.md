@@ -3,4 +3,4 @@ type: feature
 area: tv
 ---
 
-LG webOS users can install IPTVnator TV Nightly alongside Stable through Homebrew Channel. Each app has its own local settings and playlists. Add the Nightly repository once to update to new published builds from master.
+LG webOS users can install 9PLAY TV Nightly alongside Stable through Homebrew Channel. Each app has its own local settings and playlists. Add the Nightly repository once to update to new published builds from master.

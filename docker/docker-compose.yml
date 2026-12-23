@@ -1,7 +1,11 @@
 ---
 services:
   iptvnator:
-    image: 4gray/iptvnator:latest
+    # Build locally from this repository; there is no official 9PLAY image on Docker Hub yet.
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: 9play:latest
     build:
       context: ..
       dockerfile: docker/Dockerfile

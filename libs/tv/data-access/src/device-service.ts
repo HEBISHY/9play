@@ -52,7 +52,7 @@ export function webOsDeviceServiceUri(): string {
 }
 
 export const DEVICE_SERVICE_UNAVAILABLE =
-    'IPTVnator’s service on this TV did not start. Retry, restart the app, or add a home server in Settings.';
+    '9PLAY’s service on this TV did not start. Retry, restart the app, or add a home server in Settings.';
 const START_TIMEOUT_MS = 15_000;
 
 function deviceService(reply?: LunaReply): DeviceService | undefined {

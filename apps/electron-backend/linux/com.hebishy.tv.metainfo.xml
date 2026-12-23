@@ -3,16 +3,20 @@
   <id>com.hebishy.tv</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>HEBISHY TV</name>
-  <developer_name>HEBISHY</developer_name>
-  <summary>Open-source IPTV player for M3U, Xtream Codes, and Stalker portals</summary>
+  <name>9PLAY</name>
+  <developer_name>Alaa Hebishy</developer_name>
+  <summary>Player for your own M3U, Xtream Codes and Stalker sources</summary>
   <launchable type="desktop-id">com.hebishy.tv.desktop</launchable>
 
   <description>
-    <p>HEBISHY TV is a cross-platform IPTV player for user-supplied playlists and portal connections.</p>
+    <p>9PLAY is an IPTV player for user-supplied playlists and portal connections.</p>
     <p>It supports M3U and M3U8 playlists, Xtream Codes API, and Stalker portals with EPG, catch-up, favorites, and external player integration.</p>
-    <p>The app does not include channels, playlists, or media catalogs. Any IPTV sources, logos, metadata, and programme information come from services the user configures.</p>
+    <p>9PLAY does not provide or sell subscriptions, channels, playlists or other media. Any IPTV sources, logos, metadata, and programme information come from services the user configures.</p>
+    <p>9PLAY is based on the open-source IPTVnator project by 4gray, distributed under the MIT License.</p>
   </description>
+
+  <url type="homepage">https://github.com/HEBISHY/9play</url>
+  <url type="bugtracker">https://github.com/HEBISHY/9play/issues</url>
 
   <categories>
     <category>AudioVideo</category>
@@ -29,34 +33,9 @@
     <keyword>Stalker</keyword>
   </keywords>
 
-
   <content_rating type="oars-1.0"/>
 
-  <releases>
-    <release version="0.20.0" type="development" date="2026-02-21"/>
-    <release version="0.19.0" type="stable" date="2026-02-11"/>
-  </releases>
-
-  <screenshots>
-    <screenshot type="default">
-      <caption>Browse channels and watch live IPTV streams</caption>
-      <image type="source">https://4gray.github.io/iptvnator/appstream/player.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Manage playlists and switch between sources</caption>
-      <image type="source">https://4gray.github.io/iptvnator/appstream/playlists.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>View programme schedules in the integrated EPG</caption>
-      <image type="source">https://4gray.github.io/iptvnator/appstream/epg.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Adjust playback, interface, and provider settings</caption>
-      <image type="source">https://4gray.github.io/iptvnator/appstream/settings.png</image>
-    </screenshot>
-  </screenshots>
-
   <provides>
-    <binary>iptvnator</binary>
+    <binary>9play</binary>
   </provides>
 </component>

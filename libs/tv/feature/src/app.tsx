@@ -132,7 +132,7 @@ export function TvApp({ buildInfo }: { buildInfo: TvBuildInfo }) {
                     class="source-form storage-recovery"
                     aria-label="Saved TV data"
                 >
-                    <h1>IPTVnator TV</h1>
+                    <h1>9PLAY</h1>
                     {tv.storageError ? (
                         <>
                             <p role="alert">{tv.storageError}</p>

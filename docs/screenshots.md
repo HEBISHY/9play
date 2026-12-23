@@ -2,7 +2,7 @@
 
 [Back to README](../README.md)
 
-IPTVnator is a player and does not supply channels or media. Images show demonstration content. Screenshots can include features from the development version.
+9PLAY is a player and does not supply channels or media. Images show demonstration content. Screenshots can include features from the development version.
 
 [Interactive website gallery](https://4gray.github.io/iptvnator/#screenshots) · [Full feature list](features.md)
 

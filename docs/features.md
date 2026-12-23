@@ -11,7 +11,7 @@
 **Playback**
 
 - Built-in HTML5 player (HLS.js or Video.js) with a resizable, resumable inline view
-- Optional unified IPTVnator controls for HTML5, Video.js, and ArtPlayer, enabled in **Settings → Playback** _(experimental)_
+- Optional unified 9PLAY controls for HTML5, Video.js, and ArtPlayer, enabled in **Settings → Playback** _(experimental)_
 - External players — MPV, VLC, and IINA on macOS (`mpv.app` / `VLC.app` bundle paths supported) _(desktop)_
 - Embedded MPV — native mpv rendered inside the app window on macOS, Windows & Linux 🖥️ _(experimental · desktop)_
 - Dedicated radio player for `radio="true"` streams 📻
@@ -44,9 +44,9 @@
 
 **Platform**
 
-- Cross-platform desktop (Electron) and installable PWA
+- Windows desktop app (Electron); web/PWA, TV and Docker builds exist in the source tree and are experimental, not official 9PLAY releases
 - Desktop auto-updater and mobile remote control _(desktop)_
 - Docker self-hosting for the PWA + web backend
 - 21 language options, including Portuguese for Portugal and Brazil ([translation files](../apps/web/src/assets/i18n/)), light & dark themes, and keyboard shortcuts
 
-For platform differences, see [Desktop vs browser](https://4gray.github.io/iptvnator/compare/desktop-vs-browser/).
+9PLAY is a player for your own sources: it does not provide or sell subscriptions, channels or playlists.

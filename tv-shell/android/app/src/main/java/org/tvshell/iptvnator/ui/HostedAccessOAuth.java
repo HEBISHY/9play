@@ -61,7 +61,7 @@ final class HostedAccessOAuth {
         tokenEndpoint = endpoint(origin, issuer, metadata.getString("token_endpoint"));
         String registration = endpoint(origin, issuer, metadata.getString("registration_endpoint"));
         resource = origin;
-        JSONObject definition = new JSONObject().put("client_name", "IPTVnator for Android")
+        JSONObject definition = new JSONObject().put("client_name", "9PLAY for Android")
             .put("client_uri", "https://github.com/4gray/iptvnator")
             .put("redirect_uris", new JSONArray().put(CALLBACK))
             .put("grant_types", new JSONArray().put("authorization_code").put("refresh_token"))

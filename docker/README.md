@@ -1,4 +1,4 @@
-# Self-hosted IPTVnator
+# Self-hosted 9PLAY
 
 User-facing overview with quick start, variables and FAQ:
 <https://4gray.github.io/iptvnator/download/docker/>. This file is the
@@ -82,7 +82,7 @@ secrets.
 
 Use `latest` for the simplest self-hosted setup. Pin `sha-<sha>` or
 `<version>-pwa-<sha>` when you need reproducible deployments. Use release tags
-when you want the Docker image to track a tagged IPTVnator release rather than
+when you want the Docker image to track a tagged 9PLAY release rather than
 every merge to `master`.
 
 After pulling an updated image, recreate the container with that image. In
@@ -161,7 +161,7 @@ start** if the saved configuration fails at launch. The computer and app
 must stay running to serve other devices.
 
 For **Home network**, select your private network interface. Use **Pair a
-device** to open a short-lived QR, scan it in IPTVnator on Android, and
+device** to open a short-lived QR, scan it in 9PLAY on Android, and
 approve the matching code on the PC. To enroll a browser, open the invitation
 in that browser, choose **Pair this browser**, and approve its code on the PC.
 Each browser or Android device has its own revocable credential.
@@ -184,7 +184,7 @@ the desktop to its hosted library and preview or import its local sources.
 
 For Custom HTTPS, choose **Pair a device** and approve the Android device on
 the desktop. For Cloudflare Tunnel, choose **Connect device** after the public
-route is verified. Scan the QR in IPTVnator on Android to start native sign-in.
+route is verified. Scan the QR in 9PLAY on Android to start native sign-in.
 To register a browser, open a separate invitation in that browser, sign in
 through Cloudflare Access, then choose **Connect this browser**. Once
 registered, the browser opens the library as long as its Access session is
@@ -249,14 +249,14 @@ Back up the volume like any database: stop the container, or copy
 
 ## Connect your clients
 
-Under **Connection on this device**, connect to the IPTVnator server that
+Under **Connection on this device**, connect to the 9PLAY server that
 will hold your shared library. This can be the [server built into the desktop
 app](#run-the-server-from-the-desktop-app) or a separate Docker installation
 on a NAS or home server. The steps below use Docker.
 
 1. Start the container with the [Compose instructions above](#run-with-docker-compose).
    Keep `IPTVNATOR_STORAGE=server` and a persistent volume mounted at `/data`.
-2. Find the address that opens IPTVnator from another device, for example
+2. Find the address that opens 9PLAY from another device, for example
    `http://192.168.1.20:4333`. Replace the example IP with your server's LAN
    address. `localhost` means the device you are currently using, so it is not
    the NAS address when entered on another computer or phone.
@@ -309,7 +309,7 @@ later browser session.
 - **Access token rejected:** copy `IPTVNATOR_ACCESS_TOKEN` from the running
   container's configuration or ask its owner. A token-protected server requires
   it even though servers without a token can leave this field empty.
-- **Incompatible server:** use a current IPTVnator image with
+- **Incompatible server:** use a current 9PLAY image with
   `IPTVNATOR_STORAGE=server`. The old standalone backend and an IPTV provider's
   portal are not source-sync servers.
 - **Works in Electron but not in a browser:** use HTTPS for an HTTPS PWA's
@@ -324,7 +324,7 @@ later browser session.
 Node races IPv6 and IPv4 addresses when a provider hostname has both ("happy
 eyeballs"), and its stock per-attempt budget of 250 ms is too short for many
 VPN and container networks. The classic symptom is a provider that answers
-`wget` from inside the container but fails in IPTVnator with
+`wget` from inside the container but fails in 9PLAY with
 `Bad Gateway (ETIMEDOUT)` — typically behind an IPv4-only VPN namespace such
 as Gluetun/WireGuard, where the IPv6 route is unreachable and the working
 IPv4 handshake needs more than 250 ms.

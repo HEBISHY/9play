@@ -7,18 +7,18 @@
 Older unsigned macOS builds may require removing the quarantine flag from the downloaded application:
 
 ```bash
-xattr -c /Applications/IPTVnator.app
+xattr -c /Applications/9PLAY.app
 ```
 
 Alternatively, if the app is located in a different directory:
 
 ```bash
-xattr -c ~/Downloads/IPTVnator.app
+xattr -c ~/Downloads/9PLAY.app
 ```
 
 ### Linux: chrome-sandbox Issues
 
-If you encounter the following error when launching IPTVnator:
+If you encounter the following error when launching 9PLAY:
 
 ```
 The SUID sandbox helper binary was found, but is not configured correctly.
@@ -28,7 +28,7 @@ You need to make sure that chrome-sandbox is owned by root and has mode 4755.
 
 **Solution 1: Fix chrome-sandbox permissions (Recommended for .deb/.rpm installations)**
 
-Navigate to the IPTVnator installation directory and run:
+Navigate to the 9PLAY installation directory and run:
 
 ```bash
 sudo chown root:root chrome-sandbox
@@ -40,8 +40,8 @@ sudo chmod 4755 chrome-sandbox
 Edit the desktop launcher file to add the `--no-sandbox` flag:
 
 1. Find your desktop file location:
-    - **Ubuntu/Debian**: `~/.local/share/applications/iptvnator.desktop`
-    - **System-wide**: `/usr/share/applications/iptvnator.desktop`
+    - **Ubuntu/Debian**: `~/.local/share/applications/9play.desktop`
+    - **System-wide**: `/usr/share/applications/9play.desktop`
 
 2. Edit the file and modify the `Exec` line:
 
@@ -51,7 +51,7 @@ Edit the desktop launcher file to add the `--no-sandbox` flag:
 
 3. Save the file and relaunch the application from your application menu.
 
-Alternatively, you can launch IPTVnator from the terminal with the flag:
+Alternatively, you can launch 9PLAY from the terminal with the flag:
 
 ```bash
 iptvnator --no-sandbox
@@ -59,7 +59,7 @@ iptvnator --no-sandbox
 
 ### GNU/Linux: Wayland startup failure
 
-If IPTVnator exits on GNU/Linux with errors about failing to connect to
+If 9PLAY exits on GNU/Linux with errors about failing to connect to
 Wayland or initialize the Ozone platform, force X11/XWayland instead:
 
 ```bash

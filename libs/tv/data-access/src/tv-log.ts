@@ -153,7 +153,7 @@ export function startTvLog(details: { version: string; platform: string }) {
     const engine = /Chrome\/([\d.]+)/.exec(navigator.userAgent)?.[1];
     log.info(
         'app',
-        `IPTVnator TV ${details.version} started · ${details.platform}${
+        `9PLAY ${details.version} started · ${details.platform}${
             engine ? ` · Chromium ${engine}` : ''
         } · ${window.innerWidth}×${window.innerHeight} · ${
             navigator.onLine === false ? 'offline' : 'online'

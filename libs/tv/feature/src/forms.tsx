@@ -12,7 +12,7 @@ import {
 } from '@iptvnator/tv/util';
 import { TvModel } from './use-tv';
 const STALKER_SERVER_NOTE =
-    'Stalker portals need IPTVnator’s home server on this TV. Enter its address under Home server below, or use Find backend.';
+    'Stalker portals need 9PLAY’s home server on this TV. Enter its address under Home server below, or use Find backend.';
 const STALKER_SERVER_REQUIRED =
     'Add your home server address under Home server to save a Stalker portal on this TV.';
 export function Sources({ tv }: { tv: TvModel }) {
