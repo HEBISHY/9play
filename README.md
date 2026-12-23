@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./apps/web/src/assets/icons/9play-logo-dark-theme.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./apps/web/src/assets/icons/9play-logo-light-theme.png" />
-    <img src="./apps/web/src/assets/icons/9play-logo-light-theme.png" width="200" height="200" alt="9PLAY IPTV PLAYER logo" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/9play-logo-dark-theme.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/9play-logo-light-theme.svg" />
+    <img src="./docs/9play-logo-light-theme.svg" width="200" height="200" alt="9PLAY IPTV PLAYER logo" />
   </picture>
 </p>
 
