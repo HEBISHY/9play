@@ -1,11 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-    - name: 💬 Questions and help
-      url: https://github.com/HEBISHY/9play/discussions
-      about: Ask how to set something up, or share ideas with other users.
     - name: 🐳 Self-hosting with Docker
       url: https://github.com/HEBISHY/9play/blob/master/docker/README.md
       about: Setup, environment variables and reverse-proxy notes for the self-hosted web app.
     - name: 🌐 Repository and downloads
       url: https://github.com/HEBISHY/9play/
-      about: Download links for every platform, FAQ and release announcements.
+      about: Windows downloads and release announcements.
