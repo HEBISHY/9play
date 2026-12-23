@@ -70,6 +70,50 @@
     }
 }
 
+// The badge sits in the workspace header, whose own width is what runs
+// out first (rail + frameless controls come out of the window before
+// it), so its compact forms key off the header container as well as the
+// viewport. The day count always stays; only the date line, padding and
+// finally the icon yield.
+@container workspace-header (max-width: 1080px) {
+    .subscription-badge__date {
+        display: none;
+    }
+}
+
+@container workspace-header (max-width: 800px) {
+    .subscription-badge {
+        gap: 6px;
+        max-width: 132px;
+        padding: 4px 10px;
+
+        mat-icon {
+            width: 18px;
+            height: 18px;
+            font-size: 18px;
+        }
+    }
+}
+
+@container workspace-header (max-width: 600px) {
+    .subscription-badge {
+        max-width: 112px;
+        padding: 4px 8px;
+    }
+
+    .subscription-badge__main {
+        font-size: 12px;
+    }
+}
+
+@container workspace-header (max-width: 520px) {
+    .subscription-badge {
+        mat-icon {
+            display: none;
+        }
+    }
+}
+
 @media (max-width: 640px) {
     .subscription-badge {
         gap: 5px;

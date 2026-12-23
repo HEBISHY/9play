@@ -117,7 +117,7 @@ export function measureHeaderSpare(
     const gap = parseFloat(style.columnGap) || 0;
     const regions = Array.from(header.children).filter(
         (child): child is HTMLElement =>
-            child instanceof HTMLElement && child.getClientRects().length > 0
+            child instanceof HTMLElement && isRenderedRegion(child)
     );
 
     let used = gap * Math.max(0, regions.length - 1);
@@ -164,7 +164,39 @@ export function measureHeaderGroupSlack(actions: HTMLElement): number | null {
     );
 }
 
+/**
+ * A `display: contents` host (the subscription badge) generates no box of
+ * its own, so it reports no rects and an offsetWidth of 0 while its child
+ * pill is the actual flex item taking room in the row. Such a region is
+ * rendered when any child is, and it measures at its children's width —
+ * counting it as 0 hid the badge from the spare width, so the actions
+ * never moved into the overflow menu and the search field was crushed
+ * instead on narrow windows.
+ */
+function isRenderedRegion(region: HTMLElement): boolean {
+    if (region.getClientRects().length > 0) {
+        return true;
+    }
+    return (
+        getComputedStyle(region).display === 'contents' &&
+        Array.from(region.children).some(
+            (child) =>
+                child instanceof HTMLElement &&
+                child.getClientRects().length > 0
+        )
+    );
+}
+
 function preferredWidth(region: HTMLElement): number {
+    if (getComputedStyle(region).display === 'contents') {
+        return Array.from(region.children)
+            .filter(
+                (child): child is HTMLElement =>
+                    child instanceof HTMLElement &&
+                    child.getClientRects().length > 0
+            )
+            .reduce((sum, child) => sum + preferredWidth(child), 0);
+    }
     const basis = parseFloat(getComputedStyle(region).flexBasis);
     return Number.isFinite(basis)
         ? Math.max(region.offsetWidth, basis)

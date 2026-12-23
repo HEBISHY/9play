@@ -186,6 +186,28 @@ describe('header overflow measurement', () => {
         expect(measureHeaderSpare(header, null)).toBe(876 - 30 - 510);
     });
 
+    it('counts a display:contents region at its rendered child width', () => {
+        // The subscription badge host is display:contents, so the host
+        // itself has no box; its pill is the flex item that takes room.
+        // Counting the host at 0 hid ~140px from the spare width and the
+        // actions never moved into the overflow menu on narrow windows.
+        const header = el('header', 900, {
+            paddingLeft: '12px',
+            paddingRight: '196px',
+            columnGap: '10px',
+        });
+        const badgeHost = el('app-subscription-badge', 0, {
+            display: 'contents',
+        });
+        badgeHost.append(el('span', 140));
+        const search = el('div', 90);
+        const actions = el('div', 180);
+        header.append(badgeHost, search, actions);
+
+        // 692 content - 2 gaps of 10 - (140 badge + 220 search + 180).
+        expect(measureHeaderSpare(header, search)).toBe(692 - 20 - 540);
+    });
+
     it('measures one action slot with its group gap', () => {
         const cluster = el('div', 200);
         const group = el('div', 200, { columnGap: '4px' }, 'header-actions');
