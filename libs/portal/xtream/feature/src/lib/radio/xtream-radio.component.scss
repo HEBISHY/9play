@@ -24,12 +24,6 @@
     color: var(--app-heading-color, #d8dce8);
 }
 
-.xtream-radio-page__skeleton {
-    min-height: 240px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--app-on-surface) 4%, transparent);
-}
-
 .xtream-radio-page__body {
     display: grid;
     grid-template-columns: minmax(260px, 420px) minmax(0, 1fr);
