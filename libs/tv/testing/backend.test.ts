@@ -121,7 +121,7 @@ test('backend failures read as connection advice instead of raw browser errors',
         delete (navigator as { onLine?: boolean }).onLine;
     }
     const incompatible = {
-        message: 'This address is not a compatible IPTVnator backend.',
+        message: 'This address is not a compatible 9PLAY backend.',
     };
     fetch.mock.mockImplementation(
         async () => new Response('<html>Router login</html>')

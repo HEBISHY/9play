@@ -22,17 +22,6 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@v7
 
-            - name: Restore binary brand assets
-              shell: bash
-              run: |
-                  set -euo pipefail
-                  if ls tools/packaging/9play-binary-assets.tar.gz.b64.part-* >/dev/null 2>&1; then
-                      cat tools/packaging/9play-binary-assets.tar.gz.b64.part-* | tr -d '\r' | base64 -d > ./9play-binary-assets.tar.gz
-                      tar -xzf ./9play-binary-assets.tar.gz
-                      rm -f ./9play-binary-assets.tar.gz
-                      echo "Brand assets restored."
-                  fi
-
             - name: Install pnpm
               uses: pnpm/action-setup@v6.1.1
 
