@@ -57,12 +57,12 @@ A single Windows program — download it, run it, add your source, and watch.
     <td width="50%"><img src="./docs/screenshots/recently-added.svg" alt="Recently added live channels, movies and series" width="100%" /><br /><sub><strong>Recently added</strong> — the newest arrivals first</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./docs/screenshots/radio.svg" alt="Radio section with station list" width="100%" /><br /><sub><strong>Radio</strong> — stations beside live TV</sub></td>
     <td width="50%"><img src="./docs/screenshots/sources.svg" alt="Sources page" width="100%" /><br /><sub><strong>Sources</strong> — M3U, Xtream and Stalker together</sub></td>
+    <td width="50%"><img src="./docs/screenshots/settings-themes.svg" alt="Appearance settings with theme choices" width="100%" /><br /><sub><strong>Themes</strong> — light and dark appearances</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./docs/screenshots/settings-themes.svg" alt="Appearance settings with theme choices" width="100%" /><br /><sub><strong>Themes</strong> — light and dark appearances</sub></td>
     <td width="50%"><img src="./docs/screenshots/settings-playback.svg" alt="Playback settings" width="100%" /><br /><sub><strong>Playback</strong> — player choices and controls</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
