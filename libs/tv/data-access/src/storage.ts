@@ -27,7 +27,7 @@ export class UserDataStorage {
             request.onblocked = () =>
                 reject(
                     new Error(
-                        'Close other 9PLAY windows to upgrade local storage.'
+                        'Close other 9PLAY TV windows to upgrade local storage.'
                     )
                 );
         });

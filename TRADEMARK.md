@@ -1,5 +1,7 @@
 > **9PLAY note:** 9PLAY is a fork distributed under its own name and logo
-> in compliance with this notice. The notice below is the original project's
+> in compliance with this notice. Trademark reports about the IPTVnator name
+> or logo belong to the upstream repository (github.com/4gray/iptvnator),
+> not to this fork. The notice below is the original project's
 > trademark statement, kept unchanged. The MIT copyright notice is in
 > [LICENSE.md](LICENSE.md).
 

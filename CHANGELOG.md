@@ -5,8 +5,13 @@
 9PLAY releases are published at
 [github.com/HEBISHY/9play/releases](https://github.com/HEBISHY/9play/releases).
 9PLAY is based on the open-source IPTVnator project by 4gray (MIT License);
-the entries below are the upstream project's history, kept as written with
-their original attribution and links.
+the entries further below are the upstream project's history, kept as written
+with their original attribution and links.
+
+New 9PLAY sections are generated from `.changes/*.md` and inserted directly
+below this marker — see `.changes/README.md`.
+
+<!-- next-release -->
 
 ## Upstream history (IPTVnator)
 
@@ -15,11 +20,6 @@ Releases **0.13.0 – 0.23.0** were published as
 [website posts](https://4gray.github.io/iptvnator/blog/) rather than collected
 here. This file resumes from the next release onwards; the entries below are
 kept as they were written.
-
-New sections are generated from `.changes/*.md` and inserted directly below
-this marker — see `.changes/README.md`.
-
-<!-- next-release -->
 
 # 0.26.0 (2026-12-10)
 

@@ -212,7 +212,7 @@
         "base": "core22",
         "confinement": "strict",
         "grade": "stable",
-        "summary": "9PLAY player for your own M3U, Xtream and Stalker sources",
+        "summary": "Player for your own M3U playlists, Xtream Codes and Stalker sources",
         "executableArgs": [
             "--ozone-platform=x11"
         ],
@@ -260,5 +260,6 @@
     },
     "nsis": {
         "artifactName": "9PLAY-${version}-windows-${arch}-setup.${ext}"
-    }
+    },
+    "copyright": "Copyright © 2019-2026 4gray; 9PLAY modifications © 2026 Alaa Hebishy. MIT License — see LICENSE.md"
 }

@@ -37,12 +37,12 @@ body:
           options:
               - Windows installer (.exe)
               - macOS app (.dmg or .zip)
-              - macOS via Homebrew
+              - macOS via Homebrew (upstream IPTVnator package)
               - Linux AppImage
               - Linux .deb, .rpm or pacman package
-              - Linux Snap
-              - Linux Flatpak
-              - Arch Linux AUR (iptvnator-bin)
+              - Linux Snap (upstream IPTVnator package)
+              - Linux Flatpak (upstream IPTVnator package)
+              - Arch Linux AUR iptvnator-bin (upstream IPTVnator package)
               - Self-hosted web app (Docker)
               - Built from source
       validations:

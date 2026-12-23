@@ -26,7 +26,7 @@ not claim the original work as its own.
 | LG webOS (`apps/tv`) | In source tree, experimental; unsigned developer-mode package |
 | Samsung Tizen (`apps/tv`) | In source tree, experimental; user signs with their TV certificate |
 | macOS / Linux desktop | Packaging config exists; not official 9PLAY releases yet |
-| Marketing website (`apps/website`) | Upstream IPTVnator site, **not** a 9PLAY site; deployment from this repository is disabled |
+| Marketing website (`apps/website`) | Upstream IPTVnator site, **not** a 9PLAY site; its deploy workflow is NOT guarded to upstream (only the Homebrew step is), so merging `apps/website/**` changes to master would publish it from this repository — guard or disable that workflow in the GitHub web UI before any such merge |
 
 Do not advertise a platform, store listing or download channel as 9PLAY
 until a build from this repository is actually published there.
@@ -46,6 +46,36 @@ so they stay until a migration is designed and tested:
 - Environment variables `IPTVNATOR_*`, storage keys, IndexedDB name
 - `iptvnator-artwork:` protocol, `X-IPTVnator-*` headers, User-Agent format
 - M3U/M3U8 file associations
+
+## Official website plan
+
+There is no 9PLAY website yet; the repository page is the official page.
+A future site must be independent of `apps/website` (no copied upstream
+text, screenshots, blog or store claims): a new folder (e.g.
+`apps/9play-website`) or a separate repository, published to GitHub Pages
+by a new workflow guarded with `if: github.repository == 'HEBISHY/9play'`,
+with honest pages only — product definition (player for the user's own
+sources), Windows download from GitHub Releases, screenshots, FAQ, support
+links, and a license/attribution page ("Based on IPTVnator by 4gray,
+MIT") with the same attribution in every footer. No macOS/Linux/Android/
+TV/store download claims until such builds are actually published.
+
+## Auto-update continuity (verified 2026-12-23)
+
+Installed Windows copies (e.g. 0.26.37) update from GitHub Releases of
+`HEBISHY/9play`, channel `latest`, prereleases and downgrades refused.
+This round changes none of that: `publish` stays `github/HEBISHY/9play`
+channel `latest`, `appId` stays `com.hebishy.tv`, and the Windows
+artifact name stays `9PLAY-<version>-windows-x64-setup.exe`. The Windows
+workflow on master stamps `0.26.<run_number>`, verifies `latest.yml`
+matches the version and installer name, and publishes a non-prerelease
+Release marked latest with installer, `latest.yml` and blockmap — so the
+next master build is offered in-app to current users. Note that any push
+to master triggers that workflow and publishes a release; merging is
+therefore also a release decision. For 1.0.0, raise the base version in
+the same change that publishes it (see below); never publish 1.0.0 while
+the stamp still produces `0.26.x`, and never recreate the workflow
+(reset run numbers would stop updates being offered).
 
 ## Proposed release
 

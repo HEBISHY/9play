@@ -4,7 +4,7 @@ An experimental TV edition of [9PLAY](../../README.md) for watching your own
 live TV, movies and series with a remote. The same client is packaged separately
 for LG webOS and Samsung Tizen. It supports M3U playlists, Xtream Codes and
 Stalker / Ministra portals, phone-assisted setup and a shared source library with
-self-hosted 9PLAY.
+self-hosted 9PLAY server.
 
 9PLAY is a player: it does not provide channels, playlists or subscriptions.
 
@@ -160,11 +160,17 @@ Developer Mode has a session timer. Use **EXTEND** in LG's Developer Mode app
 before it expires; LG removes developer-installed apps when Developer Mode is
 disabled. See the LG guide above for the session lifecycle.
 
-### Install with Homebrew Channel
+### Install with Homebrew Channel (upstream packages, not 9PLAY)
 
-On an already-rooted LG with Homebrew Channel, you can install Stable,
-Nightly or both directly from the TV. No SSH, NAS or local build is needed.
-Remove any temporary 9PLAY repository first to avoid duplicate entries.
+> The Homebrew repositories below publish the **upstream IPTVnator TV**
+> packages. They are not 9PLAY releases and are not maintained by this
+> repository; they are documented here only because this source tree is
+> based on that project. For 9PLAY on webOS, build the package locally
+> as described above.
+
+On an already-rooted LG with Homebrew Channel, you can install the upstream
+Stable, Nightly or both directly from the TV. No SSH, NAS or local build is
+needed. Remove any temporary repository first to avoid duplicate entries.
 
 #### Stable
 
@@ -175,12 +181,12 @@ Remove any temporary 9PLAY repository first to avoid duplicate entries.
    https://4gray.github.io/iptvnator/webos/repo.json
    ```
 
-2. Return to the app list, choose **9PLAY → Install**, then **Launch**.
+2. Return to the app list, choose **IPTVnator → Install**, then **Launch**.
 3. After a new stable release, reopen Homebrew Channel and choose
-   **9PLAY → Update**. Leave the repository configured. Drafts,
+   **IPTVnator → Update**. Leave the repository configured. Drafts,
    prereleases and nightly builds are excluded.
 
-**If Update is greyed out**, check **Settings → About** in 9PLAY.
+**If Update is greyed out**, check **Settings → About** in the upstream app.
 The IPK published with v0.26.0 still reports TV version 0.1.25. If your
 local build has the same version, you can leave it installed and wait for the
 next release. To deliberately replace it with the published build, press **5**
@@ -196,17 +202,17 @@ development changes with older code.
    https://4gray.github.io/iptvnator/webos/nightly/repo.json
    ```
 
-2. Select **9PLAY Nightly → Install → Launch**. Set up sources again
+2. Select **IPTVnator Nightly → Install → Launch**. Set up sources again
    or connect to your home server. Local settings, playlists and history
    are separate. Changes to a shared server library can affect both apps.
 3. After a new [Nightly build](https://github.com/4gray/iptvnator-nightly/releases)
    from `master` is published, reopen Homebrew Channel and select
-   **9PLAY Nightly → Update**. In **Settings → About**, compare the
-   **9PLAY release** with the nightly tag and **Revision** with the source
+   **IPTVnator Nightly → Update**. In **Settings → About**, compare the
+   **upstream release** with the nightly tag and **Revision** with the source
    commit in the release notes. The final number in **TV app version** is
    the build number.
 
-Nightly can have regressions. Open **9PLAY** to switch back to Stable.
+Nightly can have regressions. Open **IPTVnator** to switch back to Stable.
 Older nightly IPKs used the Stable application ID. Installing the separate
 Nightly app leaves that existing installation and its local data in place.
 
@@ -254,9 +260,9 @@ self-hosted PWA and connect its source library below.
 language, home layout and programme-guide preferences. Confirm **Apply settings**
 on the TV to save the changes. An empty TMDB key field keeps the saved key.
 
-## Sync sources with self-hosted 9PLAY
+## Sync sources with a self-hosted 9PLAY server
 
-The TV can connect to the source library of your self-hosted 9PLAY. If your
+The TV can connect to the source library of your self-hosted 9PLAY server. If your
 selected backend offers it, choose **Use this server’s sources**. To enter a
 separate address or token:
 

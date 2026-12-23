@@ -2,6 +2,11 @@
 
 [Back to README](../README.md)
 
+> Windows is the only official 9PLAY release. macOS/Linux notes below apply
+> to experimental builds from this source tree or upstream IPTVnator
+> packages, not to official 9PLAY releases — see
+> [9play-identity.md](architecture/9play-identity.md).
+
 ### macOS: "App is damaged and can't be opened"
 
 Older unsigned macOS builds may require removing the quarantine flag from the downloaded application:

@@ -110,7 +110,7 @@ export function BackendConnection({
             ) : null}
             <p class="muted">
                 Use a backend you trust: source login details go to this
-                address. Local search checks standard 9PLAY ports; you can
+                address. Local search checks the default 9PLAY ports; you can
                 always enter another address.
             </p>
             <HomeServer tv={tv} />

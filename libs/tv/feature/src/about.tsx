@@ -76,6 +76,11 @@ export function About({ build }: { build: TvBuildInfo }) {
                 <p class="muted">
                     {build.vendor} · {build.license} license
                 </p>
+                <p class="muted">
+                    Based on IPTVnator by 4gray, distributed under the MIT
+                    License. 9PLAY is not affiliated with or endorsed by the
+                    original project.
+                </p>
             </section>
         </section>
     );

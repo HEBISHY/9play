@@ -4,14 +4,16 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>9PLAY</name>
-  <developer_name>Alaa Hebishy</developer_name>
+  <developer id="com.hebishy">
+    <name>Alaa Hebishy</name>
+  </developer>
   <summary>Player for your own M3U, Xtream Codes and Stalker sources</summary>
   <launchable type="desktop-id">com.hebishy.tv.desktop</launchable>
 
   <description>
     <p>9PLAY is an IPTV player for user-supplied playlists and portal connections.</p>
     <p>It supports M3U and M3U8 playlists, Xtream Codes API, and Stalker portals with EPG, catch-up, favorites, and external player integration.</p>
-    <p>9PLAY does not provide or sell subscriptions, channels, playlists or other media. Any IPTV sources, logos, metadata, and programme information come from services the user configures.</p>
+    <p>9PLAY does not provide or sell subscriptions, channels, playlists or other media. Any IPTV sources, logos, metadata, and program information come from services the user configures.</p>
     <p>9PLAY is based on the open-source IPTVnator project by 4gray, distributed under the MIT License.</p>
   </description>
 
@@ -38,4 +40,28 @@
   <provides>
     <binary>9play</binary>
   </provides>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>9PLAY home screen</caption>
+      <image>https://raw.githubusercontent.com/HEBISHY/9play/master/docs/screenshots/home.svg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Live TV channels</caption>
+      <image>https://raw.githubusercontent.com/HEBISHY/9play/master/docs/screenshots/live-tv.svg</image>
+    </screenshot>
+    <screenshot>
+      <caption>Movies</caption>
+      <image>https://raw.githubusercontent.com/HEBISHY/9play/master/docs/screenshots/movies.svg</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.26.37" date="2026-12-23" type="stable">
+      <url type="details">https://github.com/HEBISHY/9play/releases/tag/v0.26.37</url>
+      <description>
+        <p>Qur'an and Islamic Sunni radio stations only, with Cairo Qur'an radio first.</p>
+      </description>
+    </release>
+  </releases>
 </component>

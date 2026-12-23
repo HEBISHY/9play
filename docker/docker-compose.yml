@@ -6,9 +6,6 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     image: 9play:latest
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
     restart: unless-stopped
     ports:
       - "4333:80"

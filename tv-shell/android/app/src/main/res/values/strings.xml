@@ -64,9 +64,9 @@
     <string name="connection_auth">The server requires authentication before it can be verified.</string>
     <string name="connection_access">This address redirects to Cloudflare Access sign-in. Browser sign-in cannot connect this native app yet.</string>
     <string name="connection_access_title">Connect with Cloudflare Access</string>
-    <string name="connection_access_qr">On the computer hosting 9PLAY, choose Cloudflare Tunnel and click Pair a device. In Android, scan that QR code from Connectivity.</string>
+    <string name="connection_access_qr">On the computer hosting 9PLAY, choose Cloudflare Tunnel and click Pair a device. On Android, scan that QR code from Connectivity.</string>
     <string name="connection_no_browser">No browser is available. Install a browser to open the web player.</string>
-    <string name="connection_incompatible">This address does not identify an 9PLAY server.</string>
+    <string name="connection_incompatible">This address does not identify a 9PLAY server.</string>
     <string name="hosted_webview_upgrade">Update Android System WebView to use a hosted library safely.</string>
     <string name="pairing_title">Register this Android device</string>
     <string name="inspection_title">Check server</string>
@@ -93,7 +93,7 @@
     <string name="scan_qr_image_no_code">No QR code found in this image.</string>
     <string name="scan_qr_image_unreadable">Could not open this image. Choose another image and try again.</string>
     <string name="scan_qr_camera_denied">Camera access is off. You can still choose an image.</string>
-    <string name="scan_qr_prompt">Scan an 9PLAY QR code</string>
+    <string name="scan_qr_prompt">Scan a 9PLAY QR code</string>
     <string name="scan_qr_unavailable">Could not open the camera. Check camera access and try again.</string>
     <string name="scan_qr_invalid">This is not a recognized 9PLAY QR code.</string>
     <string name="scan_tv_invalid">This is not a valid TV approval code for this library.</string>
@@ -128,7 +128,7 @@
     <string name="access_library_unavailable">This device is registered, but the library is unreachable. Check the host and tunnel, then retry.</string>
     <string name="access_library_save_failed">This device is registered, but Android could not save the library connection.</string>
     <string name="access_invite_title">Pair another device</string>
-    <string name="access_invite_help">Scan this QR in 9PLAY on the other device and sign in with Cloudflare. The QR can be used once within five minutes.</string>
+    <string name="access_invite_help">Scan this QR code with 9PLAY on the other device and sign in with Cloudflare. The code can be used once within five minutes.</string>
     <string name="access_invite_forbidden">Allow this phone to approve pairing under Paired devices on the host computer.</string>
     <string name="access_invite_failed">Could not create a pairing QR. Try again.</string>
     <string name="access_device_needs_invite">Open Connect a device on the host computer and scan a new QR code.</string>

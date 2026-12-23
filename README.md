@@ -11,7 +11,7 @@
 <p align="center"><strong>Developed by Alaa Hebishy</strong><br />Based on the open-source IPTVnator project by 4gray (MIT)</p>
 
 <p align="center">
-  A Windows IPTV player for your own M3U playlists, Xtream Codes account or
+  A Windows IPTV player for your own M3U playlist, Xtream Codes account or
   Stalker portal — live TV, movies, series and radio in one place, with an
   Arabic interface, dark and light themes, and your favorites and
   continue-watching always at hand.
@@ -36,7 +36,7 @@ A single Windows program — download it, run it, add your source, and watch.
 - **Your sources together:** local or remote M3U/M3U8 playlists, Xtream Codes,
   and Stalker / Ministra portals.
 - **Live TV:** channel groups, search and favorites, with a multi-channel
-  programme guide.
+  program guide.
 - **Movies and series:** posters, seasons and episodes, watch history and
   resume positions.
 - **Radio:** a dedicated radio section beside live TV, movies and series.
@@ -54,7 +54,7 @@ A single Windows program — download it, run it, add your source, and watch.
 <table>
   <tr>
     <td width="50%"><img src="./docs/screenshots/live-tv.svg" alt="Live TV channel groups" width="100%" /><br /><sub><strong>Live TV</strong> — channel groups and search</sub></td>
-    <td width="50%"><img src="./docs/screenshots/movies.svg" alt="Movies catalogue with posters and ratings" width="100%" /><br /><sub><strong>Movies</strong> — posters, categories and ratings</sub></td>
+    <td width="50%"><img src="./docs/screenshots/movies.svg" alt="Movies catalog with posters and ratings" width="100%" /><br /><sub><strong>Movies</strong> — posters, categories and ratings</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="./docs/screenshots/series-episodes.svg" alt="Series episode list with progress" width="100%" /><br /><sub><strong>Series</strong> — episodes with watch progress</sub></td>

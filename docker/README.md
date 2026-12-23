@@ -1,8 +1,8 @@
 # Self-hosted 9PLAY
 
-User-facing overview with quick start, variables and FAQ:
-<https://4gray.github.io/iptvnator/download/docker/>. This file is the
-reference behind it.
+There is no official 9PLAY website or Docker Hub image yet; build the
+image locally from this repository as described below. (The upstream
+project's Docker page describes upstream images, not 9PLAY.)
 
 The self-hosted image contains both pieces required for the browser PWA:
 
@@ -46,7 +46,7 @@ container are required for the default local deployment.
 ## Build The Image
 
 ```bash
-docker build -t 4gray/iptvnator -f docker/Dockerfile .
+docker build -t 9play -f docker/Dockerfile .
 ```
 
 The image build runs:
@@ -62,8 +62,11 @@ BuildKit builder platform, then copies the generated output into each target
 runtime image. That avoids running the Angular/Nx build through QEMU when
 publishing `linux/amd64` and `linux/arm64` images.
 
-## Published Docker Tags
+## Published Docker Tags (upstream behavior, not enabled here)
 
+No 9PLAY image is published to Docker Hub from this repository. The tag
+scheme below is inherited from upstream and would only apply if publishing
+were explicitly enabled here with this repository's own secrets.
 Pull request builds validate the Dockerfile without pushing an image. Docker
 Hub publishing happens only from trusted repository events.
 Publishing requires the repository secrets `DOCKERHUB_USERNAME` and
@@ -82,7 +85,7 @@ secrets.
 
 Use `latest` for the simplest self-hosted setup. Pin `sha-<sha>` or
 `<version>-pwa-<sha>` when you need reproducible deployments. Use release tags
-when you want the Docker image to track a tagged 9PLAY release rather than
+when you want the Docker image to track a tagged release rather than
 every merge to `master`.
 
 After pulling an updated image, recreate the container with that image. In

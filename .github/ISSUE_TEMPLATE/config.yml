@@ -6,6 +6,6 @@ contact_links:
     - name: 🐳 Self-hosting with Docker
       url: https://github.com/HEBISHY/9play/blob/master/docker/README.md
       about: Setup, environment variables and reverse-proxy notes for the self-hosted web app.
-    - name: 🌐 Website and downloads
+    - name: 🌐 Repository and downloads
       url: https://github.com/HEBISHY/9play/
       about: Download links for every platform, FAQ and release announcements.
