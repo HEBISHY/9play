@@ -1,160 +1,52 @@
-import type { XtreamCategory } from '@iptvnator/shared/interfaces';
 import {
-    isXtreamRadioCategory,
-    selectXtreamRadioStations,
-    type XtreamRadioStreamLike,
+    APPROVED_RADIO_STATIONS,
+    CAIRO_QURAN_RADIO_STATION,
 } from './xtream-radio.utils';
 
-const category = (overrides: Partial<XtreamCategory>): XtreamCategory => ({
-    category_id: '1',
-    category_name: 'General',
-    parent_id: 0,
-    ...overrides,
-});
+describe('APPROVED_RADIO_STATIONS', () => {
+    it('puts Cairo Quran Radio first, always', () => {
+        expect(APPROVED_RADIO_STATIONS[0]).toBe(CAIRO_QURAN_RADIO_STATION);
+        expect(CAIRO_QURAN_RADIO_STATION.name).toBe(
+            'إذاعة القرآن الكريم من القاهرة'
+        );
+        expect(CAIRO_QURAN_RADIO_STATION.streamUrl).toMatch(/\.m3u8$/);
+    });
 
-/** Panel API / PWA stream shape. */
-const apiStation = (
-    overrides: Partial<XtreamRadioStreamLike>
-): XtreamRadioStreamLike => ({
-    name: 'Station',
-    stream_id: 1,
-    stream_icon: 'https://example.com/station.png',
-    category_id: '1',
-    ...overrides,
-});
+    it('lists only the approved Qur’an and Sunni Islamic stations', () => {
+        expect(APPROVED_RADIO_STATIONS.map((station) => station.name)).toEqual(
+            [
+                'إذاعة القرآن الكريم من القاهرة',
+                'إذاعة القرآن الكريم — السعودية',
+                'إذاعة القرآن الكريم من الدوحة — قطر',
+                'إذاعة القرآن الكريم 2 (تلاوات فقط) — قطر',
+                'إذاعة القرآن الكريم من الشارقة — الإمارات',
+                'إذاعة القرآن الكريم — البحرين',
+                'إذاعة القرآن الكريم — الأردن',
+                'إذاعة القرآن الكريم — الجزائر',
+                'إذاعة الزيتونة للقرآن الكريم — تونس',
+                'إذاعة نداء الإسلام من مكة المكرمة — السعودية',
+                'إذاعة السنة — السعودية',
+            ]
+        );
+    });
 
-/**
- * Electron SQLite row shape (`selectContentFields`): the name, icon
- * and provider id live under `title`/`poster_url`/`xtream_id`, and
- * `category_id` is the category row id. Reading the API field names
- * off this row is what left every station blank and unplayable.
- */
-const dbStation = (
-    overrides: Partial<XtreamRadioStreamLike>
-): XtreamRadioStreamLike =>
-    ({
-        id: 900,
-        category_id: 7,
-        title: 'Station',
-        poster_url: 'https://example.com/station.png',
-        direct_source: null,
-        xtream_id: 42,
-        type: 'live',
-        ...overrides,
-    }) as XtreamRadioStreamLike;
-
-describe('isXtreamRadioCategory', () => {
-    it.each(['Radio', 'AR | RADIO', 'راديو', 'إذاعات عربية', 'اذاعة القرآن'])(
-        'recognises %s',
-        (name) => {
-            expect(
-                isXtreamRadioCategory(category({ category_name: name }))
-            ).toBe(true);
+    it('gives every station a unique key and an https stream', () => {
+        const keys = APPROVED_RADIO_STATIONS.map((station) => station.key);
+        expect(new Set(keys).size).toBe(keys.length);
+        for (const station of APPROVED_RADIO_STATIONS) {
+            expect(station.streamUrl).toMatch(/^https:\/\//);
         }
-    );
+    });
 
-    it.each(['Movies', 'أفلام عربية', 'Radiology Docs', ''])(
-        'rejects %s',
-        (name) => {
-            expect(
-                isXtreamRadioCategory(category({ category_name: name }))
-            ).toBe(false);
+    it('routes HLS manifests to hls and audio streams to native', () => {
+        for (const station of APPROVED_RADIO_STATIONS) {
+            if (station.streamUrl.endsWith('.m3u8')) {
+                expect(station.sourceKind).toBe('hls');
+            } else {
+                // Extensionless Icecast URLs must not fall into the
+                // MPEG-TS engine by URL shape alone.
+                expect(station.sourceKind).toBe('native');
+            }
         }
-    );
-});
-
-describe('selectXtreamRadioStations', () => {
-    it('lists only the radio category stations, in catalog order', () => {
-        const stations = selectXtreamRadioStations(
-            [
-                category({ category_id: '10', category_name: 'أفلام' }),
-                category({ category_id: '20', category_name: 'راديو' }),
-            ],
-            [
-                apiStation({ stream_id: 1, category_id: '10' }),
-                apiStation({ stream_id: 2, category_id: '20' }),
-                apiStation({ stream_id: 3, category_id: '20' }),
-            ]
-        );
-        expect(stations.map((item) => item.xtreamId)).toEqual([2, 3]);
-    });
-
-    it('normalizes Electron SQLite rows (title/poster_url/xtream_id)', () => {
-        const stations = selectXtreamRadioStations(
-            [{ id: 7, xtream_id: 20, name: 'راديو', hidden: false }],
-            [
-                dbStation({ title: 'إذاعة أ', xtream_id: 42 }),
-                dbStation({ title: 'إذاعة ب', xtream_id: 43, category_id: 9 }),
-            ]
-        );
-        expect(stations).toEqual([
-            {
-                key: 'xtream:42',
-                xtreamId: 42,
-                name: 'إذاعة أ',
-                icon: 'https://example.com/station.png',
-            },
-        ]);
-    });
-
-    it('prefers the normalized fields when both shapes are present', () => {
-        const stations = selectXtreamRadioStations(
-            [category({ category_id: '20', category_name: 'Radio' })],
-            [
-                apiStation({
-                    category_id: '20',
-                    name: 'API name',
-                    title: 'Normalized name',
-                    stream_icon: 'https://example.com/api.png',
-                    poster_url: 'https://example.com/normalized.png',
-                    stream_id: 5,
-                    xtream_id: 6,
-                }),
-            ]
-        );
-        expect(stations).toEqual([
-            {
-                key: 'xtream:6',
-                xtreamId: 6,
-                name: 'Normalized name',
-                icon: 'https://example.com/normalized.png',
-            },
-        ]);
-    });
-
-    it('matches Electron row ids as well as provider ids', () => {
-        const stations = selectXtreamRadioStations(
-            [category({ id: 7, category_id: '20', category_name: 'Radio' })],
-            [apiStation({ stream_id: 2, category_id: '7' })]
-        );
-        expect(stations).toHaveLength(1);
-    });
-
-    it('drops rows without a usable provider id', () => {
-        const stations = selectXtreamRadioStations(
-            [{ id: 7, xtream_id: 20, name: 'راديو', hidden: false }],
-            [
-                dbStation({ xtream_id: null }),
-                dbStation({ xtream_id: 0 }),
-                dbStation({ xtream_id: 44 }),
-            ]
-        );
-        expect(stations.map((item) => item.xtreamId)).toEqual([44]);
-    });
-
-    it('skips hidden radio categories and returns [] without one', () => {
-        expect(
-            selectXtreamRadioStations(
-                [
-                    category({
-                        category_id: '20',
-                        category_name: 'Radio',
-                        ...({ hidden: true } as object),
-                    }),
-                ],
-                [apiStation({ category_id: '20' })]
-            )
-        ).toEqual([]);
-        expect(selectXtreamRadioStations([], [apiStation({})])).toEqual([]);
     });
 });
