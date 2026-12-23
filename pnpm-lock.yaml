@@ -169,7 +169,7 @@ importers:
         version: 1.7.5
       iptv-playlist-parser:
         specifier: github:4gray/iptv-playlist-parser#v0.15.2-iptvnator.2
-        version: https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d
+        version: git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d
       marked:
         specifier: 18.4.1
         version: 18.4.1
@@ -418,8 +418,8 @@ importers:
         specifier: ^10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@1.21.7))
       eslint-plugin-playwright:
-        specifier: ^1.6.2
-        version: 1.8.3(eslint@10.17.0(jiti@1.21.7))
+        specifier: ^2.12.3
+        version: 2.12.3(eslint@10.17.0(jiti@1.21.7))
       express:
         specifier: 5.3.0
         version: 5.3.0
@@ -6555,15 +6555,11 @@ packages:
     peerDependencies:
       eslint: '>=7.0.0'
 
-  eslint-plugin-playwright@1.8.3:
-    resolution: {integrity: sha512-h87JPFHkz8a6oPhn8GRGGhSQoAJjx0AkOv1jME6NoMk2FpEsfvfJJNaQDxLSqSALkCr0IJXPGTnp6SIRVu5Nqg==}
-    engines: {node: '>=16.6.0'}
+  eslint-plugin-playwright@2.12.3:
+    resolution: {integrity: sha512-aMDg5uFL7NMf1Ej4xVI9NdJGcS1dbOpPJ/OgkjAnuJI0IgW0hYjV7o2S/mC1Ob5hBw5Bz7qOz5FoUiz6OF//nA==}
+    engines: {node: '>=16.9.0'}
     peerDependencies:
       eslint: '>=8.40.0'
-      eslint-plugin-jest: '>=25'
-    peerDependenciesMeta:
-      eslint-plugin-jest:
-        optional: true
 
   eslint-scope@5.1.1:
     resolution: {integrity: sha512-2NxwbF/hZ0KpepYN0cNbo+FN6XoK7GaHlQhgx/hIZl6Va0bF45RQOOwhLIy8lQDbuCiadSLCBnH2CFYquit5bw==}
@@ -7004,10 +7000,6 @@ packages:
   global@4.4.0:
     resolution: {integrity: sha512-wv/LAoHdRE3BeTGz53FAamhGlPLhlssK45usmGFThIi4XqnBmjKQ16u+RNbP7WvigRZDxUsM0J3gcQ5yicaL0w==}
 
-  globals@13.24.0:
-    resolution: {integrity: sha512-AhO5QUcj8llrbG09iWhPU2B204J1xnPeL8kQmVorSsy+Sjj1sk8gIyh6cUocGmH4L0UuhAJy+hJMRA4mgA4mFQ==}
-    engines: {node: '>=8'}
-
   globals@14.0.0:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
     engines: {node: '>=18'}
@@ -7278,8 +7270,8 @@ packages:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
 
-  iptv-playlist-parser@https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d:
-    resolution: {tarball: https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d}
+  iptv-playlist-parser@git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d:
+    resolution: {commit: d547b6be8a44431c85fbcbcdefb41f28c0dadf6d, repo: git@github.com:4gray/iptv-playlist-parser.git, type: git}
     version: 0.15.2-iptvnator.2
     engines: {node: '>=18'}
 
@@ -9321,6 +9313,10 @@ packages:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
 
+  sax@1.8.1:
+    resolution: {integrity: sha512-eeTfYeNqx5qwVmnVcjreqzKR0tI7o/eTIKSEUjD3Wwje1jnjM0tJSvt4uCgn3HuXbBe7gC58sGhMklF6uCSOpQ==}
+    engines: {node: '>=11.0.0'}
+
   saxes@6.0.0:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
@@ -9898,10 +9894,6 @@ packages:
 
   type-fest@0.13.1:
     resolution: {integrity: sha512-34R7HTnG0XIJcBSn5XhDd7nNFPRcXYRZrBB2O2jdKqYODldSzBAqzsWoZYYvduky73toYS/ESqxPvkDf/F0XMg==}
-    engines: {node: '>=10'}
-
-  type-fest@0.20.2:
-    resolution: {integrity: sha512-Ne+eE4r0/iWnpAxD852z3A+N0Bt5RN//NjJwRd2VFHEmrywxf5vsZlh4R6lixl6B+wz/8d+maTSAkN1FIkI3LQ==}
     engines: {node: '>=10'}
 
   type-fest@0.21.3:
@@ -16626,10 +16618,10 @@ snapshots:
     dependencies:
       eslint: 10.17.0(jiti@1.21.7)
 
-  eslint-plugin-playwright@1.8.3(eslint@10.17.0(jiti@1.21.7)):
+  eslint-plugin-playwright@2.12.3(eslint@10.17.0(jiti@1.21.7)):
     dependencies:
       eslint: 10.17.0(jiti@1.21.7)
-      globals: 13.24.0
+      globals: 17.15.0
 
   eslint-scope@5.1.1:
     dependencies:
@@ -17220,10 +17212,6 @@ snapshots:
       min-document: 2.19.2
       process: 0.11.10
 
-  globals@13.24.0:
-    dependencies:
-      type-fest: 0.20.2
-
   globals@14.0.0: {}
 
   globals@15.9.0: {}
@@ -17628,7 +17616,7 @@ snapshots:
 
   ipaddr.js@1.9.1: {}
 
-  iptv-playlist-parser@https://codeload.github.com/4gray/iptv-playlist-parser/tar.gz/d547b6be8a44431c85fbcbcdefb41f28c0dadf6d: {}
+  iptv-playlist-parser@git+https://git@github.com:4gray/iptv-playlist-parser.git#d547b6be8a44431c85fbcbcdefb41f28c0dadf6d: {}
 
   iron-webcrypto@1.2.1: {}
 
@@ -19076,7 +19064,7 @@ snapshots:
   needle@3.5.0:
     dependencies:
       iconv-lite: 0.6.3
-      sax: 1.6.1
+      sax: 1.8.1
     optional: true
 
   negotiator@1.1.0:
@@ -20418,6 +20406,9 @@ snapshots:
 
   sax@1.6.1: {}
 
+  sax@1.8.1:
+    optional: true
+
   saxes@6.0.0:
     dependencies:
       xmlchars: 2.2.0
@@ -21044,8 +21035,6 @@ snapshots:
 
   type-fest@0.13.1:
     optional: true
-
-  type-fest@0.20.2: {}
 
   type-fest@0.21.3: {}
 

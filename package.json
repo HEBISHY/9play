@@ -299,7 +299,7 @@
         "esbuild": "0.28.2",
         "eslint": "^10.17.0",
         "eslint-config-prettier": "^10.2.0",
-        "eslint-plugin-playwright": "^1.6.2",
+        "eslint-plugin-playwright": "^2.12.3",
         "express": "5.3.0",
         "express-rate-limit": "8.7.6",
         "github-slugger": "2.0.0",
