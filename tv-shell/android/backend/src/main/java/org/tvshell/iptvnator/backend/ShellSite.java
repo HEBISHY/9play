@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Serves the bundled IPTVnator PWA (the {@code www/} directory of the build)
+ * Serves the bundled 9PLAY PWA (the {@code www/} directory of the build)
  * with the three adjustments the TV shell needs:
  * <ul>
  *   <li>{@code index.html} loads {@code tvshell/tv.js} before the Angular
@@ -135,7 +135,7 @@ public class ShellSite {
         if (data == null || relative.equals("index.html")) {
             // SPA fallback: every unknown route is the app itself.
             byte[] index = assets.read("www/index.html");
-            if (index == null) return text(503, "IPTVnator web app is missing from the APK (www/index.html)");
+            if (index == null) return text(503, "9PLAY web app is missing from the APK (www/index.html)");
             return new Resource(200, MIME.get("html"), injectTvLayer(new String(index, UTF8), layoutWidth, screenWidth).getBytes(UTF8), "no-store");
         }
         String cache = HASHED_FILE.matcher(path).matches() ? "public, max-age=31536000, immutable" : "no-store";

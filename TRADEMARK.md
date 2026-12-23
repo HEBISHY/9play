@@ -1,3 +1,10 @@
+> **9PLAY note:** 9PLAY is a fork distributed under its own name and logo
+> in compliance with this notice. Trademark reports about the IPTVnator name
+> or logo belong to the upstream repository (github.com/4gray/iptvnator),
+> not to this fork. The notice below is the original project's
+> trademark statement, kept unchanged. The MIT copyright notice is in
+> [LICENSE.md](LICENSE.md).
+
 # Trademark Notice
 
 **IPTVnator** (the name) and the IPTVnator logo / icon artwork are trademarks of the IPTVnator project owner ([4gray](https://github.com/4gray)). They are used as unregistered (common-law) trademarks to identify this project and its official builds.

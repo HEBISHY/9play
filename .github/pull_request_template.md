@@ -1,5 +1,5 @@
 <!--
-Thanks for contributing to IPTVnator!
+Thanks for contributing to 9PLAY!
 Keep the description short — what changed and why is enough.
 -->
 
@@ -11,7 +11,7 @@ Keep the description short — what changed and why is enough.
 
 Changes a user could notice need one file in `.changes/` describing the change
 in plain language — see
-[`.changes/README.md`](https://github.com/4gray/iptvnator/blob/master/.changes/README.md).
+[`.changes/README.md`](https://github.com/HEBISHY/9play/blob/master/.changes/README.md).
 It becomes the release notes and the website post, so it is worth a minute.
 
 - [ ] Added a note under `.changes/`
@@ -21,7 +21,7 @@ It becomes the release notes and the website post, so it is worth a minute.
 
 Visible UI changes need at least one screenshot: English UI, synthetic data
 from the local mock servers only, never real playlists or providers. See
-[screenshots in pull requests](https://github.com/4gray/iptvnator/blob/master/docs/development/agent-workflow.md#screenshots-in-pull-requests).
+[screenshots in pull requests](https://github.com/HEBISHY/9play/blob/master/docs/development/agent-workflow.md#screenshots-in-pull-requests).
 
 - [ ] Screenshot attached
 - [ ] No visible UI change

@@ -1,3 +1,15 @@
+> [!WARNING]
+> **This is the upstream IPTVnator marketing site, not a 9PLAY website.**
+> It still carries the original project's name, logo, download links and
+> store claims, and must not be published as 9PLAY. WARNING: the
+> deploy-website workflow in this repository is NOT guarded to the upstream
+> repository (only its Homebrew step is), so merging changes under
+> apps/website/** to master would publish this upstream site from
+> HEBISHY/9play. Add a repository guard to the build and deploy jobs (or
+> disable that workflow) in the GitHub web UI before merging such changes.
+> Rebranding or removing this site is a separate, explicit decision; until
+> then the official 9PLAY page is https://github.com/HEBISHY/9play.
+
 # IPTVnator Website
 
 The website is an Astro static site deployed to GitHub Pages at `https://4gray.github.io/iptvnator/`.

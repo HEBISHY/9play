@@ -42,7 +42,11 @@ export function buildElectronBuilderMetadata(
     electronBuilderConfig = {}
 ) {
     const extraMetadata = removeUndefinedValues({
-        name: requirePackageField(packageMetadata, 'name'),
+        // The packaged app name is the product identity (9play); the root
+        // package name stays the internal workspace name.
+        name:
+            electronBuilderConfig.extraMetadata?.name ??
+            requirePackageField(packageMetadata, 'name'),
         productName:
             electronBuilderConfig.productName ??
             electronBuilderConfig.extraMetadata?.productName,

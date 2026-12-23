@@ -1,4 +1,4 @@
-/** Generate the Android TV brand assets from the shared IPTVnator artwork. */
+/** Generate the Android TV brand assets from the shared 9PLAY artwork. */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
@@ -35,7 +35,7 @@ const bannerIcon = await readFile(new URL('android-chrome-192x192.png', icons));
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
     <rect width="320" height="180" fill="#1b1c1c"/>
     <image href="data:image/png;base64,${bannerIcon.toString('base64')}" x="18" y="42" width="96" height="96"/>
-    <text x="124" y="88" fill="#f5f5f5" font-family="Arial, sans-serif" font-size="29" font-weight="700">IPTVnator</text>
+    <text x="124" y="88" fill="#f5f5f5" font-family="Arial, sans-serif" font-size="29" font-weight="700">9PLAY</text>
     <text x="125" y="111" fill="#b7b9bb" font-family="Arial, sans-serif" font-size="13">Android TV · Fire TV</text>
 </svg>`;
 const banner = await sharp(Buffer.from(svg)).png().toBuffer();

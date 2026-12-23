@@ -18,14 +18,14 @@ body:
           options:
               - label: I'm on the latest release (or a nightly build) and the problem still happens there.
                 required: true
-              - label: I searched the [existing issues](https://github.com/4gray/iptvnator/issues?q=is%3Aissue) and this hasn't been reported yet.
+              - label: I searched the [existing issues](https://github.com/HEBISHY/9play/issues?q=is%3Aissue) and this hasn't been reported yet.
                 required: true
               - label: I removed usernames, passwords, MAC addresses, tokens and private URLs from everything I paste below.
                 required: true
     - type: input
       id: version
       attributes:
-          label: IPTVnator version
+          label: 9PLAY version
           description: Shown in **Settings → About**. For a nightly build, add the commit shown there too.
           placeholder: 0.24.0
       validations:
@@ -33,16 +33,16 @@ body:
     - type: dropdown
       id: install
       attributes:
-          label: How do you run IPTVnator?
+          label: How do you run 9PLAY?
           options:
               - Windows installer (.exe)
               - macOS app (.dmg or .zip)
-              - macOS via Homebrew
+              - macOS via Homebrew (upstream IPTVnator package)
               - Linux AppImage
               - Linux .deb, .rpm or pacman package
-              - Linux Snap
-              - Linux Flatpak
-              - Arch Linux AUR (iptvnator-bin)
+              - Linux Snap (upstream IPTVnator package)
+              - Linux Flatpak (upstream IPTVnator package)
+              - Arch Linux AUR iptvnator-bin (upstream IPTVnator package)
               - Self-hosted web app (Docker)
               - Built from source
       validations:
@@ -115,8 +115,8 @@ body:
       attributes:
           label: Does the same stream play elsewhere?
           options:
-              - Yes, with another player in IPTVnator
-              - Yes, in VLC or another app outside IPTVnator
+              - Yes, with another player in 9PLAY
+              - Yes, in VLC or another app outside 9PLAY
               - No, it fails everywhere I tried
               - I haven't tried
       validations:

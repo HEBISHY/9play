@@ -83,7 +83,7 @@ for _ in $(seq 1 "$BACKEND_START_TIMEOUT"); do
 done
 
 if [ "$backend_ready" -ne 1 ]; then
-    echo "IPTVnator web backend did not become healthy on port ${PORT} within ${BACKEND_START_TIMEOUT} seconds (IPTVNATOR_BACKEND_START_TIMEOUT)."
+    echo "9PLAY web backend did not become healthy on port ${PORT} within ${BACKEND_START_TIMEOUT} seconds (IPTVNATOR_BACKEND_START_TIMEOUT)."
     exit 1
 fi
 
@@ -96,7 +96,7 @@ while :; do
         wait "$BACKEND_PID"
         EXIT_STATUS=$?
         set -e
-        echo "IPTVnator web backend exited with status ${EXIT_STATUS}."
+        echo "9PLAY web backend exited with status ${EXIT_STATUS}."
         exit "$EXIT_STATUS"
     fi
 

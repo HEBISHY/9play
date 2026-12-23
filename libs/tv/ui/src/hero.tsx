@@ -37,7 +37,7 @@ export function Hero({
                 <span class="eyebrow">
                     {progress
                         ? 'Continue watching'
-                        : (item && kindLabel[item.kind]) || 'IPTVnator'}
+                        : (item && kindLabel[item.kind]) || '9PLAY'}
                 </span>
                 <h1>{item ? mediaTitle(item) : 'Make yourself at home.'}</h1>
                 {sourceName ? (

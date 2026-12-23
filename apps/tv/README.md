@@ -1,14 +1,14 @@
-# IPTVnator TV for LG webOS and Samsung Tizen
+# 9PLAY for LG webOS and Samsung Tizen
 
-An experimental TV edition of [IPTVnator](../../README.md) for watching your own
+An experimental TV edition of [9PLAY](../../README.md) for watching your own
 live TV, movies and series with a remote. The same client is packaged separately
 for LG webOS and Samsung Tizen. It supports M3U playlists, Xtream Codes and
 Stalker / Ministra portals, phone-assisted setup and a shared source library with
-self-hosted IPTVnator.
+self-hosted 9PLAY server.
 
-IPTVnator is a player: it does not provide channels, playlists or subscriptions.
+9PLAY is a player: it does not provide channels, playlists or subscriptions.
 
-![IPTVnator TV home with a featured movie and poster rail](docs/screenshots/home.webp)
+![9PLAY home with a featured movie and poster rail](docs/screenshots/home.webp)
 
 _Screenshots use fictional demo content, generated artwork and illustrated
 portraits. They are browser captures of the TV interface._
@@ -25,7 +25,7 @@ portraits. They are browser captures of the TV interface._
 - Remote arrows, OK and Back navigation, plus Magic Remote pointer support on LG.
 - Local and global favorites, watch history and continue watching on the TV.
 - Add M3U URLs, Xtream accounts and Stalker sources from a phone using a QR code.
-- Share source definitions with a self-hosted IPTVnator library.
+- Share source definitions with a self-hosted 9PLAY library.
 - Optional TMDB artwork, descriptions, metadata chips, cast and filmographies
   using your own API key or read access token.
 - Native TV video playback, including live preview and fullscreen viewing.
@@ -49,7 +49,7 @@ successful browser test does not establish native playback compatibility.
 packaged with the app connects Xtream, Stalker and M3U sources from the TV.
 Samsung Tizen connects Xtream accounts and M3U playlists directly. Its web
 runtime cannot send the MAG cookie and User-Agent that Stalker portals expect,
-so Stalker on Samsung needs a home server. A matching IPTVnator web backend
+so Stalker on Samsung needs a home server. A matching 9PLAY web backend
 (home server) stays optional: it adds phone setup and the shared server library,
 and when configured it carries all provider requests. Streams always play
 directly on the TV.
@@ -58,9 +58,9 @@ directly on the TV.
 
 For Samsung, follow the [Tizen guide](tizen/README.md) to build, sign and install
 a `.wgt` package in Developer Mode. The steps below cover LG webOS. Stable TV
-builds use the IPTVnator version from the [workspace package](../../package.json).
+builds use the 9PLAY version from the [workspace package](../../package.json).
 
-IPTVnator runs on LG webOS without root. Choose the installation method that
+9PLAY runs on LG webOS without root. Choose the installation method that
 matches your TV. You are responsible for changes to your device and for the
 packages you install. Use only software and repositories you trust.
 
@@ -160,11 +160,17 @@ Developer Mode has a session timer. Use **EXTEND** in LG's Developer Mode app
 before it expires; LG removes developer-installed apps when Developer Mode is
 disabled. See the LG guide above for the session lifecycle.
 
-### Install with Homebrew Channel
+### Install with Homebrew Channel (upstream packages, not 9PLAY)
 
-On an already-rooted LG with Homebrew Channel, you can install Stable,
-Nightly or both directly from the TV. No SSH, NAS or local build is needed.
-Remove any temporary IPTVnator repository first to avoid duplicate entries.
+> The Homebrew repositories below publish the **upstream IPTVnator TV**
+> packages. They are not 9PLAY releases and are not maintained by this
+> repository; they are documented here only because this source tree is
+> based on that project. For 9PLAY on webOS, build the package locally
+> as described above.
+
+On an already-rooted LG with Homebrew Channel, you can install the upstream
+Stable, Nightly or both directly from the TV. No SSH, NAS or local build is
+needed. Remove any temporary repository first to avoid duplicate entries.
 
 #### Stable
 
@@ -175,12 +181,12 @@ Remove any temporary IPTVnator repository first to avoid duplicate entries.
    https://4gray.github.io/iptvnator/webos/repo.json
    ```
 
-2. Return to the app list, choose **IPTVnator TV → Install**, then **Launch**.
+2. Return to the app list, choose **IPTVnator → Install**, then **Launch**.
 3. After a new stable release, reopen Homebrew Channel and choose
-   **IPTVnator TV → Update**. Leave the repository configured. Drafts,
+   **IPTVnator → Update**. Leave the repository configured. Drafts,
    prereleases and nightly builds are excluded.
 
-**If Update is greyed out**, check **Settings → About** in IPTVnator TV.
+**If Update is greyed out**, check **Settings → About** in the upstream app.
 The IPK published with v0.26.0 still reports TV version 0.1.25. If your
 local build has the same version, you can leave it installed and wait for the
 next release. To deliberately replace it with the published build, press **5**
@@ -196,17 +202,17 @@ development changes with older code.
    https://4gray.github.io/iptvnator/webos/nightly/repo.json
    ```
 
-2. Select **IPTVnator TV Nightly → Install → Launch**. Set up sources again
+2. Select **IPTVnator Nightly → Install → Launch**. Set up sources again
    or connect to your home server. Local settings, playlists and history
    are separate. Changes to a shared server library can affect both apps.
 3. After a new [Nightly build](https://github.com/4gray/iptvnator-nightly/releases)
    from `master` is published, reopen Homebrew Channel and select
-   **IPTVnator TV Nightly → Update**. In **Settings → About**, compare the
-   **IPTVnator release** with the nightly tag and **Revision** with the source
+   **IPTVnator Nightly → Update**. In **Settings → About**, compare the
+   **upstream release** with the nightly tag and **Revision** with the source
    commit in the release notes. The final number in **TV app version** is
    the build number.
 
-Nightly can have regressions. Open **IPTVnator TV** to switch back to Stable.
+Nightly can have regressions. Open **IPTVnator** to switch back to Stable.
 Older nightly IPKs used the Stable application ID. Installing the separate
 Nightly app leaves that existing installation and its local data in place.
 
@@ -223,7 +229,7 @@ Choose the rooted TV connection, select **Apps → Install** and open the IPK.
 
 ### Verify the build and connect your sources
 
-Open **Settings → About** in IPTVnator TV. For a build from a clean Git checkout,
+Open **Settings → About** in 9PLAY. For a build from a clean Git checkout,
 compare **Revision** with the first 12 characters of `git rev-parse HEAD` in
 the checkout used for the build. Different commits can share a TV app version.
 **Built · UTC** shows the build time.
@@ -254,9 +260,9 @@ self-hosted PWA and connect its source library below.
 language, home layout and programme-guide preferences. Confirm **Apply settings**
 on the TV to save the changes. An empty TMDB key field keeps the saved key.
 
-## Sync sources with self-hosted IPTVnator
+## Sync sources with a self-hosted 9PLAY server
 
-The TV can connect to the source library of your self-hosted IPTVnator. If your
+The TV can connect to the source library of your self-hosted 9PLAY server. If your
 selected backend offers it, choose **Use this server’s sources**. To enter a
 separate address or token:
 

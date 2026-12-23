@@ -100,7 +100,7 @@ export function reportDatabaseStartupFailure(
     void showMessageBox({
         type: 'error',
         title: 'Library could not be opened',
-        message: 'IPTVnator could not open its library database.',
-        detail: 'Sources, favorites and downloads are unavailable for now. Close any other IPTVnator window, check that the disk has free space, then restart IPTVnator.',
+        message: '9PLAY could not open its library database.',
+        detail: 'Sources, favorites and downloads are unavailable for now. Close any other 9PLAY window, check that the disk has free space, then restart 9PLAY.',
     }).catch(() => undefined);
 }

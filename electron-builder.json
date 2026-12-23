@@ -34,17 +34,24 @@
         {
             "from": "dist/apps/remote-control-web",
             "to": "remote-control-web",
-            "filter": ["**/*"]
+            "filter": [
+                "**/*"
+            ]
         },
         {
             "from": "dist/apps/web-backend",
             "to": "hosted-backend",
-            "filter": ["main.cjs", "tv-setup/**/*"]
+            "filter": [
+                "main.cjs",
+                "tv-setup/**/*"
+            ]
         },
         {
             "from": "dist/apps/hosted-pwa/browser",
             "to": "hosted-pwa",
-            "filter": ["**/*"]
+            "filter": [
+                "**/*"
+            ]
         },
         "electron-backend/**/*",
         "!electron-backend/native{,/**/*}",
@@ -72,18 +79,34 @@
         {
             "from": "dist/apps/electron-backend/workers",
             "to": "dist/apps/electron-backend/workers",
-            "filter": ["**/*.js"]
+            "filter": [
+                "**/*.js"
+            ]
+        },
+        {
+            "from": "LICENSE.md",
+            "to": "LICENSE.md"
+        },
+        {
+            "from": "TRADEMARK.md",
+            "to": "TRADEMARK.md"
         }
     ],
     "mac": {
         "target": [
             {
                 "target": "dmg",
-                "arch": ["x64", "arm64"]
+                "arch": [
+                    "x64",
+                    "arm64"
+                ]
             },
             {
                 "target": "zip",
-                "arch": ["x64", "arm64"]
+                "arch": [
+                    "x64",
+                    "arm64"
+                ]
             }
         ],
         "category": "public.app-category.video",
@@ -101,31 +124,50 @@
     "linux": {
         "category": "Video",
         "executableName": "9play",
-        "executableArgs": ["--ozone-platform=x11"],
+        "executableArgs": [
+            "--ozone-platform=x11"
+        ],
         "target": [
             {
                 "target": "AppImage",
-                "arch": ["x64", "armv7l", "arm64"]
+                "arch": [
+                    "x64",
+                    "armv7l",
+                    "arm64"
+                ]
             },
             {
                 "target": "deb",
-                "arch": ["x64", "armv7l", "arm64"]
+                "arch": [
+                    "x64",
+                    "armv7l",
+                    "arm64"
+                ]
             },
             {
                 "target": "Snap",
-                "arch": ["x64", "armv7l"]
+                "arch": [
+                    "x64",
+                    "armv7l"
+                ]
             },
             {
                 "target": "rpm",
-                "arch": ["x64"]
+                "arch": [
+                    "x64"
+                ]
             },
             {
                 "target": "pacman",
-                "arch": ["x64"]
+                "arch": [
+                    "x64"
+                ]
             },
             {
                 "target": "flatpak",
-                "arch": ["x64"]
+                "arch": [
+                    "x64"
+                ]
             }
         ],
         "artifactName": "${name}-${version}-${os}-${arch}.${ext}",
@@ -134,7 +176,9 @@
     "appImage": {
         "desktop": {
             "entry": {
-                "X-AppImage-Name": "9PLAY"
+                "X-AppImage-Name": "9PLAY",
+                "X-AppImage-Homepage": "https://github.com/HEBISHY/9play",
+                "X-AppImage-UpdateURL": "https://github.com/HEBISHY/9play/releases/latest"
             }
         }
     },
@@ -168,8 +212,10 @@
         "base": "core22",
         "confinement": "strict",
         "grade": "stable",
-        "summary": "IPTV application for M3U playlists, Xtream Codes API, and Stalker portals",
-        "executableArgs": ["--ozone-platform=x11"],
+        "summary": "Player for your own M3U playlists, Xtream Codes and Stalker sources",
+        "executableArgs": [
+            "--ozone-platform=x11"
+        ],
         "plugs": [
             "default",
             {
@@ -203,7 +249,10 @@
         "target": [
             {
                 "target": "nsis",
-                "arch": ["x64", "ia32"]
+                "arch": [
+                    "x64",
+                    "ia32"
+                ]
             }
         ],
         "artifactName": "9PLAY-${version}-windows-${arch}-setup.${ext}",
@@ -211,5 +260,6 @@
     },
     "nsis": {
         "artifactName": "9PLAY-${version}-windows-${arch}-setup.${ext}"
-    }
+    },
+    "copyright": "Copyright © 2019-2026 4gray; 9PLAY modifications © 2026 Alaa Hebishy. MIT License — see LICENSE.md"
 }

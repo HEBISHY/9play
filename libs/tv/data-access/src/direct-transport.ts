@@ -13,7 +13,7 @@ import {
 } from './gateway';
 
 export const STALKER_NEEDS_SERVER =
-    'Stalker portals need IPTVnator’s home server on this TV. Add its address in Sources or Settings.';
+    'Stalker portals need 9PLAY’s home server on this TV. Add its address in Sources or Settings.';
 
 async function download(
     url: string,

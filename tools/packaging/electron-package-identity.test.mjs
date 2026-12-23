@@ -229,7 +229,7 @@ test('macOS packaging separates the launcher UUID from Electron before signing',
     const x64 = 0x01000007;
     const uuid = await pack(arm64);
     // UUIDv5 reference value for this fixture's namespace, bundle ID and CPU.
-    assert.equal(uuid.toString('hex'), '9db58be7ca745eeba8d356acae771a63');
+    assert.equal(uuid.toString('hex'), 'c6d1047a5c3d5ab8a8d2776b3e9198ab');
     assert.deepEqual(await pack(arm64), uuid);
     assert.notDeepEqual(await pack(x64), uuid);
     assert.notDeepEqual(await pack(arm64, 'test.example.other'), uuid);
@@ -263,11 +263,11 @@ test('macOS packaging rejects malformed launchers without editing them', (t) => 
 });
 
 test('Linux package identity does not expose the internal Electron backend project name', () => {
-    assert.equal(electronBuilderConfig.productName, 'IPTVnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.name, 'iptvnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.productName, 'IPTVnator');
-    assert.equal(electronBuilderConfig.linux?.executableName, 'iptvnator');
-    assert.equal(electronBuilderConfig.extraMetadata?.desktopName, 'iptvnator');
+    assert.equal(electronBuilderConfig.productName, '9PLAY');
+    assert.equal(electronBuilderConfig.extraMetadata?.name, '9play');
+    assert.equal(electronBuilderConfig.extraMetadata?.productName, '9PLAY');
+    assert.equal(electronBuilderConfig.linux?.executableName, '9play');
+    assert.equal(electronBuilderConfig.extraMetadata?.desktopName, '9play');
     assert.ok(
         electronBuilderConfig.linux?.executableArgs?.includes(
             '--ozone-platform=x11'
@@ -323,17 +323,17 @@ test('AppImage desktop metadata supports AppManager without changing other Linux
                     ];
                 })
         );
-        assert.equal(fields['X-AppImage-Name'], 'IPTVnator');
+        assert.equal(fields['X-AppImage-Name'], '9PLAY');
         assert.equal(fields['X-AppImage-Version'], version);
         assert.equal(
             fields['X-AppImage-Homepage'],
-            'https://github.com/4gray/iptvnator'
+            'https://github.com/HEBISHY/9play'
         );
         assert.equal(
             fields['X-AppImage-UpdateURL'],
-            'https://github.com/4gray/iptvnator'
+            'https://github.com/HEBISHY/9play/releases/latest'
         );
-        assert.equal(fields.StartupWMClass, 'iptvnator');
+        assert.equal(fields.StartupWMClass, '9play');
         assert.equal(fields.Exec, 'AppRun --ozone-platform=x11 %U');
         assert.equal(
             fields.MimeType,
@@ -343,16 +343,16 @@ test('AppImage desktop metadata supports AppManager without changing other Linux
         assert.equal(fields['X-AppImage-Arch'], undefined);
         const otherDesktop = await helper.computeDesktopEntry(
             config.linux,
-            'iptvnator %U'
+            '9play %U'
         );
         assert.doesNotMatch(otherDesktop, /^X-AppImage-/m);
-        assert.match(otherDesktop, /^StartupWMClass=iptvnator$/m);
-        assert.equal(helper.getDesktopFileName(), 'iptvnator');
+        assert.match(otherDesktop, /^StartupWMClass=9play$/m);
+        assert.equal(helper.getDesktopFileName(), '9play');
     }
 });
 
 test('playlist file associations are registered with the operating system', () => {
-    // Without these the OS never offers IPTVnator as a handler, so every
+    // Without these the OS never offers 9PLAY as a handler, so every
     // runtime path for an OS-supplied playlist is unreachable by double-click.
     assert.deepEqual(electronBuilderConfig.fileAssociations, [
         {
@@ -403,8 +403,9 @@ test('GitHub Releases auto-update metadata is generated and uploaded', () => {
     assert.deepEqual(electronBuilderConfig.publish, [
         {
             provider: 'github',
-            owner: '4gray',
-            repo: 'iptvnator',
+            owner: 'HEBISHY',
+            repo: '9play',
+            channel: 'latest',
         },
     ]);
     assert.deepEqual(electronBuilderConfig.mac?.target, [
@@ -471,7 +472,7 @@ test('generated Electron package metadata mirrors the root package identity', as
         buildElectronBuilderMetadata(packageMetadata, electronBuilderConfig)
             .extraMetadata,
         {
-            name: packageMetadata.name,
+            name: electronBuilderConfig.extraMetadata.name,
             productName: electronBuilderConfig.productName,
             version: packageMetadata.version,
             description: packageMetadata.description,
@@ -482,7 +483,7 @@ test('generated Electron package metadata mirrors the root package identity', as
         }
     );
     assert.deepEqual(generatedElectronPackage, {
-        name: packageMetadata.name,
+        name: electronBuilderConfig.extraMetadata.name,
         productName: electronBuilderConfig.productName,
         version: packageMetadata.version,
         description: packageMetadata.description,

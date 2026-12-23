@@ -1,7 +1,7 @@
 export const BACKEND_UNREACHABLE_TIMEOUT_MS = 15_000;
 
 export const backendUnavailableMessage = (server: string) =>
-    `Can't reach the IPTVnator server at ${server}`;
+    `Can't reach the 9PLAY server at ${server}`;
 
 interface BackendUnavailableInput {
     enabled: boolean;

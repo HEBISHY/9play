@@ -1,15 +1,25 @@
 # Changelog
 
+## 9PLAY
+
+9PLAY releases are published at
+[github.com/HEBISHY/9play/releases](https://github.com/HEBISHY/9play/releases).
+9PLAY is based on the open-source IPTVnator project by 4gray (MIT License);
+the entries further below are the upstream project's history, kept as written
+with their original attribution and links.
+
+New 9PLAY sections are generated from `.changes/*.md` and inserted directly
+below this marker — see `.changes/README.md`.
+
+<!-- next-release -->
+
+## Upstream history (IPTVnator)
+
 Releases **0.13.0 – 0.23.0** were published as
 [GitHub releases](https://github.com/4gray/iptvnator/releases) and
 [website posts](https://4gray.github.io/iptvnator/blog/) rather than collected
 here. This file resumes from the next release onwards; the entries below are
 kept as they were written.
-
-New sections are generated from `.changes/*.md` and inserted directly below
-this marker — see `.changes/README.md`.
-
-<!-- next-release -->
 
 # 0.26.0 (2026-12-10)
 
@@ -31,13 +41,6 @@ The changelog records **62 feature entries, 163 fixes and 19 performance improve
 
 ![IPTVnator 0.26 release artwork](https://raw.githubusercontent.com/4gray/iptvnator/v0.26.0/apps/website/public/blog/v0-26/announce.png)
 
-## ❤️ Support IPTVnator
-
-IPTVnator is free and built in my spare time. Any support, big or small, means a lot: it keeps me motivated and helps keep the project going.
-
-- ☕ [Buy me a coffee on Ko-fi](https://ko-fi.com/4gray)
-- 💖 [Sponsor on GitHub](https://github.com/sponsors/4gray)
-- ⭐ [Star IPTVnator on GitHub](https://github.com/4gray/iptvnator), it helps other people find it
 
 ## 🙏 Thank you, contributors
 
