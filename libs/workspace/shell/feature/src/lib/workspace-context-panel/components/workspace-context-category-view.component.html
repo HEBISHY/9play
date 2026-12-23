@@ -1,4 +1,4 @@
-@if (items().length > 0) {
+@if (items().length > 0 || allItems()) {
     <div
         class="nav-list"
         [attr.id]="columnHandoff() ? 'portal-categories' : null"
@@ -7,6 +7,40 @@
             <div class="context-inline-status">
                 {{ statusText() }}
             </div>
+        }
+        @if (allItems(); as all) {
+            <!-- Fixed above the categories: the unscoped view is a
+                 destination of its own, not only the result of
+                 deselecting whichever category is active. -->
+            <button
+                type="button"
+                class="nav-item category-item category-item--all-items"
+                data-test-id="live-all-items-category"
+                (keydown)="onCategoryKeydown($event)"
+                [class.selected]="all.selected"
+                [class.category-item--selected]="all.selected"
+                [class.category-item--disabled]="!interactionEnabled()"
+                [attr.aria-current]="all.selected ? 'true' : null"
+                [attr.aria-disabled]="!interactionEnabled()"
+                [disabled]="!interactionEnabled()"
+                (click)="onAllItemsClick()"
+            >
+                <span class="nav-item-label">
+                    {{ 'PORTALS.ALL_ITEMS' | translate }}
+                </span>
+                @if (showCounts()) {
+                    @if (countDisplayMode() === 'loading') {
+                        <div
+                            class="item-count item-count--loading"
+                            aria-hidden="true"
+                        ></div>
+                    } @else {
+                        <div class="item-count app-count-badge">
+                            {{ all.count }}
+                        </div>
+                    }
+                }
+            </button>
         }
         @for (item of items(); track $index) {
             <button

@@ -61,6 +61,19 @@ export class WorkspaceContextCategoryViewComponent {
      * shadow the folded rail's.
      */
     readonly columnHandoff = input(true);
+    /**
+     * A fixed "All items" row pinned above the categories, for sections
+     * whose unscoped view has no category entry of its own (Xtream
+     * live). Null (the default) renders no row, so sections that
+     * already carry a provider "All" entry never duplicate it. The row
+     * is not part of `items`: category search and sorting leave it in
+     * place, and `selected` mirrors the unscoped state.
+     */
+    readonly allItems = input<{
+        readonly count: number;
+        readonly selected: boolean;
+    } | null>(null);
+    readonly allItemsClicked = output<void>();
 
     onCategoryKeydown(event: KeyboardEvent): void {
         // A method, not an inline `&&`: an event binding whose expression
@@ -97,7 +110,15 @@ export class WorkspaceContextCategoryViewComponent {
             // Track the rows too: while they are still loading there is no
             // selected row to reveal, and their arrival must retry.
             this.items();
-            if (selectedCategory == null) {
+            // The pinned all-items row is the selection while no category
+            // is: deselecting deep in the list reveals it at the top, so
+            // the highlighted row the user landed on is the one they see.
+            const allItemsSelected =
+                selectedCategory == null &&
+                (this.allItems()?.selected ?? false);
+            const selectionKey =
+                selectedCategory ?? (allItemsSelected ? '__all_items__' : null);
+            if (selectionKey == null) {
                 this.scrollPosition.cancel();
                 // A cleared selection must not leave its reveal behind:
                 // when the same category is selected again (e.g. a search
@@ -105,7 +126,7 @@ export class WorkspaceContextCategoryViewComponent {
                 revealedSelection = undefined;
                 return;
             }
-            if (selectedCategory === revealedSelection) {
+            if (selectionKey === revealedSelection) {
                 return;
             }
             this.scrollPosition.cancel();
@@ -121,7 +142,7 @@ export class WorkspaceContextCategoryViewComponent {
                 return;
             }
 
-            revealedSelection = selectedCategory;
+            revealedSelection = selectionKey;
 
             const containerRect = container.getBoundingClientRect();
             const selectedRect = selected.getBoundingClientRect();
@@ -181,6 +202,14 @@ export class WorkspaceContextCategoryViewComponent {
         event: MouseEvent
     ): void {
         this.categoryContextMenuRequested.emit({ item, event });
+    }
+
+    onAllItemsClick(): void {
+        if (!this.interactionEnabled()) {
+            return;
+        }
+
+        this.allItemsClicked.emit();
     }
 
     onCategoryClick(item: WorkspaceCategoryViewItem): void {
