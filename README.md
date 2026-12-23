@@ -41,6 +41,32 @@ A single Windows program — download it, run it, add your source, and watch.
 - **Make it yours:** Arabic interface, dark and light themes, favorites,
   continue-watching, recently watched, downloads and search.
 
+## Screenshots
+
+<p align="center">
+  <img src="./docs/screenshots/home.svg" alt="9PLAY home screen with hero and continue watching" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/live-tv.svg" alt="Live TV channel groups" width="100%" /><br /><sub><strong>Live TV</strong> — channel groups and search</sub></td>
+    <td width="50%"><img src="./docs/screenshots/movies.svg" alt="Movies catalogue with posters and ratings" width="100%" /><br /><sub><strong>Movies</strong> — posters, categories and ratings</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/series-episodes.svg" alt="Series episode list with progress" width="100%" /><br /><sub><strong>Series</strong> — episodes with watch progress</sub></td>
+    <td width="50%"><img src="./docs/screenshots/recently-added.svg" alt="Recently added live channels, movies and series" width="100%" /><br /><sub><strong>Recently added</strong> — the newest arrivals first</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/radio.svg" alt="Radio section with station list" width="100%" /><br /><sub><strong>Radio</strong> — stations beside live TV</sub></td>
+    <td width="50%"><img src="./docs/screenshots/sources.svg" alt="Sources page" width="100%" /><br /><sub><strong>Sources</strong> — M3U, Xtream and Stalker together</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/settings-themes.svg" alt="Appearance settings with theme choices" width="100%" /><br /><sub><strong>Themes</strong> — light and dark appearances</sub></td>
+    <td width="50%"><img src="./docs/screenshots/settings-playback.svg" alt="Playback settings" width="100%" /><br /><sub><strong>Playback</strong> — player choices and controls</sub></td>
+  </tr>
+</table>
+
+
 ## Development
 
 Build and development instructions live in
