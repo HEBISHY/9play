@@ -6,7 +6,8 @@
 // has room, amber inside its last week, red once it has ended. The tint is
 // translucent so it sits on either theme's header surface.
 .subscription-badge {
-    --badge-accent: #00aff5;
+    --badge-accent: #ffc801;
+    --badge-fg: #172b36;
 
     display: inline-flex;
     align-items: center;
@@ -14,10 +15,11 @@
     flex: none;
     max-width: 240px;
     padding: 5px 12px;
-    border: 1px solid color-mix(in srgb, var(--badge-accent) 55%, transparent);
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--badge-accent) 14%, transparent);
-    color: var(--mat-sys-on-surface);
+    background: var(--badge-accent);
+    box-shadow: 0 10px 24px -12px var(--badge-accent);
+    color: var(--badge-fg);
     app-region: no-drag;
     white-space: nowrap;
 
@@ -26,15 +28,16 @@
         width: 20px;
         height: 20px;
         font-size: 20px;
-        color: var(--badge-accent);
+        color: var(--badge-fg);
     }
 
     &--warning {
-        --badge-accent: #f59e0b;
+        --badge-accent: #ff9932;
     }
 
     &--expired {
         --badge-accent: #ef4444;
+        --badge-fg: #f1f6f4;
     }
 }
 

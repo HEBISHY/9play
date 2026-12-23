@@ -44,7 +44,9 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    background: var(--app-shell-bg, var(--mat-sys-surface));
+    background:
+        radial-gradient(90% 60% at 85% 0%, rgba(17, 76, 90, 0.35), transparent 60%),
+        var(--app-shell-bg, var(--mat-sys-surface));
     color: var(--mat-sys-on-surface);
 }
 

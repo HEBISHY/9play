@@ -29,6 +29,7 @@
             [attr.aria-current]="isActive(link) ? 'page' : null"
             [class.active]="activeClass() === 'active' && isActive(link)"
             [class.is-active]="activeClass() === 'is-active' && isActive(link)"
+            [attr.data-icon]="resolveIcon(link)"
         >
             <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
             <span class="rail-link-label">{{ link.tooltip }}</span>

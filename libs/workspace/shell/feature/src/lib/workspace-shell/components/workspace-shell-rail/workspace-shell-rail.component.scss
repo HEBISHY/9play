@@ -30,7 +30,11 @@
     padding: 6px;
     border-right: 1px solid
         var(--app-rail-border, var(--mat-sys-outline-variant));
-    background: var(--app-rail-bg, var(--mat-sys-surface-container-low));
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--app-rail-bg) 82%, #114c5a),
+        var(--app-rail-bg, var(--mat-sys-surface-container-low))
+    );
     app-region: drag;
     overflow-y: auto;
     overflow-x: hidden;
@@ -378,4 +382,16 @@
             background: var(--app-expiry-expired-text);
         }
     }
+}
+
+// Settings reads as the twelfth section: same coloured tile treatment.
+.rail-footer .rail-shortcut mat-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: #114c5a;
+    color: #d9e8e2;
+    box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.55);
 }
