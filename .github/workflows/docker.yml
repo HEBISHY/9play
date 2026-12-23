@@ -20,13 +20,9 @@ on:
             - master
         tags:
             - 'v*'
+    # Manual runs only build the image. There is no official 9PLAY Docker
+    # Hub image, so this workflow never publishes (see the guard below).
     workflow_dispatch:
-        inputs:
-            push:
-                description: 'Push the image to Docker Hub'
-                required: true
-                type: boolean
-                default: false
 
 permissions:
     contents: read
@@ -34,7 +30,7 @@ permissions:
 # Superseded PR pushes cancel their still-running image build. Master/tag/
 # manual runs get a unique group (run_id): GitHub keeps at most one pending
 # run per group even with cancel-in-progress: false, so a shared ref group
-# could silently drop a queued publish between two rapid master pushes.
+# could silently drop a queued build between two rapid master pushes.
 concurrency:
     group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -57,46 +53,43 @@ jobs:
             - name: Prepare Docker metadata
               id: docker-meta
               shell: bash
+              env:
+                  # Explicit publish guard: publishing is allowed only from
+                  # the approved 9PLAY repository, and only once an official
+                  # 9PLAY image destination is approved. Neither condition
+                  # can publish to the upstream 4gray/iptvnator namespace:
+                  # the tags below are local-only and publish stays false.
+                  APPROVED_REPOSITORY: HEBISHY/9play
               run: |
                   set -euo pipefail
 
-                  version="$(node -p "require('./package.json').version")"
+                  if [[ "${GITHUB_REPOSITORY}" != "${APPROVED_REPOSITORY}" ]]; then
+                    echo "::notice::Repository ${GITHUB_REPOSITORY} is not the approved ${APPROVED_REPOSITORY}; building locally without publishing."
+                  fi
+
                   short_sha="${GITHUB_SHA::12}"
                   publish="false"
                   platforms="linux/amd64"
-                  tags="4gray/iptvnator:pr-${{ github.event.pull_request.number || 'manual' }}"
+                  tags="9play:local-${short_sha}"
 
-                  if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == "refs/heads/master" ]]; then
-                    publish="true"
-                    platforms="linux/amd64,linux/arm64"
-                    tags=$(cat <<TAGS
-                  4gray/iptvnator:latest
-                  4gray/iptvnator:${version}-pwa
-                  4gray/iptvnator:${version}-pwa-${short_sha}
-                  4gray/iptvnator:sha-${short_sha}
-                  TAGS
-                  )
-                  elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/tags/v* ]]; then
-                    publish="true"
-                    platforms="linux/amd64,linux/arm64"
-                    tag_version="${GITHUB_REF_NAME#v}"
-                    tags=$(cat <<TAGS
-                  4gray/iptvnator:${tag_version}
-                  4gray/iptvnator:v${tag_version}
-                  TAGS
-                  )
-                    if [[ "${tag_version}" != *-* ]]; then
-                      tags="${tags}"$'\n'"4gray/iptvnator:stable"
-                    fi
-                  elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${{ inputs.push }}" == "true" ]]; then
-                    publish="true"
-                    platforms="linux/amd64,linux/arm64"
-                    tags=$(cat <<TAGS
-                  4gray/iptvnator:manual-${short_sha}
-                  4gray/iptvnator:sha-${short_sha}
-                  TAGS
-                  )
+                  # Fail closed: even if publish is flipped in a future
+                  # edit, publishing outside the approved repository, or
+                  # before an official destination is approved, stops here.
+                  if [[ "${publish}" == "true" && "${GITHUB_REPOSITORY}" != "${APPROVED_REPOSITORY}" ]]; then
+                    echo "::error::Refusing to publish from ${GITHUB_REPOSITORY}; only ${APPROVED_REPOSITORY} may publish."
+                    exit 1
                   fi
+                  if [[ "${publish}" == "true" ]]; then
+                    echo "::error::No official 9PLAY Docker image destination is approved yet; refusing to publish."
+                    exit 1
+                  fi
+
+                  case "${tags}" in
+                    *4gray/*|*iptvnator:*)
+                      echo "::error::Refusing to tag a 9PLAY image with an upstream name: ${tags}"
+                      exit 1
+                      ;;
+                  esac
 
                   {
                     echo "publish=${publish}"
@@ -105,13 +98,6 @@ jobs:
                     echo "${tags}"
                     echo "EOF"
                   } >> "${GITHUB_OUTPUT}"
-
-            - name: Login to Docker Hub
-              if: steps.docker-meta.outputs.publish == 'true'
-              uses: docker/login-action@v4
-              with:
-                  username: ${{ secrets.DOCKERHUB_USERNAME }}
-                  password: ${{ secrets.DOCKERHUB_TOKEN }}
 
             - name: Set up QEMU
               if: steps.docker-meta.outputs.publish == 'true'
