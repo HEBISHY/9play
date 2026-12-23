@@ -52,6 +52,7 @@
                     i.movie_id
                 "
                 [class.grid-card--logo]="variant() === 'logo'"
+                [class.grid-card--playing]="!!i.isPlaying"
                 role="button"
                 tabindex="0"
                 [attr.title]="variant() === 'logo' ? title : null"
@@ -100,6 +101,47 @@
                     }
                     @if (i.progress && i.progress > 0) {
                         <app-progress-capsule [progress]="i.progress" />
+                    }
+                    @if (i.isPlaying) {
+                        <span
+                            class="grid-live-badge"
+                            data-test-id="grid-live-badge"
+                            >{{
+                                'EMBEDDED_MPV.PLAYER.LIVE_BADGE' | translate
+                            }}</span
+                        >
+                    }
+                    @if (showFavoriteButton()) {
+                        <button
+                            type="button"
+                            class="grid-favorite-button"
+                            data-test-id="grid-favorite-button"
+                            [class.grid-favorite-button--active]="
+                                !!i.isFavorite
+                            "
+                            [disabled]="!canFavorite()"
+                            [attr.aria-pressed]="!!i.isFavorite"
+                            [attr.aria-label]="
+                                (i.isFavorite
+                                    ? 'CHANNELS.REMOVE_FAVORITE'
+                                    : 'CHANNELS.ADD_FAVORITE'
+                                ) | translate
+                            "
+                            [matTooltip]="
+                                (i.isFavorite
+                                    ? 'CHANNELS.REMOVE_FAVORITE'
+                                    : 'CHANNELS.ADD_FAVORITE'
+                                ) | translate
+                            "
+                            (click)="onFavoriteClick(item, $event)"
+                            (dblclick)="$event.stopPropagation()"
+                            (keydown.enter)="$event.stopPropagation()"
+                            (keydown.space)="$event.stopPropagation()"
+                        >
+                            <mat-icon>{{
+                                favoriteIcon(i.isFavorite)
+                            }}</mat-icon>
+                        </button>
                     }
                     @if (showCatchupBadge(i)) {
                         <div

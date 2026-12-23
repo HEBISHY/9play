@@ -25,6 +25,21 @@
         max-width: 100% !important;
         contain: layout style;
     }
+
+    // Each virtual slot is the card plus 2px above and below (the 4px
+    // gap between cards); the slot height itself is `channelItemSize`.
+    // The EPG card grows from the shared item's 68px to 74px so its
+    // content box fits the name/EPG/timeline stack and the two stacked
+    // 28px action buttons instead of clipping them. Compact stays 52px.
+    app-channel-list-item {
+        box-sizing: border-box;
+        padding-block: 2px;
+    }
+
+    ::ng-deep .channel-list-item:not(.compact) {
+        height: 74px;
+        min-height: 74px;
+    }
 }
 
 .search-panel {
@@ -121,6 +136,18 @@
 .channels-loading-state__list {
     min-height: 0;
     overflow: hidden;
+
+    // Same card geometry as the loaded list, so rows do not jump when
+    // the skeleton swaps for the real channels.
+    ::ng-deep app-channel-list-item-skeleton {
+        box-sizing: border-box;
+        padding-block: 2px;
+    }
+
+    ::ng-deep .channel-list-item-skeleton:not(.compact) {
+        height: 74px;
+        min-height: 74px;
+    }
 }
 
 @container (max-width: 350px) {

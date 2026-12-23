@@ -260,7 +260,9 @@ mat-card {
     }
 
     .grid-list__grid mat-card {
-        contain-intrinsic-size: auto 166px;
+        // 72px logo + 24px padding + 40px two-line title + 2px border;
+        // the EPG block below adds its 48px when shown.
+        contain-intrinsic-size: auto 138px;
         transition: background-color 0.15s ease;
 
         @media (prefers-reduced-motion: reduce) {
@@ -282,15 +284,25 @@ mat-card {
         .title {
             margin: 0;
             padding: 0;
-            display: block;
-            min-height: 20px;
-            white-space: nowrap;
-            text-overflow: ellipsis;
+            // Two lines at most, always the same height so a row of cards
+            // lines up whether a name wraps or not; the rest ellipsises.
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 40px;
             text-align: start;
             color: var(--app-on-surface);
             font-size: var(--app-text-md);
             font-weight: 600;
             line-height: 20px;
+        }
+
+        // The channel on air: the identity yellow frame, drawn inside the
+        // existing border so the card does not grow by a pixel.
+        &.grid-card--playing {
+            border-color: #ffc801;
+            box-shadow: inset 0 0 0 1px #ffc801;
         }
     }
 
@@ -304,7 +316,7 @@ mat-card {
 
     .grid-skeleton-title {
         box-sizing: border-box;
-        height: 44px;
+        height: 64px;
         margin: 0;
         padding: var(--app-space-3);
         display: flex;
@@ -359,5 +371,85 @@ mat-card {
 
 .grid-epg-progress-fill {
     height: 100%;
-    background: var(--app-selection-color);
+    // Programme progress is the identity yellow in both themes, matching
+    // the playing frame and the horizontal channel card.
+    background: #ffc801;
+}
+
+// With the programme block the logo card is 48px taller (8px gap + 40px
+// programme lines) than the bare title card above.
+:host.grid-list--epg .grid-list__grid mat-card {
+    contain-intrinsic-size: auto 186px;
+}
+
+// Small LIVE chip on the playing card's logo, clear of the catch-up badge
+// (top-inline-start) and the favourite heart (top-inline-end).
+.grid-live-badge {
+    position: absolute;
+    bottom: 8px;
+    inset-inline-start: 8px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ffc801;
+    color: #172b36;
+    font-size: var(--app-text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 14px;
+    text-transform: uppercase;
+}
+
+// Favourite heart: revealed by pointing at or focusing into the card, so a
+// wall of channels stays clean. Touch has no hover, so there it stays.
+.grid-favorite-button {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.72);
+    color: rgba(255, 255, 255, 0.92);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        line-height: 18px;
+    }
+
+    &--active {
+        color: #ffc801;
+    }
+
+    &:disabled {
+        cursor: default;
+    }
+
+    &:focus-visible {
+        opacity: 1;
+        outline: 2px solid #ffc801;
+        outline-offset: 1px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
+}
+
+.grid-list__grid mat-card:hover .grid-favorite-button,
+.grid-list__grid mat-card:focus-within .grid-favorite-button {
+    opacity: 1;
 }

@@ -37,12 +37,13 @@
                             [disabled]="isPending(row.item.id)"
                             (click)="requestOpen(row.item)"
                         >
-                            @if (row.item.channelLogoUrl) {
+                            @if (visibleChannelLogoUrl(row); as logoUrl) {
                                 <img
-                                    [src]="row.item.channelLogoUrl"
+                                    [src]="logoUrl"
                                     alt=""
                                     loading="lazy"
                                     decoding="async"
+                                    (error)="onChannelLogoError(row)"
                                 />
                             } @else {
                                 <span

@@ -58,6 +58,7 @@ import {
 } from '@iptvnator/portal/shared/util';
 import {
     EpgQueueService,
+    FavoritesService,
     XTREAM_DATA_SOURCE,
     XtreamUrlService,
 } from '@iptvnator/portal/xtream/data-access';
@@ -137,6 +138,9 @@ import { XtreamTuneRequests } from './xtream-tune-requests.service';
 import { readRefreshedLivePlayback } from './xtream-refreshed-live-playback';
 import { toSharedEpgProgram } from '../portal-channels-list/epg-preview-program';
 import { EpgRefreshCoordinator } from '../portal-channels-list/epg-refresh-coordinator.service';
+import { EpgRefillLimiter } from '../portal-channels-list/epg-refill-limiter.service';
+import { XtreamFavoriteMarksService } from '../portal-channels-list/xtream-favorite-marks.service';
+import { createXtreamLiveRootGrid } from './xtream-live-root-grid';
 
 const LIVE_CHANNEL_SORT_STORAGE_KEY = 'xtream-live-channel-sort-mode';
 
@@ -464,13 +468,6 @@ export class LiveStreamLayoutComponent
     readonly liveChannelSortLabelKey = computed(() =>
         getPortalChannelSortModeLabelKey(this.liveChannelSortMode())
     );
-    readonly liveRootItems = computed(
-        () =>
-            this.xtreamStore.getPaginatedContent() as unknown as Record<
-                string,
-                unknown
-            >[]
-    );
     readonly liveRootItemCount = computed(
         () => this.xtreamStore.selectItemsFromSelectedCategory().length
     );
@@ -640,6 +637,47 @@ export class LiveStreamLayoutComponent
             ? this.activeCatchupProgram()
             : (this.externalGuide.confirmed()?.archive ?? null)
     );
+    /**
+     * The all-items grid's programme, playing and favourite state. It only
+     * asks the shared EPG queue while the grid is on screen, so it never
+     * steals the visible set from the channel list.
+     */
+    private readonly liveRootGrid = createXtreamLiveRootGrid({
+        items: computed(
+            () =>
+                this.xtreamStore.getPaginatedContent() as unknown as Record<
+                    string,
+                    unknown
+                >[]
+        ),
+        active: () =>
+            !this.showLiveChannelSidebar() &&
+            !this.isSelectedTypeContentLoading(),
+        supportsEpg: () => this.supportsProviderEpg,
+        playlist: this.xtreamStore.currentPlaylist,
+        offsetMinutes: () => this.epgOffsetMinutes(),
+        nowMs: this.currentTimeMs,
+        playingId: () =>
+            this.guideArchiveProgram()
+                ? null
+                : (this.guideChannel()?.xtream_id ?? null),
+        queue: lazyInject(EpgQueueService),
+        favorites: lazyInject(FavoritesService),
+        toggleFavorite: (xtreamId, playlistId) =>
+            this.xtreamStore.toggleFavorite(xtreamId, playlistId, 'live'),
+        favoriteMarks: inject(XtreamFavoriteMarksService),
+        refill: inject(EpgRefillLimiter),
+        joinRefresh: (participant) =>
+            this.epgRefreshCoordinator().register(participant),
+    });
+    readonly liveRootItems = this.liveRootGrid.items;
+    readonly liveRootEpgLoading = this.liveRootGrid.epgLoading;
+    readonly liveRootFavoritesReady = this.liveRootGrid.favoritesReady;
+
+    onLiveRootFavoriteToggle(item: Record<string, unknown>): void {
+        void this.liveRootGrid.toggleFavorite(item);
+    }
+
     readonly guideNowPlayingChannel = computed(
         () =>
             (this.usesEmbeddedPlayer()
