@@ -1,4 +1,5 @@
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
+import { e2eLanguageStorageState } from './e2e-language-seed';
 import { expect } from './fixtures';
 import {
     addM3uUrlPlaylist,
@@ -26,7 +27,13 @@ export async function newServerPage(
 ): Promise<Page> {
     // Runtime configuration and instance replacement are routed by Playwright.
     // Real Service Worker coverage lives in pwa-styles.e2e.ts.
-    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const context = await browser.newContext({
+        serviceWorkers: 'block',
+        storageState: e2eLanguageStorageState(
+            new URL(process.env['BASE_URL'] || 'http://localhost:4200')
+                .origin
+        ),
+    });
     const page = await context.newPage();
     await page.route('**/assets/app-config.js', (route) =>
         route.fulfill({

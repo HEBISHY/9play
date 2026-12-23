@@ -9,8 +9,34 @@ function safeArtifactName(value: string): string {
         .slice(0, 120);
 }
 
+/**
+ * Seed English before the app boots. The product first-run default is
+ * Arabic, while the inherited E2E selectors assert English text, so the
+ * test environment pins its own language without changing the user
+ * default. Both keys are required: stored English without the explicit
+ * marker is treated as the legacy auto-saved default and resolves back
+ * to Arabic. The only-if-absent guard keeps specs that switch language
+ * and reload from being reset to English.
+ */
+export async function seedE2eLanguage(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+        try {
+            if (!localStorage.getItem('iptvnator:preferred-language')) {
+                localStorage.setItem('iptvnator:preferred-language', 'en');
+                localStorage.setItem(
+                    'iptvnator:language-explicitly-chosen',
+                    '1'
+                );
+            }
+        } catch {
+            // Opaque-origin seed pages have no localStorage.
+        }
+    });
+}
+
 export const test = base.extend<{ page: Page }>({
     page: async ({ page }, use, testInfo) => {
+        await seedE2eLanguage(page);
         if (process.env['IPTVNATOR_E2E_V8_COVERAGE'] !== '1') {
             await use(page);
             return;

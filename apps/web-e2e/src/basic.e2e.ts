@@ -13,7 +13,7 @@ test('@web @m3u basic playlist import flow', async ({ page }) => {
     await page.goto('/');
 
     // Basic checks
-    expect(await page.title()).toBe('IPTVnator');
+    expect(await page.title()).toBe('9PLAY');
 
     // Upload playlist test
     await page.locator('[data-test-id="header-add-source"]').click();
