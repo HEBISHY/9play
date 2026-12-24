@@ -586,6 +586,15 @@
         .search-chip {
             max-width: 96px;
         }
+
+        // The plain scope chip («الرئيسية») duplicates the placeholder,
+        // which already names the scope; in a narrow field it ate the
+        // input and read as a stray repeated label beside the rail.
+        // The dismissible category-filter chip stays — it is the only
+        // way to clear that filter.
+        .search-chip--scope:not(.search-chip--dismissible) {
+            display: none;
+        }
     }
 
     // On Windows/Linux the "Ctrl+K" label is ~50px against macOS's "⌘K";

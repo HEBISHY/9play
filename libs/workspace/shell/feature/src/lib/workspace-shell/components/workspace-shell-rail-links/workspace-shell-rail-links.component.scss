@@ -14,12 +14,15 @@
 }
 
 // Compact enough that all twelve sections (eleven links here plus the
-// pinned Settings) fit a ~700px-tall window without scrolling, even
-// when a few names wrap to two lines: 42px single-line, 50px wrapped.
+// pinned Settings) fit a ~700px-tall window without scrolling. The tile
+// is 72px of the 84px rail so the longest Arabic names («متابعة
+// المشاهدة», «أحدث الإضافات», «المسلسلات») stay on one whole line; the
+// categories arrow overlays the empty space beside the icon instead of
+// taking width from the name.
 .portal-rail-link {
-    width: 68px;
+    width: 72px;
     min-height: 42px;
-    padding: 4px 2px 3px;
+    padding: 4px 1px 3px;
     gap: 2px;
     flex-direction: column;
     border-radius: 14px;
@@ -62,7 +65,13 @@
         font-size: 10px;
         line-height: 1.15;
         text-align: center;
-        overflow-wrap: anywhere;
+        // Never break a name mid-word («المسلسلا ت»): one line, and a
+        // name longer than the tile in some language ellipsizes whole
+        // (the tooltip still carries it) instead of shattering.
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
         transition: font-size 0.26s ease;
     }
 }
@@ -211,10 +220,14 @@
 }
 
 // One row per section: the section itself opens all of its categories,
-// the small clear arrow beside it opens the categories list. The arrow
-// is part of the rail, never floating over content; its hit area is
-// larger than the visible chevron so a press does not miss it.
+// the small clear arrow beside its icon opens the categories list. In
+// the collapsed rail the arrow overlays the empty space beside the
+// centred icon tile — it must never take width from the section name,
+// which is what shattered «المسلسلات» across two lines when the tile
+// shrank to make room for it. It stays inside the rail, never floating
+// over content, and its hit area is larger than the visible chevron.
 .rail-link-row {
+    position: relative;
     display: flex;
     align-items: stretch;
     justify-content: center;
@@ -222,10 +235,11 @@
 }
 
 .rail-categories-arrow {
-    flex: none;
-    width: 30px;
-    min-height: 44px;
-    margin-inline-start: -6px;
+    position: absolute;
+    inset-inline-end: 0;
+    top: 2px;
+    width: 26px;
+    height: 36px;
     padding: 0;
     border: 0;
     border-radius: 10px;
@@ -260,10 +274,6 @@
     }
 }
 
-.rail-link-row.has-categories .portal-rail-link {
-    width: 54px;
-}
-
 @media (min-width: 961px) {
     .rail-links.is-expanded {
         .rail-link-row {
@@ -276,8 +286,14 @@
             min-width: 0;
         }
 
+        // The expanded rail has room for the arrow in flow beside the
+        // full-width row; only the collapsed column overlays it.
         .rail-categories-arrow {
-            margin-inline-start: 0;
+            position: static;
+            flex: none;
+            width: 34px;
+            height: 44px;
+            margin-inline-start: 2px;
         }
     }
 }
