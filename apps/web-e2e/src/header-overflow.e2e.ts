@@ -176,3 +176,111 @@ test.describe('PWA dashboard without an Xtream source', () => {
         ).toBeVisible();
     });
 });
+
+test.describe('workspace header geometry sweep (frameless strip)', () => {
+    test.beforeEach(async ({ page, pwaMocks }) => {
+        await interceptPwaProviderRequests(page);
+        await page.goto('/');
+        await addXtreamPortal(page, 'Header Sweep Portal', pwaMocks);
+        await page
+            .locator('app-workspace-shell-rail')
+            .getByRole('link', { name: 'Live TV', exact: true })
+            .click();
+        await page.waitForURL(/\/live/);
+        // Simulate the Windows/Linux frameless title bar: the global
+        // stylesheet reserves the rightmost 196px for the window
+        // controls, and the bolt replaces the Ctrl+K label.
+        await page.evaluate(() =>
+            document.body.classList.add('frameless-platform')
+        );
+    });
+
+    test('@header @xtream no header region overlaps another or enters the window-controls strip from 1600px to the narrowest width', async ({
+        page,
+    }) => {
+        const widths = [
+            1600, 1400, 1280, 1200, 1150, 1100, 1080, 1000, 920, 900, 800,
+            700, 640, 520, 460, 375,
+        ];
+        for (const width of widths) {
+            await page.setViewportSize({ width, height: 800 });
+            // Let the overflow planner settle after the resize.
+            await page.waitForTimeout(250);
+            const report = await page.evaluate((viewportWidth) => {
+                const header = document.querySelector(
+                    'app-workspace-shell-header .workspace-header'
+                ) as HTMLElement;
+                const bounds = header.getBoundingClientRect();
+                const regions = Array.from(header.children)
+                    .flatMap((child) =>
+                        getComputedStyle(child).display === 'contents'
+                            ? Array.from(child.children)
+                            : [child]
+                    )
+                    .map((element) => ({
+                        name:
+                            (element as HTMLElement).className ||
+                            element.tagName,
+                        rect: element.getBoundingClientRect(),
+                    }))
+                    .filter(({ rect }) => rect.width > 0 && rect.height > 0);
+                const violations: string[] = [];
+                for (const { name, rect } of regions) {
+                    if (rect.left < bounds.left - 1) {
+                        violations.push(`${name} spills left`);
+                    }
+                    if (rect.right > bounds.right + 1) {
+                        violations.push(`${name} spills right`);
+                    }
+                    // The frameless strip is reserved above phone width;
+                    // at phone width the controls sit over the rail.
+                    if (
+                        viewportWidth >= 900 &&
+                        rect.right > bounds.right - 196 + 1
+                    ) {
+                        violations.push(
+                            `${name} enters window-controls strip by ${Math.round(rect.right - (bounds.right - 196))}px`
+                        );
+                    }
+                }
+                for (let i = 0; i < regions.length; i++) {
+                    for (let j = i + 1; j < regions.length; j++) {
+                        const a = regions[i].rect;
+                        const b = regions[j].rect;
+                        const overlap =
+                            Math.min(a.right, b.right) -
+                            Math.max(a.left, b.left);
+                        if (overlap > 1) {
+                            violations.push(
+                                `${regions[i].name} overlaps ${regions[j].name} by ${Math.round(overlap)}px`
+                            );
+                        }
+                    }
+                }
+                return {
+                    violations,
+                    searchVisible: !!header.querySelector(
+                        '.search-field input'
+                    ),
+                    boltVisible: !!header.querySelector(
+                        '.command-trigger__icon'
+                    ),
+                };
+            }, width);
+            expect(report.violations, `width ${width}`).toEqual([]);
+            if ([1600, 1280, 1200, 900, 375].includes(width)) {
+                await page
+                    .locator(
+                        'app-workspace-shell-header .workspace-header'
+                    )
+                    .screenshot({
+                        path: join(SCREENSHOTS, `header-${width}.png`),
+                    });
+            }
+            if (width >= 900) {
+                expect(report.searchVisible, `search at ${width}`).toBe(true);
+                expect(report.boltVisible, `bolt at ${width}`).toBe(true);
+            }
+        }
+    });
+});

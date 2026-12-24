@@ -732,23 +732,33 @@
 // yielding order is deliberate: the switcher ellipsizes its name, the
 // badge drops its date line, the brand keeps its symbol and yields its
 // wordmark, and the search chips yield before the input — while search,
-// the source switcher, the day count and every action stay present and
-// usable (actions move into the overflow menu, never disappear). Above
-// 1080px nothing here applies and the header is exactly as before.
+// the bolt, downloads, the source switcher, the day count and every
+// action stay present and usable (actions move into the overflow menu,
+// never disappear). Above 1080px nothing here applies and the header is
+// exactly as before.
+//
+// The minimums below are a budget, not decoration: once every movable
+// action sits in the overflow menu, the sum of the remaining minimums
+// must still fit the content box left after the frameless controls'
+// 196px strip, or the flex row spills into that strip and the downloads
+// and menu buttons land on top of the window controls (the overlap seen
+// from a 1200px window down, 113px at the 900px minimum). Search
+// minimums are border-box so the stated width is the width taken.
 @container workspace-header (max-width: 1080px) {
     .playlist-switcher {
         flex-basis: 170px;
-        min-width: 96px;
+        min-width: 88px;
     }
 
     .search-field {
-        min-width: 230px;
+        box-sizing: border-box;
+        min-width: 210px;
     }
 }
 
 @container workspace-header (max-width: 920px) {
     .workspace-header {
-        gap: 10px;
+        gap: 8px;
         padding-inline-start: max(
             16px,
             var(--workspace-header-lights-inset, 0px)
@@ -762,11 +772,11 @@
 
     .playlist-switcher {
         flex-basis: 150px;
-        min-width: 92px;
+        min-width: 80px;
     }
 
     .search-field {
-        min-width: 200px;
+        min-width: 180px;
 
         .search-chip--status {
             display: none;
@@ -789,11 +799,11 @@
 
     .playlist-switcher {
         flex-basis: 120px;
-        min-width: 80px;
+        min-width: 72px;
     }
 
     .search-field {
-        min-width: 160px;
+        min-width: 150px;
         gap: 6px;
         padding-inline: 10px;
     }
@@ -808,13 +818,21 @@
 }
 
 @container workspace-header (max-width: 700px) {
+    .workspace-header {
+        gap: 6px;
+    }
+
+    .header-brand-logo {
+        height: 38px;
+    }
+
     .playlist-switcher {
         flex-basis: 104px;
-        min-width: 76px;
+        min-width: 64px;
     }
 
     .search-field {
-        min-width: 132px;
+        min-width: 126px;
     }
 }
 
@@ -827,17 +845,13 @@
         );
     }
 
-    .header-brand-logo {
-        height: 38px;
-    }
-
     .playlist-switcher {
         flex-basis: 92px;
-        min-width: 68px;
+        min-width: 60px;
     }
 
     .search-field {
-        min-width: 116px;
+        min-width: 108px;
         padding-inline: 8px;
     }
 }
@@ -845,11 +859,11 @@
 @container workspace-header (max-width: 520px) {
     .playlist-switcher {
         flex-basis: 80px;
-        min-width: 60px;
+        min-width: 54px;
     }
 
     .search-field {
-        min-width: 96px;
+        min-width: 92px;
     }
 }
 
@@ -860,7 +874,7 @@
 
     .playlist-switcher {
         flex-basis: 64px;
-        min-width: 52px;
+        min-width: 48px;
     }
 
     .search-field {
