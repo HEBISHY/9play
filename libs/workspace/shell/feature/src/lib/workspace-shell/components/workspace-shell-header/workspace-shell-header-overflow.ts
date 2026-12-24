@@ -4,13 +4,22 @@
  * switcher, search and downloads never move.
  */
 export type HeaderOverflowItemId =
-    'layout' | 'sidebar' | 'parental-lock' | 'add-source';
+    | 'layout'
+    | 'sidebar'
+    | 'parental-lock'
+    | 'catalog-sync'
+    | 'add-source';
 
 /** Hide order, first to last. */
 export const HEADER_OVERFLOW_ORDER: readonly HeaderOverflowItemId[] = [
     'layout',
     'sidebar',
     'parental-lock',
+    // The sync ring is status, not a destination: at narrow widths it
+    // becomes a status row in the menu instead of pushing the actions
+    // that never move (downloads, the menu itself) over the frameless
+    // window controls.
+    'catalog-sync',
     'add-source',
 ];
 
@@ -25,7 +34,20 @@ export const HEADER_OVERFLOW_HYSTERESIS_PX = 8;
 
 /** The width the search field needs to stay usable, by header width. */
 export function headerSearchComfortWidth(headerWidth: number): number {
-    return headerWidth <= 640 ? 120 : 220;
+    // Mirrors the container tiers in the header styles, with headroom:
+    // counting search at more than its tier minimum moves actions into
+    // the menu before the row can spill into the window-controls strip,
+    // instead of after the minimums already exceed the content box.
+    if (headerWidth <= 640) {
+        return 120;
+    }
+    if (headerWidth <= 700) {
+        return 150;
+    }
+    if (headerWidth <= 800) {
+        return 180;
+    }
+    return 220;
 }
 
 export interface HeaderOverflowGeometry {

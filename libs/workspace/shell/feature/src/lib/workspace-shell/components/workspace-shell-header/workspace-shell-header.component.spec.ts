@@ -865,6 +865,35 @@ describe('WorkspaceShellHeaderComponent', () => {
             expect(items[0].getAttribute('aria-checked')).toBe('true');
         });
 
+        it('moves the catalog sync ring into the menu as a status row', () => {
+            fixture.componentRef.setInput('catalogSync', {
+                title: 'Syncing catalog',
+                status: 'Loading…',
+                ariaLabel: 'Catalog sync: 40%',
+                percent: 40,
+                rows: [],
+            });
+            fixture.detectChanges();
+            // Candidates: layout, parental lock, catalog sync, add source.
+            setOverflowCount(3);
+
+            expect(
+                fixture.nativeElement.querySelector(
+                    'app-catalog-sync-indicator'
+                )
+            ).toBeNull();
+            expect(inlineAdd()).not.toBeNull();
+
+            const syncItem = openMenu().find(
+                (item) =>
+                    item.dataset['testId'] === 'header-catalog-sync-menu-item'
+            );
+            expect(syncItem).toBeDefined();
+            expect((syncItem as HTMLButtonElement).disabled).toBe(true);
+            expect(syncItem?.textContent).toContain('Syncing catalog');
+            expect(syncItem?.textContent).toContain('Loading…');
+        });
+
         it('runs an overflowed action from its menu row', () => {
             const lockRequested = jest.fn();
             component.parentalLockToggleRequested.subscribe(lockRequested);

@@ -81,16 +81,49 @@
     }
 }
 
-@container workspace-header (max-width: 800px) {
+// Icon + day count only: the pill must yield real width here, since it
+// never shrinks on its own (flex: none) and every pixel it keeps comes
+// out of the row that ends at the window controls.
+@container workspace-header (max-width: 920px) {
     .subscription-badge {
         gap: 6px;
-        max-width: 132px;
-        padding: 4px 10px;
+        max-width: 112px;
+        padding: 4px 9px;
 
         mat-icon {
-            width: 18px;
-            height: 18px;
-            font-size: 18px;
+            width: 17px;
+            height: 17px;
+            font-size: 17px;
+        }
+    }
+
+    .subscription-badge__main {
+        font-size: 12px;
+    }
+}
+
+@container workspace-header (max-width: 800px) {
+    .subscription-badge {
+        gap: 5px;
+        max-width: 100px;
+        padding: 4px 8px;
+
+        mat-icon {
+            width: 16px;
+            height: 16px;
+            font-size: 16px;
+        }
+    }
+}
+
+// Day count alone; the icon is the last part to yield, never the count.
+@container workspace-header (max-width: 700px) {
+    .subscription-badge {
+        max-width: 92px;
+        padding: 4px 8px;
+
+        mat-icon {
+            display: none;
         }
     }
 }

@@ -1,5 +1,6 @@
 import {
     clampOverflowCount,
+    HEADER_OVERFLOW_ORDER,
     HEADER_OVERFLOW_HYSTERESIS_PX,
     HeaderOverflowGeometry,
     headerOverflowSavings,
@@ -54,6 +55,20 @@ describe('header overflow planning', () => {
 
     it('moves everything when even that does not fit', () => {
         expect(resolve(-1000, 0, 3)).toBe(3);
+    });
+
+    it('hides the sync ring before Add source, downloads never move', () => {
+        expect(HEADER_OVERFLOW_ORDER).toEqual([
+            'layout',
+            'sidebar',
+            'parental-lock',
+            'catalog-sync',
+            'add-source',
+        ]);
+        // Exhaustion: with five candidates the plan can move all five,
+        // so the ring cannot be the element left spilling into the
+        // window-controls strip after everything else moved.
+        expect(resolve(-1000, 0, 5)).toBe(5);
     });
 
     it('never builds a menu for a single candidate', () => {
@@ -163,7 +178,10 @@ describe('header overflow measurement', () => {
     it('sizes the search field by the header width', () => {
         expect(headerSearchComfortWidth(375)).toBe(120);
         expect(headerSearchComfortWidth(640)).toBe(120);
+        expect(headerSearchComfortWidth(700)).toBe(150);
+        expect(headerSearchComfortWidth(800)).toBe(180);
         expect(headerSearchComfortWidth(900)).toBe(220);
+        expect(headerSearchComfortWidth(1600)).toBe(220);
     });
 
     it('subtracts every visible region, gap and padding from the row', () => {

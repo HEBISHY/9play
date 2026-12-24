@@ -169,7 +169,7 @@ export class WorkspaceShellHeaderComponent {
     /** Everything else that moves the controls; recorded, not slid. */
     readonly controlsLayoutKey = computed(
         () =>
-            `${this.isSettingsRoute()}|${this.hasNoPlaylists()}|${this.isElectron()}|${this.parentalLockState()}|${this.headerSidebarToggle() !== null}|${this.headerShortcut() !== null}|${this.overflowedActions().size}|${this.showSearchField()}`
+            `${this.isSettingsRoute()}|${this.hasNoPlaylists()}|${this.isElectron()}|${this.parentalLockState()}|${this.headerSidebarToggle() !== null}|${this.headerShortcut() !== null}|${this.catalogSync() !== null}|${this.overflowedActions().size}|${this.showSearchField()}`
     );
 
     /**
@@ -223,7 +223,10 @@ export class WorkspaceShellHeaderComponent {
      */
     readonly hasInlineContextualActions = computed(() =>
         this.overflowCandidates().some(
-            (id) => id !== 'add-source' && !this.overflowedActions().has(id)
+            (id) =>
+                id !== 'add-source' &&
+                id !== 'catalog-sync' &&
+                !this.overflowedActions().has(id)
         )
     );
 
@@ -413,6 +416,8 @@ export class WorkspaceShellHeaderComponent {
                 );
             case 'parental-lock':
                 return this.parentalLockState() !== 'off';
+            case 'catalog-sync':
+                return this.catalogSync() !== null;
             case 'add-source':
                 return true;
         }
@@ -438,7 +443,12 @@ export class WorkspaceShellHeaderComponent {
         const candidates = this.overflowCandidates();
         const next = resolveHeaderOverflowCount({
             candidates: candidates.length,
-            contextual: candidates.filter((id) => id !== 'add-source').length,
+            contextual: candidates.filter(
+                (id) =>
+                    id === 'layout' ||
+                    id === 'sidebar' ||
+                    id === 'parental-lock'
+            ).length,
             groupSlack: this.groupSlack,
             spare: measureHeaderSpare(
                 header,

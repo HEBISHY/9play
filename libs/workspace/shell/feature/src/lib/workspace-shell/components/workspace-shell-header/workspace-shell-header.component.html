@@ -299,6 +299,7 @@
             <!-- Only while a catalog sync runs, so the indicator's code
                  loads with the first one. -->
             @if (catalogSync(); as sync) {
+                @if (isActionInline('catalog-sync')) {
                 @defer (on immediate) {
                     <app-catalog-sync-indicator
                         [view]="sync"
@@ -306,6 +307,7 @@
                             catalogSyncActionRequested.emit($event)
                         "
                     />
+                }
                 }
             }
             @if (isElectron()) {
@@ -418,6 +420,19 @@
                             ) | translate
                         }}</span>
                     </button>
+                }
+                @case ('catalog-sync') {
+                    @if (catalogSync(); as sync) {
+                        <button
+                            type="button"
+                            mat-menu-item
+                            disabled
+                            data-test-id="header-catalog-sync-menu-item"
+                        >
+                            <mat-icon>sync</mat-icon>
+                            <span>{{ sync.title }} — {{ sync.status }}</span>
+                        </button>
+                    }
                 }
                 @case ('add-source') {
                     <button
