@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "Veuillez sélectionner une chaîne pour démarrer la lecture",
         "COUNT_OF_TOTAL": "{{shown}} sur {{total}}",
         "NO_MATCHES_FOR": "Aucune chaîne ne correspond à « {{term}} »",
+        "NO_MATCHES_IN_CATEGORY": "Aucune chaîne ne correspond à « {{term}} » dans cette catégorie",
         "NO_MATCHES_HINT": "Vérifiez l’orthographe ou effacez la recherche pour voir toutes les chaînes.",
         "SORT_BY": "Trier par",
         "SORT_CHANNELS": "Trier les chaînes",

@@ -628,7 +628,7 @@ async function openLiveChannel(page: Page): Promise<void> {
 
     // On the live root the category click updates store state without
     // navigating; the channel sidebar appearing is the completion signal.
-    const firstCategory = page.locator('.context-panel .category-item').first();
+    const firstCategory = page.locator('.context-panel .category-item[data-category-id]').first();
     await expect(firstCategory).toBeVisible();
     await firstCategory.click();
 
@@ -696,7 +696,7 @@ test('@xtream the saved engine mounts the live player first time — no default-
     await page.goto('/');
     await addXtreamPortal(page);
     await page.goto(page.url().replace(/\/vod.*$/, '/live'));
-    const firstCategory = page.locator('.context-panel .category-item').first();
+    const firstCategory = page.locator('.context-panel .category-item[data-category-id]').first();
     await expect(firstCategory).toBeVisible();
     await firstCategory.click();
 
@@ -1257,7 +1257,7 @@ for (const theme of ['light', 'dark']) {
         await addXtreamPortal(page);
         await page.getByRole('link', { name: 'Live TV', exact: true }).click();
         await applyUiTheme(page, theme === 'dark');
-        const category = page.locator('.context-panel .category-item').first();
+        const category = page.locator('.context-panel .category-item[data-category-id]').first();
         await category.click();
         const viewport = page.locator('.scroll-viewport-portals');
         await expect(viewport).toBeVisible();
@@ -1346,7 +1346,7 @@ for (const theme of ['light', 'dark']) {
             .toBeGreaterThanOrEqual(4.5);
         await pressTab(page, browserName);
         await expectNavigationFocus(
-            page.locator('.context-panel .category-item').nth(1)
+            page.locator('.context-panel .category-item[data-category-id]').nth(1)
         );
         await pressTab(page, browserName, 'backward');
         await testInfo.attach('category-focus-contrast', {
@@ -1358,7 +1358,7 @@ for (const theme of ['light', 'dark']) {
             path: testInfo.outputPath(`live-panels-${theme}.png`),
             animations: 'disabled',
         });
-        await page.locator('.context-panel .category-item').nth(1).click();
+        await page.locator('.context-panel .category-item[data-category-id]').nth(1).click();
         await category.click();
         expect(
             await category.evaluate((el) => el.matches(':focus-visible'))

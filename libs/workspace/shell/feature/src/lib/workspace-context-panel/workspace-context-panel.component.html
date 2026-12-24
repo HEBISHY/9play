@@ -162,12 +162,14 @@
             <app-workspace-context-category-view
                 [columnHandoff]="presentation() === 'sidebar'"
                 [items]="filteredXtreamCategories()"
+                [allItems]="xtreamLiveAllItems()"
                 [selectedCategoryId]="xtreamSelectedCategoryId()"
                 [itemCounts]="xtreamCategoryItemCounts()"
                 [showCounts]="true"
                 [countDisplayMode]="xtreamCountDisplayMode()"
                 [interactionEnabled]="isXtreamCategoryInteractionEnabled()"
                 [statusText]="xtreamStatusText()"
+                (allItemsClicked)="onXtreamAllItemsClicked()"
                 (categoryClicked)="onXtreamCategoryClicked($event)"
                 (categoryContextMenuRequested)="
                     onCategoryContextMenu('xtreams', $event)

@@ -82,7 +82,7 @@ test.describe('workspace header on a phone', () => {
             .getByRole('link', { name: 'Live TV', exact: true })
             .click();
         await page.waitForURL(/\/live/);
-        await page.locator('.context-panel .category-item').first().click();
+        await page.locator('.context-panel .category-item[data-category-id]').first().click();
         await expect(
             page.locator('app-live-stream-layout .sidebar')
         ).toBeVisible();

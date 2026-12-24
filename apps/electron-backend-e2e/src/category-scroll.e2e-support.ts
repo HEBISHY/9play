@@ -9,7 +9,7 @@ export async function expectVisibleCategoryStopsSmoothScroll(
     const clicked = await rail.evaluate(
         async (container: HTMLElement, direction) => {
             const rows = [
-                ...container.querySelectorAll<HTMLElement>('.category-item'),
+                ...container.querySelectorAll<HTMLElement>('.category-item[data-category-id]'),
             ];
             const down = direction === 'down';
             const start = down
@@ -47,7 +47,7 @@ export async function expectVisibleCategoryStopsSmoothScroll(
     );
 
     const row = rail
-        .locator('.category-item')
+        .locator('.category-item[data-category-id]')
         .filter({ hasText: clicked.name });
     await expect(row).toHaveAttribute('aria-current', 'true');
     let stableSamples = 0;

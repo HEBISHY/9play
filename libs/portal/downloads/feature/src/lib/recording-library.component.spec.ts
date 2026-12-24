@@ -254,6 +254,67 @@ describe('RecordingLibraryComponent', () => {
         expect(opened).toHaveBeenCalledWith(item);
     });
 
+    it('shows the placeholder when a channel logo fails to load', () => {
+        render([
+            createRow(
+                createItem(11, {
+                    channelLogoUrl: 'https://example.test/dead-logo.png',
+                })
+            ),
+            createRow(
+                createItem(12, {
+                    channelLogoUrl: 'https://example.test/logo.png',
+                })
+            ),
+        ]);
+
+        // Logos that have not failed are shown as-is.
+        const deadImg = card(11).querySelector(
+            '.recording-library__artwork-button img'
+        );
+        expect(deadImg?.getAttribute('src')).toBe(
+            'https://example.test/dead-logo.png'
+        );
+        expect(
+            card(11).querySelector('.recording-library__placeholder')
+        ).toBeNull();
+
+        deadImg?.dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+
+        expect(
+            card(11).querySelector('.recording-library__artwork-button img')
+        ).toBeNull();
+        expect(
+            card(11)
+                .querySelector('.recording-library__placeholder mat-icon')
+                ?.textContent?.trim()
+        ).toBe('live_tv');
+        // The neighbouring card's logo is untouched.
+        expect(
+            card(12)
+                .querySelector('.recording-library__artwork-button img')
+                ?.getAttribute('src')
+        ).toBe('https://example.test/logo.png');
+
+        // A different logo for the same recording is shown again.
+        render([
+            createRow(
+                createItem(11, {
+                    channelLogoUrl: 'https://example.test/new-logo.png',
+                })
+            ),
+        ]);
+        expect(
+            card(11)
+                .querySelector('.recording-library__artwork-button img')
+                ?.getAttribute('src')
+        ).toBe('https://example.test/new-logo.png');
+        expect(
+            card(11).querySelector('.recording-library__placeholder')
+        ).toBeNull();
+    });
+
     it('falls back to channel name and start date for an untitled recording', () => {
         const item = createItem(9);
         render([createRow(item)]);

@@ -24,7 +24,7 @@ test('@xtream folded live categories keep keyboard focus when returning to All I
     await addXtreamPortal(page);
     await page.goto(page.url().replace(/\/vod.*$/, '/live'));
 
-    await page.locator('.context-panel .category-item').first().click();
+    await page.locator('.context-panel .category-item[data-category-id]').first().click();
     await page
         .getByRole('button', { name: 'Hide categories', exact: true })
         .click();
@@ -53,7 +53,7 @@ test('@ui @xtream All Items title clears the floating panel handles', async ({
     await addXtreamPortal(page, { name: 'Live Handles Portal' });
     const live = page.url().replace(/\/vod.*$/, '/live');
     await page.goto(live);
-    await page.locator('.context-panel .category-item').first().click();
+    await page.locator('.context-panel .category-item[data-category-id]').first().click();
 
     const title = page.locator('.live-all-items-content .category-title');
     const levels = [
@@ -92,6 +92,6 @@ test('@ui @xtream All Items title clears the floating panel handles', async ({
             localStorage.removeItem('live-sidebar-state:portal')
         );
         await page.goto(live);
-        await page.locator('.context-panel .category-item').first().click();
+        await page.locator('.context-panel .category-item[data-category-id]').first().click();
     }
 });

@@ -40,7 +40,7 @@ for (const player of ['html5', 'artplayer'] as const) {
             await page
                 .getByRole('link', { name: 'Live TV', exact: true })
                 .click();
-            await page.locator('.context-panel .category-item').first().click();
+            await page.locator('.context-panel .category-item[data-category-id]').first().click();
             const [tsResponse] = await Promise.all([
                 page.waitForResponse(
                     (response) => response.url().endsWith('/10000.ts'),

@@ -681,4 +681,105 @@ describe('GridListComponent keyboard access', () => {
             fixture.nativeElement.querySelector('.grid-list__tail')
         ).toBeNull();
     });
+
+    it('marks the playing channel and toggles favourites without activating the card', () => {
+        const clicked = jest.fn();
+        const toggled = jest.fn();
+        fixture.componentInstance.itemClicked.subscribe(clicked);
+        fixture.componentInstance.favoriteToggled.subscribe(toggled);
+        fixture.componentRef.setInput('variant', 'logo');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.componentRef.setInput('showFavoriteButton', true);
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 101, name: 'Aurora News', isPlaying: true },
+            { xtream_id: 102, name: 'Civic One', isFavorite: true },
+        ]);
+        fixture.detectChanges();
+
+        const cards = fixture.nativeElement.querySelectorAll('mat-card');
+        expect(cards[0].classList).toContain('grid-card--playing');
+        expect(
+            cards[0].querySelector('[data-test-id="grid-live-badge"]')
+                ?.textContent
+        ).toContain('EMBEDDED_MPV.PLAYER.LIVE_BADGE');
+        expect(cards[1].classList).not.toContain('grid-card--playing');
+        expect(
+            cards[1].querySelector('[data-test-id="grid-live-badge"]')
+        ).toBeNull();
+
+        const heart = cards[0].querySelector(
+            '[data-test-id="grid-favorite-button"]'
+        ) as HTMLButtonElement;
+        expect(heart.getAttribute('aria-pressed')).toBe('false');
+        expect(heart.querySelector('mat-icon')?.textContent).toContain(
+            'favorite_border'
+        );
+        heart.click();
+        expect(toggled).toHaveBeenCalledTimes(1);
+        expect(toggled.mock.calls[0][0].xtream_id).toBe(101);
+        expect(clicked).not.toHaveBeenCalled();
+
+        const activeHeart = cards[1].querySelector(
+            '[data-test-id="grid-favorite-button"]'
+        ) as HTMLButtonElement;
+        expect(activeHeart.getAttribute('aria-pressed')).toBe('true');
+        expect(activeHeart.classList).toContain('grid-favorite-button--active');
+    });
+
+    it('keeps the favourite heart out of grids that do not ask for it and disables it until marks load', () => {
+        fixture.componentRef.setInput('variant', 'logo');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 101, name: 'Aurora News' },
+        ]);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="grid-favorite-button"]'
+            )
+        ).toBeNull();
+
+        fixture.componentRef.setInput('showFavoriteButton', true);
+        fixture.componentRef.setInput('canFavorite', false);
+        fixture.detectChanges();
+        const heart = fixture.nativeElement.querySelector(
+            '[data-test-id="grid-favorite-button"]'
+        ) as HTMLButtonElement;
+        expect(heart.disabled).toBe(true);
+    });
+
+    it('shows the no-programme line when EPG is on but a channel has no current programme', () => {
+        fixture.componentRef.setInput('variant', 'logo');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.componentRef.setInput('showEpg', true);
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 101, name: 'Aurora News' },
+        ]);
+        fixture.detectChanges();
+        expect(
+            fixture.nativeElement.querySelector('.grid-epg-title')?.textContent
+        ).toContain('EPG.NO_PROGRAM_INFO');
+        expect(
+            fixture.nativeElement.querySelector('.grid-epg-progress-fill')
+        ).toBeNull();
+    });
+
+    it('keeps a long channel name in the fixed two-line title with the full name on the card', () => {
+        const longName =
+            'Aurora News International Documentary And World Report Channel HD';
+        fixture.componentRef.setInput('variant', 'logo');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 101, name: longName },
+        ]);
+        fixture.detectChanges();
+
+        const card = fixture.nativeElement.querySelector(
+            'mat-card'
+        ) as HTMLElement;
+        expect(card.getAttribute('title')).toBe(longName);
+        expect(card.querySelector('.title')?.textContent?.trim()).toBe(
+            longName
+        );
+    });
 });

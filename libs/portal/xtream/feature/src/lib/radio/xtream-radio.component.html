@@ -21,12 +21,13 @@
                             "
                             (click)="select(station)"
                         >
-                            @if (station.icon) {
+                            @if (visibleStationIcon(station); as icon) {
                                 <img
                                     class="xtream-radio-page__station-icon"
-                                    [src]="station.icon"
+                                    [src]="icon"
                                     alt=""
                                     loading="lazy"
+                                    (error)="onStationIconError(station)"
                                 />
                             } @else {
                                 <mat-icon

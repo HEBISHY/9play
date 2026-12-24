@@ -56,9 +56,13 @@ describe('EpgGuideRowComponent', () => {
             rowFocused?: boolean;
             focusedBlock?: number | null;
             tabbable?: boolean;
+            logoUrl?: string | null;
         } = {}
     ): void {
-        fixture.componentRef.setInput('channel', CHANNEL);
+        fixture.componentRef.setInput('channel', {
+            ...CHANNEL,
+            logoUrl: overrides.logoUrl ?? null,
+        });
         fixture.componentRef.setInput('axis', axis);
         fixture.componentRef.setInput('programs', programs);
         fixture.componentRef.setInput('status', overrides.status ?? 'loaded');
@@ -247,6 +251,37 @@ describe('EpgGuideRowComponent', () => {
             expect.objectContaining({ canCatchUp: true })
         );
         expect(details).not.toHaveBeenCalled();
+    });
+
+    it('shows the fallback icon when the channel logo fails to load', () => {
+        render([], { logoUrl: 'https://example.test/dead-logo.png' });
+        const logo = () =>
+            fixture.nativeElement.querySelector(
+                '.epg-guide-row__logo'
+            ) as HTMLElement;
+
+        // A logo that has not failed is shown as-is.
+        const img = logo().querySelector('img');
+        expect(img?.getAttribute('src')).toBe(
+            'https://example.test/dead-logo.png'
+        );
+        expect(logo().querySelector('mat-icon')).toBeNull();
+
+        img?.dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+
+        expect(logo().querySelector('img')).toBeNull();
+        expect(logo().querySelector('mat-icon')?.textContent?.trim()).toBe(
+            'live_tv'
+        );
+
+        // A different logo (e.g. the host's late guide icon) is not hidden
+        // by the earlier failure.
+        render([], { logoUrl: 'https://example.test/logo.png' });
+        expect(logo().querySelector('img')?.getAttribute('src')).toBe(
+            'https://example.test/logo.png'
+        );
+        expect(logo().querySelector('mat-icon')).toBeNull();
     });
 
     it('renders the empty note when the host says there is no EPG', () => {

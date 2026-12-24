@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "يرجى اختيار قناة لبدء التشغيل",
         "COUNT_OF_TOTAL": "{{shown}} من {{total}}",
         "NO_MATCHES_FOR": "لا توجد قنوات تطابق «{{term}}»",
+        "NO_MATCHES_IN_CATEGORY": "لا توجد قنوات تطابق «{{term}}» في هذه الفئة",
         "NO_MATCHES_HINT": "تحقق من الإملاء أو امسح البحث لعرض كل القنوات هنا.",
         "SORT_BY": "ترتيب حسب",
         "SORT_CHANNELS": "ترتيب القنوات",

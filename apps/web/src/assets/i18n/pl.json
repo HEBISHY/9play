@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "Wybierz kanał, aby rozpocząć odtwarzanie",
         "COUNT_OF_TOTAL": "{{shown}} z {{total}}",
         "NO_MATCHES_FOR": "Brak kanałów pasujących do „{{term}}”",
+        "NO_MATCHES_IN_CATEGORY": "Brak kanałów pasujących do „{{term}}” w tej kategorii",
         "NO_MATCHES_HINT": "Sprawdź pisownię lub wyczyść wyszukiwanie, aby zobaczyć wszystkie kanały.",
         "SORT_BY": "Sortuj według",
         "SORT_CHANNELS": "Sortuj kanały",

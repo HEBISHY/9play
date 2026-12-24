@@ -40,7 +40,7 @@ test.describe('Electron Xtream Category Management', () => {
             await openWorkspaceSection(app.mainWindow, 'Live TV');
             await waitForXtreamWorkspaceReady(app.mainWindow);
             const panel = app.mainWindow.locator('app-workspace-context-panel');
-            const rows = panel.locator('.category-item');
+            const rows = panel.locator('.category-item[data-category-id]');
             await expect(rows).toHaveCount(800);
             const dialog = await openManageCategoriesDialog(app.mainWindow);
             await dialog

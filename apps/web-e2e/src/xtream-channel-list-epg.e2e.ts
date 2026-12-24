@@ -20,7 +20,7 @@ test('@xtream @epg a second live category with the same visible range loads its 
     await addXtreamPortal(page, { name: 'Channel List EPG Portal' });
     await page.goto(page.url().replace(/\/vod.*$/, '/live'));
 
-    const categories = page.locator('.context-panel .category-item');
+    const categories = page.locator('.context-panel .category-item[data-category-id]');
     const rows = page.locator(
         'app-live-stream-layout [data-test-id="channel-item"]'
     );

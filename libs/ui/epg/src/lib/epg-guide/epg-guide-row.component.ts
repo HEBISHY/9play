@@ -6,6 +6,7 @@ import {
     inject,
     input,
     output,
+    signal,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -75,6 +76,23 @@ export class EpgGuideRowComponent {
             ? this.source.channelLogo(channel)
             : channel.logoUrl;
     });
+    /** The logo URL whose image failed to load, if any. */
+    private readonly failedLogoUrl = signal<string | null>(null);
+    /**
+     * The logo to draw: a dead URL falls back to the same icon as no logo,
+     * while a different URL (the host's late guide icon) still shows.
+     */
+    readonly visibleLogoUrl = computed(() => {
+        const url = this.logoUrl();
+        return url && this.failedLogoUrl() !== url ? url : null;
+    });
+
+    onLogoError(): void {
+        const url = this.logoUrl();
+        if (url) {
+            this.failedLogoUrl.set(url);
+        }
+    }
 
     /** Single click on the channel cell or the on-now card. */
     readonly channelActivated = output<void>();

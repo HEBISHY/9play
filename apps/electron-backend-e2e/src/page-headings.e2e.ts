@@ -246,7 +246,7 @@ test('@electron @a11y @xtream Xtream screens have one main heading', async ({
         ).toBeVisible({ timeout: 20_000 });
         await expectPageStructure(page, 'Xtream live, all items');
         await page
-            .locator('app-workspace-context-panel .category-item')
+            .locator('app-workspace-context-panel .category-item[data-category-id]')
             .first()
             .click();
         await expect(channels(page).first()).toBeVisible({ timeout: 20_000 });

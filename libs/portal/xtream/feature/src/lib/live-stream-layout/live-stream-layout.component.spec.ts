@@ -18,6 +18,7 @@ import {
     PORTAL_PLAYER,
 } from '@iptvnator/portal/shared/util';
 import {
+    EpgQueueService,
     FavoritesService,
     XtreamUrlService,
 } from '@iptvnator/portal/xtream/data-access';
@@ -101,12 +102,20 @@ describe('LiveStreamLayoutComponent', () => {
         setSelectedItem: jest.fn(),
         setSelectedCategory: jest.fn(),
         loadMoreContent: jest.fn(),
+        toggleFavorite: jest.fn(async () => true),
     };
 
     let routerEvents: Subject<unknown>;
     let router: { events: Subject<unknown>; navigate: jest.Mock };
     const favoritesService = {
         getFavorites: jest.fn().mockReturnValue(of([])),
+    };
+    const epgQueueService = {
+        epgResult$: new Subject(),
+        getCached: jest.fn(() => []),
+        enqueue: jest.fn(async () => undefined),
+        invalidate: jest.fn(),
+        isResultFor: jest.fn(() => true),
     };
     const xtreamUrlService = {
         constructAutoLiveTsUrl: jest.fn(() => undefined),
@@ -221,6 +230,7 @@ describe('LiveStreamLayoutComponent', () => {
                 },
                 { provide: XtreamStore, useValue: xtreamStore },
                 { provide: FavoritesService, useValue: favoritesService },
+                { provide: EpgQueueService, useValue: epgQueueService },
                 { provide: XtreamUrlService, useValue: xtreamUrlService },
                 {
                     provide: RuntimeCapabilitiesService,
@@ -484,11 +494,25 @@ describe('LiveStreamLayoutComponent', () => {
         );
         expect(grid).not.toBeNull();
         expect(grid.componentInstance.items()).toEqual([
-            firstChannel,
-            secondChannel,
+            {
+                ...firstChannel,
+                epgProgram: undefined,
+                epgProgress: 0,
+                isPlaying: false,
+                isFavorite: false,
+            },
+            {
+                ...secondChannel,
+                epgProgram: undefined,
+                epgProgress: 0,
+                isPlaying: false,
+                isFavorite: false,
+            },
         ]);
         expect(grid.componentInstance.variant()).toBe('logo');
         expect(grid.componentInstance.type()).toBe('live');
+        expect(grid.componentInstance.showEpg()).toBe(true);
+        expect(grid.componentInstance.showFavoriteButton()).toBe(true);
         expect(
             fixture.nativeElement.querySelector('.category-title').textContent
         ).toContain('PORTALS.ALL_ITEMS');

@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "A lejátszás indításához válasszon egy csatornát",
         "COUNT_OF_TOTAL": "{{shown}} / {{total}}",
         "NO_MATCHES_FOR": "Nincs csatorna erre: „{{term}}”",
+        "NO_MATCHES_IN_CATEGORY": "Nincs csatorna erre: „{{term}}” ebben a kategóriában",
         "NO_MATCHES_HINT": "Ellenőrizd az írásmódot, vagy töröld a keresést az összes csatorna megjelenítéséhez.",
         "SORT_BY": "Rendezés",
         "SORT_CHANNELS": "Csatornák rendezése",

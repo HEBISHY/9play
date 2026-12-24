@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "Selecteer een kanaal om af te spelen",
         "COUNT_OF_TOTAL": "{{shown}} van {{total}}",
         "NO_MATCHES_FOR": "Geen zenders voor ‘{{term}}’",
+        "NO_MATCHES_IN_CATEGORY": "Geen zenders voor ‘{{term}}’ in deze categorie",
         "NO_MATCHES_HINT": "Controleer de spelling of wis de zoekopdracht om alle zenders te zien.",
         "SORT_BY": "Sorteren op",
         "SORT_CHANNELS": "Kanalen sorteren",

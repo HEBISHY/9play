@@ -213,6 +213,8 @@ export class WorkspaceContextPanelComponent {
 
     readonly xtreamCategories = this.xtreamStore.getCategoriesBySelectedType;
     readonly xtreamCategoryItemCounts = this.xtreamStore.getCategoryItemCounts;
+    readonly xtreamVisibleItemCount =
+        this.xtreamStore.selectedTypeVisibleItemCount;
     readonly xtreamSelectedCategoryId = this.xtreamStore.selectedCategoryId;
     readonly xtreamSelectedTypeContentState =
         this.xtreamStore.selectedTypeContentState;
@@ -238,6 +240,37 @@ export class WorkspaceContextPanelComponent {
     readonly xtreamCountDisplayMode = computed<'loading' | 'ready'>(() =>
         this.isXtreamCategoryInteractionEnabled() ? 'ready' : 'loading'
     );
+    /**
+     * The pinned "All items" row, Xtream live only: its unscoped grid
+     * is a destination the rail otherwise reaches only by deselecting
+     * the active category. Movies/series keep their existing entry
+     * points, and Stalker already carries a provider "All" entry, so
+     * neither gets a second one. A provider category that is itself
+     * the all entry (`*`) also suppresses the row. The count is the
+     * number of rows the unscoped grid renders (visible categories on
+     * SQLite; the full catalog, unknown-category channels included,
+     * on API-backed sources) — never hidden or withheld ones, and
+     * never a badge sum that could miss or double-count a channel.
+     */
+    readonly xtreamLiveAllItems = computed(() => {
+        if (
+            this.context().provider !== 'xtreams' ||
+            this.section() !== 'live'
+        ) {
+            return null;
+        }
+        const categories = this.xtreamCategories();
+        if (
+            categories.length === 0 ||
+            categories.some((category) => this.isAllCategory(category))
+        ) {
+            return null;
+        }
+        return {
+            count: this.xtreamVisibleItemCount(),
+            selected: this.xtreamSelectedCategoryId() == null,
+        };
+    });
     readonly canManageXtreamCategories = computed(
         () => this.isXtreamCategories() && this.xtreamSelectedTypeCountsReady()
     );
@@ -734,6 +767,31 @@ export class WorkspaceContextPanelComponent {
         this.liveSidebarState.hideCategories('portal');
     }
 
+    /** The pinned all-items row: the same unscoped state deselecting
+     * the active category lands in, reached directly. Picking it while
+     * it is already active still closes the popover/drawer. */
+    onXtreamAllItemsClicked(): void {
+        if (!this.isXtreamCategoryInteractionEnabled()) {
+            return;
+        }
+        this.contextDrawer?.close();
+        this.categorySelected.emit();
+        if (this.xtreamSelectedCategoryId() != null) {
+            this.clearXtreamCategoryScope();
+        }
+    }
+
+    private clearXtreamCategoryScope(): void {
+        clearCategoryScope({
+            router: this.router,
+            provider: 'xtreams',
+            store: this.xtreamStore,
+            playlistId: this.context().playlistId,
+            section: this.section(),
+            searchQuery: this.searchSync.searchQuery(),
+        });
+    }
+
     onXtreamCategoryClicked(category: XtreamCategoryLike): void {
         if (!this.isXtreamCategoryInteractionEnabled()) {
             return;
@@ -758,14 +816,7 @@ export class WorkspaceContextPanelComponent {
             currentSelectedId !== null &&
             Number(currentSelectedId) === categoryId
         ) {
-            clearCategoryScope({
-                router: this.router,
-                provider: 'xtreams',
-                store: this.xtreamStore,
-                playlistId: context.playlistId,
-                section,
-                searchQuery: this.searchSync.searchQuery(),
-            });
+            this.clearXtreamCategoryScope();
             return;
         }
 

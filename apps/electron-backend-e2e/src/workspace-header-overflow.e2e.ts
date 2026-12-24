@@ -107,7 +107,7 @@ test.describe('Workspace header at the minimum window', () => {
                 .click();
             await page.waitForURL(/\/live/);
             await page
-                .locator('.context-panel .category-item')
+                .locator('.context-panel .category-item[data-category-id]')
                 .first()
                 .click();
             await expect(page.getByTestId('header-parental-lock')).toBeVisible();

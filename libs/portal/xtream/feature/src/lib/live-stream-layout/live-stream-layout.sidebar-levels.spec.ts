@@ -86,6 +86,11 @@ class StubGridListComponent {
     readonly searchTerm = input('');
     readonly variant = input('poster');
     readonly type = input<string>();
+    readonly showEpg = input(false);
+    readonly epgLoading = input(false);
+    readonly showFavoriteButton = input(false);
+    readonly canFavorite = input(true);
+    readonly favoriteToggled = output<unknown>();
     readonly itemClicked = output<unknown>();
 }
 

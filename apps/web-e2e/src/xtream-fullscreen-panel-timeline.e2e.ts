@@ -66,7 +66,7 @@ test('@xtream @epg the fullscreen channel panel shows a programme timeline', asy
     await addXtreamPortal(page, { name: 'Panel Timeline Portal' });
     await page.goto(page.url().replace(/\/vod.*$/, '/live'));
 
-    await page.locator('.context-panel .category-item').nth(1).click();
+    await page.locator('.context-panel .category-item[data-category-id]').nth(1).click();
     const rows = page.locator(
         'app-live-stream-layout #live-channels [data-test-id="channel-item"]'
     );

@@ -190,7 +190,7 @@ test('@ui @xtream hidden channel list offers a styled restore action', async ({
         page.getByRole('heading', { name: 'Live categories', exact: true })
     ).toBeVisible();
     await page
-        .locator('app-workspace-context-panel .category-item')
+        .locator('app-workspace-context-panel .category-item[data-category-id]')
         .first()
         .click();
     await page

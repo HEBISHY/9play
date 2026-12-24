@@ -184,9 +184,30 @@ export class PortalChannelsListComponent implements OnDestroy {
     get supportsEpgMapping(): boolean {
         return this.epgPreferences.enabled() && this.runtime.supportsEpgMapping;
     }
+    /**
+     * Virtual-scroll slot per row: the card plus a balanced 4px gap
+     * (2px above and below, see the stylesheet), so rows read as cards.
+     * The EPG card is 74px, not the shared item's 68px: at 68px its
+     * content box is 50px, which clipped the 51.6px name/EPG/timeline
+     * stack and the two stacked 28px action buttons (56px). 74px gives
+     * exactly the 56px those buttons need. The compact card stays 52px.
+     * The selected-channel jump below measures through this same size.
+     */
     get channelItemSize(): number {
-        return this.supportsProviderEpg ? 68 : 52;
+        return this.supportsProviderEpg ? 78 : 56;
     }
+    readonly hasSearchTerm = computed(
+        () => this.searchTermInput().trim().length > 0
+    );
+    /**
+     * A search that matched nothing names its scope: inside a category
+     * the way out may be another category, not just another spelling.
+     */
+    readonly noMatchesHeadingKey = computed(() =>
+        this.xtreamStore.selectedCategoryId() != null
+            ? 'CHANNELS.NO_MATCHES_IN_CATEGORY'
+            : 'CHANNELS.NO_MATCHES_FOR'
+    );
     readonly isSelectedTypeContentLoading =
         this.xtreamStore.selectedTypeContentLoading;
     readonly channels = computed(() => {

@@ -76,6 +76,7 @@ describe('WorkspaceContextPanelComponent', () => {
         { id: 2, name: 'Sports' },
     ]);
     const xtreamCategoryItemCounts = signal(new Map<number, number>());
+    const xtreamVisibleItemCount = signal(0);
     const xtreamSelectedCategoryId = signal<number | null>(null);
     const xtreamSelectedTypeContentState =
         signal<XtreamContentLoadState>('loading');
@@ -87,6 +88,7 @@ describe('WorkspaceContextPanelComponent', () => {
     const xtreamStore = {
         getCategoriesBySelectedType: xtreamCategories,
         getCategoryItemCounts: xtreamCategoryItemCounts,
+        selectedTypeVisibleItemCount: xtreamVisibleItemCount,
         selectedCategoryId: xtreamSelectedCategoryId,
         selectedTypeContentState: xtreamSelectedTypeContentState,
         selectedTypeContentReady: computed(
@@ -247,7 +249,8 @@ describe('WorkspaceContextPanelComponent', () => {
             '[data-test-id="context-manage-categories"]'
         ) as HTMLButtonElement | null;
 
-        expect(countPlaceholders).toHaveLength(2);
+        // Two categories plus the pinned all-items row.
+        expect(countPlaceholders).toHaveLength(3);
         expect(categoryButtons.every((button) => button.disabled)).toBe(true);
         expect(status?.textContent).toContain('Syncing live categories...');
         expect(status?.textContent).toContain(
@@ -422,7 +425,9 @@ describe('WorkspaceContextPanelComponent', () => {
                 new DOMRect(0, 100, 200, 400);
             container.scrollTo = jest.fn();
             const rows = Array.from(
-                container.querySelectorAll<HTMLButtonElement>('.category-item')
+                container.querySelectorAll<HTMLButtonElement>(
+                    '.category-item[data-category-id]'
+                )
             );
             rows.forEach((row, index) => {
                 row.getBoundingClientRect = () =>
@@ -845,7 +850,9 @@ describe('WorkspaceContextPanelComponent', () => {
             const categoryButtons = Array.from(
                 fixture.nativeElement.querySelectorAll('.category-item')
             ) as HTMLButtonElement[];
-            categoryButtons[1]?.click();
+            categoryButtons
+                .find((button) => button.dataset['categoryId'] === '2')
+                ?.click();
 
             expect(selected).toHaveBeenCalledTimes(1);
         });
@@ -860,7 +867,9 @@ describe('WorkspaceContextPanelComponent', () => {
             fixture.nativeElement.querySelectorAll('.category-item')
         ) as HTMLButtonElement[];
 
-        categoryButtons[1]?.click();
+        categoryButtons
+            .find((button) => button.dataset['categoryId'] === '2')
+            ?.click();
 
         expect(xtreamStore.setSelectedCategory).toHaveBeenCalledWith(2);
         expect(xtreamStore.setSelectedItem).not.toHaveBeenCalled();
@@ -879,7 +888,9 @@ describe('WorkspaceContextPanelComponent', () => {
             fixture.nativeElement.querySelectorAll('.category-item')
         ) as HTMLButtonElement[];
 
-        categoryButtons[1]?.click();
+        categoryButtons
+            .find((button) => button.dataset['categoryId'] === '2')
+            ?.click();
 
         expect(xtreamStore.setSelectedCategory).toHaveBeenCalledWith(2);
         expect(xtreamStore.setSelectedItem).not.toHaveBeenCalled();
@@ -936,6 +947,120 @@ describe('WorkspaceContextPanelComponent', () => {
                 replaceUrl: true,
             }
         );
+    });
+
+    describe('pinned all-items row (xtream live)', () => {
+        const allItemsRow = (): HTMLButtonElement | null =>
+            fixture.nativeElement.querySelector(
+                '[data-test-id="live-all-items-category"]'
+            );
+
+        beforeEach(() => {
+            fixture.componentRef.setInput('section', 'live');
+            xtreamSelectedTypeContentState.set('ready');
+            xtreamCategoryItemCounts.set(
+                new Map([
+                    [1, 3],
+                    [2, 4],
+                ])
+            );
+            // 7 badged channels plus 2 whose category is unknown to the
+            // rail (API-backed/PWA): the grid renders all 9.
+            xtreamVisibleItemCount.set(9);
+        });
+
+        it('sits above the categories with the rendered-row count, highlighted while unscoped', () => {
+            xtreamSelectedCategoryId.set(null);
+            fixture.detectChanges();
+
+            const row = allItemsRow();
+            expect(row).not.toBeNull();
+            expect(row?.textContent).toContain('PORTALS.ALL_ITEMS');
+            expect(row?.querySelector('.item-count')?.textContent?.trim()).toBe(
+                '9'
+            );
+            expect(row?.classList.contains('selected')).toBe(true);
+            expect(row?.getAttribute('aria-current')).toBe('true');
+            const firstCategory = fixture.nativeElement.querySelector(
+                '.category-item[data-category-id]'
+            ) as HTMLElement;
+            expect(
+                row!.compareDocumentPosition(firstCategory) &
+                    Node.DOCUMENT_POSITION_FOLLOWING
+            ).toBeTruthy();
+
+            // A selected category takes the highlight instead.
+            xtreamSelectedCategoryId.set(1);
+            fixture.detectChanges();
+            expect(allItemsRow()?.classList.contains('selected')).toBe(false);
+            expect(allItemsRow()?.getAttribute('aria-current')).toBeNull();
+        });
+
+        it('clears the category scope when clicked, like deselecting the active category', () => {
+            router.routerState.snapshot.root = createRouteSnapshot(
+                null,
+                false,
+                [createRouteSnapshot('live/:categoryId', true)]
+            );
+            xtreamSelectedCategoryId.set(2);
+            fixture.detectChanges();
+            const selected = jest.fn();
+            fixture.componentInstance.categorySelected.subscribe(selected);
+
+            allItemsRow()?.click();
+
+            expect(selected).toHaveBeenCalledTimes(1);
+            expect(xtreamStore.setSelectedCategory).toHaveBeenCalledWith(null);
+            expect(xtreamStore.setSelectedItem).not.toHaveBeenCalled();
+            expect(router.navigate).toHaveBeenCalledWith(
+                ['/workspace', 'xtreams', 'playlist-1', 'live'],
+                expect.objectContaining({ replaceUrl: true })
+            );
+        });
+
+        it('stays put while already unscoped, and deselecting a category still works', () => {
+            xtreamSelectedCategoryId.set(null);
+            fixture.detectChanges();
+
+            allItemsRow()?.click();
+            expect(xtreamStore.setSelectedCategory).not.toHaveBeenCalled();
+            expect(router.navigate).not.toHaveBeenCalled();
+
+            xtreamSelectedCategoryId.set(2);
+            fixture.detectChanges();
+            fixture.componentInstance.onXtreamCategoryClicked({ id: 2 });
+            expect(xtreamStore.setSelectedCategory).toHaveBeenCalledWith(null);
+        });
+
+        it('is suppressed when no category is visible, leaving the empty state', () => {
+            xtreamCategories.set([]);
+            fixture.detectChanges();
+            expect(allItemsRow()).toBeNull();
+            xtreamCategories.set([
+                { id: 1, name: 'News' },
+                { id: 2, name: 'Sports' },
+            ]);
+        });
+
+        it('is not duplicated in vod, series, or stalker sections', () => {
+            for (const section of ['vod', 'series']) {
+                fixture.componentRef.setInput('section', section);
+                fixture.detectChanges();
+                expect(allItemsRow()).toBeNull();
+            }
+
+            fixture.componentRef.setInput('context', {
+                provider: 'stalker',
+                playlistId: 'stalker-1',
+            });
+            fixture.componentRef.setInput('section', 'itv');
+            stalkerStore.getCategoryResource.set([
+                { category_id: '*', category_name: 'All channels' },
+                { category_id: '7', category_name: 'Sports' },
+            ]);
+            fixture.detectChanges();
+            expect(allItemsRow()).toBeNull();
+        });
     });
 
     it('resets the stalker category to all items when the selected category is clicked again', () => {

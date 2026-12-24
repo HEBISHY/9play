@@ -70,31 +70,39 @@
             (mapEpg)="openEpgMapping()"
             (favoriteFolderRequested)="openFavoriteFolderMenu($event)"
         />
-    } @else if (searchTermInput() && searchClearable()) {
+    } @else if (hasSearchTerm() && searchClearable()) {
         <!-- The result is expected here, so the way out sits here too. -->
         <app-state-view
             size="panel"
             variant="no-results"
             data-test-id="live-search-no-matches"
             [heading]="
-                'CHANNELS.NO_MATCHES_FOR'
+                noMatchesHeadingKey()
                     | translate: { term: searchTermInput().trim() }
             "
             [description]="'CHANNELS.NO_MATCHES_HINT' | translate"
             [actionLabel]="'CLEAR_SEARCH' | translate"
             (action)="clearSearchRequested.emit()"
         />
+    } @else if (hasSearchTerm()) {
+        <!-- The host owns this search and offers no clear here (the
+             fullscreen panel), but the empty result still names its
+             scope instead of reading as an empty category. -->
+        <app-state-view
+            size="panel"
+            variant="no-results"
+            [heading]="
+                noMatchesHeadingKey()
+                    | translate: { term: searchTermInput().trim() }
+            "
+            [description]="'CHANNELS.TRY_DIFFERENT_SEARCH' | translate"
+        />
     } @else {
         <app-state-view
             size="panel"
-            [variant]="searchTermInput() ? 'no-results' : 'empty'"
-            [icon]="searchTermInput() ? null : 'tv_off'"
+            variant="empty"
+            icon="tv_off"
             [heading]="'CHANNELS.NO_CHANNELS_FOUND' | translate"
-            [description]="
-                searchTermInput()
-                    ? ('CHANNELS.TRY_DIFFERENT_SEARCH' | translate)
-                    : null
-            "
         />
     }
 </div>

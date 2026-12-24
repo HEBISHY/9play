@@ -1,6 +1,6 @@
 import type { PlaybackPositionsState } from './with-playback-positions.feature';
 import { TestBed } from '@angular/core/testing';
-import { signalStore, withState } from '@ngrx/signals';
+import { patchState, signalStore, withState } from '@ngrx/signals';
 import { RuntimeCapabilitiesService } from '@iptvnator/services';
 import {
     CATALOG_INITIAL_WINDOW,
@@ -477,5 +477,35 @@ describe('withSelection', () => {
         store.setSelectedCategory(10);
 
         expect(store.minRating()).toBe(7);
+    });
+
+    it('counts all-items rows as rendered, unknown categories included on API-backed sources', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [
+                TestSelectionStore,
+                {
+                    provide: RuntimeCapabilitiesService,
+                    useValue: {
+                        isElectron: false,
+                        supportsXtreamSqliteDataSource: false,
+                    },
+                },
+            ],
+        });
+        const pwaStore = TestBed.inject(TestSelectionStore);
+        pwaStore.setSelectedContentType('live');
+        patchState(pwaStore, {
+            liveStreams: [
+                ...pwaStore.liveStreams(),
+                { xtream_id: 204, category_id: '999', title: 'Orphan' },
+                { xtream_id: 205, category_id: '', title: 'Uncategorised' },
+            ],
+        });
+
+        // Badges of the listed categories sum to 3; the unscoped grid
+        // renders all 5 rows, and the count must name those 5.
+        expect(pwaStore.selectedTypeVisibleItemCount()).toBe(5);
+        expect(pwaStore.selectItemsFromSelectedCategory()).toHaveLength(5);
     });
 });

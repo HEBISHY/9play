@@ -306,6 +306,11 @@
                     [searchTerm]="workspaceSearchTerm()"
                     [variant]="'logo'"
                     [type]="'live'"
+                    [showEpg]="supportsProviderEpg"
+                    [epgLoading]="liveRootEpgLoading()"
+                    [showFavoriteButton]="true"
+                    [canFavorite]="liveRootFavoritesReady()"
+                    (favoriteToggled)="onLiveRootFavoriteToggle($event)"
                     (itemClicked)="onLiveRootItemClick($event)"
                 />
             </div>

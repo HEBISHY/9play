@@ -154,7 +154,7 @@ test('Live-only backup restores a complete selected cache offline and keeps Movi
             .locator('.source-row__name')
             .click();
         await expect(
-            page.locator('app-workspace-context-panel .category-item').first()
+            page.locator('app-workspace-context-panel .category-item[data-category-id]').first()
         ).toBeVisible({ timeout: 30000 });
         expect(
             await page.evaluate(
@@ -296,7 +296,7 @@ test('shared-source edits retain device-local catalog choices and dormant histor
             .locator('.source-row__name')
             .click();
         await expect(
-            page.locator('app-workspace-context-panel .category-item').first()
+            page.locator('app-workspace-context-panel .category-item[data-category-id]').first()
         ).toBeVisible();
         const local = await page.evaluate(
             async (id) =>

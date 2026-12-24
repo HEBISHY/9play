@@ -853,6 +853,11 @@ describe('PortalChannelsListComponent', () => {
         fixture.componentInstance.clearSearchRequested.subscribe(cleared);
         fixture.componentRef.setInput('searchClearable', true);
         fixture.detectChanges();
+        // The empty result names its scope: this category, not the
+        // whole playlist (a category is selected in this fixture).
+        expect(state()?.textContent).toContain(
+            'CHANNELS.NO_MATCHES_IN_CATEGORY'
+        );
         state()?.querySelector('button')?.click();
         expect(cleared).toHaveBeenCalledTimes(1);
 
@@ -860,6 +865,15 @@ describe('PortalChannelsListComponent', () => {
 
         expect(epgQueueService.enqueue).not.toHaveBeenCalled();
         expect(epgQueueService.invalidate).not.toHaveBeenCalled();
+
+        // The host clears the term: the category's channels come back.
+        fixture.componentRef.setInput('searchTermInput', '');
+        fixture.detectChanges();
+        expect(state()).toBeNull();
+        expect(
+            fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport')
+        ).not.toBeNull();
+        expect(counts.at(-1)).toBe(1);
     });
 
     it('does not walk a row back when the selected channel guide has run out', async () => {
@@ -971,7 +985,7 @@ describe('PortalChannelsListComponent', () => {
 
         const pwaComponent = fixture.componentInstance;
         expect(pwaComponent.supportsProviderEpg).toBe(false);
-        expect(pwaComponent.channelItemSize).toBe(52);
+        expect(pwaComponent.channelItemSize).toBe(56);
         expect(pwaComponent.epgPrograms.size).toBe(0);
         expect(pwaComponent.currentProgramsProgress.size).toBe(0);
 
@@ -1001,7 +1015,7 @@ describe('PortalChannelsListComponent', () => {
         const channelRow = fixture.debugElement
             .query(By.directive(ChannelListItemComponent))
             .injector.get(ChannelListItemComponent);
-        expect(virtualScroll.itemSize).toBe(52);
+        expect(virtualScroll.itemSize).toBe(56);
         expect(channelRow.showEpg()).toBe(false);
         expect(
             fixture.nativeElement
@@ -1040,7 +1054,7 @@ describe('PortalChannelsListComponent', () => {
 
         const component = fixture.componentInstance;
         expect(component.supportsProviderEpg).toBe(true);
-        expect(component.channelItemSize).toBe(68);
+        expect(component.channelItemSize).toBe(78);
         expect(component.epgPrograms.get(50)?.title).toBe('PWA Current Show');
     });
 
@@ -1278,6 +1292,29 @@ describe('PortalChannelsListComponent', () => {
         selectedItem.set({ xtream_id: 2 });
         fixture.detectChanges();
         expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('measures the selected row through the gapped slot height', () => {
+        // EPG rows occupy a 78px slot (74px card + 4px gap). Row 6
+        // (index 5) ends at 468px, so a 460px viewport at the top does
+        // not fully show it and the jump must run; measuring with the
+        // old 68px row would call it visible and leave it clipped.
+        selectedTypeContentLoading.set(false);
+        selectedChannels.set(
+            Array.from({ length: 20 }, (_, index) => ({
+                title: `Channel ${index + 1}`,
+                xtream_id: index + 1,
+            }))
+        );
+        fixture.detectChanges();
+        const viewport = fixture.componentInstance.viewport()!;
+        expect(fixture.componentInstance.channelItemSize).toBe(78);
+        jest.spyOn(viewport, 'getViewportSize').mockReturnValue(460);
+        jest.spyOn(viewport, 'measureScrollOffset').mockReturnValue(0);
+        const scroll = jest.spyOn(viewport, 'scrollToIndex');
+        selectedItem.set({ xtream_id: 6 });
+        fixture.detectChanges();
+        expect(scroll).toHaveBeenCalledWith(5, 'smooth');
     });
 
     it('does not realign after an update to the same selected channel', () => {

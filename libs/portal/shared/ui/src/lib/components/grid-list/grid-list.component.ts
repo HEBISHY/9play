@@ -32,6 +32,7 @@ import {
     APP_ICONS,
     ProgressCapsuleComponent,
     WatchedBadgeComponent,
+    favoriteIcon,
 } from '@iptvnator/ui/components';
 import { CoverTitlesService } from '../../cover-titles/cover-titles.service';
 import { StateViewComponent } from '@iptvnator/ui/state';
@@ -55,6 +56,10 @@ interface GridListItem {
     progress?: number;
     epgProgram?: EpgProgram;
     epgProgress?: number;
+    /** This channel is the one playing now (live grids). */
+    isPlaying?: boolean;
+    /** Heart state, when the host shows the favourite toggle. */
+    isFavorite?: boolean;
     watchState?: PortalWatchState;
     tv_archive?: number | string | null;
     tv_archive_duration?: number | string | null;
@@ -121,12 +126,14 @@ function normalizeArtworkUrl(value: unknown): string | undefined {
         '[class.grid-list--posters-only]': 'postersOnly()',
         '[class.grid-list--windowed]': 'gridWindow.enabled',
         '[class.grid-list--logos]': "variant() === 'logo'",
+        '[class.grid-list--epg]': "variant() === 'logo' && showEpg()",
         '[attr.aria-busy]': 'isLoading()',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GridListComponent {
     protected readonly appIcons = APP_ICONS;
+    protected readonly favoriteIcon = favoriteIcon;
     private readonly host: HTMLElement = inject(ElementRef).nativeElement;
     private readonly failedArtworkUrls = signal<ReadonlySet<string>>(new Set());
     /** Poster URL → data URL fetched by the main process after a direct failure. */
@@ -147,6 +154,11 @@ export class GridListComponent {
     readonly isLoading = input<boolean>(false);
     readonly showEpg = input(false);
     readonly epgLoading = input(false);
+    /** Hover/focus favourite toggle on each card (live grids). */
+    readonly showFavoriteButton = input(false);
+    /** False while the host has not loaded the favourite marks yet. */
+    readonly canFavorite = input(true);
+    readonly favoriteToggled = output<GridListItem>();
     readonly activateOnDoubleClick = input(false);
     /** True while an infinite-scroll append is in flight (tail spinner). */
     readonly isAppending = input<boolean>(false);
@@ -272,6 +284,14 @@ export class GridListComponent {
     protected onSpaceKey(event: Event, item: GridListItem): void {
         event.preventDefault();
         this.itemClicked.emit(item);
+    }
+
+    /** The heart is its own control: never activate the card under it. */
+    protected onFavoriteClick(item: GridListItem, event: Event): void {
+        event.stopPropagation();
+        if (this.canFavorite()) {
+            this.favoriteToggled.emit(item);
+        }
     }
 
     /**

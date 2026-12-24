@@ -4,6 +4,7 @@ import {
     Component,
     input,
     output,
+    signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -48,6 +49,32 @@ export class RecordingLibraryComponent {
     readonly pendingIds = input<ReadonlySet<number>>(new Set());
     readonly itemAction = output<RecordingItemAction>();
     readonly openRequested = output<RecordingItem>();
+
+    /** Recording id → the channel logo URL whose image failed to load. */
+    private readonly failedLogos = signal<ReadonlyMap<number, string>>(
+        new Map()
+    );
+
+    /**
+     * The channel logo to draw: a dead URL falls back to the same
+     * placeholder as no logo, while a different URL still shows.
+     */
+    visibleChannelLogoUrl(row: RecordingRowViewModel): string | undefined {
+        const url = row.item.channelLogoUrl;
+        return url && this.failedLogos().get(row.item.id) !== url
+            ? url
+            : undefined;
+    }
+
+    onChannelLogoError(row: RecordingRowViewModel): void {
+        const url = row.item.channelLogoUrl;
+        if (!url || this.failedLogos().get(row.item.id) === url) {
+            return;
+        }
+        this.failedLogos.update((failed) =>
+            new Map(failed).set(row.item.id, url)
+        );
+    }
 
     emitAction(type: RecordingItemActionType, item: RecordingItem): void {
         if (!this.isPending(item.id)) {

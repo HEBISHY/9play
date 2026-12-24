@@ -57,6 +57,34 @@ export class XtreamRadioComponent {
 
     readonly selected = signal<XtreamRadioStation | null>(null);
 
+    /** Station key → the icon URL whose image failed to load. */
+    private readonly failedIcons = signal<ReadonlyMap<string, string>>(
+        new Map()
+    );
+
+    /**
+     * The station icon to draw: a dead URL falls back to the same icon as
+     * no icon, while a different URL for the station still shows.
+     */
+    visibleStationIcon(station: XtreamRadioStation): string | null {
+        return station.icon &&
+            this.failedIcons().get(station.key) !== station.icon
+            ? station.icon
+            : null;
+    }
+
+    onStationIconError(station: XtreamRadioStation): void {
+        if (
+            !station.icon ||
+            this.failedIcons().get(station.key) === station.icon
+        ) {
+            return;
+        }
+        this.failedIcons.update((failed) =>
+            new Map(failed).set(station.key, station.icon)
+        );
+    }
+
     /** The selected station as live playback for the shared player. */
     readonly playback = computed<ResolvedPortalPlayback | null>(() => {
         const station = this.selected();

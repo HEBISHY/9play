@@ -1384,6 +1384,7 @@
         "SELECT_CHANNEL_PLAYBACK": "عفاك اختار قناة باش يبدا التشغيل",
         "COUNT_OF_TOTAL": "{{shown}} من {{total}}",
         "NO_MATCHES_FOR": "ما كاينة حتى قناة كتطابق «{{term}}»",
+        "NO_MATCHES_IN_CATEGORY": "ما كاينة حتى قناة كتطابق «{{term}}» فهاد الفئة",
         "NO_MATCHES_HINT": "شوف الكتابة ولا مسح البحث باش تبان القنوات كاملين.",
         "SORT_BY": "رتب بـ",
         "SORT_CHANNELS": "رتب القنوات",

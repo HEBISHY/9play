@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { BehaviorSubject, of } from 'rxjs';
 import { XtreamRadioComponent } from './xtream-radio.component';
 import {
     APPROVED_RADIO_STATIONS,
@@ -70,5 +71,65 @@ describe('XtreamRadioComponent', () => {
             isLive: true,
             sourceKind: 'native',
         });
+    });
+});
+
+describe('XtreamRadioComponent station icons', () => {
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                {
+                    provide: ActivatedRoute,
+                    useValue: { queryParamMap: of(convertToParamMap({})) },
+                },
+                {
+                    provide: TranslateService,
+                    useValue: {
+                        currentLang: 'en',
+                        defaultLang: 'en',
+                        onLangChange: new BehaviorSubject(null),
+                        onTranslationChange: new BehaviorSubject(null),
+                        onDefaultLangChange: new BehaviorSubject(null),
+                        instant: (key: string) => key,
+                        get: (key: string) => of(key),
+                        stream: (key: string) => of(key),
+                    },
+                },
+            ],
+        });
+    });
+
+    it('shows the radio fallback when a station icon fails to load', () => {
+        const fixture = TestBed.createComponent(XtreamRadioComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const icons = () =>
+            host.querySelectorAll('.xtream-radio-page__station-icon');
+        const fallbacks = () =>
+            host.querySelectorAll('.xtream-radio-page__station-fallback');
+
+        // An icon that has not failed is shown as-is, beside the fallback
+        // the icon-less stations already use.
+        expect(icons().length).toBeGreaterThan(0);
+        const iconsBefore = icons().length;
+        const fallbacksBefore = fallbacks().length;
+        const station = icons()[0].closest(
+            '.xtream-radio-page__station'
+        ) as HTMLElement;
+        expect(
+            station.querySelector('.xtream-radio-page__station-fallback')
+        ).toBeNull();
+
+        icons()[0].dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+
+        expect(station.querySelector('img')).toBeNull();
+        expect(
+            station
+                .querySelector('.xtream-radio-page__station-fallback')
+                ?.textContent?.trim()
+        ).toBe('radio');
+        expect(icons()).toHaveLength(iconsBefore - 1);
+        expect(fallbacks()).toHaveLength(fallbacksBefore + 1);
     });
 });
