@@ -180,6 +180,10 @@
                 @if (rating) {
                     <div
                         class="rating"
+                        data-test-id="grid-rating-badge"
+                        [class.rating--clear-of-favorite]="
+                            showFavoriteButton()
+                        "
                         [matTooltip]="ratingLabelKey(i) | translate"
                     >
                         <mat-icon>{{ appIcons.rating }}</mat-icon>{{ rating }}

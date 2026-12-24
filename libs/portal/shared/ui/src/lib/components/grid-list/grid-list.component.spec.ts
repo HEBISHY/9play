@@ -726,6 +726,98 @@ describe('GridListComponent keyboard access', () => {
         expect(activeHeart.classList).toContain('grid-favorite-button--active');
     });
 
+    it('keeps the favourite heart clear of the rating badge, rated or not', () => {
+        const clicked = jest.fn();
+        const toggled = jest.fn();
+        fixture.componentInstance.itemClicked.subscribe(clicked);
+        fixture.componentInstance.favoriteToggled.subscribe(toggled);
+        fixture.componentRef.setInput('variant', 'logo');
+        fixture.componentRef.setInput('type', 'live');
+        fixture.componentRef.setInput('showFavoriteButton', true);
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 201, name: 'Rated One', rating: '8.4' },
+            { xtream_id: 202, name: 'Unrated One' },
+        ]);
+        fixture.detectChanges();
+
+        const cards = fixture.nativeElement.querySelectorAll('mat-card');
+        // Only the rated channel carries a badge, and it steps clear of
+        // the heart's corner instead of painting over it.
+        const badge = cards[0].querySelector(
+            '[data-test-id="grid-rating-badge"]'
+        ) as HTMLElement;
+        expect(badge.textContent).toContain('8.4');
+        expect(badge.classList).toContain('rating--clear-of-favorite');
+        expect(
+            cards[1].querySelector('[data-test-id="grid-rating-badge"]')
+        ).toBeNull();
+
+        // Mouse: the rated channel's heart toggles without activating
+        // the card, and reflects the host's updated favourite state.
+        const ratedHeart = cards[0].querySelector(
+            '[data-test-id="grid-favorite-button"]'
+        ) as HTMLButtonElement;
+        ratedHeart.click();
+        expect(toggled).toHaveBeenCalledTimes(1);
+        expect(toggled.mock.calls[0][0].xtream_id).toBe(201);
+        expect(clicked).not.toHaveBeenCalled();
+
+        fixture.componentRef.setInput('items', [
+            {
+                xtream_id: 201,
+                name: 'Rated One',
+                rating: '8.4',
+                isFavorite: true,
+            },
+            { xtream_id: 202, name: 'Unrated One' },
+        ]);
+        fixture.detectChanges();
+        const updatedHeart = fixture.nativeElement.querySelector(
+            '[data-test-id="grid-favorite-button"]'
+        ) as HTMLButtonElement;
+        expect(updatedHeart.getAttribute('aria-pressed')).toBe('true');
+        expect(updatedHeart.classList).toContain(
+            'grid-favorite-button--active'
+        );
+
+        // Keyboard: Enter/Space on the heart never activate the card;
+        // the native button activation toggles the unrated channel too.
+        const unratedHeart = fixture.nativeElement.querySelectorAll(
+            '[data-test-id="grid-favorite-button"]'
+        )[1] as HTMLButtonElement;
+        unratedHeart.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+        );
+        unratedHeart.dispatchEvent(
+            new KeyboardEvent('keydown', { key: ' ', bubbles: true })
+        );
+        expect(clicked).not.toHaveBeenCalled();
+        unratedHeart.click();
+        expect(toggled).toHaveBeenCalledTimes(2);
+        expect(toggled.mock.calls[1][0].xtream_id).toBe(202);
+        expect(clicked).not.toHaveBeenCalled();
+    });
+
+    it('keeps the rating badge in its corner when no favourite heart is shown', () => {
+        fixture.componentRef.setInput('variant', 'poster');
+        fixture.componentRef.setInput('type', 'vod');
+        fixture.componentRef.setInput('items', [
+            { xtream_id: 301, name: 'Rated Film', rating: '7.9' },
+        ]);
+        fixture.detectChanges();
+
+        const badge = fixture.nativeElement.querySelector(
+            '[data-test-id="grid-rating-badge"]'
+        ) as HTMLElement;
+        expect(badge.textContent).toContain('7.9');
+        expect(badge.classList).not.toContain('rating--clear-of-favorite');
+        expect(
+            fixture.nativeElement.querySelector(
+                '[data-test-id="grid-favorite-button"]'
+            )
+        ).toBeNull();
+    });
+
     it('keeps the favourite heart out of grids that do not ask for it and disables it until marks load', () => {
         fixture.componentRef.setInput('variant', 'logo');
         fixture.componentRef.setInput('type', 'live');

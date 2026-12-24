@@ -161,6 +161,14 @@ mat-card {
     position: absolute;
     top: 6px;
     right: 6px;
+    z-index: 1;
+
+    // The favourite heart owns the top-end corner (6px inset, 30px wide).
+    // When it is shown, step the badge clear of it instead of painting
+    // over the heart and swallowing its clicks.
+    &--clear-of-favorite {
+        right: 42px;
+    }
     // Use a solid or highly opaque dark pill to avoid expensive backdrop-filter
     background: rgba(0, 0, 0, 0.85);
     // Rating Gold, dark value: this pill is dark over artwork in every theme.
@@ -405,6 +413,9 @@ mat-card {
     position: absolute;
     top: 6px;
     inset-inline-end: 6px;
+    // Above the rating badge and artwork overlays: the heart must stay
+    // visible and clickable whenever the card reveals it.
+    z-index: 2;
     width: 30px;
     height: 30px;
     padding: 0;
