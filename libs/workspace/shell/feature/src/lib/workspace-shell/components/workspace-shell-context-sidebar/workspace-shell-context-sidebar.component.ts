@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
-import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ResizableDirective } from '@iptvnator/ui/components';
 import {
@@ -41,16 +40,11 @@ const CATEGORY_SECTIONS: ReadonlySet<PortalRailSection> = new Set([
     'vod',
     'series',
 ]);
-const RESTORE_HANDLE_SECTIONS: ReadonlySet<PortalRailSection> = new Set([
-    'vod',
-    'series',
-]);
 
 @Component({
     selector: 'app-workspace-shell-context-sidebar',
     imports: [
         MatIcon,
-        MatTooltip,
         ResizableDirective,
         TranslatePipe,
         NgComponentOutlet,
@@ -113,9 +107,10 @@ export class WorkspaceShellContextSidebarComponent {
     );
     // The categories rail is the outermost panel, so it folds on the first
     // collapse level already (`categories-hidden`). One shared portal state
-    // covers live, movies and series. Live layouts render the way back in
-    // their headers; movies and series use the floating restore handle
-    // below. A blocked Xtream portal keeps the rail visible.
+    // covers live, movies and series. The way back is the small arrow
+    // beside the section in the rail, which opens the categories as a
+    // popover; there is no floating restore handle. A blocked Xtream
+    // portal keeps the rail visible.
     readonly isContextPanelCollapsed = computed(() =>
         this.variant() === 'favorite-folders'
             ? this.liveSidebarStateService.isCollapsedFor('favorite-folders')()
@@ -123,19 +118,6 @@ export class WorkspaceShellContextSidebarComponent {
               !this.isLiveContentBlocked() &&
               this.liveSidebarStateService.areCategoriesHiddenFor('portal')()
     );
-    readonly showCategoriesRestoreHandle = computed(() => {
-        const section = this.section();
-        return (
-            this.isContextPanelCollapsed() &&
-            section !== null &&
-            RESTORE_HANDLE_SECTIONS.has(section) &&
-            !this.contextDrawer?.isOpen()
-        );
-    });
-
-    showCategories(): void {
-        this.liveSidebarStateService.showCategories('portal');
-    }
 
     /**
      * A folded rail is only 0px wide; its search, sort and category buttons
@@ -163,8 +145,7 @@ export class WorkspaceShellContextSidebarComponent {
             }
         });
 
-        // Unfolding the rail removes the control the user activated (the
-        // layout's show-categories button or the floating restore handle),
+        // Unfolding the rail removes the control the user activated,
         // so focus drops to <body>; the rail picks it up once rendered. This
         // watches the rail's ACTUAL fold state rather than the raw level:
         // on the live root the rail stays visible at `categories-hidden`,

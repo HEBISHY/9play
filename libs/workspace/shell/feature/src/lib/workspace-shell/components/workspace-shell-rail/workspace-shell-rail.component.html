@@ -16,6 +16,10 @@
         [selectedSection]="selectedSection()"
         [label]="'WORKSPACE.SHELL.RAIL_MAIN_NAVIGATION' | translate"
         [links]="links()"
+        [categoriesOpenSection]="categoriesOpenSection()"
+        [categoriesLabel]="'LAYOUT.CHOOSE_CATEGORY' | translate"
+        (categoriesRequested)="categoriesRequested.emit($event)"
+        (sectionSelected)="sectionSelected.emit($event)"
     />
 
     <div class="rail-footer">

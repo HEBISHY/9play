@@ -122,8 +122,6 @@
         inset 0 0 0 1px rgba(217, 232, 226, 0.14),
         0 14px 28px -18px rgba(17, 76, 90, 0.9);
     transform: translateY(-1px);
-
-
 }
 
 // The rail turns into a horizontal top bar below this width, so the links
@@ -209,5 +207,83 @@
         width: 34px;
         height: 34px;
         border-radius: 12px;
+    }
+}
+
+// One row per section: the section itself opens all of its categories,
+// the small clear arrow beside it opens the categories list. The arrow
+// is part of the rail, never floating over content; its hit area is
+// larger than the visible chevron so a press does not miss it.
+.rail-link-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+}
+
+.rail-categories-arrow {
+    flex: none;
+    width: 30px;
+    min-height: 44px;
+    margin-inline-start: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--rail-link-color);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    app-region: no-drag;
+    touch-action: manipulation;
+
+    mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        transition: transform 0.2s ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: #f1f6f4;
+        background: rgba(17, 76, 90, 0.55);
+        outline: none;
+    }
+
+    &.is-open {
+        color: #f1f6f4;
+
+        mat-icon {
+            transform: rotate(90deg);
+        }
+    }
+}
+
+.rail-link-row.has-categories .portal-rail-link {
+    width: 54px;
+}
+
+@media (min-width: 961px) {
+    .rail-links.is-expanded {
+        .rail-link-row {
+            align-items: center;
+        }
+
+        .rail-link-row.has-categories .portal-rail-link {
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .rail-categories-arrow {
+            margin-inline-start: 0;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rail-categories-arrow mat-icon {
+        transition: none;
     }
 }

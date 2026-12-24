@@ -340,7 +340,9 @@ describe('WorkspaceShellContextSidebarComponent', () => {
     });
 
     describe('live sidebar collapse', () => {
-        function setupLiveCategory(section: 'live' | 'itv' | 'vod' | 'series'): void {
+        function setupLiveCategory(
+            section: 'live' | 'itv' | 'vod' | 'series'
+        ): void {
             fixture.componentRef.setInput('variant', 'category');
             fixture.componentRef.setInput('context', {
                 provider: 'xtreams',
@@ -515,7 +517,7 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             );
         });
 
-        it('collapses movies and series with the same shared state and offers a restore handle', () => {
+        it('collapses movies and series with the same shared state and offers no restore handle', () => {
             for (const section of ['vod', 'series'] as const) {
                 setupLiveCategory(section);
                 liveSidebarService.setState('portal', 'categories-hidden');
@@ -528,15 +530,8 @@ describe('WorkspaceShellContextSidebarComponent', () => {
                     aside.classList.contains('context-panel--collapsed')
                 ).toBe(true);
 
-                const restore = fixture.nativeElement.querySelector(
-                    '[data-test-id="context-show-categories"]'
-                ) as HTMLButtonElement | null;
-                expect(restore).not.toBeNull();
-                restore?.click();
-                fixture.detectChanges();
-                expect(liveSidebarService.stateOf('portal')()).toBe(
-                    'expanded'
-                );
+                // No floating restore tab: the way back is the small
+                // arrow beside the section in the rail.
                 expect(
                     fixture.nativeElement.querySelector(
                         '[data-test-id="context-show-categories"]'

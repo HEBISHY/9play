@@ -5,9 +5,7 @@ import {
     inject,
     output,
 } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { LIVE_CATEGORIES_POPOVER } from '@iptvnator/portal/shared/util';
+import { TranslateService } from '@ngx-translate/core';
 import { WorkspaceContextPanelComponent } from '../workspace-context-panel/workspace-context-panel.component';
 import { WorkspaceShellRouteStateService } from '../workspace-shell/services/workspace-shell-route-state.service';
 
@@ -16,8 +14,9 @@ import { WorkspaceShellRouteStateService } from '../workspace-shell/services/wor
  * (`LiveSidebarState` `categories-hidden`). It renders the very same
  * `WorkspaceContextPanelComponent` the shell sidebar uses, so search, sort,
  * counts, selection and the category click handlers stay one implementation;
- * only the presentation differs (no hide chevron, a footer that restores the
- * rail). Opened by `WorkspaceLiveCategoriesPopoverService`.
+ * only the presentation differs. Opened by
+ * `WorkspaceLiveCategoriesPopoverService`, from the live header dropdown
+ * or the small arrow beside a section in the rail.
  *
  * The trigger advertises `aria-haspopup="dialog"`, so the host is that
  * dialog: it carries the role and label, and `CdkTrapFocus` (a host
@@ -27,7 +26,7 @@ import { WorkspaceShellRouteStateService } from '../workspace-shell/services/wor
  */
 @Component({
     selector: 'app-workspace-live-categories-popover',
-    imports: [MatIcon, TranslatePipe, WorkspaceContextPanelComponent],
+    imports: [WorkspaceContextPanelComponent],
     templateUrl: './workspace-live-categories-popover.component.html',
     styleUrl: './workspace-live-categories-popover.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,8 +39,6 @@ import { WorkspaceShellRouteStateService } from '../workspace-shell/services/wor
 })
 export class WorkspaceLiveCategoriesPopoverComponent {
     private readonly routeState = inject(WorkspaceShellRouteStateService);
-    // The shell-provided popover bridge that hosts this component.
-    private readonly popover = inject(LIVE_CATEGORIES_POPOVER);
     readonly dialogLabel = inject(TranslateService).instant(
         'LAYOUT.CHOOSE_CATEGORY'
     );
@@ -62,11 +59,5 @@ export class WorkspaceLiveCategoriesPopoverComponent {
 
     onCategorySelected(): void {
         this.closed.emit();
-    }
-
-    showCategoriesPanel(): void {
-        // Restores the rail (and opens the phone drawer where the rail is
-        // one); the service closes this popover as part of it.
-        this.popover.showCategoriesPanel();
     }
 }

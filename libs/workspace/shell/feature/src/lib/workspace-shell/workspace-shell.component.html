@@ -29,6 +29,9 @@
             facade.isSettingsRoute() &&
             !facade.currentUrl().startsWith('/workspace/settings/playback')
         "
+        [categoriesOpenSection]="facade.categoriesOpenSection()"
+        (categoriesRequested)="facade.openSectionCategories($event)"
+        (sectionSelected)="facade.onRailSectionSelected($event)"
     />
 
     <app-workspace-shell-header

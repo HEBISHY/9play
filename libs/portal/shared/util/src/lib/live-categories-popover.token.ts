@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, Signal } from '@angular/core';
 
 /**
  * Opens the live categories list as a popover anchored to an element.
@@ -13,10 +13,12 @@ import { InjectionToken } from '@angular/core';
  */
 export interface LiveCategoriesPopover {
     /**
-     * Opens the popover below `origin`, or closes it when it is already open
-     * for that origin.
+     * Opens the popover below `origin` (or beside it, for the rail's
+     * section arrow), or closes it when it is already open for that origin.
      */
-    open(origin: HTMLElement): void;
+    open(origin: HTMLElement, placement?: 'below' | 'beside'): void;
+    /** Trigger owning the open popover, when the host tracks it. */
+    readonly openOrigin?: Signal<HTMLElement | null>;
     /** Closes the popover if it is open. */
     close(): void;
     /**
@@ -28,6 +30,5 @@ export interface LiveCategoriesPopover {
     showCategoriesPanel(): void;
 }
 
-export const LIVE_CATEGORIES_POPOVER = new InjectionToken<LiveCategoriesPopover>(
-    'LIVE_CATEGORIES_POPOVER'
-);
+export const LIVE_CATEGORIES_POPOVER =
+    new InjectionToken<LiveCategoriesPopover>('LIVE_CATEGORIES_POPOVER');

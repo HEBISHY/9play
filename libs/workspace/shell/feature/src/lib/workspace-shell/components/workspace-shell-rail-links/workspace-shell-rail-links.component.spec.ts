@@ -96,6 +96,102 @@ describe('WorkspaceShellRailLinksComponent', () => {
         );
     });
 
+    it('shows a categories arrow beside category sections only', () => {
+        const element = render(null);
+        const arrows = element.querySelectorAll(
+            '[data-test-id="rail-categories-arrow"]'
+        );
+
+        expect(
+            Array.from(arrows, (arrow) => arrow.getAttribute('data-section'))
+        ).toEqual(['live', 'vod']);
+    });
+
+    it('emits categoriesRequested from the arrow and sectionSelected from the section', () => {
+        TestBed.configureTestingModule({
+            imports: [WorkspaceShellRailLinksComponent],
+            providers: [provideRouter([])],
+        });
+        const fixture = TestBed.createComponent(
+            WorkspaceShellRailLinksComponent
+        );
+        fixture.componentRef.setInput('label', 'Source sections');
+        fixture.componentRef.setInput('links', [
+            {
+                icon: 'movie',
+                tooltip: 'Movies',
+                path: ['/workspace', 'xtreams', 'p1', 'vod'],
+                section: 'vod',
+            },
+            {
+                icon: 'search',
+                tooltip: 'Search',
+                path: ['/workspace/search'],
+                exact: true,
+            },
+        ]);
+        const requested: unknown[] = [];
+        const selected: unknown[] = [];
+        fixture.componentInstance.categoriesRequested.subscribe((event) =>
+            requested.push(event.link.section)
+        );
+        fixture.componentInstance.sectionSelected.subscribe((link) =>
+            selected.push(link.section ?? link.tooltip)
+        );
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+
+        // Search has no categories, so it gets no arrow.
+        expect(
+            element.querySelectorAll('[data-test-id="rail-categories-arrow"]')
+        ).toHaveLength(1);
+
+        (
+            element.querySelector(
+                '[data-test-id="rail-categories-arrow"]'
+            ) as HTMLButtonElement
+        ).click();
+        expect(requested).toEqual(['vod']);
+        expect(selected).toEqual([]);
+
+        (element.querySelector('a') as HTMLAnchorElement).click();
+        expect(selected).toEqual(['vod']);
+    });
+
+    it('opens categories with ArrowRight on the section (remote/keyboard)', () => {
+        TestBed.configureTestingModule({
+            imports: [WorkspaceShellRailLinksComponent],
+            providers: [provideRouter([])],
+        });
+        const fixture = TestBed.createComponent(
+            WorkspaceShellRailLinksComponent
+        );
+        fixture.componentRef.setInput('label', 'Source sections');
+        fixture.componentRef.setInput('links', [
+            {
+                icon: 'movie',
+                tooltip: 'Movies',
+                path: ['/workspace', 'xtreams', 'p1', 'vod'],
+                section: 'vod',
+            },
+        ]);
+        const requested: unknown[] = [];
+        fixture.componentInstance.categoriesRequested.subscribe((event) =>
+            requested.push(event.link.section)
+        );
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+
+        (element.querySelector('a') as HTMLAnchorElement).dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'ArrowRight',
+                bubbles: true,
+            })
+        );
+
+        expect(requested).toEqual(['vod']);
+    });
+
     it('marks the selected section as the current page', () => {
         const current = render('vod').querySelectorAll('[aria-current="page"]');
 

@@ -10,7 +10,10 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { WorkspaceBackNavigationService } from '@iptvnator/portal/shared/data-access';
 import {
+    LIVE_CATEGORIES_POPOVER,
+    LiveLayoutSidebarStateService,
     PORTAL_EXTERNAL_PLAYBACK,
+    PortalRailLink,
     WorkspaceHeaderContextService,
     WorkspaceResolvedCommandItem,
 } from '@iptvnator/portal/shared/util';
@@ -68,6 +71,10 @@ export class WorkspaceShellFacade {
         }
     );
     private readonly playlistSwitcher = inject(PlaylistSwitcherOpenService);
+    private readonly categoriesPopover = inject(LIVE_CATEGORIES_POPOVER, {
+        optional: true,
+    });
+    private readonly liveSidebarState = inject(LiveLayoutSidebarStateService);
     private readonly dialog = inject(MatDialog);
     private readonly onDocumentKeydown = (event: KeyboardEvent): void => {
         if (!(event.ctrlKey || event.metaKey)) {
@@ -244,6 +251,92 @@ export class WorkspaceShellFacade {
 
     toggleLiveSidebar(): void {
         this.header.toggleLiveSidebar();
+    }
+
+    /** Section whose categories popover is open; its rail arrow points down. */
+    readonly categoriesOpenSection = computed(
+        () => this.categoriesPopover?.openOrigin?.()?.dataset['section'] ?? null
+    );
+
+    private isCategorySectionLink(link: PortalRailLink): boolean {
+        const provider = String(link.path[1] ?? '');
+        if (provider === 'xtreams') {
+            return (
+                link.section === 'live' ||
+                link.section === 'vod' ||
+                link.section === 'series'
+            );
+        }
+        if (provider === 'stalker') {
+            return (
+                link.section === 'itv' ||
+                link.section === 'radio' ||
+                link.section === 'vod' ||
+                link.section === 'series'
+            );
+        }
+        return false;
+    }
+
+    /**
+     * The section itself opens on all of its categories: the in-flow
+     * category column folds away so the content keeps its full width,
+     * and the section root route is the unscoped (all items) view.
+     * Entering through the rail always resets the panel this way, so a
+     * fold made in one section never surprises the user in another.
+     */
+    onRailSectionSelected(link: PortalRailLink): void {
+        if (this.isCategorySectionLink(link)) {
+            this.liveSidebarState.hideCategories('portal');
+        }
+    }
+
+    /**
+     * The small arrow beside a section opens that section's categories
+     * as a popover anchored to the arrow — the one categories control.
+     * From another section it navigates there first; on the current
+     * section with the column unfolded it folds the column instead, so
+     * the arrow toggles categories either way and never duplicates the
+     * in-flow panel with a popover.
+     */
+    async openSectionCategories(request: {
+        link: PortalRailLink;
+        origin: HTMLElement;
+    }): Promise<void> {
+        const { link, origin } = request;
+        if (!this.isCategorySectionLink(link) || !this.categoriesPopover) {
+            return;
+        }
+        const context = this.currentContext();
+        const isCurrent =
+            this.currentSection() === link.section &&
+            context !== null &&
+            String(link.path[1]) === context.provider &&
+            String(link.path[2]) === context.playlistId;
+        const categoriesHidden =
+            this.liveSidebarState.areCategoriesHiddenFor('portal')();
+        if (isCurrent && !categoriesHidden) {
+            this.liveSidebarState.hideCategories('portal');
+            return;
+        }
+        if (!isCurrent) {
+            const navigated = await this.router.navigate(link.path, {
+                queryParams: link.queryParams ?? null,
+            });
+            if (!navigated || !origin.isConnected) {
+                return;
+            }
+            if (!categoriesHidden) {
+                // Fold the in-flow column so the popover is the only
+                // categories surface, then let the popover service's
+                // state-change effect flush before opening.
+                this.liveSidebarState.hideCategories('portal');
+                await new Promise((resolve) => setTimeout(resolve, 0));
+            }
+        }
+        if (origin.isConnected) {
+            this.categoriesPopover.open(origin, 'beside');
+        }
     }
 
     goBack(): void {

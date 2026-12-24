@@ -1,6 +1,7 @@
 import {
     Component,
     input,
+    output,
     signal,
     ChangeDetectionStrategy,
 } from '@angular/core';
@@ -33,6 +34,10 @@ class MockWorkspaceShellRailLinksComponent {
     readonly links = input<unknown[]>([]);
     readonly selectedSection = input<string | null>(null);
     readonly activeClass = input('active');
+    readonly categoriesOpenSection = input<string | null>(null);
+    readonly categoriesLabel = input('');
+    readonly categoriesRequested = output<unknown>();
+    readonly sectionSelected = output<unknown>();
 }
 
 describe('WorkspaceShellRailComponent', () => {

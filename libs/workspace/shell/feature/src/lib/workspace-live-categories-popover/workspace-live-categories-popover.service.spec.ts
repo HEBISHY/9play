@@ -246,18 +246,14 @@ describe('WorkspaceLiveCategoriesPopoverService', () => {
         expect(origin.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('restores the rail from the footer and closes', async () => {
+    it('has no footer restore action: the rail arrow is the one control', async () => {
         await open();
 
-        (
+        expect(
             pane()?.querySelector(
                 '[data-test-id="live-categories-popover-show-panel"]'
-            ) as HTMLButtonElement
-        ).click();
-
-        expect(sidebarState.stateOf('portal')()).toBe('expanded');
-        expect(pane()).toBeNull();
-        expect(drawer.open).not.toHaveBeenCalled();
+            )
+        ).toBeNull();
     });
 
     it('opens the phone context drawer as well, since the rail is that drawer there', async () => {
