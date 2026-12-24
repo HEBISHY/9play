@@ -11,7 +11,6 @@ import { WORKSPACE_CATEGORY_SORT_STORAGE_KEY } from '@iptvnator/portal/shared/ut
 import { WorkspaceShellContextDrawerService } from '@iptvnator/workspace/shell/util';
 import { XtreamContentLoadState } from '@iptvnator/portal/xtream/data-access';
 import { XtreamStore } from '@iptvnator/portal/xtream/data-access/store';
-import { LiveLayoutSidebarStateService } from '@iptvnator/portal/shared/util';
 import {
     ParentalLockService,
     RuntimeCapabilitiesService,
@@ -280,7 +279,7 @@ describe('WorkspaceContextPanelComponent', () => {
                     '.context-header__action'
                 )
             ) as HTMLButtonElement[];
-        expect(actions()).toHaveLength(4);
+        expect(actions()).toHaveLength(3);
         expect(actions().every((button) => button.disabled)).toBe(true);
         expect(fixture.componentInstance.focusTarget()).toBeNull();
 
@@ -288,10 +287,10 @@ describe('WorkspaceContextPanelComponent', () => {
         xtreamIsLoadingCategories.set(false);
         fixture.detectChanges();
 
-        expect(actions()).toHaveLength(4);
+        expect(actions()).toHaveLength(3);
         expect(actions()[0].disabled).toBe(false);
         expect(actions()[1].disabled).toBe(false);
-        expect(fixture.componentInstance.focusTarget()).toBe(actions()[3]);
+        expect(fixture.componentInstance.focusTarget()).toBe(actions()[0]);
     });
 
     it('keeps local xtream loading states quiet when no import is running', () => {
@@ -634,53 +633,20 @@ describe('WorkspaceContextPanelComponent', () => {
     });
 
     describe('folded categories rail', () => {
-        let liveSidebarService: LiveLayoutSidebarStateService;
-
-        beforeEach(() => {
-            liveSidebarService = TestBed.inject(LiveLayoutSidebarStateService);
-            liveSidebarService.setState('portal', 'expanded');
-        });
-
-        afterEach(() => {
-            liveSidebarService.setState('portal', 'expanded');
-        });
-
         function hideButton(): HTMLButtonElement | null {
             return fixture.nativeElement.querySelector(
                 '[data-test-id="context-hide-categories"]'
             );
         }
 
-        it('offers the hide-categories chevron on live sections of the sidebar and folds the rail', () => {
-            fixture.componentRef.setInput('section', 'live');
-            xtreamSelectedCategoryId.set(1);
-            fixture.detectChanges();
+        it('offers no hide-categories chevron: the rail section arrow is the one control', () => {
+            for (const section of ['live', 'vod', 'series']) {
+                fixture.componentRef.setInput('section', section);
+                xtreamSelectedCategoryId.set(1);
+                fixture.detectChanges();
+                expect(hideButton()).toBeNull();
+            }
 
-            const button = hideButton();
-            expect(button).not.toBeNull();
-            expect(button?.getAttribute('aria-label')).toBe(
-                'LAYOUT.HIDE_CATEGORIES'
-            );
-
-            button?.click();
-
-            expect(liveSidebarService.stateOf('portal')()).toBe(
-                'categories-hidden'
-            );
-        });
-
-        it('withholds the chevron on a blocked Xtream portal, whose error view has no way back', () => {
-            fixture.componentRef.setInput('section', 'live');
-            xtreamIsContentBlocked.set(true);
-            fixture.detectChanges();
-            expect(hideButton()).toBeNull();
-
-            xtreamIsContentBlocked.set(false);
-            fixture.detectChanges();
-            expect(hideButton()).not.toBeNull();
-        });
-
-        it('offers it for Stalker itv and radio too', () => {
             fixture.componentRef.setInput('context', {
                 provider: 'stalker',
                 playlistId: 'stalker-1',
@@ -688,88 +654,20 @@ describe('WorkspaceContextPanelComponent', () => {
             fixture.componentRef.setInput('section', 'radio');
             stalkerStore.selectedCategoryId.set('12');
             fixture.detectChanges();
-
-            expect(hideButton()).not.toBeNull();
-        });
-
-        it('withholds the chevron inside the open phone drawer, whose stylesheet ignores the folded state', () => {
-            fixture.componentRef.setInput('section', 'live');
-            xtreamSelectedCategoryId.set(1);
-            drawerOpen.set(true);
-            fixture.detectChanges();
-
             expect(hideButton()).toBeNull();
         });
 
-        it('names the chevron as focus target, the first header action without one, and nothing while categories are absent', () => {
+        it('names the first header action as focus target, and nothing while categories are absent', () => {
             fixture.componentRef.setInput('section', 'live');
             xtreamSelectedCategoryId.set(1);
-            fixture.detectChanges();
-            expect(fixture.componentInstance.focusTarget()).toBe(hideButton());
-
-            // The chevron is withheld in the popover presentation, so the
-            // search action stands in.
-            fixture.componentRef.setInput('presentation', 'popover');
             fixture.detectChanges();
             expect(fixture.componentInstance.focusTarget()).toBe(
                 fixture.nativeElement.querySelector('.context-header__action')
             );
 
-            // Nothing loaded yet: no control at all, the caller falls back.
             xtreamCategories.set([]);
             fixture.detectChanges();
             expect(fixture.componentInstance.focusTarget()).toBeNull();
-        });
-
-        it('offers the chevron on the live root too, so "All Items" can fold the rail', () => {
-            fixture.componentRef.setInput('section', 'live');
-            xtreamSelectedCategoryId.set(null);
-            fixture.detectChanges();
-
-            expect(hideButton()).not.toBeNull();
-
-            hideButton()?.click();
-            expect(liveSidebarService.stateOf('portal')()).toBe(
-                'categories-hidden'
-            );
-        });
-
-        it('offers the chevron on the Stalker live root, with or without the all-items entry selected', () => {
-            fixture.componentRef.setInput('context', {
-                provider: 'stalker',
-                playlistId: 'stalker-1',
-            });
-            fixture.componentRef.setInput('section', 'itv');
-
-            for (const selected of [null, '*']) {
-                stalkerStore.selectedCategoryId.set(selected);
-                fixture.detectChanges();
-                expect(hideButton()).not.toBeNull();
-            }
-        });
-
-        it('offers the chevron on VOD and series too, sharing the portal fold state', () => {
-            for (const section of ['vod', 'series']) {
-                liveSidebarService.setState('portal', 'expanded');
-                fixture.componentRef.setInput('section', section);
-                xtreamSelectedCategoryId.set(1);
-                fixture.detectChanges();
-
-                expect(hideButton()).not.toBeNull();
-                hideButton()?.click();
-                expect(liveSidebarService.stateOf('portal')()).toBe(
-                    'categories-hidden'
-                );
-            }
-        });
-
-        it('renders no chevron in the popover presentation, whose footer restores the rail instead', () => {
-            fixture.componentRef.setInput('section', 'live');
-            fixture.componentRef.setInput('presentation', 'popover');
-            xtreamSelectedCategoryId.set(1);
-            fixture.detectChanges();
-
-            expect(hideButton()).toBeNull();
         });
 
         it('shares the category sort with a second (popover) instance of the panel', () => {

@@ -8,31 +8,55 @@
         track link.section ??
             link.path.join('/') + '?' + (link.queryParams?.['view'] ?? '')
     ) {
-        <a
-            #railTooltip="matTooltip"
-            class="portal-rail-link nav-item"
-            [routerLink]="link.path"
-            [queryParams]="link.queryParams ?? null"
-            [state]="link.state"
-            [routerLinkActive]="activeClass()"
-            [routerLinkActiveOptions]="{
-                paths: link.exact ? 'exact' : 'subset',
-                queryParams: link.queryParams ? 'exact' : 'ignored',
-                fragment: 'ignored',
-                matrixParams: 'ignored',
-            }"
-            [matTooltip]="link.tooltip"
-            [matTooltipDisabled]="expanded()"
-            [matTooltipPosition]="'right'"
-            (click)="railTooltip.hide(0)"
-            [attr.aria-label]="link.tooltip"
-            [attr.aria-current]="isActive(link) ? 'page' : null"
-            [class.active]="activeClass() === 'active' && isActive(link)"
-            [class.is-active]="activeClass() === 'is-active' && isActive(link)"
-            [attr.data-icon]="resolveIcon(link)"
-        >
-            <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
-            <span class="rail-link-label">{{ link.tooltip }}</span>
-        </a>
+        <div class="rail-link-row" [class.has-categories]="hasCategories(link)">
+            <a
+                #railTooltip="matTooltip"
+                class="portal-rail-link nav-item"
+                [routerLink]="link.path"
+                [queryParams]="link.queryParams ?? null"
+                [state]="link.state"
+                [routerLinkActive]="activeClass()"
+                [routerLinkActiveOptions]="{
+                    paths: link.exact ? 'exact' : 'subset',
+                    queryParams: link.queryParams ? 'exact' : 'ignored',
+                    fragment: 'ignored',
+                    matrixParams: 'ignored',
+                }"
+                [matTooltip]="link.tooltip"
+                [matTooltipDisabled]="expanded()"
+                [matTooltipPosition]="'right'"
+                (click)="railTooltip.hide(0); sectionSelected.emit(link)"
+                (keydown)="onSectionKeydown(link, $event)"
+                [attr.aria-label]="link.tooltip"
+                [attr.aria-current]="isActive(link) ? 'page' : null"
+                [class.active]="activeClass() === 'active' && isActive(link)"
+                [class.is-active]="
+                    activeClass() === 'is-active' && isActive(link)
+                "
+                [attr.data-icon]="resolveIcon(link)"
+            >
+                <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+                <span class="rail-link-label">{{ link.tooltip }}</span>
+            </a>
+            @if (hasCategories(link)) {
+                <button
+                    type="button"
+                    class="rail-categories-arrow"
+                    data-test-id="rail-categories-arrow"
+                    [attr.data-section]="link.section"
+                    [class.is-open]="categoriesOpenSection() === link.section"
+                    [matTooltip]="categoriesLabel()"
+                    [matTooltipPosition]="'right'"
+                    [attr.aria-label]="categoriesLabel() + ': ' + link.tooltip"
+                    aria-haspopup="dialog"
+                    [attr.aria-expanded]="
+                        categoriesOpenSection() === link.section
+                    "
+                    (click)="onCategoriesArrow(link, $event)"
+                >
+                    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+                </button>
+            }
+        </div>
     }
 </nav>

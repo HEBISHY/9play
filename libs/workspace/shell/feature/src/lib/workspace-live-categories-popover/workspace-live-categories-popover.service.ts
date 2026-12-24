@@ -6,6 +6,7 @@ import {
     inject,
     Injectable,
     Injector,
+    signal,
     Type,
     untracked,
 } from '@angular/core';
@@ -53,6 +54,8 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
     private readonly contextDrawer = inject(WorkspaceShellContextDrawerService);
     private overlayRef: OverlayRef | null = null;
     private origin: HTMLElement | null = null;
+    /** Trigger that owns the open (or opening) popover, for arrow state. */
+    readonly openOrigin = signal<HTMLElement | null>(null);
     /** The trigger whose open waits for the panel's code. */
     private pendingOrigin: HTMLElement | null = null;
     private panelComponent: Type<WorkspaceLiveCategoriesPopoverPanel> | null =
@@ -87,7 +90,7 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         });
     }
 
-    open(origin: HTMLElement): void {
+    open(origin: HTMLElement, placement: 'below' | 'beside' = 'below'): void {
         if (
             (this.overlayRef || this.pendingOrigin) &&
             (this.origin === origin || this.pendingOrigin === origin)
@@ -98,7 +101,7 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         this.close();
 
         if (this.panelComponent) {
-            this.attach(origin, this.panelComponent);
+            this.attach(origin, this.panelComponent, placement);
             return;
         }
 
@@ -108,6 +111,7 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         // then Escape and a press outside the trigger are caught here. They,
         // a close, a navigation or a press on another trigger drop this open.
         this.pendingOrigin = origin;
+        this.openOrigin.set(origin);
         origin.setAttribute('aria-expanded', 'true');
         this.listenForPendingDismiss(origin);
         import('./workspace-live-categories-popover.component').then(
@@ -122,7 +126,8 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
                 if (origin.isConnected && !origin.closest('[inert]')) {
                     this.attach(
                         origin,
-                        WorkspaceLiveCategoriesPopoverComponent
+                        WorkspaceLiveCategoriesPopoverComponent,
+                        placement
                     );
                 } else {
                     origin.setAttribute('aria-expanded', 'false');
@@ -138,7 +143,8 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
 
     private attach(
         origin: HTMLElement,
-        panel: Type<WorkspaceLiveCategoriesPopoverPanel>
+        panel: Type<WorkspaceLiveCategoriesPopoverPanel>,
+        placement: 'below' | 'beside' = 'below'
     ): void {
         const overlayRef = this.overlay.create({
             hasBackdrop: true,
@@ -148,22 +154,41 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
             positionStrategy: this.overlay
                 .position()
                 .flexibleConnectedTo(origin)
-                .withPositions([
-                    {
-                        originX: 'start',
-                        originY: 'bottom',
-                        overlayX: 'start',
-                        overlayY: 'top',
-                        offsetY: 6,
-                    },
-                    {
-                        originX: 'start',
-                        originY: 'top',
-                        overlayX: 'start',
-                        overlayY: 'bottom',
-                        offsetY: -6,
-                    },
-                ])
+                .withPositions(
+                    placement === 'beside'
+                        ? [
+                              {
+                                  originX: 'end',
+                                  originY: 'top',
+                                  overlayX: 'start',
+                                  overlayY: 'top',
+                                  offsetX: 8,
+                              },
+                              {
+                                  originX: 'end',
+                                  originY: 'bottom',
+                                  overlayX: 'start',
+                                  overlayY: 'bottom',
+                                  offsetX: 8,
+                              },
+                          ]
+                        : [
+                              {
+                                  originX: 'start',
+                                  originY: 'bottom',
+                                  overlayX: 'start',
+                                  overlayY: 'top',
+                                  offsetY: 6,
+                              },
+                              {
+                                  originX: 'start',
+                                  originY: 'top',
+                                  overlayX: 'start',
+                                  overlayY: 'bottom',
+                                  offsetY: -6,
+                              },
+                          ]
+                )
                 .withFlexibleDimensions(true)
                 .withGrowAfterOpen(true)
                 .withPush(true)
@@ -172,6 +197,7 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         });
         this.overlayRef = overlayRef;
         this.origin = origin;
+        this.openOrigin.set(origin);
 
         const componentRef = overlayRef.attach(
             new ComponentPortal(panel, null, this.injector)
@@ -228,6 +254,7 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         const origin = this.origin;
         this.overlayRef = null;
         this.origin = null;
+        this.openOrigin.set(null);
         origin?.setAttribute('aria-expanded', 'false');
         overlayRef?.dispose();
         // Focus returns to the trigger that opened the popover so keyboard

@@ -246,7 +246,9 @@ test('@electron @a11y @xtream Xtream screens have one main heading', async ({
         ).toBeVisible({ timeout: 20_000 });
         await expectPageStructure(page, 'Xtream live, all items');
         await page
-            .locator('app-workspace-context-panel .category-item[data-category-id]')
+            .locator(
+                'app-workspace-context-panel .category-item[data-category-id]'
+            )
             .first()
             .click();
         await expect(channels(page).first()).toBeVisible({ timeout: 20_000 });
@@ -255,7 +257,11 @@ test('@electron @a11y @xtream Xtream screens have one main heading', async ({
         await expect(page.locator('app-web-player-view')).toBeVisible();
         await expectPageStructure(page, 'Xtream live playback');
         await checkGuide(page, 'Xtream');
-        await page.getByTestId('context-hide-categories').click();
+        await page
+            .locator(
+                '[data-test-id="rail-categories-arrow"][data-section="live"]'
+            )
+            .click();
         await expect(page.getByTestId('live-category-dropdown')).toBeVisible();
         await expectPageStructure(page, 'Xtream live, categories folded');
         await page
@@ -315,7 +321,11 @@ test('@electron @a11y @stalker Stalker screens have one main heading', async ({
         await channels(page).first().locator('.channel-content').click();
         await expect(page.locator('app-web-player-view')).toBeVisible();
         await expectPageStructure(page, 'Stalker live playback');
-        await page.getByTestId('context-hide-categories').click();
+        await page
+            .locator(
+                '[data-test-id="rail-categories-arrow"][data-section="live"]'
+            )
+            .click();
         await expect(page.getByTestId('live-category-dropdown')).toBeVisible();
         await expectPageStructure(page, 'Stalker live, categories folded');
         await page

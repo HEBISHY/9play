@@ -3,6 +3,7 @@ import {
     Component,
     inject,
     input,
+    output,
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -36,6 +37,69 @@ export class WorkspaceShellRailLinksComponent {
         PortalRailSection | string | null | undefined
     >(null);
     readonly activeClass = input<'active' | 'is-active'>('is-active');
+    /** Section whose categories popover is open; its arrow points down. */
+    readonly categoriesOpenSection = input<string | null>(null);
+    /** Translated "Choose category" for the arrow tooltip/aria label. */
+    readonly categoriesLabel = input('Choose category');
+    /** The small arrow beside a section: open that section's categories. */
+    readonly categoriesRequested = output<{
+        link: PortalRailLink;
+        origin: HTMLElement;
+    }>();
+    /** The section itself: open it on all of its categories. */
+    readonly sectionSelected = output<PortalRailLink>();
+
+    /**
+     * Only sections that actually have a category list get an arrow:
+     * Xtream live/movies/series and Stalker live/radio/movies/series.
+     * An arrow beside Settings or Search would promise categories that
+     * do not exist.
+     */
+    hasCategories(link: PortalRailLink): boolean {
+        const provider = String(link.path[1] ?? '');
+        if (provider === 'xtreams') {
+            return (
+                link.section === 'live' ||
+                link.section === 'vod' ||
+                link.section === 'series'
+            );
+        }
+        if (provider === 'stalker') {
+            return (
+                link.section === 'itv' ||
+                link.section === 'radio' ||
+                link.section === 'vod' ||
+                link.section === 'series'
+            );
+        }
+        return false;
+    }
+
+    onCategoriesArrow(link: PortalRailLink, event: Event): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.categoriesRequested.emit({
+            link,
+            origin: event.currentTarget as HTMLElement,
+        });
+    }
+
+    /** Remote/keyboard: ArrowRight on a section opens its categories. */
+    onSectionKeydown(link: PortalRailLink, event: KeyboardEvent): void {
+        if (event.key !== 'ArrowRight' || !this.hasCategories(link)) {
+            return;
+        }
+        event.preventDefault();
+        const row = (event.currentTarget as HTMLElement).closest(
+            '.rail-link-row'
+        );
+        const arrow = row?.querySelector<HTMLElement>(
+            '[data-test-id="rail-categories-arrow"]'
+        );
+        if (arrow) {
+            this.categoriesRequested.emit({ link, origin: arrow });
+        }
+    }
 
     resolveIcon(link: PortalRailLink): string {
         const normalizedPath = link.path

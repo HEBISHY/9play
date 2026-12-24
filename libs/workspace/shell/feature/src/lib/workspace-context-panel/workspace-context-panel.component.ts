@@ -23,7 +23,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { asStalkerPortalError } from '@iptvnator/portal/stalker/data-access';
 import { StalkerStore } from '@iptvnator/portal/stalker/data-access/store';
 import {
-    LiveLayoutSidebarStateService,
     PortalCategorySortMode,
     PortalCategorySortStateService,
     sortPortalCategoryItems,
@@ -127,7 +126,6 @@ export class WorkspaceContextPanelComponent {
             optional: true,
         }
     );
-    private readonly liveSidebarState = inject(LiveLayoutSidebarStateService);
     private readonly parentalLock = inject(ParentalLockService);
     private readonly categoryLockAction = inject(
         WorkspaceCategoryLockActionService
@@ -139,10 +137,9 @@ export class WorkspaceContextPanelComponent {
     readonly context = input.required<WorkspaceContextRoute>();
     readonly section = input.required<string>();
     /**
-     * `sidebar` is the in-flow shell rail and offers the "hide categories"
-     * chevron on category sections; `popover` is the same panel stamped into the
-     * live categories dropdown while that rail is folded, where the chevron
-     * would be meaningless (the popover's own footer restores the rail).
+     * `sidebar` is the in-flow shell rail; `popover` is the same panel
+     * stamped into the categories popover opened from the rail arrow or
+     * the live categories dropdown while that rail is folded.
      */
     readonly presentation = input<'sidebar' | 'popover'>('sidebar');
     /** A category was picked; the popover host closes on it. */
@@ -170,27 +167,8 @@ export class WorkspaceContextPanelComponent {
                     section === 'series'))
         );
     });
-    // Every category view carries its own way back: live views use their
-    // channels/all-items header, while movies and series use the shell's
-    // floating restore handle. Not in the open phone drawer: its stylesheet
-    // ignores the folded state, so the tap would change nothing visible
-    // while persisting a preference that only bites once the window is wide
-    // again. Nor on a blocked Xtream portal, whose error view has no way
-    // back and keeps the rail unfolded (the fold would only apply after a
-    // retry).
-    readonly canHideCategories = computed(
-        () =>
-            this.presentation() === 'sidebar' &&
-            this.isCategorySection() &&
-            !this.contextDrawer?.isOpen() &&
-            !(
-                this.context().provider === 'xtreams' &&
-                this.xtreamStore.isContentBlocked()
-            )
-    );
-    private readonly hideCategoriesButton = viewChild('hideCategoriesButton', {
-        read: ElementRef<HTMLElement>,
-    });
+    // No hide chevron in this header: the one categories control is
+    // the small arrow beside the section in the rail.
     private readonly firstHeaderAction = viewChild('firstHeaderAction', {
         read: ElementRef<HTMLElement>,
     });
@@ -541,23 +519,16 @@ export class WorkspaceContextPanelComponent {
 
     /**
      * The control the shell sidebar hands focus to once this rail has
-     * unfolded (the button the user activated to bring it back is gone by
-     * then): the hide chevron when it is offered, else the first header
-     * action. `null` while neither is usable — categories still loading
+     * unfolded: the first header action. `null` while it is not usable
+     * — categories still loading
      * (the action is rendered but disabled), or a failed Stalker load — and
      * the sidebar falls back to the rail itself.
      */
     focusTarget(): HTMLElement | null {
         const firstAction = this.firstHeaderAction()?.nativeElement;
-        const hideButton = this.hideCategoriesButton()?.nativeElement;
-        return (
-            (hideButton && !hideButton.hasAttribute('disabled')
-                ? hideButton
-                : null) ??
-            (firstAction && !firstAction.hasAttribute('disabled')
-                ? firstAction
-                : null)
-        );
+        return firstAction && !firstAction.hasAttribute('disabled')
+            ? firstAction
+            : null;
     }
 
     toggleCategorySearch(): void {
@@ -761,10 +732,6 @@ export class WorkspaceContextPanelComponent {
                     await this.xtreamStore.reloadCachedContent(shouldPublish);
                 }
             });
-    }
-
-    hideCategories(): void {
-        this.liveSidebarState.hideCategories('portal');
     }
 
     /** The pinned all-items row: the same unscoped state deselecting

@@ -4,6 +4,7 @@ import {
     computed,
     inject,
     input,
+    output,
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -46,6 +47,12 @@ export class WorkspaceShellRailComponent {
         PortalRailSection | string | null | undefined
     >(null);
     readonly isSettingsRoute = input(false);
+    readonly categoriesOpenSection = input<string | null>(null);
+    readonly categoriesRequested = output<{
+        link: PortalRailLink;
+        origin: HTMLElement;
+    }>();
+    readonly sectionSelected = output<PortalRailLink>();
 
     /** Self-hosted server storage: hidden while `inactive`. */
     readonly serverState = inject(ServerStorageStatusService).state;
