@@ -262,7 +262,7 @@ describe('WorkspaceLiveCategoriesPopoverService', () => {
 
         service.showCategoriesPanel();
 
-        expect(sidebarState.stateOf('portal')()).toBe('expanded');
+        expect(sidebarState.stateOf('portal')()).toBe('categories-hidden');
         expect(pane()).toBeNull();
         expect(drawer.open).toHaveBeenCalledTimes(1);
     });
@@ -345,16 +345,16 @@ describe('WorkspaceLiveCategoriesPopoverService', () => {
         expect(pane()).toBeNull();
     });
 
-    it('closes when widening past the compact band unfolds the rail without a level change (UI-67)', async () => {
-        sidebarState.setState('portal', 'expanded');
-        crossCompactBand(true);
-        expect(sidebarState.areCategoriesHiddenFor('portal')()).toBe(true);
-        await open();
+    it('showCategoriesPanel opens this same popover on desktop, anchored to the button', async () => {
+        service.showCategoriesPanel(origin);
+        await new Promise((resolve) => setTimeout(resolve));
+        TestBed.inject(ApplicationRef).tick();
+
         expect(pane()).not.toBeNull();
+        expect(sidebarState.stateOf('portal')()).toBe('categories-hidden');
 
-        crossCompactBand(false);
-
-        expect(sidebarState.stateOf('portal')()).toBe('expanded');
+        // Pressing the same button again closes it.
+        service.showCategoriesPanel(origin);
         expect(pane()).toBeNull();
     });
 

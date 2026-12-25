@@ -279,11 +279,9 @@ export class WorkspaceShellFacade {
     }
 
     /**
-     * The section itself opens on all of its categories: the in-flow
-     * category column folds away so the content keeps its full width,
-     * and the section root route is the unscoped (all items) view.
-     * Entering through the rail always resets the panel this way, so a
-     * fold made in one section never surprises the user in another.
+     * The section itself opens on all of its categories at full width:
+     * there is no in-flow category column, and the section root route
+     * is the unscoped (all items) view.
      */
     onRailSectionSelected(link: PortalRailLink): void {
         if (this.isCategorySectionLink(link)) {
@@ -293,11 +291,11 @@ export class WorkspaceShellFacade {
 
     /**
      * The small arrow beside a section opens that section's categories
-     * as a popover anchored to the arrow — the one categories control.
-     * From another section it navigates there first; on the current
-     * section with the column unfolded it folds the column instead, so
-     * the arrow toggles categories either way and never duplicates the
-     * in-flow panel with a popover.
+     * as a popover anchored to the arrow — the one categories control,
+     * and the only desktop categories surface (there is no in-flow
+     * column). From another section it navigates there first; on the
+     * current section it always opens the popover, and pressing the
+     * arrow again closes it (the popover service toggles per origin).
      */
     async openSectionCategories(request: {
         link: PortalRailLink;
@@ -313,25 +311,12 @@ export class WorkspaceShellFacade {
             context !== null &&
             String(link.path[1]) === context.provider &&
             String(link.path[2]) === context.playlistId;
-        const categoriesHidden =
-            this.liveSidebarState.areCategoriesHiddenFor('portal')();
-        if (isCurrent && !categoriesHidden) {
-            this.liveSidebarState.hideCategories('portal');
-            return;
-        }
         if (!isCurrent) {
             const navigated = await this.router.navigate(link.path, {
                 queryParams: link.queryParams ?? null,
             });
             if (!navigated || !origin.isConnected) {
                 return;
-            }
-            if (!categoriesHidden) {
-                // Fold the in-flow column so the popover is the only
-                // categories surface, then let the popover service's
-                // state-change effect flush before opening.
-                this.liveSidebarState.hideCategories('portal');
-                await new Promise((resolve) => setTimeout(resolve, 0));
             }
         }
         if (origin.isConnected) {

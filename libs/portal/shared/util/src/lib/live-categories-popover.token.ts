@@ -22,12 +22,12 @@ export interface LiveCategoriesPopover {
     /** Closes the popover if it is open. */
     close(): void;
     /**
-     * Brings the categories rail back (level 1) the way the current viewport
-     * shows it: on desktop the in-flow rail unfolds; at phone widths the rail
-     * is the shell's off-canvas drawer, whose open state is separate from
-     * the fold level, so the drawer is opened as well. Closes the popover.
+     * Shows the categories the way the current viewport presents them:
+     * on desktop the popover itself, anchored to `origin` (there is no
+     * in-flow column to unfold); at phone widths the shell's off-canvas
+     * drawer, whose open state is separate from the fold level.
      */
-    showCategoriesPanel(): void;
+    showCategoriesPanel(origin?: HTMLElement): void;
 }
 
 export const LIVE_CATEGORIES_POPOVER =

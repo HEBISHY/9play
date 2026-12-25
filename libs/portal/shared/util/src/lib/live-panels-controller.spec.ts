@@ -47,15 +47,19 @@ describe('LivePanelsController', () => {
     afterEach(() => {
         showButton.remove();
         restoreButton.remove();
-        TestBed.inject(LiveLayoutSidebarStateService).setState('portal', 'expanded');
+        TestBed.inject(LiveLayoutSidebarStateService).setState(
+            'portal',
+            'expanded'
+        );
         localStorage.removeItem(liveSidebarStateStorageKey('portal'));
     });
 
-    it('offers the dropdown with a provider and a folded rail, selected category or not', () => {
+    it('offers the dropdown with a provider, selected category or not', () => {
         const controller = create();
         const state = TestBed.inject(LiveLayoutSidebarStateService);
-        expect(controller.canOpenCategoriesPopover()).toBe(false);
-        expect(controller.isCategoriesRailFolded()).toBe(false);
+        // No in-flow column exists, so the popover is always the way in.
+        expect(controller.canOpenCategoriesPopover()).toBe(true);
+        expect(controller.isCategoriesRailFolded()).toBe(true);
 
         state.hideCategories('portal');
         expect(controller.canOpenCategoriesPopover()).toBe(true);
@@ -75,9 +79,9 @@ describe('LivePanelsController', () => {
         expect(controller.canOpenCategoriesPopover()).toBe(false);
         controller.openCategoriesPopover(showButton);
         controller.showCategories();
-        expect(TestBed.inject(LiveLayoutSidebarStateService).stateOf('portal')()).toBe(
-            'expanded'
-        );
+        expect(
+            TestBed.inject(LiveLayoutSidebarStateService).stateOf('portal')()
+        ).toBe('categories-hidden');
     });
 
     it('routes the actions through the shared state and the popover', () => {
@@ -90,13 +94,12 @@ describe('LivePanelsController', () => {
         controller.collapsePanels();
         expect(state.stateOf('portal')()).toBe('collapsed');
         controller.toggleSidebar();
-        expect(state.stateOf('portal')()).toBe('expanded');
+        expect(state.stateOf('portal')()).toBe('categories-hidden');
 
-        state.hideCategories('portal');
         controller.showCategories();
-        // The shell restores the rail (and opens the phone drawer if the
-        // rail is one); the controller only delegates.
-        expect(popover.showCategoriesPanel).toHaveBeenCalledTimes(1);
+        // The button opens the popover anchored to itself (the phone
+        // drawer at phone widths); no column unfolds.
+        expect(popover.showCategoriesPanel).toHaveBeenCalledWith(showButton);
         expect(state.stateOf('portal')()).toBe('categories-hidden');
     });
 
@@ -105,11 +108,6 @@ describe('LivePanelsController', () => {
         const state = TestBed.inject(LiveLayoutSidebarStateService);
         await settle();
 
-        state.hideCategories('portal');
-        await settle();
-        expect(document.activeElement).toBe(showButton);
-
-        (document.activeElement as HTMLElement | null)?.blur();
         controller.collapsePanels();
         await settle();
         expect(document.activeElement).toBe(restoreButton);

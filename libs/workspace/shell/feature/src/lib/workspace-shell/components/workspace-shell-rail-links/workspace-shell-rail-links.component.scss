@@ -122,45 +122,28 @@
     }
 }
 
-// The active section carries no slab, shadow or frame behind it: its
-// name turns bold in the heading colour (the other names stay muted),
-// its coloured tile grows a little, and a small bar in the section's
-// own colour sits under its name. The bar is an overlay in the link's
-// bottom padding, so switching sections never moves the rail or the
+// The active section carries no slab, shadow, frame or bar behind it:
+// its coloured tile grows a little and a yellow stroke (#FFC801, the
+// 9PLAY accent) rings the tile itself, and its name turns bold in the
+// heading colour while the other names stay muted. The stroke is a
+// box-shadow ring, so switching sections never moves the rail or the
 // poster grid. `!important` only undoes the shared `.nav-item`
 // selected-row slab, which would otherwise paint over this.
 .portal-rail-link {
-    --active-bar: var(--tile-bg);
-
-    &::after {
-        content: '';
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        width: 18px;
-        height: 3px;
-        border-radius: 999px;
-        background: var(--active-bar);
-        opacity: 0;
-        transform: translateX(-50%) scaleX(0.4);
-        transition:
-            opacity 0.2s ease,
-            transform 0.2s ease,
-            width 0.2s ease;
-        pointer-events: none;
-    }
-
     mat-icon {
-        transition: transform 0.2s ease;
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
     }
 
-    // Remote/keyboard focus reads as growth, not a frame: the tile
-    // grows more and the name takes the heading colour.
+    // Remote/keyboard focus reads as growth plus the same stroke, not
+    // a frame around the whole section.
     &:focus-visible {
         outline: none;
 
         mat-icon {
             transform: scale(1.18);
+            box-shadow: 0 0 0 2px #ffc801;
         }
 
         .rail-link-label {
@@ -177,13 +160,9 @@
     box-shadow: none !important;
     transform: none;
 
-    &::after {
-        opacity: 1;
-        transform: translateX(-50%) scaleX(1);
-    }
-
     mat-icon {
         transform: scale(1.12);
+        box-shadow: 0 0 0 2.5px #ffc801;
     }
 
     .rail-link-label {
@@ -192,36 +171,14 @@
     }
 
     // Focused and active (the TV remote resting on the current
-    // section): the tile grows more and the bar lengthens.
-    &:focus-visible {
-        mat-icon {
-            transform: scale(1.24);
-        }
-
-        &::after {
-            width: 28px;
-        }
-    }
-}
-
-@media (min-width: 961px) {
-    // Expanded rail: the bar sits under the name beside the tile,
-    // aligned with the name's start, not centred under the row.
-    .rail-links.is-expanded .portal-rail-link::after {
-        left: 60px;
-        bottom: 5px;
-        transform: scaleX(0.4);
-        transform-origin: left center;
-    }
-
-    .rail-links.is-expanded .portal-rail-link.is-active::after,
-    .rail-links.is-expanded .portal-rail-link.active::after {
-        transform: scaleX(1);
+    // section): the tile grows more and the stroke thickens.
+    &:focus-visible mat-icon {
+        transform: scale(1.24);
+        box-shadow: 0 0 0 3.5px #ffc801;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .portal-rail-link::after,
     .portal-rail-link mat-icon {
         transition: none;
     }
@@ -297,9 +254,6 @@
     &[data-icon='settings_input_hdmi'] {
         --tile-bg: #d9e8e2;
         --tile-fg: #114c5a;
-        // The pale tile colour would vanish as the active bar on the
-        // light rail; the bar takes the section's teal instead.
-        --active-bar: #2a7d8f;
     }
 
     &[data-icon='new_releases'] {

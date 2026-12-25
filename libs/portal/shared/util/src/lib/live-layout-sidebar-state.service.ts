@@ -5,7 +5,6 @@ import {
     signal,
     WritableSignal,
 } from '@angular/core';
-import { injectLiveCompactViewport } from './live-compact-viewport';
 import {
     forgetLegacyLiveSidebarState,
     LiveSidebarState,
@@ -42,13 +41,15 @@ function bySurface<T>(
  * `areCategoriesHiddenFor(surface)`, the channels rail only on
  * `isCollapsedFor(surface)`.
  *
- * In the compact desktop band (`LIVE_COMPACT_VIEWPORT_QUERY`) the portal's
- * categories rail also folds while the stored level is `expanded`: beside
- * the rail and the channel list the player had about 117px at the 900px
- * window minimum. The fold is derived, never persisted, so widening the
- * window brings the stored level back. Asking for the rail there (the
- * popover's "show categories panel") overrides the fold until the viewport
- * leaves and re-enters the band.
+ * The portal surface has no in-flow categories column on desktop: its
+ * categories live only in the popover the rail arrow (or the channels
+ * header's show-categories button) opens, and in the phone drawer. So
+ * `expanded` is not a portal level at all — a stored `expanded` from
+ * before this rule is migrated to `categories-hidden` once, on read, and
+ * every write for the portal is normalised the same way, so the column
+ * cannot come back after an update, a restart, or any entry route.
+ * `Cmd/Ctrl+B` on the portal therefore only folds and restores the
+ * channels rail and player.
  */
 @Injectable({ providedIn: 'root' })
 export class LiveLayoutSidebarStateService {
@@ -69,35 +70,38 @@ export class LiveLayoutSidebarStateService {
         LiveSidebarSurface,
         Exclude<LiveSidebarState, 'collapsed'>
     >;
-    /** The user unfolded the portal rail inside the compact band. */
-    private readonly compactRailRequested = signal(false);
-    // Entering the band folds the rail again, whatever was asked for during
-    // an earlier visit.
-    private readonly compactViewport = injectLiveCompactViewport((compact) => {
-        if (compact) {
-            this.compactRailRequested.set(false);
-        }
-    });
 
     constructor() {
         forgetLegacyLiveSidebarState();
-        this.states = bySurface((surface) =>
-            signal(restoreLiveSidebarState(liveSidebarStateStorageKey(surface)))
-        );
+        this.states = bySurface((surface) => {
+            const restored = restoreLiveSidebarState(
+                liveSidebarStateStorageKey(surface),
+                surface === 'portal' ? 'categories-hidden' : undefined
+            );
+            const normalised = normaliseState(surface, restored);
+            if (normalised !== restored) {
+                // One-time migration of a pre-rule stored portal level.
+                persistLiveSidebarState(
+                    normalised,
+                    liveSidebarStateStorageKey(surface)
+                );
+            }
+            return signal(normalised);
+        });
         this.collapsed = bySurface((surface) =>
             computed(() => this.states[surface]() === 'collapsed')
         );
         this.categoriesHidden = bySurface((surface) =>
-            computed(
-                () =>
-                    this.states[surface]() !== 'expanded' ||
-                    (surface === 'portal' && this.isCompactFolded())
-            )
+            computed(() => this.states[surface]() !== 'expanded')
         );
         // A restored `categories-hidden` is what Cmd/Ctrl+B comes back to.
         this.restoreTargets = bySurface((surface) => {
             const restored = this.states[surface]();
-            return restored === 'collapsed' ? 'expanded' : restored;
+            return restored === 'collapsed'
+                ? surface === 'portal'
+                    ? 'categories-hidden'
+                    : 'expanded'
+                : restored;
         });
     }
 
@@ -142,28 +146,37 @@ export class LiveLayoutSidebarStateService {
     }
 
     hideCategories(surface: LiveSidebarSurface): void {
-        if (surface === 'portal') {
-            this.compactRailRequested.set(false);
-        }
         this.setState(surface, 'categories-hidden');
     }
 
     showCategories(surface: LiveSidebarSurface): void {
-        if (surface === 'portal' && this.compactViewport()) {
-            this.compactRailRequested.set(true);
-        }
-        this.setState(surface, 'expanded');
-    }
-
-    private isCompactFolded(): boolean {
-        return this.compactViewport() && !this.compactRailRequested();
+        // The portal has no column to unfold; showing its categories is
+        // the popover's job, so the level stays `categories-hidden`.
+        this.setState(
+            surface,
+            surface === 'portal' ? 'categories-hidden' : 'expanded'
+        );
     }
 
     setState(surface: LiveSidebarSurface, state: LiveSidebarState): void {
-        if (state !== 'collapsed') {
-            this.restoreTargets[surface] = state;
+        const normalised = normaliseState(surface, state);
+        if (normalised !== 'collapsed') {
+            this.restoreTargets[surface] = normalised;
         }
-        this.states[surface].set(state);
-        persistLiveSidebarState(state, liveSidebarStateStorageKey(surface));
+        this.states[surface].set(normalised);
+        persistLiveSidebarState(
+            normalised,
+            liveSidebarStateStorageKey(surface)
+        );
     }
+}
+
+/** The portal never carries an in-flow categories column (see above). */
+function normaliseState(
+    surface: LiveSidebarSurface,
+    state: LiveSidebarState
+): LiveSidebarState {
+    return surface === 'portal' && state === 'expanded'
+        ? 'categories-hidden'
+        : state;
 }

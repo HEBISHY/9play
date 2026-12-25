@@ -35,9 +35,8 @@ interface WorkspaceLiveCategoriesPopoverPanel {
  *
  * One popover at a time: opening from the origin that already owns it closes
  * it (toggle), opening from another origin moves it. The transparent backdrop
- * and Escape close it, and so does any category selection or the footer's
- * "show categories panel" action, which the component reports through
- * `closed`. Any router navigation closes it too: the shell (and so this
+ * and Escape close it, and so does any category selection, which the
+ * component reports through `closed`. Any router navigation closes it too: the shell (and so this
  * service) outlives the child route that owns the trigger, and browser
  * Back/Forward or a global shortcut route would otherwise leave the panel
  * floating over the destination page, re-rendered for the new route's
@@ -234,13 +233,18 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
         };
     }
 
-    showCategoriesPanel(): void {
-        this.close();
-        this.sidebarState.showCategories('portal');
-        // At phone widths the rail renders as the off-canvas context drawer,
-        // whose open state the fold level does not drive.
+    showCategoriesPanel(origin?: HTMLElement): void {
+        // At phone widths the categories render as the off-canvas context
+        // drawer, whose open state the fold level does not drive.
         if (isPhoneViewport()) {
+            this.close();
             this.contextDrawer.open();
+            return;
+        }
+        // Desktop has no in-flow column to unfold: the show-categories
+        // button opens this same popover, anchored to itself.
+        if (origin) {
+            this.open(origin);
         }
     }
 

@@ -143,10 +143,16 @@ export class LivePanelsController {
         this.sidebarState.collapse(this.options.surface);
     }
 
-    /** Level 1. The shell knows whether the rail is a phone drawer. */
+    /**
+     * The show-categories button opens the categories popover anchored
+     * to itself (the phone drawer at phone widths); it never unfolds a
+     * column. Without a popover host it falls back to the level change.
+     */
     showCategories(): void {
         if (this.categoriesPopover) {
-            this.categoriesPopover.showCategoriesPanel();
+            this.categoriesPopover.showCategoriesPanel(
+                this.options.showCategoriesButton()?.nativeElement
+            );
             return;
         }
         this.sidebarState.showCategories(this.options.surface);
