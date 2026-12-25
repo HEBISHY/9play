@@ -1,12 +1,47 @@
-import { frame, utf8 } from './bytes';
+import { equalBytes, frame, utf8 } from './bytes';
 
 export const NORMALIZATION_VERSION = 1;
 const ENDPOINTS = new Set(['get.php', 'player_api.php', 'panel_api.php']);
 
+/**
+ * Exact credential bytes are created once and shared by the vault anchor
+ * and OPAQUE. Leading/trailing whitespace is part of username/password
+ * identity (approved option A); only blank or whitespace-only values reject.
+ */
 export interface AnchorInput {
     normalizedServer: string;
     username: string;
     password: string;
+    usernameBytes: Uint8Array;
+    passwordBytes: Uint8Array;
+}
+
+export function createAnchorInput(
+    normalizedServer: string,
+    username: string,
+    password: string
+): AnchorInput {
+    if (!username.trim() || !password.trim()) {
+        throw new Error('username and password are required');
+    }
+    return Object.freeze({
+        normalizedServer,
+        username,
+        password,
+        usernameBytes: utf8(username),
+        passwordBytes: utf8(password),
+    });
+}
+
+export function assertAnchorCredentialBytes(anchor: AnchorInput): void {
+    if (
+        !anchor.username.trim() ||
+        !anchor.password.trim() ||
+        !equalBytes(anchor.usernameBytes, utf8(anchor.username)) ||
+        !equalBytes(anchor.passwordBytes, utf8(anchor.password))
+    ) {
+        throw new Error('credential bytes do not match exact credentials');
+    }
 }
 
 function reject(message: string): never {
@@ -159,14 +194,18 @@ export function parseEndpointAnchor(rawInput: string): AnchorInput {
     if (usernames.length !== 1 || passwords.length !== 1) {
         reject('endpoint must carry exactly one username and password');
     }
-    return {
-        normalizedServer: normalizeServerAddress(input),
-        username: usernames[0].trim(),
-        password: passwords[0].trim(),
-    };
+    return createAnchorInput(
+        normalizeServerAddress(input),
+        usernames[0],
+        passwords[0]
+    );
 }
 
-/** Local-only weak-password gate. Nothing about this assessment is sent out. */
+/**
+ * Local-only weak-password gate. Assessment uses the trimmed core only so
+ * surrounding spaces cannot disguise a weak password; the exact password
+ * bytes used for identity and OPAQUE are never trimmed or replaced.
+ */
 export function assertPasswordNotSeverelyWeak(password: string): void {
     const value = password.trim();
     const weak =
@@ -181,16 +220,13 @@ export function assertPasswordNotSeverelyWeak(password: string): void {
 }
 
 export function anchorInputBytes(anchor: AnchorInput): Uint8Array {
-    const username = anchor.username.trim();
-    const password = anchor.password.trim();
-    if (!username || !password)
-        throw new Error('username and password are required');
-    assertPasswordNotSeverelyWeak(password);
+    assertAnchorCredentialBytes(anchor);
+    assertPasswordNotSeverelyWeak(anchor.password);
     return frame([
         utf8('9PLAY-sync-anchor-v1'),
         utf8('xtream'),
         utf8(anchor.normalizedServer),
-        utf8(username),
-        utf8(password),
+        anchor.usernameBytes,
+        anchor.passwordBytes,
     ]);
 }

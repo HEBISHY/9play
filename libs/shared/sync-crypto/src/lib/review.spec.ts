@@ -10,12 +10,12 @@ import {
     hash512,
     headHash,
     normalizeServerAddress,
-    QUARANTINE_MS,
     randomBytes,
-    signDeletionAction,
+    applyVaultTransition,
+    createVaultLifecycle,
+    signVaultTransition,
     signManifest,
     signRecord,
-    transitionVault,
     verifyRecoveryChain,
     verifySigningRotation,
 } from '../index';
@@ -39,9 +39,7 @@ describe('unicode path normalisation', () => {
     });
     it('NFC: combining and precomposed forms share one identity', () => {
         const precomposed = normalizeServerAddress('http://example.com/café');
-        const combining = normalizeServerAddress(
-            'http://example.com/café'
-        );
+        const combining = normalizeServerAddress('http://example.com/café');
         expect(combining).toBe(precomposed);
     });
     it('distinct unicode paths do not collide', () => {
@@ -72,9 +70,7 @@ describe('port and scheme normalisation', () => {
         const bare = normalizeServerAddress('http://example.com/');
         const http443 = normalizeServerAddress('http://example.com:443/');
         const https80 = normalizeServerAddress('https://example.com:80/');
-        const https8443 = normalizeServerAddress(
-            'https://example.com:8443/'
-        );
+        const https8443 = normalizeServerAddress('https://example.com:8443/');
         expect(http443).toBe('example.com:443');
         expect(https80).toBe('example.com:80');
         expect(new Set([bare, http443, https80, https8443]).size).toBe(4);
@@ -98,21 +94,42 @@ describe('recovery kit full path', () => {
     });
     const h1 = signManifest(owner.secretKey, 1, new Uint8Array(32), [record]);
     const hwm = acceptHead(owner.publicKey, null, [h1]);
-    const kit = createRecoveryKit(owner.secretKey, owner.publicKey, hwm);
+    const independent = generateSigningKeyPair();
+    const deletion = createVaultLifecycle(
+        'vault-a',
+        generateSigningKeyPair().publicKey
+    );
+    const kit = createRecoveryKit(owner.secretKey, owner.publicKey, hwm, {
+        vaultId: 'vault-a',
+        signingEpoch: 1,
+        independentPublicKey: independent.publicKey,
+        deletionHighWaterMark: {
+            vaultId: 'vault-a',
+            stateSeq: deletion.stateSeq,
+            stateHash: deletion.stateHash,
+        },
+    });
 
     it('checkpoint encrypts, decrypts and verifies', () => {
         const box = encryptCheckpoint(kit.secret, kit.checkpoint);
-        const restored = decryptCheckpoint(kit.secret, box);
+        const restored = decryptCheckpoint(kit.secret, box, kit.checkpoint);
         expect(restored.seq).toBe(kit.checkpoint.seq);
         expect(restored.headHash).toEqual(kit.checkpoint.headHash);
         expect(restored.signingPublicKey).toEqual(owner.publicKey);
     });
     it('wrong secret and tampered box reject', () => {
         const box = encryptCheckpoint(kit.secret, kit.checkpoint);
-        expect(() => decryptCheckpoint(randomBytes(16), box)).toThrow();
-        const tampered = { ...box, ciphertext: Uint8Array.from(box.ciphertext) };
+        expect(() =>
+            decryptCheckpoint(randomBytes(16), box, kit.checkpoint)
+        ).toThrow();
+        const tampered = {
+            ...box,
+            ciphertext: Uint8Array.from(box.ciphertext),
+        };
         tampered.ciphertext[0] ^= 1;
-        expect(() => decryptCheckpoint(kit.secret, tampered)).toThrow();
+        expect(() =>
+            decryptCheckpoint(kit.secret, tampered, kit.checkpoint)
+        ).toThrow();
     });
     it('recovery exactly at checkpoint and with later chain; older rejects', () => {
         expect(verifyRecoveryChain(kit, []).seq).toBe(1);
@@ -231,9 +248,14 @@ describe('rotation, deletion and rollback edge cases', () => {
                 stranger.publicKey
             )
         ).toBe(false);
-        expect(verifySigningRotation(rotation, 3, independent.publicKey)).toBe(
-            false
-        );
+        expect(
+            verifySigningRotation(
+                rotation,
+                3,
+                independent.publicKey,
+                owner.publicKey
+            )
+        ).toBe(false);
         const selfProof = createSigningRotation(
             2,
             owner.secretKey,
@@ -242,75 +264,30 @@ describe('rotation, deletion and rollback edge cases', () => {
             new Uint8Array(64),
             owner.secretKey
         );
-        expect(verifySigningRotation(selfProof, 2, owner.publicKey)).toBe(
-            false
-        );
+        expect(
+            verifySigningRotation(
+                selfProof,
+                2,
+                owner.publicKey,
+                owner.publicKey
+            )
+        ).toBe(false);
     });
-    it('deletion: cancel restores, early delete and replayed actions reject', () => {
+    it('deletion state chain: cancel restores and replay rejects', () => {
         const authority = generateSigningKeyPair();
-        const lifecycle = {
-            state: 'active' as const,
-            authority: { publicKey: authority.publicKey, establishedAtSeq: 1 },
-            quarantineStartedAt: null,
-        };
-        const quarantined = transitionVault(
+        const lifecycle = createVaultLifecycle('vault-a', authority.publicKey);
+        const quarantine = signVaultTransition(
+            authority.secretKey,
             lifecycle,
-            'quarantine',
-            'vault-a',
-            1000,
-            signDeletionAction(
-                authority.secretKey,
-                'quarantine',
-                'vault-a',
-                1000
-            )
+            'quarantine'
         );
-        expect(() =>
-            transitionVault(
-                quarantined,
-                'quarantine',
-                'vault-a',
-                2000,
-                signDeletionAction(
-                    authority.secretKey,
-                    'quarantine',
-                    'vault-a',
-                    2000
-                )
-            )
-        ).toThrow();
-        const cancelled = transitionVault(
+        const quarantined = applyVaultTransition(lifecycle, quarantine);
+        expect(() => applyVaultTransition(quarantined, quarantine)).toThrow();
+        const cancelled = applyVaultTransition(
             quarantined,
-            'cancel',
-            'vault-a',
-            3000,
-            signDeletionAction(authority.secretKey, 'cancel', 'vault-a', 3000)
+            signVaultTransition(authority.secretKey, quarantined, 'cancel')
         );
         expect(cancelled.state).toBe('active');
-        const at = 1000 + QUARANTINE_MS - 1;
-        expect(() =>
-            transitionVault(
-                quarantined,
-                'delete',
-                'vault-a',
-                at,
-                signDeletionAction(authority.secretKey, 'delete', 'vault-a', at)
-            )
-        ).toThrow();
-        // Signature for another vault must not authorise this vault.
-        expect(() =>
-            transitionVault(
-                lifecycle,
-                'quarantine',
-                'vault-a',
-                1000,
-                signDeletionAction(
-                    authority.secretKey,
-                    'quarantine',
-                    'vault-b',
-                    1000
-                )
-            )
-        ).toThrow(/authority/);
+        expect(() => applyVaultTransition(cancelled, quarantine)).toThrow();
     });
 });

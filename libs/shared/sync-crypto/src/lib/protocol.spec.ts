@@ -1,4 +1,5 @@
 import { fromHex, toHex } from './bytes';
+import { createAnchorInput } from './normalize';
 import {
     deriveFromExportKey,
     opaqueCreateServerSetup,
@@ -73,22 +74,26 @@ describe('OPAQUE adapter (synthetic, local)', () => {
     it('registers, logs in, rejects wrong password and dummy record', async () => {
         await opaqueReady();
         const setup = opaqueCreateServerSetup();
-        const password = 'synthetic-password-42';
-        const start = opaqueStartRegistration(password);
+        const credentials = createAnchorInput(
+            'example.com',
+            ' synthetic-user ',
+            ' synthetic-password-42 '
+        );
+        const start = opaqueStartRegistration(credentials);
         const response = opaqueRegistrationResponse(
             setup,
             'vault-synthetic',
             start.registrationRequest
         );
         const finished = opaqueFinishRegistration(
-            password,
+            credentials,
             response.registrationResponse,
             start.clientRegistrationState,
             ksf
         );
         expect(finished.registrationRecord.length).toBeGreaterThan(0);
 
-        const login = opaqueStartLogin(password);
+        const login = opaqueStartLogin(credentials);
         const loginResponse = opaqueLoginResponse(
             setup,
             finished.registrationRecord,
@@ -98,7 +103,7 @@ describe('OPAQUE adapter (synthetic, local)', () => {
         const clientFinish = opaqueFinishLogin(
             login.clientLoginState,
             loginResponse.loginResponse,
-            password,
+            credentials,
             ksf
         );
         if (!clientFinish) throw new Error('login failed');
@@ -114,7 +119,12 @@ describe('OPAQUE adapter (synthetic, local)', () => {
             )
         ).toHaveLength(32);
 
-        const wrong = opaqueStartLogin('wrong-synthetic-password');
+        const wrongCredentials = createAnchorInput(
+            'example.com',
+            ' synthetic-user ',
+            'wrong-synthetic-password'
+        );
+        const wrong = opaqueStartLogin(wrongCredentials);
         const wrongResponse = opaqueLoginResponse(
             setup,
             finished.registrationRecord,
@@ -125,12 +135,12 @@ describe('OPAQUE adapter (synthetic, local)', () => {
             opaqueFinishLogin(
                 wrong.clientLoginState,
                 wrongResponse.loginResponse,
-                'wrong-synthetic-password',
+                wrongCredentials,
                 ksf
             )
         ).toBeUndefined();
 
-        const dummy = opaqueStartLogin(password);
+        const dummy = opaqueStartLogin(credentials);
         const dummyResponse = opaqueLoginResponse(
             setup,
             null,
@@ -144,7 +154,7 @@ describe('OPAQUE adapter (synthetic, local)', () => {
             opaqueFinishLogin(
                 dummy.clientLoginState,
                 dummyResponse.loginResponse,
-                password,
+                credentials,
                 ksf
             )
         ).toBeUndefined();

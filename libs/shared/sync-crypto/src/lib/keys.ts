@@ -49,8 +49,11 @@ export function verifySigningRotation(
     rotation: SigningRotation,
     expectedEpoch: number,
     independentPublicKey: Uint8Array,
-    expectedOldPublicKey?: Uint8Array
+    expectedOldPublicKey: Uint8Array
 ): boolean {
+    if (!expectedOldPublicKey || expectedOldPublicKey.length !== 32) {
+        return false;
+    }
     const bytes = rotationBytes(rotation);
     return (
         rotation.epoch === expectedEpoch &&
@@ -59,8 +62,7 @@ export function verifySigningRotation(
         // Independent proof must not be the old or new key itself.
         !equalBytes(independentPublicKey, rotation.oldPublicKey) &&
         !equalBytes(independentPublicKey, rotation.newPublicKey) &&
-        (!expectedOldPublicKey ||
-            equalBytes(rotation.oldPublicKey, expectedOldPublicKey)) &&
+        equalBytes(rotation.oldPublicKey, expectedOldPublicKey) &&
         verifyMessage(rotation.oldPublicKey, bytes, rotation.oldSignature) &&
         verifyMessage(
             independentPublicKey,

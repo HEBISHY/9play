@@ -16,11 +16,13 @@ import {
     rotateActivityKey,
     seal,
     sealRecord,
-    signDeletionAction,
+    applyVaultTransition,
+    createAnchorInput,
+    createVaultLifecycle,
+    signVaultTransition,
     signManifest,
     signRecord,
     toHex,
-    transitionVault,
     verifyCheckpoint,
     verifyRecord,
     verifyRecoveryChain,
@@ -88,6 +90,8 @@ describe('normalisation v1', () => {
             normalizedServer: 'example.com:8080',
             username: 'u x',
             password: 'p q',
+            usernameBytes: new TextEncoder().encode('u x'),
+            passwordBytes: new TextEncoder().encode('p q'),
         });
         expect(() =>
             parseEndpointAnchor(
@@ -96,16 +100,12 @@ describe('normalisation v1', () => {
         ).toThrow();
     });
     it('anchor bytes are unambiguous and weak passwords rejected locally', () => {
-        const a = anchorInputBytes({
-            normalizedServer: 'example.com',
-            username: 'ab',
-            password: 'cdefgh',
-        });
-        const b = anchorInputBytes({
-            normalizedServer: 'example.com',
-            username: 'a',
-            password: 'bcdefgh',
-        });
+        const a = anchorInputBytes(
+            createAnchorInput('example.com', 'ab', 'cdefgh')
+        );
+        const b = anchorInputBytes(
+            createAnchorInput('example.com', 'a', 'bcdefgh')
+        );
         expect(toHex(a)).not.toBe(toHex(b));
         for (const weak of ['1234', '123456', 'aaaaaa', 'password1', '1990']) {
             expect(() => assertPasswordNotSeverelyWeak(weak)).toThrow();
@@ -186,7 +186,21 @@ describe('signed activity, HWM, recovery, rotation, deletion', () => {
             record(1, new Uint8Array(32)),
         ]);
         const hwm = acceptHead(owner.publicKey, null, [h1]);
-        const kit = createRecoveryKit(owner.secretKey, owner.publicKey, hwm);
+        const independent = generateSigningKeyPair();
+        const deletion = createVaultLifecycle(
+            'vault-a',
+            generateSigningKeyPair().publicKey
+        );
+        const kit = createRecoveryKit(owner.secretKey, owner.publicKey, hwm, {
+            vaultId: 'vault-a',
+            signingEpoch: 1,
+            independentPublicKey: independent.publicKey,
+            deletionHighWaterMark: {
+                vaultId: 'vault-a',
+                stateSeq: deletion.stateSeq,
+                stateHash: deletion.stateHash,
+            },
+        });
         expect(kit.secret).toHaveLength(16);
         expect(verifyCheckpoint(kit.checkpoint)).toBe(true);
         const h2 = signManifest(owner.secretKey, 2, headHash(h1), [
@@ -206,10 +220,17 @@ describe('signed activity, HWM, recovery, rotation, deletion', () => {
             new Uint8Array(64),
             independent.secretKey
         );
-        expect(verifySigningRotation(rotation, 2, independent.publicKey)).toBe(
-            true
-        );
-        expect(verifySigningRotation(rotation, 2, owner.publicKey)).toBe(false);
+        expect(
+            verifySigningRotation(
+                rotation,
+                2,
+                independent.publicKey,
+                owner.publicKey
+            )
+        ).toBe(true);
+        expect(
+            verifySigningRotation(rotation, 2, owner.publicKey, owner.publicKey)
+        ).toBe(false);
         let ring = { currentEpoch: 1, keys: new Map([[1, randomBytes(32)]]) };
         const sealedOld = sealRecord(
             ring,
@@ -226,63 +247,23 @@ describe('signed activity, HWM, recovery, rotation, deletion', () => {
         expect(new TextDecoder().decode(plain)).toBe('old');
         expect(verifyReencryption([plain], [plain])).toBe(true);
     });
-    it('second holder without authority cannot delete; quarantine enforced', () => {
+    it('second holder without authority cannot quarantine', () => {
         const authority = generateSigningKeyPair();
         const stranger = generateSigningKeyPair();
-        const lifecycle = {
-            state: 'active' as const,
-            authority: { publicKey: authority.publicKey, establishedAtSeq: 1 },
-            quarantineStartedAt: null,
-        };
-        expect(() =>
-            transitionVault(
-                lifecycle,
-                'quarantine',
-                'vault-a',
-                1000,
-                signDeletionAction(
-                    stranger.secretKey,
-                    'quarantine',
-                    'vault-a',
-                    1000
-                )
-            )
-        ).toThrow(/authority/);
-        const quarantined = transitionVault(
+        const lifecycle = createVaultLifecycle('vault-a', authority.publicKey);
+        const forged = signVaultTransition(
+            stranger.secretKey,
             lifecycle,
-            'quarantine',
-            'vault-a',
-            1000,
-            signDeletionAction(
-                authority.secretKey,
-                'quarantine',
-                'vault-a',
-                1000
-            )
+            'quarantine'
         );
-        expect(() =>
-            transitionVault(
-                quarantined,
-                'delete',
-                'vault-a',
-                2000,
-                signDeletionAction(
-                    authority.secretKey,
-                    'delete',
-                    'vault-a',
-                    2000
-                )
-            )
-        ).toThrow();
-        const at = 1000 + QUARANTINE_MS;
-        expect(
-            transitionVault(
-                quarantined,
-                'delete',
-                'vault-a',
-                at,
-                signDeletionAction(authority.secretKey, 'delete', 'vault-a', at)
-            ).state
-        ).toBe('deleted');
+        expect(() => applyVaultTransition(lifecycle, forged)).toThrow(
+            /does not extend/
+        );
+        const quarantined = applyVaultTransition(
+            lifecycle,
+            signVaultTransition(authority.secretKey, lifecycle, 'quarantine')
+        );
+        expect(quarantined.state).toBe('quarantined');
+        expect(QUARANTINE_MS).toBe(30 * 24 * 60 * 60 * 1000);
     });
 });

@@ -33,12 +33,8 @@ deletion authority with a 30-day quarantine, personal/local field allowlists
 (PIN and TMDB never sync), a VOPRF client, and an OPAQUE adapter with dummy
 records and explicit bounded Argon2id parameters.
 
-Verified locally: 44/44 Jest tests pass, including the RFC 9497
-ristretto255-SHA512 VOPRF test vector with proof verification and rejection
-of a corrupted proof, and a full synthetic OPAQUE register/login flow with
-wrong-password rejection and a dummy record whose login response matches the
-real response length. `nx build shared-sync-crypto` and
-`nx lint shared-sync-crypto` pass. No real subscription data was used.
+The current verified result is in the blocking-fix round below. No real
+subscription data was used.
 
 ## Stopped at security gates (not weakened)
 
@@ -61,10 +57,7 @@ real response length. `nx build shared-sync-crypto` and
 
 ## Review round (PR #28, local only)
 
-Fixed and tested (61/61 Jest, build and lint pass after a clean
-`pnpm install --frozen-lockfile` in an isolated copy; the sandbox needed
-`bin-links=false` in that copy's `.npmrc` to avoid an environment chown
-EPERM — not committed):
+Fixed and tested in that round:
 
 - Unicode paths: NFC canonicalisation, then UTF-8 byte percent-encoding.
   Arabic, CJK and astral characters encode correctly and identically raw
@@ -91,3 +84,71 @@ Library compatibility: core noble ciphers 2.5.0 / curves 2.5.2 / hashes
 2.5.1 pinned; `@cloudflare/voprf-ts@1.0.0` pulls its own optional noble
 curves 1.5.0 / hashes 1.4.0 (lockfile-pinned, separate copies, no shared
 state; client-only). No approved candidate was changed.
+
+## Blocking-fix round (PR #28, local only)
+
+Fixed and tested:
+
+- Deletion is a sequential signed state machine. Founding state is
+  `stateSeq = 0` and pins the deletion authority. Every transition must be
+  exactly `current + 1`, name the previous state hash, and verify under the
+  founding authority. Cancelling a quarantine advances the state, so
+  replaying the old quarantine signature cannot revive it. Chain
+  verification recomputes the founding hash and, when a trusted-device
+  high-water mark is supplied, requires the chain to pass through that exact
+  state without ending before it.
+- Final deletion starts from the server acceptance receipt for the current
+  quarantine transition, not from client-chosen time. This library defines
+  and verifies the receipt format with a server public key only; it contains
+  no server private key and exports no production receipt-issuing operation.
+  Deletion requires the exact vault/transition/state binding, a valid
+  receipt, trusted server time, and a full 30 days from `acceptedAtMs`.
+- Server-time assessment compares wall-clock movement with monotonic time,
+  boot identity, and NTP synchronization/offset. Unexplained future or
+  backward jumps, lost NTP, and unaccounted restart time are `suspect` and
+  fail closed for final deletion. Jump limits are an operational policy
+  derived from NTP offset, expected drift, scheduling/suspend delay, and a
+  safety margin; no universal constant is baked into the library. Recovery
+  from suspect time is an operator process: repair NTP/host time, record
+  the incident, establish a new trusted baseline, never rewrite old
+  receipts, and re-accept or restart any quarantine whose receipt was issued
+  while time was suspect if 30 trusted days cannot be proved. A malicious
+  operator controlling both the clock and receipt keys is outside this
+  mechanism; preventing that would need an independent timestamp authority
+  or witnesses, which is a separate decision.
+- The atomic store requirement is a contract only: conditional update from
+  the expected state in one strongly consistent transaction, unique
+  `(vaultId, stateSeq)`, identical retry returns `already-applied`, and a
+  different transition from the same predecessor returns `conflict`. The
+  local CAS test simulates that contract and competing transitions; it does
+  not prove atomicity of any real cloud store.
+- Recovery Kit acceptance is pinned to the original checkpoint. The
+  original is mandatory and pins vault, signing key or a verified rotation
+  chain, minimum activity `seq`, the head/Merkle root at equal `seq`,
+  independent key, and minimum deletion state. Full acceptance decrypts the
+  newer checkpoint against that anchor and requires a connected signed head
+  chain ending exactly at the decrypted checkpoint. If deletion state
+  changed, the exact verified deletion high-water mark is also required.
+  Fabricated-key, older, same-seq fork, gap/fork, and unpinned-rotation
+  checkpoints reject. Withholding updates newer than the last known
+  checkpoint cannot be detected from that fixed checkpoint alone.
+- Signing-key rotation requires `expectedOldPublicKey` in the type and at
+  runtime; omitting it or supplying the wrong length rejects.
+- Credential whitespace follows approved option A: username/password are
+  never trimmed, and leading/trailing whitespace is part of identity. Blank
+  or whitespace-only values reject. Weak-password assessment examines the
+  trimmed core only so spaces cannot disguise a weak password, while the
+  exact bytes remain unchanged. `AnchorInput` creates the exact UTF-8
+  username/password bytes once; anchor framing uses those bytes, and OPAQUE
+  client calls take the same credential object and exact password after
+  verifying the bytes match. Only the outer server URL input is trimmed.
+
+Verified on the final local candidate in a clean isolated copy with healthy
+ownership, Node 24.22.1 and pnpm 10.33.0: default
+`pnpm install --frozen-lockfile` succeeded with no `bin-links=false`
+committed or added to the clean copy, then `pnpm nx test
+shared-sync-crypto` passed 73/73, and `pnpm nx build shared-sync-crypto`
+and `pnpm nx lint shared-sync-crypto` passed. These are local synthetic
+tests of an isolated core; they do not prove a cloud store, server receipt
+issuer, trusted-time deployment, VOPRF+OPAQUE composition, app/SQLite
+wiring, or readiness to merge.

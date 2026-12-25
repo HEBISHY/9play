@@ -1,5 +1,6 @@
 import { client, ready, server } from '@serenity-kit/opaque';
 import { deriveKey } from './crypto';
+import { assertAnchorCredentialBytes, type AnchorInput } from './normalize';
 
 /**
  * Serenity OPAQUE 1.1.0 adapter, accepted only under its stated conditions.
@@ -39,8 +40,13 @@ export async function opaqueReady(): Promise<void> {
 export function opaqueCreateServerSetup(): string {
     return server.createSetup();
 }
-export function opaqueStartRegistration(password: string) {
-    return client.startRegistration({ password });
+function exactPassword(credentials: AnchorInput): string {
+    assertAnchorCredentialBytes(credentials);
+    return credentials.password;
+}
+
+export function opaqueStartRegistration(credentials: AnchorInput) {
+    return client.startRegistration({ password: exactPassword(credentials) });
 }
 export function opaqueRegistrationResponse(
     serverSetup: string,
@@ -54,21 +60,21 @@ export function opaqueRegistrationResponse(
     });
 }
 export function opaqueFinishRegistration(
-    password: string,
+    credentials: AnchorInput,
     registrationResponse: string,
     clientRegistrationState: string,
     keyStretching: OpaqueKeyStretching = 'memory-constrained'
 ) {
     assertKeyStretching(keyStretching);
     return client.finishRegistration({
-        password,
+        password: exactPassword(credentials),
         registrationResponse,
         clientRegistrationState,
         keyStretching,
     });
 }
-export function opaqueStartLogin(password: string) {
-    return client.startLogin({ password });
+export function opaqueStartLogin(credentials: AnchorInput) {
+    return client.startLogin({ password: exactPassword(credentials) });
 }
 /** registrationRecord=null yields a dummy-record login (existence hiding). */
 export function opaqueLoginResponse(
@@ -87,14 +93,14 @@ export function opaqueLoginResponse(
 export function opaqueFinishLogin(
     clientLoginState: string,
     loginResponse: string,
-    password: string,
+    credentials: AnchorInput,
     keyStretching: OpaqueKeyStretching = 'memory-constrained'
 ) {
     assertKeyStretching(keyStretching);
     return client.finishLogin({
         clientLoginState,
         loginResponse,
-        password,
+        password: exactPassword(credentials),
         keyStretching,
     });
 }
