@@ -58,3 +58,36 @@ real response length. `nx build shared-sync-crypto` and
   must be tested before normalisation v1 is frozen by a first registration.
 - Nothing here is wired into the app, existing sync, or SQLite; there is no
   cloud account, connection, measurement, merge, or release in this change.
+
+## Review round (PR #28, local only)
+
+Fixed and tested (61/61 Jest, build and lint pass after a clean
+`pnpm install --frozen-lockfile` in an isolated copy; the sandbox needed
+`bin-links=false` in that copy's `.npmrc` to avoid an environment chown
+EPERM — not committed):
+
+- Unicode paths: NFC canonicalisation, then UTF-8 byte percent-encoding.
+  Arabic, CJK and astral characters encode correctly and identically raw
+  or percent-encoded; combining/precomposed forms share one identity;
+  encoded slash/backslash/controls rejected.
+- Ports: only the scheme-default port drops (http:80, https:443).
+  http://host:443 and https://host:80 keep their ports and do not collide
+  with the bare host. Scheme itself is dropped per the approved plan.
+- Recovery Kit path: create kit (128-bit secret + signed checkpoint),
+  `encryptCheckpoint` under a key derived from the secret,
+  `decryptCheckpoint` (wrong secret/tamper/malformed/bad signature reject),
+  `verifyRecoveryChain` at the checkpoint or over a later signed chain.
+  Not implemented: server storage/fetch of the encrypted checkpoint,
+  periodic checkpoint refresh, kit display/encoding UX, and any use of
+  the secret beyond checkpoint decryption (gated composition).
+- Record acceptance: `acceptManifestRecords` verifies every record's own
+  signature, manifest commitment, duplicate ids and, when supplied,
+  ciphertext hashes before content is accepted. Manifest/Merkle alone
+  never authorise content.
+- Rotation/deletion hardening tests: expected old key, self-independent
+  proof rejected, quarantine cancel/early-delete/replay/wrong-vault.
+
+Library compatibility: core noble ciphers 2.5.0 / curves 2.5.2 / hashes
+2.5.1 pinned; `@cloudflare/voprf-ts@1.0.0` pulls its own optional noble
+curves 1.5.0 / hashes 1.4.0 (lockfile-pinned, separate copies, no shared
+state; client-only). No approved candidate was changed.

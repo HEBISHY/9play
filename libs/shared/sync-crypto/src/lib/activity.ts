@@ -150,6 +150,42 @@ export function acceptHead(
         merkleRoot: last.merkleRoot,
     };
 }
+/**
+ * Accept record content only after EVERY record's own signature verifies
+ * and its hash is committed in the signed manifest. Manifest signature and
+ * Merkle root alone never authorise record content. When ciphertexts are
+ * supplied, each must hash to the signed ciphertextHash. Duplicate record
+ * ids and uncommitted/missing records are rejected.
+ */
+export function acceptManifestRecords(
+    publicKey: Uint8Array,
+    head: ManifestHead,
+    records: readonly SignedRecord[],
+    ciphertexts?: ReadonlyMap<string, Uint8Array>
+): readonly SignedRecord[] {
+    if (!verifyManifest(publicKey, head))
+        throw new Error('invalid manifest signature/root');
+    if (records.length !== head.recordHashes.length)
+        throw new Error('record count does not match manifest');
+    const committed = new Set(head.recordHashes.map(toHex));
+    const seenIds = new Set<string>();
+    for (const record of records) {
+        if (seenIds.has(record.recordId))
+            throw new Error('duplicate record id');
+        seenIds.add(record.recordId);
+        if (!verifyRecord(publicKey, record))
+            throw new Error(`invalid record signature: ${record.recordId}`);
+        if (!committed.has(toHex(recordHash(record))))
+            throw new Error(`record not committed: ${record.recordId}`);
+        if (ciphertexts) {
+            const ciphertext = ciphertexts.get(record.recordId);
+            if (!ciphertext) throw new Error('missing record ciphertext');
+            if (!equalBytes(hash512(ciphertext), record.ciphertextHash))
+                throw new Error('ciphertext hash mismatch');
+        }
+    }
+    return records;
+}
 export function hwmFingerprint(hwm: HighWaterMark): string {
     return `${hwm.seq}:${toHex(hwm.headHash).slice(0, 16)}`;
 }

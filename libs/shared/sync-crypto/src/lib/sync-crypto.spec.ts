@@ -38,7 +38,8 @@ describe('normalisation v1', () => {
         ['https://example.com:443', 'example.com'],
         ['HTTP://EXAMPLE.COM/', 'example.com'],
         ['http://example.com:80/', 'example.com'],
-        ['https://example.com:80/', 'example.com'],
+        ['https://example.com:80/', 'example.com:80'],
+        ['http://example.com:443/', 'example.com:443'],
         ['http://example.com:8080/', 'example.com:8080'],
         ['http://www.example.com/', 'www.example.com'],
         ['http://example.com./', 'example.com'],
@@ -202,7 +203,7 @@ describe('signed activity, HWM, recovery, rotation, deletion', () => {
             owner.secretKey,
             owner.publicKey,
             next.publicKey,
-            new Uint8Array(32),
+            new Uint8Array(64),
             independent.secretKey
         );
         expect(verifySigningRotation(rotation, 2, independent.publicKey)).toBe(

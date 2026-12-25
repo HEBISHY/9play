@@ -21,27 +21,44 @@ function normalizePath(rawPath: string): string {
             segments.pop();
             continue;
         }
-        let segment: string;
+        let decoded: string;
         try {
-            segment = decodeURIComponent(raw);
+            decoded = decodeURIComponent(raw);
         } catch {
             reject('bad percent encoding');
         }
+        // Unicode canonicalisation: NFC so canonically-equivalent spellings
+        // (e.g. precomposed vs combining marks) map to one identity, while
+        // compatibility-distinct characters stay distinct (no NFKC folding).
+        const segment = decoded.normalize('NFC');
         if (
             segment.includes('/') ||
             segment.includes('\\') ||
-            [...segment].some((c) => c.charCodeAt(0) < 0x20)
+            [...segment].some((c) => {
+                const cp = c.codePointAt(0) ?? 0;
+                return cp < 0x20 || cp === 0x7f;
+            })
         ) {
             reject('bad path segment');
         }
-        // Re-encode everything except unreserved characters, preserving case.
-        segments.push(
-            segment.replace(
-                /[^A-Za-z0-9\-._~!$&'()*+,;=:@]/g,
-                (c) =>
-                    `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`
-            )
-        );
+        // Re-encode as UTF-8 bytes: every byte outside the allowed ASCII set
+        // becomes %XX. Encoding by UTF-16 code unit would corrupt multi-byte
+        // characters (Arabic, CJK, astral planes) and collide identities.
+        const allowed = /^[A-Za-z0-9\-._~!$&'()*+,;=:@]$/;
+        let encoded = '';
+        for (const ch of segment) {
+            if (allowed.test(ch)) {
+                encoded += ch;
+            } else {
+                for (const byte of utf8(ch)) {
+                    encoded += `%${byte
+                        .toString(16)
+                        .toUpperCase()
+                        .padStart(2, '0')}`;
+                }
+            }
+        }
+        segments.push(encoded);
     }
     if (
         segments.length &&
@@ -74,9 +91,12 @@ function normalizeHost(hostname: string): string {
 }
 
 /**
- * Normalisation v1 (frozen): scheme dropped, ports 80/443 always dropped,
- * other explicit ports kept, www kept, mirrors are different vaults.
- * A bare host without scheme is rejected (open decision in phase 0).
+ * Normalisation v1: scheme dropped (approved plan: anchor without scheme),
+ * only the scheme's own default port dropped (http:80, https:443). A
+ * non-default port for the scheme is kept, so http://host:443 and
+ * https://host:80 do NOT collide with the bare host or each other — no
+ * approved decision merges distinct endpoints. www kept, mirrors are
+ * different vaults. A bare host without scheme is rejected (open decision).
  */
 export function normalizeServerAddress(rawInput: string): string {
     const input = rawInput.trim();
@@ -117,10 +137,9 @@ export function normalizeServerAddress(rawInput: string): string {
     const isEndpoint = !!lastSegment && ENDPOINTS.has(lastSegment);
     if (url.search && !isEndpoint) reject('query outside endpoint');
     const host = normalizeHost(url.hostname);
-    const port =
-        url.port && url.port !== '80' && url.port !== '443'
-            ? `:${url.port}`
-            : '';
+    // URL parser already strips the scheme-default port; any port still
+    // present is non-default for this scheme and part of the identity.
+    const port = url.port ? `:${url.port}` : '';
     const bracketed = host.includes(':') ? `[${host}]` : host;
     return `${bracketed}${port}${path}`;
 }
