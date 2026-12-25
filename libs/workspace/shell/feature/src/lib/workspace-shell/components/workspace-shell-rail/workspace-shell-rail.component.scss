@@ -394,4 +394,94 @@
     background: #114c5a;
     color: #d9e8e2;
     box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.55);
+    transition: transform 0.2s ease;
+}
+
+// Active Settings matches the sections: no slab, shadow or frame —
+// bold heading-colour name, a slightly larger tile, and a small teal
+// bar under the name. Focus grows the tile and lengthens the bar
+// instead of drawing a frame. `!important` only undoes the shared
+// `.nav-item` selected-row slab.
+.rail-footer .rail-shortcut {
+    &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 18px;
+        height: 3px;
+        border-radius: 999px;
+        background: #2a7d8f;
+        opacity: 0;
+        transform: translateX(-50%) scaleX(0.4);
+        transition:
+            opacity 0.2s ease,
+            transform 0.2s ease,
+            width 0.2s ease;
+        pointer-events: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        mat-icon {
+            transform: scale(1.18);
+        }
+
+        .rail-link-label {
+            color: var(--app-heading-color);
+            font-weight: 700;
+        }
+    }
+
+    &.is-active {
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        transform: none;
+
+        &::after {
+            opacity: 1;
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        mat-icon {
+            transform: scale(1.12);
+        }
+
+        .rail-link-label {
+            color: var(--app-heading-color) !important;
+            font-weight: 700;
+        }
+
+        &:focus-visible {
+            mat-icon {
+                transform: scale(1.24);
+            }
+
+            &::after {
+                width: 28px;
+            }
+        }
+    }
+}
+
+@media (min-width: 961px) {
+    .app-rail.is-expanded .rail-footer .rail-shortcut::after {
+        left: 48px;
+        bottom: 5px;
+        transform: scaleX(0.4);
+        transform-origin: left center;
+    }
+
+    .app-rail.is-expanded .rail-footer .rail-shortcut.is-active::after {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rail-footer .rail-shortcut::after,
+    .rail-footer .rail-shortcut mat-icon {
+        transition: none;
+    }
 }
