@@ -18,7 +18,6 @@ import {
     PortalRailSection,
     WorkspaceFavoriteFoldersPanel,
 } from '@iptvnator/portal/shared/util';
-import { WorkspacePortalStoresService } from '../../services/portal-stores/workspace-portal-stores.service';
 import {
     WorkspaceShellContextDrawerService,
     WorkspacePortalContext,
@@ -61,7 +60,6 @@ export class WorkspaceShellContextSidebarComponent {
     private readonly liveSidebarStateService = inject(
         LiveLayoutSidebarStateService
     );
-    private readonly portalStores = inject(WorkspacePortalStoresService);
     // Root-provided; optional keeps standalone unit tests light. Only relevant
     // when the sidebar renders as the phone drawer — the close button that
     // calls this is CSS-hidden above the phone breakpoint.
@@ -96,27 +94,17 @@ export class WorkspaceShellContextSidebarComponent {
             CATEGORY_SECTIONS.has(section)
         );
     });
-    /**
-     * The Xtream content gate replaces the live layout with an error view
-     * while content cannot load, so no control to unfold the rail exists.
-     */
-    readonly isLiveContentBlocked = computed(
-        () =>
-            this.context()?.provider === 'xtreams' &&
-            (this.portalStores.xtream()?.isContentBlocked() ?? false)
-    );
-    // The categories rail is the outermost panel, so it folds on the first
-    // collapse level already (`categories-hidden`). One shared portal state
-    // covers live, movies and series. The way back is the small arrow
-    // beside the section in the rail, which opens the categories as a
-    // popover; there is no floating restore handle. A blocked Xtream
-    // portal keeps the rail visible.
+    // There is no in-flow categories column on desktop: portal
+    // categories live only in the popover the rail arrow opens (and in
+    // the phone drawer, whose stylesheet ignores the folded state).
+    // The category panel therefore stays folded in the layout at every
+    // level — including a blocked Xtream portal, whose error view takes
+    // the full width while the arrow and popover remain the way to the
+    // categories. One shared portal state covers live, movies and series.
     readonly isContextPanelCollapsed = computed(() =>
         this.variant() === 'favorite-folders'
             ? this.liveSidebarStateService.isCollapsedFor('favorite-folders')()
-            : this.isCategoryRoute() &&
-              !this.isLiveContentBlocked() &&
-              this.liveSidebarStateService.areCategoriesHiddenFor('portal')()
+            : this.isCategoryRoute()
     );
 
     /**

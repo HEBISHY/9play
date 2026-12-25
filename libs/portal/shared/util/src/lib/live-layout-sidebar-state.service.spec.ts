@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { LiveLayoutSidebarStateService } from './live-layout-sidebar-state.service';
-import { LIVE_COMPACT_VIEWPORT_QUERY } from './live-compact-viewport';
 import {
     LEGACY_LIVE_SIDEBAR_STATE_STORAGE_KEY,
     LIVE_SIDEBAR_SURFACES,
@@ -23,13 +22,45 @@ describe('LiveLayoutSidebarStateService', () => {
     beforeEach(clearStorage);
     afterEach(clearStorage);
 
-    it('starts every surface expanded', () => {
+    it('starts expanded, except the portal which has no categories column', () => {
         const service = createService();
 
         for (const surface of LIVE_SIDEBAR_SURFACES) {
-            expect(service.stateOf(surface)()).toBe('expanded');
+            expect(service.stateOf(surface)()).toBe(
+                surface === 'portal' ? 'categories-hidden' : 'expanded'
+            );
             expect(service.isCollapsedFor(surface)()).toBe(false);
         }
+        expect(service.areCategoriesHiddenFor('portal')()).toBe(true);
+    });
+
+    it('migrates a stored portal expanded level once, on read', () => {
+        localStorage.setItem(liveSidebarStateStorageKey('portal'), 'expanded');
+
+        const service = createService();
+
+        expect(service.stateOf('portal')()).toBe('categories-hidden');
+        expect(service.areCategoriesHiddenFor('portal')()).toBe(true);
+        expect(localStorage.getItem(liveSidebarStateStorageKey('portal'))).toBe(
+            'categories-hidden'
+        );
+    });
+
+    it('never lets the portal back to expanded, whatever writes it', () => {
+        const service = createService();
+
+        service.setState('portal', 'expanded');
+        expect(service.stateOf('portal')()).toBe('categories-hidden');
+
+        service.showCategories('portal');
+        expect(service.stateOf('portal')()).toBe('categories-hidden');
+        expect(localStorage.getItem(liveSidebarStateStorageKey('portal'))).toBe(
+            'categories-hidden'
+        );
+
+        // Other surfaces keep their expanded level.
+        service.showCategories('m3u');
+        expect(service.stateOf('m3u')()).toBe('expanded');
     });
 
     it('keeps surfaces independent: collapsing the M3U rail leaves portals and collections alone', () => {
@@ -67,10 +98,10 @@ describe('LiveLayoutSidebarStateService', () => {
         expect(service.isCollapsedFor('portal')()).toBe(true);
         expect(service.isCollapsedFor('m3u')()).toBe(false);
 
-        service.setState('portal', 'expanded');
+        service.setState('m3u', 'collapsed');
 
-        expect(localStorage.getItem(liveSidebarStateStorageKey('portal'))).toBe(
-            'expanded'
+        expect(localStorage.getItem(liveSidebarStateStorageKey('m3u'))).toBe(
+            'collapsed'
         );
     });
 
@@ -89,7 +120,8 @@ describe('LiveLayoutSidebarStateService', () => {
 
         service.showCategories('portal');
 
-        expect(service.stateOf('portal')()).toBe('expanded');
+        // Showing portal categories is the popover's job; no column returns.
+        expect(service.stateOf('portal')()).toBe('categories-hidden');
     });
 
     it('collapse folds both rails and expand returns to the level it was entered from', () => {
@@ -112,8 +144,9 @@ describe('LiveLayoutSidebarStateService', () => {
 
         service.toggle('portal');
         expect(service.stateOf('portal')()).toBe('collapsed');
+        // Ctrl+B restores the channels rail only, never a categories column.
         service.toggle('portal');
-        expect(service.stateOf('portal')()).toBe('expanded');
+        expect(service.stateOf('portal')()).toBe('categories-hidden');
 
         service.hideCategories('portal');
         service.toggle('portal');
@@ -150,89 +183,5 @@ describe('LiveLayoutSidebarStateService', () => {
         expect(
             localStorage.getItem(LEGACY_LIVE_SIDEBAR_STATE_STORAGE_KEY)
         ).toBeNull();
-    });
-
-    describe('compact desktop band (UI-67)', () => {
-        let matches: boolean;
-        let listeners: ((event: MediaQueryListEvent) => void)[];
-        const originalMatchMedia = window.matchMedia;
-
-        function crossTo(compact: boolean): void {
-            matches = compact;
-            for (const listener of listeners) {
-                listener({ matches: compact } as MediaQueryListEvent);
-            }
-        }
-
-        beforeEach(() => {
-            matches = true;
-            listeners = [];
-            window.matchMedia = jest.fn((query: string) => ({
-                get matches() {
-                    return matches;
-                },
-                media: query,
-                addEventListener: (
-                    _type: string,
-                    listener: (event: MediaQueryListEvent) => void
-                ) => listeners.push(listener),
-                removeEventListener: jest.fn(),
-            })) as unknown as typeof window.matchMedia;
-        });
-
-        afterEach(() => {
-            window.matchMedia = originalMatchMedia;
-        });
-
-        it('queries the compact band, not the phone breakpoint', () => {
-            createService();
-
-            expect(window.matchMedia).toHaveBeenCalledWith(
-                LIVE_COMPACT_VIEWPORT_QUERY
-            );
-        });
-
-        it('folds the portal categories rail without persisting it, and only the portal one', () => {
-            const service = createService();
-
-            expect(service.stateOf('portal')()).toBe('expanded');
-            expect(service.areCategoriesHiddenFor('portal')()).toBe(true);
-            expect(service.isCollapsedFor('portal')()).toBe(false);
-            expect(service.areCategoriesHiddenFor('m3u')()).toBe(false);
-            expect(service.areCategoriesHiddenFor('collection')()).toBe(false);
-            expect(
-                localStorage.getItem(liveSidebarStateStorageKey('portal'))
-            ).toBeNull();
-        });
-
-        it('brings the stored level back once the viewport widens', () => {
-            const service = createService();
-
-            crossTo(false);
-
-            expect(service.areCategoriesHiddenFor('portal')()).toBe(false);
-        });
-
-        it('lets the user unfold the rail inside the band until the band is entered again', () => {
-            const service = createService();
-
-            service.showCategories('portal');
-            expect(service.areCategoriesHiddenFor('portal')()).toBe(false);
-
-            crossTo(false);
-            crossTo(true);
-            expect(service.areCategoriesHiddenFor('portal')()).toBe(true);
-        });
-
-        it('folds again when the user hides the unfolded rail', () => {
-            const service = createService();
-            service.showCategories('portal');
-
-            service.hideCategories('portal');
-            crossTo(false);
-
-            expect(service.stateOf('portal')()).toBe('categories-hidden');
-            expect(service.areCategoriesHiddenFor('portal')()).toBe(true);
-        });
     });
 });

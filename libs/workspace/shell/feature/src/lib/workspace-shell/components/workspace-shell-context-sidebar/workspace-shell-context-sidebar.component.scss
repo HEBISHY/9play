@@ -66,6 +66,16 @@
     overflow: visible;
 }
 
+// Portal categories have no in-flow column on desktop: they open as a
+// popover from the rail arrow, so the panel takes no layout width here.
+// Below the phone breakpoint it renders again as the off-canvas drawer
+// (see the phone block at the end of this file).
+@include bp.width-above(phone) {
+    .context-panel--categories {
+        display: none;
+    }
+}
+
 .context-panel--sources {
     padding: 12px 10px 10px 12px;
     overflow: visible;

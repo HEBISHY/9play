@@ -380,29 +380,29 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             );
         });
 
-        it('folds the rail on the live root (no selected category) at categories-hidden too, since the all-items view carries the way back', () => {
+        it('never renders an in-flow categories column, at any level', () => {
             setupLiveCategory('live');
-
-            liveSidebarService.setState('portal', 'categories-hidden');
-            fixture.detectChanges();
-
             const aside = fixture.nativeElement.querySelector(
                 'aside.context-panel--route'
             );
-            expect(aside.classList.contains('context-panel--collapsed')).toBe(
-                true
-            );
 
-            liveSidebarService.setState('portal', 'expanded');
-            fixture.detectChanges();
-            expect(aside.classList.contains('context-panel--collapsed')).toBe(
-                false
-            );
+            for (const level of [
+                'categories-hidden',
+                'expanded',
+                'collapsed',
+            ] as const) {
+                liveSidebarService.setState('portal', level);
+                fixture.detectChanges();
+                expect(
+                    aside.classList.contains('context-panel--collapsed')
+                ).toBe(true);
+                expect(
+                    aside.classList.contains('context-panel--categories')
+                ).toBe(true);
+            }
         });
-
-        it('keeps the rail visible while the Xtream content gate blocks the live layout, which would carry the way back', () => {
+        it('keeps the column folded while the Xtream content gate blocks, so the error view is full width', () => {
             setupLiveCategory('live');
-            liveSidebarService.setState('portal', 'categories-hidden');
             xtreamBlocked.set(true);
             fixture.detectChanges();
 
@@ -410,23 +410,15 @@ describe('WorkspaceShellContextSidebarComponent', () => {
                 'aside.context-panel--route'
             );
             expect(aside.classList.contains('context-panel--collapsed')).toBe(
-                false
-            );
-
-            xtreamBlocked.set(false);
-            fixture.detectChanges();
-            expect(aside.classList.contains('context-panel--collapsed')).toBe(
                 true
             );
         });
-
-        it('takes the folded rail out of the focus order with inert, except inside the open phone drawer', () => {
+        it('takes the folded panel out of the focus order with inert, except inside the open phone drawer', () => {
             setupLiveCategory('live');
             const aside = fixture.nativeElement.querySelector(
                 'aside.context-panel--route'
             );
 
-            liveSidebarService.setState('portal', 'categories-hidden');
             fixture.detectChanges();
             expect(aside.hasAttribute('inert')).toBe(true);
 
@@ -435,11 +427,9 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             expect(aside.hasAttribute('inert')).toBe(false);
 
             drawerOpen.set(false);
-            liveSidebarService.setState('portal', 'expanded');
             fixture.detectChanges();
-            expect(aside.hasAttribute('inert')).toBe(false);
+            expect(aside.hasAttribute('inert')).toBe(true);
         });
-
         it('freezes only the category list while a refresh replaces it', () => {
             setupLiveCategory('live');
             const host: HTMLElement = fixture.nativeElement;
@@ -459,48 +449,6 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             fixture.componentRef.setInput('frozen', false);
             fixture.detectChanges();
             expect(aside?.hasAttribute('inert')).toBe(false);
-        });
-
-        it('hands focus to the panel whenever the rail actually unfolds, including from player-only on the live root', async () => {
-            liveSidebarService.setState('portal', 'expanded');
-            setupLiveCategory('live');
-            await panelLoaded();
-            const panel = fixture.debugElement.query(
-                By.directive(MockWorkspaceContextPanelComponent)
-            ).componentInstance as MockWorkspaceContextPanelComponent;
-
-            (document.activeElement as HTMLElement | null)?.blur();
-
-            liveSidebarService.collapse('portal');
-            fixture.detectChanges();
-            liveSidebarService.expand('portal');
-            fixture.detectChanges();
-            await new Promise<void>((resolve) =>
-                queueMicrotask(() => resolve())
-            );
-
-            // The panel offered no control (categories not loaded), so the
-            // rail itself takes focus.
-            expect(panel.focusTarget).toHaveBeenCalledTimes(1);
-            expect(document.activeElement).toBe(
-                fixture.nativeElement.querySelector(
-                    'aside.context-panel--route'
-                )
-            );
-
-            const control = document.createElement('button');
-            fixture.nativeElement.appendChild(control);
-            panel.focusTarget.mockReturnValue(control);
-            (document.activeElement as HTMLElement | null)?.blur();
-            liveSidebarService.setState('portal', 'categories-hidden');
-            fixture.detectChanges();
-            liveSidebarService.showCategories('portal');
-            fixture.detectChanges();
-            await new Promise<void>((resolve) =>
-                queueMicrotask(() => resolve())
-            );
-
-            expect(document.activeElement).toBe(control);
         });
 
         it('also collapses on the Stalker itv section', () => {
@@ -540,14 +488,14 @@ describe('WorkspaceShellContextSidebarComponent', () => {
             }
         });
 
-        it('keeps the categories rail expanded when the service is expanded', () => {
+        it('starts folded: the popover and phone drawer are the only categories surfaces', () => {
             setupLiveCategory('live');
 
             const aside = fixture.nativeElement.querySelector(
                 'aside.context-panel--route'
             );
             expect(aside.classList.contains('context-panel--collapsed')).toBe(
-                false
+                true
             );
         });
     });
