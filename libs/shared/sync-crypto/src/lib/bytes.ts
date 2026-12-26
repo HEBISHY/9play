@@ -62,3 +62,34 @@ export function assertLength(
     if (value.length !== length)
         throw new Error(`${name} must be ${length} bytes`);
 }
+
+export function unframe(data: Uint8Array, expected: number): Uint8Array[] {
+    const fields: Uint8Array[] = [];
+    let offset = 0;
+    while (offset < data.length) {
+        if (offset + 4 > data.length) throw new Error('truncated frame');
+        const length = new DataView(
+            data.buffer,
+            data.byteOffset + offset,
+            4
+        ).getUint32(0, false);
+        offset += 4;
+        if (offset + length > data.length) throw new Error('truncated frame');
+        fields.push(data.slice(offset, offset + length));
+        offset += length;
+    }
+    if (fields.length !== expected) throw new Error('unexpected frame fields');
+    return fields;
+}
+
+export function readU64(bytes: Uint8Array): number {
+    if (bytes.length !== 8) throw new Error('malformed framed data');
+    const value = new DataView(bytes.buffer, bytes.byteOffset, 8).getBigUint64(
+        0,
+        false
+    );
+    if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
+        throw new Error('framed integer out of range');
+    }
+    return Number(value);
+}

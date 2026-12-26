@@ -1,7 +1,14 @@
 import { assertLength, equalBytes, frame, u64be, utf8 } from './bytes';
 import { hash512, signMessage, verifyMessage } from './crypto';
+import {
+    assessQuarantineElapsed,
+    isNonNegativeSafeInteger,
+    type QuarantineTimeSegment,
+    type ServerTimePolicy,
+} from './server-time';
 
-export const QUARANTINE_MS = 30 * 24 * 60 * 60 * 1000;
+export * from './server-time';
+
 export type VaultState = 'active' | 'quarantined' | 'deleted';
 export type VaultDeletionAction = 'quarantine' | 'cancel' | 'delete';
 
@@ -43,27 +50,6 @@ export interface ServerAcceptanceReceipt {
     stateHash: Uint8Array;
     acceptedAtMs: number;
     signature: Uint8Array;
-}
-
-export interface TrustedTimeSample {
-    wallClockMs: number;
-    monotonicMs: number;
-    bootId: string;
-    ntpSynchronized: boolean;
-    ntpOffsetMs: number;
-}
-
-export interface ServerTimePolicy {
-    maxFutureJumpMs: number;
-    maxBackwardJumpMs: number;
-    maxNtpOffsetMs: number;
-    maxUnaccountedRestartMs: number;
-}
-
-export interface ServerTimeAssessment {
-    status: 'trusted' | 'suspect';
-    reason: string;
-    wallDeltaMs: number;
 }
 
 /**
@@ -175,10 +161,19 @@ export function verifyServerAcceptanceReceipt(
     receipt: ServerAcceptanceReceipt
 ): boolean {
     return (
+        !!receipt &&
+        typeof receipt.vaultId === 'string' &&
+        receipt.vaultId.length > 0 &&
+        receipt.transitionHash instanceof Uint8Array &&
         receipt.transitionHash.length === 64 &&
+        receipt.stateHash instanceof Uint8Array &&
         receipt.stateHash.length === 64 &&
-        Number.isSafeInteger(receipt.acceptedAtMs) &&
-        receipt.acceptedAtMs >= 0 &&
+        isNonNegativeSafeInteger(receipt.stateSeq) &&
+        isNonNegativeSafeInteger(receipt.acceptedAtMs) &&
+        receipt.signature instanceof Uint8Array &&
+        receipt.signature.length === 64 &&
+        serverReceiptPublicKey instanceof Uint8Array &&
+        serverReceiptPublicKey.length === 32 &&
         verifyMessage(
             serverReceiptPublicKey,
             serverAcceptanceReceiptBytes(receipt),
@@ -187,68 +182,15 @@ export function verifyServerAcceptanceReceipt(
     );
 }
 
-/**
- * Assess server wall-clock movement against monotonic time and NTP state.
- * The jump limit is an operational policy derived from the deployment:
- * maximum NTP offset + expected drift + scheduling/suspend delay + margin.
- * Suspect time fails closed for final deletion. Recovery is an operator
- * process: repair NTP/host time, record the incident, establish a new
- * trusted baseline, and re-accept any quarantine whose receipt was issued
- * while time was suspect. Old receipts are never rewritten.
- */
-export function assessServerTime(
-    previous: TrustedTimeSample,
-    current: TrustedTimeSample,
-    policy: ServerTimePolicy
-): ServerTimeAssessment {
-    const wallDeltaMs = current.wallClockMs - previous.wallClockMs;
-    const suspect = (reason: string): ServerTimeAssessment => ({
-        status: 'suspect',
-        reason,
-        wallDeltaMs,
-    });
-    if (
-        !Number.isSafeInteger(current.wallClockMs) ||
-        !Number.isSafeInteger(previous.wallClockMs) ||
-        !current.bootId ||
-        !previous.bootId
-    ) {
-        return suspect('invalid time sample');
-    }
-    if (
-        !current.ntpSynchronized ||
-        Math.abs(current.ntpOffsetMs) > policy.maxNtpOffsetMs
-    ) {
-        return suspect('NTP not synchronized within policy');
-    }
-    if (current.bootId === previous.bootId) {
-        if (current.monotonicMs < previous.monotonicMs) {
-            return suspect('monotonic clock moved backwards');
-        }
-        const unexplained =
-            wallDeltaMs - (current.monotonicMs - previous.monotonicMs);
-        if (unexplained > policy.maxFutureJumpMs) {
-            return suspect('unexplained future wall-clock jump');
-        }
-        if (unexplained < -policy.maxBackwardJumpMs) {
-            return suspect('unexplained backward wall-clock jump');
-        }
-    } else {
-        if (wallDeltaMs < -policy.maxBackwardJumpMs) {
-            return suspect('wall clock moved backwards across restart');
-        }
-        if (wallDeltaMs > policy.maxUnaccountedRestartMs) {
-            return suspect('unaccounted future time across restart');
-        }
-    }
-    return { status: 'trusted', reason: 'within policy', wallDeltaMs };
-}
-
 export interface ApplyVaultTransitionOptions {
     quarantineReceipt?: ServerAcceptanceReceipt;
     serverReceiptPublicKey?: Uint8Array;
+    /** Must be a non-negative safe integer and the end of the time chain. */
     trustedNowMs?: number;
-    timeAssessment?: ServerTimeAssessment;
+    /** Connected trusted-time chain from the receipt to trustedNowMs. */
+    quarantineTimeChain?: readonly QuarantineTimeSegment[];
+    serverTimePolicy?: ServerTimePolicy;
+    downtimeAttestationPublicKey?: Uint8Array;
 }
 
 /**
@@ -298,12 +240,15 @@ export function applyVaultTransition(
         if (
             !receipt ||
             !options.serverReceiptPublicKey ||
-            options.trustedNowMs === undefined ||
-            options.timeAssessment?.status !== 'trusted' ||
+            !isNonNegativeSafeInteger(options.trustedNowMs) ||
+            !options.quarantineTimeChain ||
+            !options.serverTimePolicy ||
             !current.quarantineTransitionHash ||
             receipt.vaultId !== current.vaultId ||
             receipt.stateSeq !== current.stateSeq ||
+            !(receipt.stateHash instanceof Uint8Array) ||
             !equalBytes(receipt.stateHash, current.stateHash) ||
+            !(receipt.transitionHash instanceof Uint8Array) ||
             !equalBytes(
                 receipt.transitionHash,
                 current.quarantineTransitionHash
@@ -312,8 +257,13 @@ export function applyVaultTransition(
                 options.serverReceiptPublicKey,
                 receipt
             ) ||
-            receipt.acceptedAtMs > options.trustedNowMs ||
-            options.trustedNowMs - receipt.acceptedAtMs < QUARANTINE_MS
+            assessQuarantineElapsed(
+                receipt,
+                options.quarantineTimeChain,
+                options.serverTimePolicy,
+                options.trustedNowMs,
+                options.downtimeAttestationPublicKey
+            ).status !== 'trusted'
         ) {
             throw new Error(
                 'final deletion requires trusted quarantine receipt and elapsed quarantine'
@@ -398,4 +348,38 @@ export function verifyVaultDeletionChain(
         throw new Error('deletion state rollback or fork detected');
     }
     return current;
+}
+
+/**
+ * Verify deletion-chain evidence through a pinned anchor state and derive
+ * the resulting high-water mark. The evidence is untrusted data: the chain
+ * must pass through the exact anchor (sequence and hash) and end exactly
+ * at the expected final state, so a caller-asserted mark proves nothing.
+ */
+export function verifyDeletionChainThroughAnchor(
+    founding: VaultLifecycleState,
+    transitions: readonly SignedVaultTransition[],
+    anchor: VaultDeletionHighWaterMark,
+    expectedFinal: VaultDeletionHighWaterMark,
+    deleteOptions: ApplyVaultTransitionOptions = {}
+): VaultDeletionHighWaterMark {
+    let finalState: VaultLifecycleState;
+    try {
+        finalState = verifyVaultDeletionChain(
+            founding,
+            transitions,
+            anchor,
+            deleteOptions
+        );
+    } catch {
+        throw new Error('deletion state not verified to checkpoint');
+    }
+    if (
+        finalState.vaultId !== expectedFinal.vaultId ||
+        finalState.stateSeq !== expectedFinal.stateSeq ||
+        !equalBytes(finalState.stateHash, expectedFinal.stateHash)
+    ) {
+        throw new Error('deletion state not verified to checkpoint');
+    }
+    return vaultDeletionHighWaterMark(finalState);
 }

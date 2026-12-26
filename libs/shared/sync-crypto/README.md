@@ -102,7 +102,8 @@ Fixed and tested:
   and verifies the receipt format with a server public key only; it contains
   no server private key and exports no production receipt-issuing operation.
   Deletion requires the exact vault/transition/state binding, a valid
-  receipt, trusted server time, and a full 30 days from `acceptedAtMs`.
+  receipt, and a connected trusted-time chain from `acceptedAtMs` proving
+  a full credited 30 days (see the restart/time round below).
 - Server-time assessment compares wall-clock movement with monotonic time,
   boot identity, and NTP synchronization/offset. Unexplained future or
   backward jumps, lost NTP, and unaccounted restart time are `suspect` and
@@ -128,7 +129,8 @@ Fixed and tested:
   independent key, and minimum deletion state. Full acceptance decrypts the
   newer checkpoint against that anchor and requires a connected signed head
   chain ending exactly at the decrypted checkpoint. If deletion state
-  changed, the exact verified deletion high-water mark is also required.
+  changed, deletion-chain evidence verified internally against the
+  original checkpoint's deletion anchor is also required (below).
   Fabricated-key, older, same-seq fork, gap/fork, and unpinned-rotation
   checkpoints reject. Withholding updates newer than the last known
   checkpoint cannot be detected from that fixed checkpoint alone.
@@ -152,3 +154,64 @@ and `pnpm nx lint shared-sync-crypto` passed. These are local synthetic
 tests of an isolated core; they do not prove a cloud store, server receipt
 issuer, trusted-time deployment, VOPRF+OPAQUE composition, app/SQLite
 wiring, or readiness to merge.
+
+## Restart/time and recovery trust-contract round (PR #28, local only)
+
+Fixed and tested:
+
+- Restart time is never proved by a wall-clock increase alone. The old
+  unaccounted-restart allowance is gone; a different `bootId` without
+  signed downtime evidence is `suspect` and credits zero elapsed time,
+  however small the increase, and repeated restarts accumulate nothing.
+  Downtime evidence is a verification-only format: signed against a
+  pinned attestation public key, bound to the previous trusted sample
+  hash and both boot identifiers, with a unique evidence identifier, and
+  accepted only with healthy NTP synchronization/offset and a downtime
+  interval consistent with the observed samples. Only the evidenced
+  duration is credited. This library contains no attestation private key
+  and exports no evidence-issuing operation, and no attestation source is
+  invented: where none exists, any restart during quarantine makes the
+  period unproven, and after time is trustworthy again the quarantine is
+  re-accepted with a new receipt for a full new 30 days. Old receipts are
+  never rewritten.
+- Final-deletion eligibility requires a connected trusted-time chain from
+  the acceptance receipt to `trustedNowMs`: monotonic proof within one
+  boot or evidenced downtime across a restart, no gaps, no repeated
+  evidence identifiers, and at least 30 credited days in total. A suspect
+  segment or gap anywhere voids the elapsed claim; arithmetic subtraction
+  alone never qualifies. A malicious operator controlling the clock and
+  the receipt/attestation keys together remains outside this mechanism;
+  preventing that needs an independent timestamp authority or witnesses,
+  a separate decision.
+- Numeric time input is validated per field and fails closed:
+  `wallClockMs`, `acceptedAtMs`, and `trustedNowMs` must be non-negative
+  safe integers; `monotonicMs` must be finite and non-negative (fractions
+  allowed); `ntpOffsetMs` must be finite and may be negative within
+  policy; every `ServerTimePolicy` field must be a non-negative safe
+  integer; `ntpSynchronized` must be an explicit boolean and `bootId` a
+  non-empty string in both samples. `NaN`, infinities, and other invalid
+  values yield `suspect` or deletion refusal, never trusted time. This
+  closes a fail-open where `trustedNowMs = NaN` passed the elapsed check.
+- Recovery acceptance no longer takes a caller-asserted
+  `verifiedDeletionHighWaterMark` object. When the deletion state changed
+  since the original checkpoint, the caller supplies deletion-chain
+  evidence (founding state and signed transitions) and acceptance
+  verifies it internally: the chain must pass through the deletion state
+  pinned in the original checkpoint (sequence and hash) and end exactly
+  at the decrypted checkpoint's deletion state, and the derived deletion
+  high-water mark is returned. An unchanged deletion state needs no
+  chain. The caller's only trust responsibility is the authenticity of
+  the Recovery Kit itself (original checkpoint and secret); everything
+  else supplied is untrusted data verified before acceptance.
+- Time assessment moved to `server-time.ts` inside the same library
+  (re-exported through `deletion.ts`) and generic frame helpers to
+  `bytes.ts`, keeping files within the repository line limit. No
+  dependency, app, SQLite, cloud, or protocol-composition change.
+
+Verified locally in the clean isolated copy (Node 24.22.1, pnpm 10.33.0):
+`pnpm nx test shared-sync-crypto` passed 79/79 in 4 suites, and
+`pnpm nx build shared-sync-crypto`, `pnpm nx lint shared-sync-crypto`,
+and Prettier checks on the changed files passed. These are local
+synthetic tests of an isolated core; they do not prove a cloud store,
+server receipt or downtime-attestation issuer, trusted-time deployment,
+VOPRF+OPAQUE composition, app/SQLite wiring, or readiness to merge.

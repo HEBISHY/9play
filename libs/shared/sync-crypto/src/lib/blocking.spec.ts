@@ -3,6 +3,7 @@ import {
     acceptHead,
     anchorInputBytes,
     applyVaultTransition,
+    assessQuarantineElapsed,
     assessServerTime,
     assertPasswordNotSeverelyWeak,
     createAnchorInput,
@@ -16,6 +17,7 @@ import {
     headHash,
     parseEndpointAnchor,
     QUARANTINE_MS,
+    restartDowntimeEvidenceBytes,
     serverAcceptanceReceiptBytes,
     signCheckpoint,
     signManifest,
@@ -23,22 +25,104 @@ import {
     signRecord,
     signVaultTransition,
     toHex,
+    trustedTimeSampleHash,
     vaultDeletionHighWaterMark,
     vaultTransitionHash,
     verifySigningRotation,
     verifyVaultDeletionChain,
+    type QuarantineTimeSegment,
+    type RestartDowntimeEvidence,
     type ServerAcceptanceReceipt,
+    type ServerTimePolicy,
     type SignedVaultTransition,
+    type TrustedTimeSample,
     type VaultDeletionHighWaterMark,
     type VaultLifecycleState,
     type VaultStateCasStore,
 } from '../index';
 
-const trustedAssessment = {
-    status: 'trusted' as const,
-    reason: 'test',
-    wallDeltaMs: 0,
+const timePolicy: ServerTimePolicy = {
+    maxFutureJumpMs: 5_000,
+    maxBackwardJumpMs: 5_000,
+    maxNtpOffsetMs: 1_000,
+    maxRestartEvidenceToleranceMs: 60_000,
 };
+
+function timeSample(
+    wallClockMs: number,
+    monotonicMs: number,
+    bootId = 'boot-a',
+    overrides: Partial<TrustedTimeSample> = {}
+): TrustedTimeSample {
+    return {
+        wallClockMs,
+        monotonicMs,
+        bootId,
+        ntpSynchronized: true,
+        ntpOffsetMs: 10,
+        ...overrides,
+    };
+}
+
+function timeSegment(
+    fromMs: number,
+    durationMs: number,
+    bootId = 'boot-a',
+    monotonicStartMs = 0
+): QuarantineTimeSegment {
+    return {
+        previous: timeSample(fromMs, monotonicStartMs, bootId),
+        current: timeSample(
+            fromMs + durationMs,
+            monotonicStartMs + durationMs,
+            bootId
+        ),
+    };
+}
+
+function deleteOptions(
+    serverPublicKey: Uint8Array,
+    receipt: ServerAcceptanceReceipt,
+    trustedNowMs: number,
+    chain: readonly QuarantineTimeSegment[] = [
+        timeSegment(receipt.acceptedAtMs, trustedNowMs - receipt.acceptedAtMs),
+    ],
+    downtimeAttestationPublicKey?: Uint8Array
+) {
+    return {
+        quarantineReceipt: receipt,
+        serverReceiptPublicKey: serverPublicKey,
+        trustedNowMs,
+        quarantineTimeChain: chain,
+        serverTimePolicy: timePolicy,
+        downtimeAttestationPublicKey,
+    };
+}
+
+function downtimeEvidence(
+    attestationSecretKey: Uint8Array,
+    previous: TrustedTimeSample,
+    currentBootId: string,
+    downtimeStartedAtMs: number,
+    downtimeEndedAtMs: number,
+    evidenceId = 'evidence-1'
+): RestartDowntimeEvidence {
+    const unsigned = {
+        evidenceId,
+        previousBootId: previous.bootId,
+        currentBootId,
+        previousSampleHash: trustedTimeSampleHash(previous),
+        downtimeStartedAtMs,
+        downtimeEndedAtMs,
+    };
+    return {
+        ...unsigned,
+        signature: signMessage(
+            attestationSecretKey,
+            restartDowntimeEvidenceBytes(unsigned)
+        ),
+    };
+}
 
 function receiptFor(
     serverSecretKey: Uint8Array,
@@ -134,12 +218,15 @@ describe('blocking fix: deletion state machine, receipt, CAS and time', () => {
             'delete'
         );
         expect(() =>
-            applyVaultTransition(cancelled, deleteFromCancelled, {
-                quarantineReceipt: receipt,
-                serverReceiptPublicKey: server.publicKey,
-                trustedNowMs: acceptedAt + QUARANTINE_MS,
-                timeAssessment: trustedAssessment,
-            })
+            applyVaultTransition(
+                cancelled,
+                deleteFromCancelled,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS
+                )
+            )
         ).toThrow();
     });
 
@@ -149,44 +236,61 @@ describe('blocking fix: deletion state machine, receipt, CAS and time', () => {
             quarantined,
             'delete'
         );
-        const options = {
-            quarantineReceipt: receipt,
-            serverReceiptPublicKey: server.publicKey,
-            timeAssessment: trustedAssessment,
-        };
         expect(() =>
-            applyVaultTransition(quarantined, deletion, {
-                ...options,
-                trustedNowMs: acceptedAt + QUARANTINE_MS - 1,
-            })
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS - 1
+                )
+            )
         ).toThrow(/trusted quarantine receipt/);
         expect(
-            applyVaultTransition(quarantined, deletion, {
-                ...options,
-                trustedNowMs: acceptedAt + QUARANTINE_MS,
-            }).state
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS
+                )
+            ).state
         ).toBe('deleted');
+        const suspectSegment: QuarantineTimeSegment = {
+            previous: timeSample(acceptedAt, 0),
+            current: timeSample(
+                acceptedAt + QUARANTINE_MS,
+                QUARANTINE_MS,
+                'boot-a',
+                {
+                    ntpSynchronized: false,
+                }
+            ),
+        };
         expect(() =>
-            applyVaultTransition(quarantined, deletion, {
-                ...options,
-                trustedNowMs: acceptedAt + QUARANTINE_MS,
-                timeAssessment: {
-                    status: 'suspect',
-                    reason: 'future jump',
-                    wallDeltaMs: QUARANTINE_MS,
-                },
-            })
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS,
+                    [suspectSegment]
+                )
+            )
         ).toThrow(/trusted quarantine receipt/);
         const tampered = {
             ...receipt,
             acceptedAtMs: acceptedAt - QUARANTINE_MS,
         };
         expect(() =>
-            applyVaultTransition(quarantined, deletion, {
-                ...options,
-                quarantineReceipt: tampered,
-                trustedNowMs: acceptedAt,
-            })
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(server.publicKey, tampered, acceptedAt)
+            )
         ).toThrow(/trusted quarantine receipt/);
     });
 
@@ -255,12 +359,11 @@ describe('blocking fix: deletion state machine, receipt, CAS and time', () => {
             'delete'
         );
         const cancelled = applyVaultTransition(quarantined, cancel);
-        const deleted = applyVaultTransition(quarantined, deletion, {
-            quarantineReceipt: receipt,
-            serverReceiptPublicKey: server.publicKey,
-            trustedNowMs: acceptedAt + QUARANTINE_MS,
-            timeAssessment: trustedAssessment,
-        });
+        const deleted = applyVaultTransition(
+            quarantined,
+            deletion,
+            deleteOptions(server.publicKey, receipt, acceptedAt + QUARANTINE_MS)
+        );
         const expected = vaultDeletionHighWaterMark(quarantined);
         const results = await Promise.all([
             store.compareAndSwapVaultState(expected, cancelled, cancel),
@@ -275,71 +378,455 @@ describe('blocking fix: deletion state machine, receipt, CAS and time', () => {
     });
 
     it('server time assessment fails closed on future/backward/NTP/restart jumps', () => {
-        const policy = {
-            maxFutureJumpMs: 5_000,
-            maxBackwardJumpMs: 5_000,
-            maxNtpOffsetMs: 1_000,
-            maxUnaccountedRestartMs: 60_000,
-        };
-        const previous = {
-            wallClockMs: acceptedAt,
-            monotonicMs: 100_000,
-            bootId: 'boot-a',
-            ntpSynchronized: true,
-            ntpOffsetMs: 10,
-        };
+        const previous = timeSample(acceptedAt, 100_000);
+        const trusted = assessServerTime(
+            previous,
+            timeSample(acceptedAt + 10_000, 110_000),
+            timePolicy
+        );
+        expect(trusted.status).toBe('trusted');
+        expect(trusted.creditedElapsedMs).toBe(10_000);
         expect(
             assessServerTime(
                 previous,
-                {
-                    ...previous,
-                    wallClockMs: acceptedAt + 10_000,
-                    monotonicMs: 110_000,
-                },
-                policy
-            ).status
-        ).toBe('trusted');
-        expect(
-            assessServerTime(
-                previous,
-                {
-                    ...previous,
-                    wallClockMs: acceptedAt + QUARANTINE_MS,
-                    monotonicMs: 110_000,
-                },
-                policy
+                timeSample(acceptedAt + QUARANTINE_MS, 110_000),
+                timePolicy
             ).status
         ).toBe('suspect');
         expect(
             assessServerTime(
                 previous,
-                {
-                    ...previous,
-                    wallClockMs: acceptedAt - 60_000,
-                    monotonicMs: 110_000,
-                },
-                policy
+                timeSample(acceptedAt - 60_000, 110_000),
+                timePolicy
             ).status
         ).toBe('suspect');
         expect(
             assessServerTime(
                 previous,
                 { ...previous, ntpSynchronized: false },
-                policy
+                timePolicy
             ).status
         ).toBe('suspect');
+        const restart = assessServerTime(
+            previous,
+            timeSample(acceptedAt + QUARANTINE_MS, 0, 'boot-b'),
+            timePolicy
+        );
+        expect(restart.status).toBe('suspect');
+        expect(restart.creditedElapsedMs).toBe(0);
+        // A small restart increase that the old unaccounted-restart
+        // allowance accepted is now suspect and credits nothing.
+        const smallRestart = assessServerTime(
+            previous,
+            timeSample(acceptedAt + 5 * 60_000, 0, 'boot-b'),
+            timePolicy
+        );
+        expect(smallRestart.status).toBe('suspect');
+        expect(smallRestart.creditedElapsedMs).toBe(0);
+    });
+
+    it('unproven restart time cannot satisfy the 30-day quarantine', () => {
+        const deletion = signVaultTransition(
+            authority.secretKey,
+            quarantined,
+            'delete'
+        );
+        const restartSegment: QuarantineTimeSegment = {
+            previous: timeSample(acceptedAt, 100_000, 'boot-a'),
+            current: timeSample(acceptedAt + QUARANTINE_MS, 0, 'boot-b'),
+        };
+        expect(() =>
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS,
+                    [restartSegment]
+                )
+            )
+        ).toThrow(/trusted quarantine receipt/);
+
+        const dayMs = 24 * 60 * 60 * 1000;
+        const repeatedRestarts: QuarantineTimeSegment[] = [];
+        for (let day = 0; day < 30; day++) {
+            repeatedRestarts.push({
+                previous: timeSample(
+                    acceptedAt + day * dayMs,
+                    0,
+                    `boot-${day}`
+                ),
+                current: timeSample(
+                    acceptedAt + (day + 1) * dayMs,
+                    0,
+                    `boot-${day + 1}`
+                ),
+            });
+        }
+        const elapsed = assessQuarantineElapsed(
+            receipt,
+            repeatedRestarts,
+            timePolicy,
+            acceptedAt + QUARANTINE_MS
+        );
+        expect(elapsed.status).toBe('suspect');
+        expect(elapsed.creditedElapsedMs).toBe(0);
+    });
+
+    it('evidenced downtime credits only the proved duration', () => {
+        const attestation = generateSigningKeyPair();
+        const deletion = signVaultTransition(
+            authority.secretKey,
+            quarantined,
+            'delete'
+        );
+        const previous = timeSample(acceptedAt, 100_000, 'boot-a');
+        const current = timeSample(acceptedAt + QUARANTINE_MS, 0, 'boot-b');
+        const evidence = downtimeEvidence(
+            attestation.secretKey,
+            previous,
+            'boot-b',
+            acceptedAt,
+            acceptedAt + QUARANTINE_MS
+        );
+        const assessment = assessServerTime(previous, current, timePolicy, {
+            restartEvidence: evidence,
+            downtimeAttestationPublicKey: attestation.publicKey,
+        });
+        expect(assessment.status).toBe('trusted');
+        expect(assessment.creditedElapsedMs).toBe(QUARANTINE_MS);
         expect(
-            assessServerTime(
-                previous,
-                {
-                    ...previous,
-                    bootId: 'boot-b',
-                    monotonicMs: 0,
-                    wallClockMs: acceptedAt + QUARANTINE_MS,
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS,
+                    [{ previous, current, restartEvidence: evidence }],
+                    attestation.publicKey
+                )
+            ).state
+        ).toBe('deleted');
+
+        const dayMs = 24 * 60 * 60 * 1000;
+        const shortEvidence = downtimeEvidence(
+            attestation.secretKey,
+            previous,
+            'boot-b',
+            acceptedAt,
+            acceptedAt + 29 * dayMs,
+            'evidence-short'
+        );
+        const shortAssessment = assessServerTime(
+            previous,
+            current,
+            timePolicy,
+            {
+                restartEvidence: shortEvidence,
+                downtimeAttestationPublicKey: attestation.publicKey,
+            }
+        );
+        expect(shortAssessment.status).toBe('trusted');
+        expect(shortAssessment.creditedElapsedMs).toBe(29 * dayMs);
+        expect(() =>
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS,
+                    [
+                        {
+                            previous,
+                            current,
+                            restartEvidence: shortEvidence,
+                        },
+                    ],
+                    attestation.publicKey
+                )
+            )
+        ).toThrow(/trusted quarantine receipt/);
+    });
+
+    it('invalid downtime evidence is suspect in every variant', () => {
+        const attestation = generateSigningKeyPair();
+        const attacker = generateSigningKeyPair();
+        const previous = timeSample(acceptedAt, 100_000, 'boot-a');
+        const current = timeSample(acceptedAt + QUARANTINE_MS, 0, 'boot-b');
+        const valid = downtimeEvidence(
+            attestation.secretKey,
+            previous,
+            'boot-b',
+            acceptedAt,
+            acceptedAt + QUARANTINE_MS
+        );
+        const variants: Array<{
+            evidence: RestartDowntimeEvidence;
+            key: Uint8Array;
+            sample?: TrustedTimeSample;
+        }> = [
+            {
+                evidence: downtimeEvidence(
+                    attacker.secretKey,
+                    previous,
+                    'boot-b',
+                    acceptedAt,
+                    acceptedAt + QUARANTINE_MS,
+                    'evidence-wrong-key'
+                ),
+                key: attestation.publicKey,
+            },
+            {
+                evidence: { ...valid, currentBootId: 'boot-c' },
+                key: attestation.publicKey,
+            },
+            {
+                evidence: {
+                    ...valid,
+                    previousSampleHash: new Uint8Array(64),
                 },
-                policy
+                key: attestation.publicKey,
+            },
+            {
+                // Claims downtime ending after the current sample.
+                evidence: downtimeEvidence(
+                    attestation.secretKey,
+                    previous,
+                    'boot-b',
+                    acceptedAt,
+                    acceptedAt + QUARANTINE_MS + 3_600_000,
+                    'evidence-inconsistent'
+                ),
+                key: attestation.publicKey,
+            },
+            {
+                evidence: valid,
+                key: attestation.publicKey,
+                sample: { ...current, ntpSynchronized: false },
+            },
+            {
+                evidence: valid,
+                key: attestation.publicKey,
+                sample: { ...current, ntpOffsetMs: 60_000 },
+            },
+        ];
+        for (const variant of variants) {
+            const assessment = assessServerTime(
+                previous,
+                variant.sample ?? current,
+                timePolicy,
+                {
+                    restartEvidence: variant.evidence,
+                    downtimeAttestationPublicKey: variant.key,
+                }
+            );
+            expect(assessment.status).toBe('suspect');
+            expect(assessment.creditedElapsedMs).toBe(0);
+        }
+        // Replayed evidence identifier inside one chain is rejected even
+        // when each segment is otherwise correctly signed.
+        const dayMs = 24 * 60 * 60 * 1000;
+        const first = {
+            previous,
+            current: timeSample(acceptedAt + 15 * dayMs, 0, 'boot-b'),
+            restartEvidence: downtimeEvidence(
+                attestation.secretKey,
+                previous,
+                'boot-b',
+                acceptedAt,
+                acceptedAt + 15 * dayMs,
+                'evidence-replayed'
+            ),
+        };
+        const secondPrevious = first.current;
+        const second = {
+            previous: secondPrevious,
+            current: timeSample(acceptedAt + QUARANTINE_MS, 0, 'boot-c'),
+            restartEvidence: downtimeEvidence(
+                attestation.secretKey,
+                secondPrevious,
+                'boot-c',
+                acceptedAt + 15 * dayMs,
+                acceptedAt + QUARANTINE_MS,
+                'evidence-replayed'
+            ),
+        };
+        expect(
+            assessQuarantineElapsed(
+                receipt,
+                [first, second],
+                timePolicy,
+                acceptedAt + QUARANTINE_MS,
+                attestation.publicKey
             ).status
         ).toBe('suspect');
+    });
+
+    it('suspect segment or gap voids elapsed; re-acceptance restarts 30 days', () => {
+        const deletion = signVaultTransition(
+            authority.secretKey,
+            quarantined,
+            'delete'
+        );
+        const dayMs = 24 * 60 * 60 * 1000;
+        const first = timeSegment(acceptedAt, 15 * dayMs);
+        const suspectMiddle: QuarantineTimeSegment = {
+            previous: first.current,
+            current: timeSample(
+                acceptedAt + QUARANTINE_MS,
+                QUARANTINE_MS,
+                'boot-a',
+                { ntpSynchronized: false }
+            ),
+        };
+        expect(() =>
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    receipt,
+                    acceptedAt + QUARANTINE_MS,
+                    [first, suspectMiddle]
+                )
+            )
+        ).toThrow(/trusted quarantine receipt/);
+
+        const gapped = timeSegment(acceptedAt + dayMs, QUARANTINE_MS);
+        expect(
+            assessQuarantineElapsed(
+                receipt,
+                [gapped],
+                timePolicy,
+                acceptedAt + dayMs + QUARANTINE_MS
+            ).status
+        ).toBe('suspect');
+        const discontinuous = [
+            first,
+            timeSegment(
+                acceptedAt + 16 * dayMs,
+                14 * dayMs,
+                'boot-a',
+                16 * dayMs
+            ),
+        ];
+        expect(
+            assessQuarantineElapsed(
+                receipt,
+                discontinuous,
+                timePolicy,
+                acceptedAt + QUARANTINE_MS
+            ).status
+        ).toBe('suspect');
+
+        const reacceptedAt = acceptedAt + 40 * dayMs;
+        const newReceipt = receiptFor(
+            server.secretKey,
+            quarantined,
+            reacceptedAt
+        );
+        expect(() =>
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    newReceipt,
+                    reacceptedAt + QUARANTINE_MS - 1
+                )
+            )
+        ).toThrow(/trusted quarantine receipt/);
+        expect(
+            applyVaultTransition(
+                quarantined,
+                deletion,
+                deleteOptions(
+                    server.publicKey,
+                    newReceipt,
+                    reacceptedAt + QUARANTINE_MS
+                )
+            ).state
+        ).toBe('deleted');
+    });
+
+    it('invalid numeric time input always fails closed', () => {
+        const previous = timeSample(acceptedAt, 100_000);
+        const current = timeSample(acceptedAt + 10_000, 110_000);
+        const invalidSamples: TrustedTimeSample[] = [
+            { ...current, wallClockMs: Number.NaN },
+            { ...current, wallClockMs: Number.POSITIVE_INFINITY },
+            { ...current, wallClockMs: -1 },
+            { ...current, wallClockMs: acceptedAt + 0.5 },
+            { ...current, monotonicMs: Number.NaN },
+            { ...current, monotonicMs: Number.POSITIVE_INFINITY },
+            { ...current, monotonicMs: -1 },
+            { ...current, ntpOffsetMs: Number.NaN },
+            { ...current, ntpOffsetMs: Number.NEGATIVE_INFINITY },
+            { ...current, bootId: '' },
+            {
+                ...current,
+                ntpSynchronized: 'yes' as unknown as boolean,
+            },
+        ];
+        for (const sample of invalidSamples) {
+            const assessment = assessServerTime(previous, sample, timePolicy);
+            expect(assessment.status).toBe('suspect');
+            expect(assessment.creditedElapsedMs).toBe(0);
+            expect(assessServerTime(sample, current, timePolicy).status).toBe(
+                'suspect'
+            );
+        }
+        const invalidPolicies: ServerTimePolicy[] = [
+            { ...timePolicy, maxFutureJumpMs: Number.NaN },
+            { ...timePolicy, maxBackwardJumpMs: Number.POSITIVE_INFINITY },
+            { ...timePolicy, maxNtpOffsetMs: -1 },
+            { ...timePolicy, maxRestartEvidenceToleranceMs: 0.5 },
+        ];
+        for (const policy of invalidPolicies) {
+            expect(assessServerTime(previous, current, policy).status).toBe(
+                'suspect'
+            );
+        }
+        // Boundary-valid values stay accepted: negative NTP offset within
+        // policy and fractional monotonic time.
+        const boundary = assessServerTime(
+            timeSample(acceptedAt, 100_000.25, 'boot-a', {
+                ntpOffsetMs: -500,
+            }),
+            timeSample(acceptedAt + 10_000, 110_000.75, 'boot-a', {
+                ntpOffsetMs: -500,
+            }),
+            timePolicy
+        );
+        expect(boundary.status).toBe('trusted');
+        expect(boundary.creditedElapsedMs).toBeCloseTo(10_000.5);
+
+        const deletion = signVaultTransition(
+            authority.secretKey,
+            quarantined,
+            'delete'
+        );
+        for (const trustedNowMs of [
+            Number.NaN,
+            Number.POSITIVE_INFINITY,
+            Number.NEGATIVE_INFINITY,
+            -1,
+            acceptedAt + QUARANTINE_MS + 0.5,
+        ]) {
+            expect(() =>
+                applyVaultTransition(quarantined, deletion, {
+                    ...deleteOptions(
+                        server.publicKey,
+                        receipt,
+                        acceptedAt + QUARANTINE_MS
+                    ),
+                    trustedNowMs,
+                })
+            ).toThrow(/trusted quarantine receipt/);
+        }
     });
 });
 
@@ -523,14 +1010,15 @@ describe('blocking fix: mandatory rotation pin and recovery trust anchor', () =>
         ).toThrow(/not pinned/);
     });
 
-    it('changed deletion state in checkpoint requires exact verified HWM', () => {
+    it('changed deletion state requires internally verified chain evidence', () => {
+        const quarantineTransition = signVaultTransition(
+            deletionAuthority.secretKey,
+            foundingDeletion,
+            'quarantine'
+        );
         const quarantined = applyVaultTransition(
             foundingDeletion,
-            signVaultTransition(
-                deletionAuthority.secretKey,
-                foundingDeletion,
-                'quarantine'
-            )
+            quarantineTransition
         );
         const changed = signCheckpoint(owner.secretKey, {
             ...latest,
@@ -541,11 +1029,124 @@ describe('blocking fix: mandatory rotation pin and recovery trust anchor', () =>
         expect(() => acceptEncryptedRecoveryCheckpoint(kit, box, [h2])).toThrow(
             /deletion state not verified/
         );
-        expect(
+        // A caller-asserted high-water mark object proves nothing.
+        expect(() =>
             acceptEncryptedRecoveryCheckpoint(kit, box, [h2], {
                 verifiedDeletionHighWaterMark:
                     vaultDeletionHighWaterMark(quarantined),
-            }).highWaterMark.seq
-        ).toBe(2);
+            } as never)
+        ).toThrow(/deletion state not verified/);
+        const accepted = acceptEncryptedRecoveryCheckpoint(kit, box, [h2], {
+            deletionChain: {
+                founding: foundingDeletion,
+                transitions: [quarantineTransition],
+            },
+        });
+        expect(accepted.highWaterMark.seq).toBe(2);
+        expect(accepted.deletionHighWaterMark.stateSeq).toBe(
+            quarantined.stateSeq
+        );
+        expect(toHex(accepted.deletionHighWaterMark.stateHash)).toBe(
+            toHex(quarantined.stateHash)
+        );
+    });
+
+    it('deletion chain must pass the original anchor and end at checkpoint', () => {
+        const quarantineTransition = signVaultTransition(
+            deletionAuthority.secretKey,
+            foundingDeletion,
+            'quarantine'
+        );
+        const quarantined = applyVaultTransition(
+            foundingDeletion,
+            quarantineTransition
+        );
+        const cancelTransition = signVaultTransition(
+            deletionAuthority.secretKey,
+            quarantined,
+            'cancel'
+        );
+        const cancelled = applyVaultTransition(quarantined, cancelTransition);
+        // Kit anchored at the quarantined deletion state (seq 1).
+        const anchoredKit = createRecoveryKit(
+            owner.secretKey,
+            owner.publicKey,
+            hwm1,
+            {
+                vaultId: 'vault-a',
+                signingEpoch: 1,
+                independentPublicKey: independent.publicKey,
+                deletionHighWaterMark: vaultDeletionHighWaterMark(quarantined),
+            }
+        );
+        const changed = signCheckpoint(owner.secretKey, {
+            ...anchoredKit.checkpoint,
+            seq: hwm2.seq,
+            headHash: hwm2.headHash,
+            merkleRoot: hwm2.merkleRoot,
+            deletionStateSeq: cancelled.stateSeq,
+            deletionStateHash: cancelled.stateHash,
+        });
+        const box = encryptCheckpoint(anchoredKit.secret, changed);
+        expect(
+            acceptEncryptedRecoveryCheckpoint(anchoredKit, box, [h2], {
+                deletionChain: {
+                    founding: foundingDeletion,
+                    transitions: [quarantineTransition, cancelTransition],
+                },
+            }).deletionHighWaterMark.stateSeq
+        ).toBe(cancelled.stateSeq);
+        // Chain ending before the checkpoint deletion state.
+        expect(() =>
+            acceptEncryptedRecoveryCheckpoint(anchoredKit, box, [h2], {
+                deletionChain: {
+                    founding: foundingDeletion,
+                    transitions: [quarantineTransition],
+                },
+            })
+        ).toThrow(/deletion state not verified/);
+        // Chain under a different deletion authority never passes the
+        // anchor pinned in the original checkpoint.
+        const otherAuthority = generateSigningKeyPair();
+        const otherFounding = createVaultLifecycle(
+            'vault-a',
+            otherAuthority.publicKey
+        );
+        const otherQuarantine = signVaultTransition(
+            otherAuthority.secretKey,
+            otherFounding,
+            'quarantine'
+        );
+        const otherQuarantined = applyVaultTransition(
+            otherFounding,
+            otherQuarantine
+        );
+        const otherCancel = signVaultTransition(
+            otherAuthority.secretKey,
+            otherQuarantined,
+            'cancel'
+        );
+        expect(() =>
+            acceptEncryptedRecoveryCheckpoint(anchoredKit, box, [h2], {
+                deletionChain: {
+                    founding: otherFounding,
+                    transitions: [otherQuarantine, otherCancel],
+                },
+            })
+        ).toThrow(/deletion state not verified/);
+        // Unchanged deletion state needs no chain evidence.
+        const unchanged = signCheckpoint(owner.secretKey, {
+            ...anchoredKit.checkpoint,
+            seq: hwm2.seq,
+            headHash: hwm2.headHash,
+            merkleRoot: hwm2.merkleRoot,
+        });
+        expect(
+            acceptEncryptedRecoveryCheckpoint(
+                anchoredKit,
+                encryptCheckpoint(anchoredKit.secret, unchanged),
+                [h2]
+            ).deletionHighWaterMark.stateSeq
+        ).toBe(quarantined.stateSeq);
     });
 });

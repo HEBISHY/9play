@@ -4,6 +4,8 @@ import {
     frame,
     fromUtf8,
     randomBytes,
+    readU64,
+    unframe,
     u64be,
     utf8,
 } from './bytes';
@@ -21,7 +23,13 @@ import {
     verifyMessage,
     type SealedBox,
 } from './crypto';
-import type { VaultDeletionHighWaterMark } from './deletion';
+import {
+    verifyDeletionChainThroughAnchor,
+    type ApplyVaultTransitionOptions,
+    type SignedVaultTransition,
+    type VaultDeletionHighWaterMark,
+    type VaultLifecycleState,
+} from './deletion';
 import { verifySigningRotation, type SigningRotation } from './keys';
 
 export interface RecoveryKit {
@@ -133,37 +141,6 @@ export function encryptCheckpoint(
         frame([checkpointBytes(cp), cp.signature]),
         utf8('recovery-checkpoint')
     );
-}
-
-function unframe(data: Uint8Array, expected: number): Uint8Array[] {
-    const fields: Uint8Array[] = [];
-    let offset = 0;
-    while (offset < data.length) {
-        if (offset + 4 > data.length) throw new Error('truncated frame');
-        const length = new DataView(
-            data.buffer,
-            data.byteOffset + offset,
-            4
-        ).getUint32(0, false);
-        offset += 4;
-        if (offset + length > data.length) throw new Error('truncated frame');
-        fields.push(data.slice(offset, offset + length));
-        offset += length;
-    }
-    if (fields.length !== expected) throw new Error('unexpected frame fields');
-    return fields;
-}
-
-function readU64(bytes: Uint8Array): number {
-    if (bytes.length !== 8) throw new Error('malformed recovery checkpoint');
-    const value = new DataView(bytes.buffer, bytes.byteOffset, 8).getBigUint64(
-        0,
-        false
-    );
-    if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
-        throw new Error('checkpoint integer out of range');
-    }
-    return Number(value);
 }
 
 function assertCheckpointPinnedToOriginal(
@@ -362,22 +339,40 @@ export function verifyRecoveryChain(
 
 export interface AcceptEncryptedRecoveryOptions {
     rotations?: readonly SigningRotation[];
-    verifiedDeletionHighWaterMark?: VaultDeletionHighWaterMark;
+    /** Deletion-chain evidence to verify, never an asserted HWM. */
+    deletionChain?: {
+        founding: VaultLifecycleState;
+        transitions: readonly SignedVaultTransition[];
+        /** Receipt/time proof, verified internally if the chain deletes. */
+        deleteOptions?: ApplyVaultTransitionOptions;
+    };
 }
 
 /**
  * Full encrypted-checkpoint acceptance: decrypt against the original trust
  * anchor, then require a connected signed chain ending exactly at the
- * decrypted checkpoint. A changed deletion state also requires the exact
- * verified deletion HWM, so an older or forked deletion state cannot ride
- * along with a newer activity checkpoint.
+ * decrypted checkpoint. If the deletion state changed since the original
+ * checkpoint, the caller must supply deletion-chain evidence (founding
+ * state and signed transitions); this function verifies that chain itself,
+ * requiring it to pass through the deletion state pinned in the original
+ * checkpoint (sequence and hash) and to end exactly at the decrypted
+ * checkpoint's deletion state. Merely passing an object that claims to be
+ * a verified deletion high-water mark proves nothing and is not accepted.
+ * The caller's only trust responsibility is the authenticity of the
+ * Recovery Kit itself: the original checkpoint and its secret. Everything
+ * else supplied here is untrusted data verified cryptographically before
+ * acceptance, and no high-water mark is updated before that completes.
  */
 export function acceptEncryptedRecoveryCheckpoint(
     kit: RecoveryKit,
     box: SealedBox,
     chain: readonly ManifestHead[],
     options: AcceptEncryptedRecoveryOptions = {}
-): { checkpoint: SignedCheckpoint; highWaterMark: HighWaterMark } {
+): {
+    checkpoint: SignedCheckpoint;
+    highWaterMark: HighWaterMark;
+    deletionHighWaterMark: VaultDeletionHighWaterMark;
+} {
     const rotations = options.rotations ?? [];
     const checkpoint = decryptCheckpoint(
         kit.secret,
@@ -385,22 +380,33 @@ export function acceptEncryptedRecoveryCheckpoint(
         kit.checkpoint,
         rotations
     );
-    if (
+    const deletionChanged =
         checkpoint.deletionStateSeq !== kit.checkpoint.deletionStateSeq ||
         !equalBytes(
             checkpoint.deletionStateHash,
             kit.checkpoint.deletionStateHash
-        )
-    ) {
-        const verified = options.verifiedDeletionHighWaterMark;
-        if (
-            !verified ||
-            verified.vaultId !== checkpoint.vaultId ||
-            verified.stateSeq !== checkpoint.deletionStateSeq ||
-            !equalBytes(verified.stateHash, checkpoint.deletionStateHash)
-        ) {
+        );
+    let deletionHighWaterMark: VaultDeletionHighWaterMark = {
+        vaultId: checkpoint.vaultId,
+        stateSeq: checkpoint.deletionStateSeq,
+        stateHash: Uint8Array.from(checkpoint.deletionStateHash),
+    };
+    if (deletionChanged || options.deletionChain) {
+        const evidence = options.deletionChain;
+        if (!evidence) {
             throw new Error('deletion state not verified to checkpoint');
         }
+        deletionHighWaterMark = verifyDeletionChainThroughAnchor(
+            evidence.founding,
+            evidence.transitions,
+            {
+                vaultId: kit.checkpoint.vaultId,
+                stateSeq: kit.checkpoint.deletionStateSeq,
+                stateHash: kit.checkpoint.deletionStateHash,
+            },
+            deletionHighWaterMark,
+            evidence.deleteOptions ?? {}
+        );
     }
     const highWaterMark = verifyConnectedChain(
         kit.checkpoint,
@@ -414,5 +420,5 @@ export function acceptEncryptedRecoveryCheckpoint(
     ) {
         throw new Error('recovery chain does not end at checkpoint');
     }
-    return { checkpoint, highWaterMark };
+    return { checkpoint, highWaterMark, deletionHighWaterMark };
 }
