@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@noble/ciphers": "2.5.0"
+  },
+  "description": "9PLAY cloud-sync trial: Cloudflare Worker + D1 vault store and encrypted D1 backup tool. Local tooling only; not part of the app build.",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "9play-cloud-sync-tools",
+  "private": true,
+  "scripts": {
+    "test": "node --test 'worker/test/*.test.mjs' 'backup/test/*.test.mjs'",
+    "test:worker": "node --test 'worker/test/*.test.mjs'",
+    "test:backup": "node --test 'backup/test/*.test.mjs'"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

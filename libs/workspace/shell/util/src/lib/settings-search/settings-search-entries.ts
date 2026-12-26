@@ -335,6 +335,33 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
         keywords: [...SERVER_KEYWORDS, 'NAS', 'sync', 'sources'],
     },
     {
+        id: 'cloud-sync-enable',
+        section: 'cloud-sync',
+        labelKey: 'SETTINGS.CLOUD_SYNC_ENABLE',
+        descriptionKey: 'SETTINGS.CLOUD_SYNC_ENABLE_DESCRIPTION',
+        keywords: ['cloud', 'sync', 'vault', 'مزامنة', 'سحابة'],
+    },
+    {
+        id: 'cloud-sync-source',
+        section: 'cloud-sync',
+        labelKey: 'SETTINGS.CLOUD_SYNC_SOURCE',
+        keywords: ['cloud', 'sync', 'source', 'xtream'],
+    },
+    {
+        id: 'cloud-sync-now',
+        section: 'cloud-sync',
+        labelKey: 'SETTINGS.CLOUD_SYNC_NOW',
+        descriptionKey: 'SETTINGS.CLOUD_SYNC_NOW_DESCRIPTION',
+        keywords: ['cloud', 'sync', 'now'],
+    },
+    {
+        id: 'cloud-sync-delete',
+        section: 'cloud-sync',
+        labelKey: 'SETTINGS.CLOUD_SYNC_DELETE',
+        descriptionKey: 'SETTINGS.CLOUD_SYNC_DELETE_DESCRIPTION',
+        keywords: ['cloud', 'sync', 'delete', 'vault'],
+    },
+    {
         id: 'remove-all-playlists',
         section: 'backup',
         labelKey: 'SETTINGS.REMOVE_ALL',

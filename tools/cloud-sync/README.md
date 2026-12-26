@@ -1,0 +1,185 @@
+# 9PLAY cloud-sync trial tools
+
+Server side of the cloud-sync trial: a Cloudflare Worker + D1 opaque
+vault store (`worker/`) and an encrypted D1 backup tool (`backup/`).
+The client contract lives in `libs/shared/cloud-sync/src/lib/client.ts`;
+this document records how the server implements it and every decision
+where the client was silent.
+
+Nothing here is deployed. No Cloudflare login, publish, or secret is
+involved in this directory.
+
+## API contract (as implemented)
+
+All vault routes require `Authorization: Bearer <authToken>`
+(base64url, 43 chars for the real 32-byte token; 16–256 accepted).
+`vaultId` is base64url (22 chars for the real 16-byte id; 16–64
+accepted). The payload is the opaque base64 blob from
+`encryptVaultPayload` (`base64(nonce || ciphertext)`); the server never
+sees plaintext, the encryption key, or the subscription triple.
+
+| Route | Success | Errors |
+| --- | --- | --- |
+| `GET /v1/vaults/{vaultId}` | `200 {version, payload}` | `404`, `401`, `429` |
+| `PUT /v1/vaults/{vaultId}` body `{expectedVersion, payload}` | `200 {version}` | `404`, `401`, `409 {currentVersion}`, `413`, `429`, `400` |
+| `DELETE /v1/vaults/{vaultId}` | `204` (immediate, hard delete) | `404`, `401`, `429` |
+| `GET /healthz` | `200 {ok: true}` | `405` for other methods |
+
+Decisions where `client.ts` was silent:
+
+- **Creation** is `PUT` with `expectedVersion: 0` on a missing vault;
+  it creates version 1. The first writer claims the `vaultId`.
+- `PUT` with `expectedVersion > 0` on a missing vault returns
+  `409 {currentVersion: 0}` so the client re-reads and retries as a
+  create.
+- **No existence oracle:** a wrong token on an existing vault returns
+  the byte-identical `404 {error: "not_found"}` as a missing vault, on
+  GET, PUT, and DELETE. `401` is only for a missing/malformed
+  `Authorization` header, which reveals nothing about any vault.
+  (Client consequence: `unauthorized` means "header problem", while a
+  wrong-token vault looks `notFound`.)
+- Malformed input (bad JSON, non-integer/negative `expectedVersion`,
+  non-base64 or sub-40-byte payload, bad `vaultId` shape) returns
+  `400 {error: "bad_request"}`.
+- Unknown routes return the same generic `404`; wrong methods `405`.
+- All responses carry `Cache-Control: no-store`. No CORS headers: the
+  app is not a browser origin, and permissive CORS would only help
+  third-party web abuse.
+- Internal failures return `500 {error: "internal"}` with no detail.
+
+## Storage and security properties
+
+- One D1 row per vault (`worker/schema.sql`): `vault_id` (primary key),
+  `auth_hash` = SHA-256 hex of the auth token (the raw token is never
+  stored), `payload` (base64 ciphertext as sent), integer `version`,
+  `updated_at` (epoch ms of last write).
+- Token check is a constant-time comparison of the stored digest
+  against `SHA-256(presented token)`; the comparison also runs against
+  a zero digest when the vault is missing, so timing does not reveal
+  existence.
+- Writes are atomic compare-and-swap: create uses
+  `INSERT ... ON CONFLICT DO NOTHING`, update uses a single
+  `UPDATE ... WHERE vault_id = ? AND version = ? AND auth_hash = ?`,
+  delete uses `DELETE ... WHERE vault_id = ? AND auth_hash = ?`.
+  A stale writer gets `409` with the current version; there is no
+  check-then-write race.
+- **Payload limit:** 1 MiB decoded (base64 length and decoded size both
+  checked; whole-body cap is the base64 cap + 4 KiB). Over the limit:
+  `413`. Exactly 1 MiB is accepted (covered by a test).
+- **Rate limits:** fixed 60-second windows counted in D1 (shared across
+  isolates, unlike isolate memory): per IP 120/min, per vault 300/min
+  by default; override with `RATE_LIMIT_IP_PER_MIN` /
+  `RATE_LIMIT_VAULT_PER_MIN` vars in `wrangler.toml`. Over the limit:
+  `429` with `Retry-After: 60`. The vault limit is deliberately higher
+  than the IP limit so one IP cannot exhaust a victim vault's bucket
+  and lock its owner out. IP comes from `CF-Connecting-IP` (set by
+  Cloudflare's edge, not spoofable by clients); outside Cloudflare all
+  callers share an `unknown` bucket and only the per-vault limit
+  separates them. Counter rows older than one hour are pruned
+  opportunistically when a fresh IP window opens. Note the counters
+  store client IPs in D1 for up to ~1 hour.
+- **Logging:** the Worker contains no logging calls at all, so auth
+  tokens and payloads cannot reach Worker logs. Error bodies never
+  echo request data.
+- Honest limit (from `keys.ts`): this trial has no VOPRF/OPAQUE. Anyone
+  who obtains the D1 database can test subscription-password guesses
+  offline at Argon2id cost. That is why backups are encrypted (below)
+  and why this must not be presented as the full design.
+
+## Deploying later (not done here)
+
+```sh
+cd tools/cloud-sync/worker
+npx wrangler login                      # interactive; picks the account
+npx wrangler d1 create 9play-sync       # prints database_id
+# put that id into wrangler.toml (uncomment database_id; it is not a secret)
+npx wrangler d1 execute 9play-sync --remote --file=schema.sql
+npx wrangler deploy                     # publishes Worker "sync"
+```
+
+`wrangler.toml` contains no secrets and no `account_id`. The Worker
+needs no secret bindings.
+
+## Encrypted backup (`backup/backup.mjs`)
+
+A D1 export contains every vault's auth-hash + ciphertext, so it is
+encrypted at rest with XChaCha20-Poly1305 (`@noble/ciphers`, the same
+library the client payload uses) under a 32-byte key from a local key
+file the operator chooses. The tool never generates a key and never
+prints key material.
+
+Generate the key **outside any repository**:
+
+```sh
+openssl rand 32 > ~/9play-sync-backup.key && chmod 600 ~/9play-sync-backup.key
+```
+
+Key file formats accepted: 32 raw bytes, 64 hex chars, or base64 of 32
+bytes. The tool warns if the key file sits inside this repo tree.
+
+```sh
+# Export (later, once deployed), then encrypt + verify + prune to newest 4:
+npx wrangler d1 export 9play-sync --remote --output export.sql
+node backup/backup.mjs encrypt --in export.sql \
+    --key-file ~/9play-sync-backup.key --out-dir ~/backups/9play-sync \
+    [--keep 4] [--delete-raw]
+
+node backup/backup.mjs verify  --in <backup.9pbk> --key-file ~/9play-sync-backup.key
+node backup/backup.mjs decrypt --in <backup.9pbk> --key-file ~/9play-sync-backup.key \
+    --out export.sql [--force]
+```
+
+- File format v1: magic `9PBK`, version byte, header length, header
+  JSON `{format, version, createdAt, nonce}` (24-byte random nonce,
+  base64), then ciphertext. AAD is
+  `utf8("9play-sync/v1/backup\n" + createdAt)`, so editing the header
+  date breaks decryption. The manifest
+  `{createdAt, vaultCount, sha256, byteLength}` is **inside** the
+  ciphertext, ahead of the raw export bytes.
+- **Triple verification** on every decrypt/verify, and as a read-back
+  check immediately after encrypting: (1) Poly1305 tag, (2) manifest
+  SHA-256 + byte length + vault count against the decrypted export,
+  (3) trial import of the export into in-memory SQLite with a live
+  `COUNT(*)` on `vaults`. Encryption refuses an export that does not
+  import cleanly or has no `vaults` table, so an unrestorable backup
+  is never written. Plaintext is written only after all checks pass.
+- Retention: after a verified encrypt, only the newest 4
+  `9play-sync-backup-*.9pbk` files in `--out-dir` are kept
+  (`--keep N` to change); unrelated files are never touched.
+- `--delete-raw` deletes the raw export only after the encrypted file
+  has been written **and** read back and fully verified. Without the
+  flag the raw export is left alone. On any failure the raw export is
+  untouched and no backup remains.
+- Backup and restored files are written with mode `0600`.
+
+## Tests
+
+```sh
+cd tools/cloud-sync
+npm install   # local only: @noble/ciphers 2.5.0 (same version as repo root)
+npm test      # node --test, worker + backup suites
+```
+
+Worker tests run the real Worker code against a fake D1 binding backed
+by in-memory SQLite (`node:sqlite`), so the actual SQL executes —
+including CAS updates and `ON CONFLICT` upserts. They cover
+create/get, digest-only storage, CAS success, stale-CAS `409`,
+re-create `409`, missing-vault `409 {currentVersion: 0}`, wrong-token
+404-indistinguishability, `401` header cases, delete-then-404 and
+re-claim, the 1 MiB boundary (`413` above, accepted at exactly
+1 MiB), malformed-input `400`s, per-IP and per-vault `429`s, and
+routing/`no-store`.
+
+Backup tests use a synthetic D1 export and cover the full
+encrypt → decrypt cycle with byte-identical restore, manifest
+hash/count, no plaintext markers in ciphertext, single-byte tamper
+failure, header-date tamper failure (AAD), wrong-key failure,
+refusal of non-importable exports, key-file formats, keep-4 pruning,
+and the CLI cycle including `--delete-raw`, keep-raw default, and
+failure leaving the raw export untouched.
+
+Not tested here: real Cloudflare/D1 behavior (wrangler was not
+installed or run, nothing was deployed), a real `wrangler d1 export`
+file's exact dialect against the trial import, concurrent-writer
+races against live D1 (the SQL is atomic, but only single-threaded
+SQLite exercised it), and rate-limit window rollover over real time.

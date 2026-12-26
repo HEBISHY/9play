@@ -1,0 +1,22 @@
+# 9PLAY cloud-sync trial Worker.
+# No secrets and no account_id in this file: `wrangler login` picks the
+# account interactively, and this Worker needs no secret bindings at all
+# (auth tokens arrive per-request and are stored only as SHA-256 digests).
+name = "sync"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Optional rate-limit overrides (defaults: IP 120/min, vault 300/min).
+# [vars]
+# RATE_LIMIT_IP_PER_MIN = "120"
+# RATE_LIMIT_VAULT_PER_MIN = "300"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "9play-sync"
+# Fill in after creating the database (the id is not a secret):
+#   wrangler d1 create 9play-sync
+# database_id = "<id printed by wrangler d1 create>"
+# Then apply the schema:
+#   wrangler d1 execute 9play-sync --remote --file=schema.sql
