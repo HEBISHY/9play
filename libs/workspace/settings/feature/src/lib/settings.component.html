@@ -216,6 +216,9 @@
                             (removeAll)="removeAll()"
                         />
                     }
+                    @case ('cloud-sync') {
+                        <app-settings-cloud-sync-section />
+                    }
                     @case ('about') {
                         <app-settings-about-section
                             [isDesktop]="isDesktop"

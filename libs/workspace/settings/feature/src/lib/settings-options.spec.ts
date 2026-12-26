@@ -135,6 +135,7 @@ describe('buildSettingsSectionNavItems', () => {
             'server',
             'storage',
             'backup',
+            'cloud-sync',
             'about',
         ]);
     });

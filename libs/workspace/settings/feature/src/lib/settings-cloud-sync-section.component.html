@@ -1,0 +1,457 @@
+<section class="settings-group" id="cloud-sync">
+    <header class="settings-group__header">
+        <h1>{{ 'SETTINGS.NAV_CLOUD_SYNC' | translate }}</h1>
+        <p>{{ 'SETTINGS.CLOUD_SYNC_DESCRIPTION' | translate }}</p>
+    </header>
+
+    <section class="settings-section">
+        <div class="settings-card">
+            @if (!facade.supported) {
+                <div class="setting-item">
+                    <div class="setting-item__meta">
+                        <p>
+                            {{ 'SETTINGS.CLOUD_SYNC_UNSUPPORTED' | translate }}
+                        </p>
+                    </div>
+                </div>
+            } @else if (facade.sources().length === 0) {
+                <div class="setting-item">
+                    <div class="setting-item__meta">
+                        <p>
+                            {{ 'SETTINGS.CLOUD_SYNC_NO_SOURCE' | translate }}
+                        </p>
+                    </div>
+                </div>
+            } @else {
+                @if (facade.sources().length > 1) {
+                    <div
+                        class="setting-item"
+                        data-setting-id="cloud-sync-source"
+                    >
+                        <div class="setting-item__meta">
+                            <div class="setting-item__title">
+                                {{ 'SETTINGS.CLOUD_SYNC_SOURCE' | translate }}
+                            </div>
+                        </div>
+                        <div class="setting-item__control">
+                            <select
+                                class="cloud-sync-source-select"
+                                data-test-id="cloud-sync-source"
+                                [value]="facade.selectedId()"
+                                [disabled]="facade.busy()"
+                                (change)="onSelectSource($event)"
+                            >
+                                @for (
+                                    source of facade.sources();
+                                    track source._id
+                                ) {
+                                    <option [value]="source._id">
+                                        {{ source.title }}
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                }
+
+                <div class="setting-item" data-setting-id="cloud-sync-enable">
+                    <div class="setting-item__meta">
+                        <div class="setting-item__title">
+                            {{ 'SETTINGS.CLOUD_SYNC_ENABLE' | translate }}
+                        </div>
+                        <p>
+                            {{
+                                'SETTINGS.CLOUD_SYNC_ENABLE_DESCRIPTION'
+                                    | translate
+                            }}
+                        </p>
+                        <p data-test-id="cloud-sync-last-sync">
+                            @if (lastSyncLabel(); as label) {
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_LAST_SYNC'
+                                        | translate: { date: label }
+                                }}
+                            } @else {
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_NEVER_SYNCED'
+                                        | translate
+                                }}
+                            }
+                        </p>
+                    </div>
+                    <div class="setting-item__control setting-item__toggle">
+                        <mat-slide-toggle
+                            data-test-id="cloud-sync-enabled"
+                            [checked]="
+                                facade.state().enabled || !!facade.preview()
+                            "
+                            [disabled]="facade.busy()"
+                            (change)="onToggle($event)"
+                            [aria-label]="
+                                'SETTINGS.CLOUD_SYNC_ENABLE' | translate
+                            "
+                        ></mat-slide-toggle>
+                    </div>
+                </div>
+
+                <div class="setting-item" data-setting-id="cloud-sync-now">
+                    <div class="setting-item__meta">
+                        <div class="setting-item__title">
+                            {{ 'SETTINGS.CLOUD_SYNC_NOW' | translate }}
+                        </div>
+                        <p>
+                            {{
+                                'SETTINGS.CLOUD_SYNC_NOW_DESCRIPTION'
+                                    | translate
+                            }}
+                        </p>
+                    </div>
+                    <div class="setting-item__control inline-actions">
+                        <button
+                            mat-flat-button
+                            type="button"
+                            class="inline-actions__button"
+                            data-test-id="cloud-sync-now"
+                            [disabled]="facade.busy() || !!facade.preview()"
+                            [attr.aria-busy]="facade.busy()"
+                            (click)="onSyncNow()"
+                        >
+                            @if (facade.busy()) {
+                                <mat-progress-spinner
+                                    class="button-spinner"
+                                    diameter="16"
+                                    mode="indeterminate"
+                                    aria-hidden="true"
+                                />
+                            }
+                            <span class="inline-actions__label">{{
+                                'SETTINGS.CLOUD_SYNC_NOW' | translate
+                            }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                @if (recoveryLabel(); as recoveryDate) {
+                    <div
+                        class="setting-item"
+                        data-setting-id="cloud-sync-restore"
+                    >
+                        <div class="setting-item__meta">
+                            <div class="setting-item__title">
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE' | translate
+                                }}
+                            </div>
+                            <p>
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE_DESCRIPTION'
+                                        | translate: { date: recoveryDate }
+                                }}
+                            </p>
+                        </div>
+                        <div class="setting-item__control inline-actions">
+                            <button
+                                mat-button
+                                type="button"
+                                class="inline-actions__button"
+                                data-test-id="cloud-sync-restore-recovery"
+                                [disabled]="
+                                    facade.busy() || !!facade.preview()
+                                "
+                                (click)="facade.restoreRecovery()"
+                            >
+                                <span class="inline-actions__label">{{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE_BUTTON'
+                                        | translate
+                                }}</span>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (facade.preview(); as preview) {
+                    <div
+                        class="cloud-sync-preview"
+                        data-test-id="cloud-sync-preview"
+                    >
+                        <h3>
+                            {{
+                                'SETTINGS.CLOUD_SYNC_PREVIEW_TITLE' | translate
+                            }}
+                        </h3>
+                        <p>
+                            {{
+                                (preview.remoteExists
+                                    ? 'SETTINGS.CLOUD_SYNC_PREVIEW_REMOTE'
+                                    : 'SETTINGS.CLOUD_SYNC_PREVIEW_NEW'
+                                ) | translate
+                            }}
+                        </p>
+                        <table class="cloud-sync-preview__table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>
+                                        {{
+                                            'SETTINGS.CLOUD_SYNC_PREVIEW_LOCAL'
+                                                | translate
+                                        }}
+                                    </th>
+                                    <th>
+                                        {{
+                                            'SETTINGS.CLOUD_SYNC_PREVIEW_CLOUD'
+                                                | translate
+                                        }}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (row of preview.rows; track row.field) {
+                                    <tr>
+                                        <td>
+                                            {{
+                                                'SETTINGS.CLOUD_SYNC_FIELD_' +
+                                                    row.field
+                                                        .replace(
+                                                            /([A-Z])/g,
+                                                            '_$1'
+                                                        )
+                                                        .toUpperCase()
+                                                    | translate
+                                            }}
+                                        </td>
+                                        <td>{{ row.local }}</td>
+                                        <td>{{ row.remote }}</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <p>
+                            {{
+                                'SETTINGS.CLOUD_SYNC_PREVIEW_RECOVERY'
+                                    | translate
+                            }}
+                        </p>
+
+                        @for (
+                            conflict of preview.conflicts;
+                            track conflict.field
+                        ) {
+                            <fieldset class="cloud-sync-conflict">
+                                <legend>
+                                    {{
+                                        conflictLabelKey(conflict.field)
+                                            | translate
+                                    }}
+                                </legend>
+                                <label>
+                                    <input
+                                        type="radio"
+                                        [name]="'conflict-' + conflict.field"
+                                        [checked]="
+                                            choices()[conflict.field] ===
+                                            'local'
+                                        "
+                                        (change)="
+                                            onChoice(conflict.field, 'local')
+                                        "
+                                    />
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_CONFLICT_KEEP_LOCAL'
+                                            | translate
+                                                : {
+                                                      count: conflictCount(
+                                                          conflict.local
+                                                      ),
+                                                  }
+                                    }}
+                                </label>
+                                <label>
+                                    <input
+                                        type="radio"
+                                        [name]="'conflict-' + conflict.field"
+                                        [checked]="
+                                            choices()[conflict.field] ===
+                                            'remote'
+                                        "
+                                        (change)="
+                                            onChoice(conflict.field, 'remote')
+                                        "
+                                    />
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_CONFLICT_USE_CLOUD'
+                                            | translate
+                                                : {
+                                                      count: conflictCount(
+                                                          conflict.remote
+                                                      ),
+                                                  }
+                                    }}
+                                </label>
+                            </fieldset>
+                        }
+
+                        @if (hasUnchosenConflicts()) {
+                            <p data-test-id="cloud-sync-conflict-hint">
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_CONFLICT_CHOOSE_EACH'
+                                        | translate
+                                }}
+                            </p>
+                        }
+
+                        <div class="inline-actions">
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="inline-actions__button"
+                                data-test-id="cloud-sync-confirm"
+                                [disabled]="!canConfirmPreview()"
+                                (click)="confirmPreview()"
+                            >
+                                <span class="inline-actions__label">{{
+                                    'SETTINGS.CLOUD_SYNC_PREVIEW_CONFIRM'
+                                        | translate
+                                }}</span>
+                            </button>
+                            <button
+                                mat-button
+                                type="button"
+                                data-test-id="cloud-sync-cancel"
+                                [disabled]="facade.busy()"
+                                (click)="onCancelPreview()"
+                            >
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_PREVIEW_CANCEL'
+                                        | translate
+                                }}
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div
+                    class="cloud-sync-message"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    @if (facade.messageKey(); as messageKey) {
+                        <p
+                            [class.cloud-sync-message--error]="
+                                facade.messageIsError()
+                            "
+                            data-test-id="cloud-sync-message"
+                        >
+                            {{ messageKey | translate }}
+                        </p>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (facade.supported && facade.sources().length > 0) {
+        <section class="settings-section">
+            <div class="settings-card settings-card--danger">
+                <div
+                    class="setting-item danger-zone"
+                    data-setting-id="cloud-sync-delete"
+                >
+                    <div class="setting-item__meta">
+                        <div class="setting-item__title">
+                            {{ 'SETTINGS.CLOUD_SYNC_DELETE' | translate }}
+                        </div>
+                        <p>
+                            {{
+                                'SETTINGS.CLOUD_SYNC_DELETE_DESCRIPTION'
+                                    | translate
+                            }}
+                        </p>
+                    </div>
+                    <div class="setting-item__control">
+                        <button
+                            mat-flat-button
+                            type="button"
+                            class="danger-zone__button app-destructive-button"
+                            data-test-id="cloud-sync-delete"
+                            [disabled]="
+                                facade.busy() || facade.confirmingDelete()
+                            "
+                            (click)="facade.requestDelete()"
+                        >
+                            <span class="inline-actions__label">{{
+                                'SETTINGS.CLOUD_SYNC_DELETE' | translate
+                            }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                @if (facade.confirmingDelete()) {
+                    <div
+                        class="cloud-sync-delete-warning"
+                        data-test-id="cloud-sync-delete-warning"
+                        role="alert"
+                    >
+                        <div class="settings-callout settings-callout--warn">
+                            <mat-icon>warning</mat-icon>
+                            <div>
+                                <p>
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_DELETE_WARNING_1'
+                                            | translate
+                                    }}
+                                </p>
+                                <p>
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_DELETE_WARNING_2'
+                                            | translate
+                                    }}
+                                </p>
+                                <p>
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_DELETE_WARNING_3'
+                                            | translate
+                                    }}
+                                </p>
+                                <p>
+                                    {{
+                                        'SETTINGS.CLOUD_SYNC_DELETE_WARNING_4'
+                                            | translate
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="inline-actions">
+                            <button
+                                mat-flat-button
+                                type="button"
+                                class="inline-actions__button app-destructive-button"
+                                data-test-id="cloud-sync-delete-confirm"
+                                [disabled]="facade.busy()"
+                                (click)="facade.confirmDelete()"
+                            >
+                                <span class="inline-actions__label">{{
+                                    'SETTINGS.CLOUD_SYNC_DELETE_CONFIRM'
+                                        | translate
+                                }}</span>
+                            </button>
+                            <button
+                                mat-button
+                                type="button"
+                                data-test-id="cloud-sync-delete-cancel"
+                                [disabled]="facade.busy()"
+                                (click)="facade.cancelDelete()"
+                            >
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_PREVIEW_CANCEL'
+                                        | translate
+                                }}
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</section>

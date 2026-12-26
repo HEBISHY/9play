@@ -1,0 +1,57 @@
+.cloud-sync-source-select {
+    max-width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+.cloud-sync-preview,
+.cloud-sync-delete-warning {
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cloud-sync-preview__table {
+    border-collapse: collapse;
+    align-self: flex-start;
+
+    th,
+    td {
+        padding: 4px 16px 4px 0;
+        text-align: start;
+    }
+}
+
+.cloud-sync-conflict {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    legend {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+}
+
+.cloud-sync-message {
+    padding: 0 16px;
+
+    p {
+        margin: 8px 0 12px;
+    }
+}
+
+.cloud-sync-message--error {
+    color: var(--mat-sys-error, #b3261e);
+}
