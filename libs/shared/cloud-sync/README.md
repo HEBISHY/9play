@@ -14,16 +14,20 @@ account, email or extra password.
   `authToken` (base64url, 32 B) and `encKey` (32 raw bytes, device-only).
   Username/password bytes are exact UTF-8, never trimmed.
 - `encryptVaultPayload` / `decryptVaultPayload` — one JSON object, strict
-  field allowlist (`favorites`, `playlists`, `lists`, `watchProgress`,
-  `watchHistory`, `lastSection`, `lastCategory`, `hiddenCategories`,
-  `lockedCategories`, `kidsFlag`). XChaCha20-Poly1305, fresh 24-byte nonce
+  field allowlist of exactly the five fields the trial collects and
+  applies (`favorites`, `watchProgress`, `watchHistory`,
+  `hiddenCategories`, `lockedCategories`). Playlists/lists, last
+  section/category and the kids flag are not synced in this phase and
+  are rejected like any unknown field. XChaCha20-Poly1305, fresh
+  24-byte nonce
   per write, AAD binds vault id + format version + vault version.
   Uploaded form is `base64(nonce || ciphertext)`. A kids PIN or TMDB key
   is rejected under any key name at any depth; they stay local.
-- `mergeVaultPayloads(local, remote)` — unions favorites/playlists/lists
-  by id, newest watch progress/last selections, capped sorted history
-  union. Differing hidden/locked categories or kids flag are returned as
-  `conflicts` (merged keeps local) instead of being silently resolved.
+- `mergeVaultPayloads(local, remote)` — unions favorites by id, newest
+  watch progress, capped sorted history union. Differing hidden/locked
+  categories are returned as `conflicts` (merged keeps local) instead of
+  being silently resolved. No conflict is ever raised for a field that
+  is not synced.
 - `CloudSyncClient(baseUrl)` — `getVault` / `putVault` (CAS
   `expectedVersion`) / `deleteVault` against
   `{baseUrl}/v1/vaults/{vaultId}` with `Authorization: Bearer <authToken>`;

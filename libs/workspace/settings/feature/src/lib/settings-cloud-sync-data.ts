@@ -311,11 +311,7 @@ export function resolveConflicts(
     const resolved: VaultPayload = { ...merged };
     for (const conflict of conflicts) {
         if (choices[conflict.field] !== 'remote') continue;
-        if (conflict.field === 'kidsFlag') {
-            resolved.kidsFlag = conflict.remote as boolean | undefined;
-        } else {
-            resolved[conflict.field] = conflict.remote as string[] | undefined;
-        }
+        resolved[conflict.field] = conflict.remote;
     }
     for (const key of Object.keys(resolved) as (keyof VaultPayload)[]) {
         if (resolved[key] === undefined) delete resolved[key];

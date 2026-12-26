@@ -11,12 +11,10 @@ const VAULT_ID = 'dHJpYWwtdmF1bHQtMDAwMQ';
 
 const PAYLOAD: VaultPayload = {
     favorites: [{ id: 'fav-1', updatedAt: 100 }],
-    playlists: [{ id: 'list-1', name: 'Trial', items: ['fav-1'] }],
     watchProgress: { 'item-1': { updatedAt: 200, positionSec: 42 } },
     watchHistory: [{ id: 'item-1', watchedAt: 150 }],
-    lastSection: { value: 'movies', updatedAt: 300 },
     hiddenCategories: ['cat-a'],
-    kidsFlag: true,
+    lockedCategories: ['cat-b'],
 };
 
 describe('vault payload encryption', () => {
@@ -54,6 +52,23 @@ describe('vault payload encryption', () => {
         ).toThrow();
     });
 
+    it.each([
+        [{ kidsFlag: true }],
+        [{ playlists: [{ id: 'x' }] }],
+        [{ lists: [{ id: 'x' }] }],
+        [{ lastSection: { value: 'movies', updatedAt: 1 } }],
+        [{ lastCategory: { value: 'news', updatedAt: 1 } }],
+    ])('rejects fields outside the five synced fields: %j', (extra) => {
+        expect(() =>
+            encryptVaultPayload(
+                ENC_KEY,
+                VAULT_ID,
+                1,
+                extra as unknown as VaultPayload
+            )
+        ).toThrow(/not allowed/);
+    });
+
     it('rejects unknown top-level fields', () => {
         expect(() =>
             encryptVaultPayload(ENC_KEY, VAULT_ID, 1, {
@@ -68,7 +83,7 @@ describe('vault payload encryption', () => {
         [{ pinCode: '1234' }],
         [{ tmdbApiKey: 'secret' }],
         [{ favorites: [{ id: 'x', tmdb_id: 7 }] }],
-        [{ playlists: [{ id: 'x', items: [], meta: { pin: '1' } }] }],
+        [{ favorites: [{ id: 'x', meta: { pin: '1' } }] }],
     ])('rejects PIN/TMDB under any name: %j', (extra) => {
         expect(() =>
             encryptVaultPayload(

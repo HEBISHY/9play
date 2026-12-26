@@ -32,14 +32,6 @@ export interface VaultItem {
     [key: string]: unknown;
 }
 
-export interface VaultPlaylist {
-    id: string;
-    name?: string;
-    items?: string[];
-    updatedAt?: number;
-    [key: string]: unknown;
-}
-
 export interface WatchProgressEntry {
     updatedAt: number;
     [key: string]: unknown;
@@ -51,35 +43,26 @@ export interface WatchHistoryEntry {
     [key: string]: unknown;
 }
 
-export interface LastSelection {
-    value: string;
-    updatedAt: number;
-}
-
+/**
+ * Exactly the five fields the trial actually collects, merges, previews
+ * and applies. Anything else (playlists/lists, last section/category,
+ * the kids flag, PIN, TMDB) is local-only in this phase and is rejected
+ * here rather than silently carried or conflicted.
+ */
 export interface VaultPayload {
     favorites?: VaultItem[];
-    playlists?: VaultPlaylist[];
-    lists?: VaultPlaylist[];
     watchProgress?: Record<string, WatchProgressEntry>;
     watchHistory?: WatchHistoryEntry[];
-    lastSection?: LastSelection;
-    lastCategory?: LastSelection;
     hiddenCategories?: string[];
     lockedCategories?: string[];
-    kidsFlag?: boolean;
 }
 
 export const VAULT_PAYLOAD_FIELDS = [
     'favorites',
-    'playlists',
-    'lists',
     'watchProgress',
     'watchHistory',
-    'lastSection',
-    'lastCategory',
     'hiddenCategories',
     'lockedCategories',
-    'kidsFlag',
 ] as const;
 
 /**
