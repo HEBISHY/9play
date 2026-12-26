@@ -105,12 +105,17 @@ The live trial deployment, as published:
 - Verified against the live service at publish time:
   `GET /healthz` returned `{"ok":true}`, and a synthetic end-to-end
   cloud test passed 9/9.
+- Deployed versions (dashboard, Source: Dashboard, 2026-12-26 UTC):
+  active version **`f48012c2`** at 11:40:04, described "Added D1
+  binding"; before it `bb0a4e22` at 11:39:44 (the pasted code), and
+  `9b9bc3f6` at 11:38:12 (the default template the dashboard
+  required first). The `DB` → D1: `9play-sync` binding is still
+  shown in the Worker's settings.
 
-Limits of that proof, stated plainly: there is no recorded deployed
-version id, and no byte-for-byte proof from the dashboard in this
-round that the pasted code is identical to `worker/src/index.js` —
-equivalence rests on the paste being whitespace-only plus the live
-checks above. Reproducing the deployment from source is therefore:
+Limits of that proof, stated plainly: there is no byte-for-byte
+proof from the dashboard in this round that the pasted code is
+identical to `worker/src/index.js` — equivalence rests on the paste
+being whitespace-only plus the live checks above. Reproducing the deployment from source is therefore:
 paste `worker/src/index.js` into a Worker named `sync`, bind D1
 `9play-sync` (id above) as `DB`, and re-run the `/healthz` and
 synthetic checks; or, equivalently, `wrangler deploy` with the
@@ -137,6 +142,12 @@ openssl rand 32 > ~/9play-sync-backup.key && chmod 600 ~/9play-sync-backup.key
 
 Key file formats accepted: 32 raw bytes, 64 hex chars, or base64 of 32
 bytes. The tool warns if the key file sits inside this repo tree.
+
+The Cloudflare dashboard offers no Export action for a D1 database
+(checked 2026-12-26: Metrics, More actions, Explore Data, Time
+Travel and Settings). A real export therefore goes through
+`wrangler d1 export` or the API with an operator token; neither has
+been run against the live database yet.
 
 ```sh
 # Export the live D1, then encrypt + verify + prune to newest 4:
