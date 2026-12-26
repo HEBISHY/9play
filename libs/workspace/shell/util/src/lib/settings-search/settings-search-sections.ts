@@ -122,6 +122,12 @@ export const SETTINGS_SECTION_DEFINITIONS: readonly SettingsSectionDefinition[] 
             icon: 'backup',
             group: 'data',
         },
+        {
+            id: 'cloud-sync',
+            navLabelKey: 'SETTINGS.NAV_CLOUD_SYNC',
+            icon: 'cloud_sync',
+            group: 'data',
+        },
         { id: 'about', navLabelKey: 'SETTINGS.NAV_ABOUT', icon: 'info' },
     ];
 
