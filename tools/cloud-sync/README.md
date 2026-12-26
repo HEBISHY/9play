@@ -112,10 +112,27 @@ The live trial deployment, as published:
   required first). The `DB` → D1: `9play-sync` binding is still
   shown in the Worker's settings.
 
-Limits of that proof, stated plainly: there is no byte-for-byte
-proof from the dashboard in this round that the pasted code is
-identical to `worker/src/index.js` — equivalence rests on the paste
-being whitespace-only plus the live checks above. Reproducing the deployment from source is therefore:
+Does the active version `f48012c2` combine the required code with
+the `9play-sync` D1 binding? Yes — behaviourally proven, as
+follows. The dashboard version sequence is: `9b9bc3f6` (default
+template) → `bb0a4e22` (the pasted code) → `f48012c2` (Active,
+"Added D1 binding"), i.e. the binding version came after and on
+top of the code version, and adding a binding in the dashboard
+creates a new version of the same Worker rather than replacing its
+code. The `DB` → D1: `9play-sync` binding is shown in the Worker's
+settings. After the binding, `GET /healthz` returned `{"ok":true}`
+and a synthetic end-to-end cloud test passed 9/9 over the full
+contract (create, get, stale-CAS `409`, wrong-token `404`, update,
+delete) — every one of those vault operations reads or writes D1
+through the `DB` binding, so they could not have passed unless the
+active version held both the code and the binding together.
+
+Limits of that proof, stated plainly: this is logical/behavioural
+equivalence, not byte-for-byte identity with any commit of PR #29.
+The dashboard editor reformatted whitespace during the paste, and
+the deployed version has never been compared byte-for-byte against
+`worker/src/index.js` in this repository, so no claim of literal
+identity with the PR source is made or should be inferred. Reproducing the deployment from source is therefore:
 paste `worker/src/index.js` into a Worker named `sync`, bind D1
 `9play-sync` (id above) as `DB`, and re-run the `/healthz` and
 synthetic checks; or, equivalently, `wrangler deploy` with the
@@ -147,7 +164,20 @@ The Cloudflare dashboard offers no Export action for a D1 database
 (checked 2026-12-26: Metrics, More actions, Explore Data, Time
 Travel and Settings). A real export therefore goes through
 `wrangler d1 export` or the API with an operator token; neither has
-been run against the live database yet.
+been run against the live database yet, and no API token has been
+created for it — the operator deferred that test on 2026-12-26.
+
+**Restore-test status — temporary local test only.** What has been
+exercised so far is a local stand-in: a realistic D1-export-shaped
+file generated from `worker/schema.sql` with synthetic test vaults,
+run through encrypt → verify → decrypt (byte-identical) → trial
+import into SQLite → reading the test vaults back — PASS. That is a
+temporary test of the tool, **not** a test against the real
+database. Exporting the real `9play-sync` D1 and restoring from
+that export has **not** been done yet. Completing that real
+export-and-restore test is a precondition before opening the trial
+to family and friends; until then the backup path must be treated
+as unproven against the live database.
 
 ```sh
 # Export the live D1, then encrypt + verify + prune to newest 4:
@@ -216,12 +246,13 @@ and the CLI cycle including `--delete-raw`, keep-raw default, and
 failure leaving the raw export untouched.
 
 Not tested here: a real `wrangler d1 export` file's exact dialect
-against the trial import (no wrangler login / API token was available
-in the environment where this was last checked, so the real export
-still has to be taken from the Cloudflare dashboard — D1 `9play-sync`
-→ Export — or via an operator's own `wrangler d1 export 9play-sync
---remote`; the backup tool itself is exercised locally against a
-realistic D1-export-shaped file generated from `worker/schema.sql`),
+against the trial import. The dashboard has no D1 Export action
+(checked 2026-12-26), no API token has been created, and the
+operator deferred the real export test; the backup tool is so far
+exercised only against the temporary local stand-in described under
+"Encrypted backup" above. The real export-and-restore test remains
+outstanding and is a precondition before opening the trial to family
+and friends. Also not tested:
 concurrent-writer races against live D1 (the SQL is atomic, but only
 single-threaded SQLite exercised it locally; the live synthetic check
 was 9/9, see "Deployment parity"), and rate-limit window rollover
