@@ -241,7 +241,12 @@ export function buildApplyPlan(payload: VaultPayload): CloudSyncApplyPlan {
 }
 
 export interface CloudSyncPreviewRow {
-    field: 'favorites' | 'watchProgress' | 'watchHistory' | 'hiddenCategories';
+    field:
+        | 'favorites'
+        | 'watchProgress'
+        | 'watchHistory'
+        | 'hiddenCategories'
+        | 'lockedCategories';
     local: number;
     remote: number;
 }
@@ -266,6 +271,7 @@ export function buildPreviewRows(
             'watchProgress',
             'watchHistory',
             'hiddenCategories',
+            'lockedCategories',
         ] as const
     ).map((field) => ({
         field,
@@ -277,9 +283,25 @@ export function buildPreviewRows(
 export type CloudSyncConflictChoice = 'local' | 'remote';
 
 /**
- * Apply the user's per-conflict choice onto the merged payload. A
- * conflict with no explicit choice keeps the local value (the merge
- * already does that); nothing is resolved silently to the remote side.
+ * True only when the user explicitly chose a side for every conflict.
+ * The confirm button stays disabled until then; there is no default
+ * choice that could look like the user's own decision.
+ */
+export function allConflictsChosen(
+    conflicts: readonly VaultConflict[],
+    choices: Readonly<Record<string, CloudSyncConflictChoice>>
+): boolean {
+    return conflicts.every(
+        (conflict) =>
+            choices[conflict.field] === 'local' ||
+            choices[conflict.field] === 'remote'
+    );
+}
+
+/**
+ * Apply the user's per-conflict choice onto the merged payload. Callers
+ * must gate on allConflictsChosen first; a missing choice here keeps the
+ * local value (the merge already does that) as a safe fallback only.
  */
 export function resolveConflicts(
     merged: VaultPayload,

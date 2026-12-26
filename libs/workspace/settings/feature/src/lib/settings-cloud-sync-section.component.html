@@ -114,7 +114,7 @@
                             data-test-id="cloud-sync-now"
                             [disabled]="facade.busy() || !!facade.preview()"
                             [attr.aria-busy]="facade.busy()"
-                            (click)="facade.syncNow()"
+                            (click)="onSyncNow()"
                         >
                             @if (facade.busy()) {
                                 <mat-progress-spinner
@@ -130,6 +130,44 @@
                         </button>
                     </div>
                 </div>
+
+                @if (recoveryLabel(); as recoveryDate) {
+                    <div
+                        class="setting-item"
+                        data-setting-id="cloud-sync-restore"
+                    >
+                        <div class="setting-item__meta">
+                            <div class="setting-item__title">
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE' | translate
+                                }}
+                            </div>
+                            <p>
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE_DESCRIPTION'
+                                        | translate: { date: recoveryDate }
+                                }}
+                            </p>
+                        </div>
+                        <div class="setting-item__control inline-actions">
+                            <button
+                                mat-button
+                                type="button"
+                                class="inline-actions__button"
+                                data-test-id="cloud-sync-restore-recovery"
+                                [disabled]="
+                                    facade.busy() || !!facade.preview()
+                                "
+                                (click)="facade.restoreRecovery()"
+                            >
+                                <span class="inline-actions__label">{{
+                                    'SETTINGS.CLOUD_SYNC_RESTORE_BUTTON'
+                                        | translate
+                                }}</span>
+                            </button>
+                        </div>
+                    </div>
+                }
 
                 @if (facade.preview(); as preview) {
                     <div
@@ -211,8 +249,8 @@
                                         type="radio"
                                         [name]="'conflict-' + conflict.field"
                                         [checked]="
-                                            choices()[conflict.field] !==
-                                            'remote'
+                                            choices()[conflict.field] ===
+                                            'local'
                                         "
                                         (change)="
                                             onChoice(conflict.field, 'local')
@@ -253,13 +291,22 @@
                             </fieldset>
                         }
 
+                        @if (hasUnchosenConflicts()) {
+                            <p data-test-id="cloud-sync-conflict-hint">
+                                {{
+                                    'SETTINGS.CLOUD_SYNC_CONFLICT_CHOOSE_EACH'
+                                        | translate
+                                }}
+                            </p>
+                        }
+
                         <div class="inline-actions">
                             <button
                                 mat-flat-button
                                 type="button"
                                 class="inline-actions__button"
                                 data-test-id="cloud-sync-confirm"
-                                [disabled]="facade.busy()"
+                                [disabled]="!canConfirmPreview()"
                                 (click)="confirmPreview()"
                             >
                                 <span class="inline-actions__label">{{
@@ -272,7 +319,7 @@
                                 type="button"
                                 data-test-id="cloud-sync-cancel"
                                 [disabled]="facade.busy()"
-                                (click)="facade.cancelPreview()"
+                                (click)="onCancelPreview()"
                             >
                                 {{
                                     'SETTINGS.CLOUD_SYNC_PREVIEW_CANCEL'

@@ -15,7 +15,10 @@ import {
 } from '@angular/material/slide-toggle';
 import { TranslateModule } from '@ngx-translate/core';
 import { SettingsCloudSyncFacade } from './settings-cloud-sync.facade';
-import type { CloudSyncConflictChoice } from './settings-cloud-sync-data';
+import {
+    allConflictsChosen,
+    type CloudSyncConflictChoice,
+} from './settings-cloud-sync-data';
 
 /**
  * Experimental cloud sync (Xtream only): enable/disable per source,
@@ -40,7 +43,7 @@ import type { CloudSyncConflictChoice } from './settings-cloud-sync-data';
 })
 export class SettingsCloudSyncSectionComponent implements OnInit {
     readonly facade = inject(SettingsCloudSyncFacade);
-    /** Per-conflict choice; absent means keep the local value. */
+    /** Per-conflict choice; absent means not chosen yet, never a default. */
     readonly choices = signal<Record<string, CloudSyncConflictChoice>>({});
 
     ngOnInit(): void {
@@ -54,7 +57,37 @@ export class SettingsCloudSyncSectionComponent implements OnInit {
     }
 
     onToggle(event: MatSlideToggleChange): void {
+        this.choices.set({});
         void this.facade.toggleEnabled(event.checked);
+    }
+
+    onSyncNow(): void {
+        this.choices.set({});
+        void this.facade.syncNow();
+    }
+
+    onCancelPreview(): void {
+        this.choices.set({});
+        this.facade.cancelPreview();
+    }
+
+    hasUnchosenConflicts(): boolean {
+        const preview = this.facade.preview();
+        return (
+            !!preview &&
+            preview.conflicts.length > 0 &&
+            !allConflictsChosen(preview.conflicts, this.choices())
+        );
+    }
+
+    /** Confirm stays disabled until every conflict has an explicit pick. */
+    canConfirmPreview(): boolean {
+        const preview = this.facade.preview();
+        return (
+            !!preview &&
+            !this.facade.busy() &&
+            allConflictsChosen(preview.conflicts, this.choices())
+        );
     }
 
     onChoice(field: string, choice: CloudSyncConflictChoice): void {
@@ -63,6 +96,11 @@ export class SettingsCloudSyncSectionComponent implements OnInit {
 
     confirmPreview(): void {
         void this.facade.confirmPreview(this.choices());
+    }
+
+    recoveryLabel(): string | null {
+        const savedAt = this.facade.recoverySavedAt();
+        return savedAt ? new Date(savedAt).toLocaleString() : null;
     }
 
     lastSyncLabel(): string | null {

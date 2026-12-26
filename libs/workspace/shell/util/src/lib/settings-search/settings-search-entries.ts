@@ -355,6 +355,13 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
         keywords: ['cloud', 'sync', 'now'],
     },
     {
+        id: 'cloud-sync-restore',
+        section: 'cloud-sync',
+        labelKey: 'SETTINGS.CLOUD_SYNC_RESTORE',
+        descriptionKey: 'SETTINGS.CLOUD_SYNC_RESTORE_DESCRIPTION',
+        keywords: ['cloud', 'sync', 'restore', 'recovery', 'استرجاع'],
+    },
+    {
         id: 'cloud-sync-delete',
         section: 'cloud-sync',
         labelKey: 'SETTINGS.CLOUD_SYNC_DELETE',

@@ -15,8 +15,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "9play-sync"
-# Fill in after creating the database (the id is not a secret):
-#   wrangler d1 create 9play-sync
-# database_id = "<id printed by wrangler d1 create>"
-# Then apply the schema:
-#   wrangler d1 execute 9play-sync --remote --file=schema.sql
+# The live trial database (the id is a public identifier, not a secret).
+# See ../README.md "Deployment parity" for how the live Worker was
+# published and what is and is not proven about it.
+database_id = "c4b73e50-15c4-4d97-be43-095809206d24"

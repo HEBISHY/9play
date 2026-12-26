@@ -6,8 +6,10 @@ The client contract lives in `libs/shared/cloud-sync/src/lib/client.ts`;
 this document records how the server implements it and every decision
 where the client was silent.
 
-Nothing here is deployed. No Cloudflare login, publish, or secret is
-involved in this directory.
+A live trial deployment exists (see "Deployment parity" below). This
+directory itself holds no secrets: the D1 `database_id` in
+`wrangler.toml` is a public identifier, and the Worker needs no secret
+bindings.
 
 ## API contract (as implemented)
 
@@ -86,16 +88,35 @@ Decisions where `client.ts` was silent:
   offline at Argon2id cost. That is why backups are encrypted (below)
   and why this must not be presented as the full design.
 
-## Deploying later (not done here)
+## Deployment parity
 
-```sh
-cd tools/cloud-sync/worker
-npx wrangler login                      # interactive; picks the account
-npx wrangler d1 create 9play-sync       # prints database_id
-# put that id into wrangler.toml (uncomment database_id; it is not a secret)
-npx wrangler d1 execute 9play-sync --remote --file=schema.sql
-npx wrangler deploy                     # publishes Worker "sync"
-```
+The live trial deployment, as published:
+
+- Worker **`sync`** at <https://sync.9play-sync.workers.dev> (the URL
+  the app points at, `CLOUD_SYNC_SERVICE_URL`).
+- It was published by pasting code logically equivalent to
+  `worker/src/index.js` into the Cloudflare dashboard editor —
+  whitespace reformatting only, no logic change. It was **not**
+  published with `wrangler deploy` from this directory.
+- D1 database **`9play-sync`**, id
+  `c4b73e50-15c4-4d97-be43-095809206d24` (a public identifier, not a
+  secret; also recorded in `worker/wrangler.toml`), bound to the
+  Worker as `DB`.
+- Verified against the live service at publish time:
+  `GET /healthz` returned `{"ok":true}`, and a synthetic end-to-end
+  cloud test passed 9/9.
+
+Limits of that proof, stated plainly: there is no recorded deployed
+version id, and no byte-for-byte proof from the dashboard in this
+round that the pasted code is identical to `worker/src/index.js` —
+equivalence rests on the paste being whitespace-only plus the live
+checks above. Reproducing the deployment from source is therefore:
+paste `worker/src/index.js` into a Worker named `sync`, bind D1
+`9play-sync` (id above) as `DB`, and re-run the `/healthz` and
+synthetic checks; or, equivalently, `wrangler deploy` with the
+committed `wrangler.toml` (which now carries the same `database_id`)
+— but that route has not been the one used so far, and switching to
+it is a separate, explicit decision, not something to do silently.
 
 `wrangler.toml` contains no secrets and no `account_id`. The Worker
 needs no secret bindings.
@@ -118,7 +139,7 @@ Key file formats accepted: 32 raw bytes, 64 hex chars, or base64 of 32
 bytes. The tool warns if the key file sits inside this repo tree.
 
 ```sh
-# Export (later, once deployed), then encrypt + verify + prune to newest 4:
+# Export the live D1, then encrypt + verify + prune to newest 4:
 npx wrangler d1 export 9play-sync --remote --output export.sql
 node backup/backup.mjs encrypt --in export.sql \
     --key-file ~/9play-sync-backup.key --out-dir ~/backups/9play-sync \
@@ -146,6 +167,11 @@ node backup/backup.mjs decrypt --in <backup.9pbk> --key-file ~/9play-sync-backup
 - Retention: after a verified encrypt, only the newest 4
   `9play-sync-backup-*.9pbk` files in `--out-dir` are kept
   (`--keep N` to change); unrelated files are never touched.
+- Backups are manual and local: an operator runs this tool and the
+  files live wherever the operator puts them. Deleting a vault from
+  D1 does not automatically delete any backup files that already
+  exist, so a deleted vault can still be present in an older backup
+  until the operator removes or prunes that file.
 - `--delete-raw` deletes the raw export only after the encrypted file
   has been written **and** read back and fully verified. Without the
   flag the raw export is left alone. On any failure the raw export is
@@ -178,8 +204,14 @@ refusal of non-importable exports, key-file formats, keep-4 pruning,
 and the CLI cycle including `--delete-raw`, keep-raw default, and
 failure leaving the raw export untouched.
 
-Not tested here: real Cloudflare/D1 behavior (wrangler was not
-installed or run, nothing was deployed), a real `wrangler d1 export`
-file's exact dialect against the trial import, concurrent-writer
-races against live D1 (the SQL is atomic, but only single-threaded
-SQLite exercised it), and rate-limit window rollover over real time.
+Not tested here: a real `wrangler d1 export` file's exact dialect
+against the trial import (no wrangler login / API token was available
+in the environment where this was last checked, so the real export
+still has to be taken from the Cloudflare dashboard — D1 `9play-sync`
+→ Export — or via an operator's own `wrangler d1 export 9play-sync
+--remote`; the backup tool itself is exercised locally against a
+realistic D1-export-shaped file generated from `worker/schema.sql`),
+concurrent-writer races against live D1 (the SQL is atomic, but only
+single-threaded SQLite exercised it locally; the live synthetic check
+was 9/9, see "Deployment parity"), and rate-limit window rollover
+over real time.

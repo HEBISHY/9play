@@ -20,10 +20,10 @@ import {
     RuntimeCapabilitiesService,
 } from '@iptvnator/services';
 import {
+    allConflictsChosen,
     buildPreviewRows,
     CLOUD_SYNC_SERVICE_URL,
     resolveConflicts,
-    type CloudSyncCategoryRow,
     type CloudSyncConflictChoice,
     type CloudSyncPreviewRow,
 } from './settings-cloud-sync-data';
@@ -32,11 +32,13 @@ import {
     cloudSyncRecoveryKey,
     cloudSyncStateKey,
     needsPreview,
+    parseCloudSyncRecovery,
     parseCloudSyncState,
     type CloudSyncLocalState,
 } from './settings-cloud-sync-state';
 import {
     applyCloudSyncLocal,
+    CloudSyncApplyError,
     collectCloudSyncLocal,
 } from './settings-cloud-sync-store';
 
@@ -53,7 +55,6 @@ interface PendingSync {
     merged: VaultPayload;
     conflicts: VaultConflict[];
     remoteVersion: number;
-    categories: CloudSyncCategoryRow[];
 }
 
 /**
@@ -61,10 +62,13 @@ interface PendingSync {
  *
  * Identity is the subscription triple itself; keys are derived in memory
  * per operation and never stored. Enable/link state and one pre-merge
- * recovery copy live in localStorage, without credentials. A first link
- * (and any later conflict) stops at a preview: nothing merges until the
- * user confirms, and conflicts are chosen explicitly, never silently.
- * Network/quota failures leave local use untouched with a calm message.
+ * recovery copy live in localStorage, without credentials; the recovery
+ * copy can be restored from this page, returning local data to how it
+ * was before that merge. A first link (and any later conflict) stops at
+ * a preview: nothing merges until the user confirms, and every conflict
+ * needs an explicit choice first. A failed local apply rolls back to
+ * the pre-merge snapshot and says so. Network/quota failures leave
+ * local use untouched with a calm message.
  */
 @Injectable()
 export class SettingsCloudSyncFacade {
@@ -88,6 +92,8 @@ export class SettingsCloudSyncFacade {
     readonly messageIsError = signal(false);
     readonly preview = signal<CloudSyncPreview | null>(null);
     readonly confirmingDelete = signal(false);
+    /** When the stored pre-merge recovery copy was saved, if one exists. */
+    readonly recoverySavedAt = signal<number | null>(null);
 
     private pending: PendingSync | null = null;
 
@@ -132,6 +138,13 @@ export class SettingsCloudSyncFacade {
                   )
                 : { enabled: false, linked: false }
         );
+        this.recoverySavedAt.set(
+            playlistId
+                ? (parseCloudSyncRecovery(
+                      localStorage.getItem(cloudSyncRecoveryKey(playlistId))
+                  )?.savedAt ?? null)
+                : null
+        );
     }
 
     /** Turning on starts the link flow; turning off is local only. */
@@ -167,6 +180,8 @@ export class SettingsCloudSyncFacade {
     ): Promise<void> {
         const pending = this.pending;
         if (!pending || this.busy()) return;
+        // No default choice: every conflict needs the user's own pick.
+        if (!allConflictsChosen(pending.conflicts, choices)) return;
         const resolved = resolveConflicts(
             pending.merged,
             pending.conflicts,
@@ -178,7 +193,53 @@ export class SettingsCloudSyncFacade {
             this.preview.set(null);
             this.pending = null;
         } catch (error) {
-            this.showMessage(cloudSyncErrorKey(error), true);
+            if (error instanceof CloudSyncApplyError) {
+                // The vault may already hold the merge; confirming again
+                // would upload against a stale version. Close the
+                // preview so the next sync re-merges from fresh state.
+                this.preview.set(null);
+                this.pending = null;
+            }
+            this.showSyncError(error);
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    /**
+     * Restore the stored pre-merge recovery copy onto this device,
+     * exactly replacing the synced local fields. The cloud vault is
+     * untouched; a later sync merges again. A failed restore rolls
+     * back to the local state from just before the restore.
+     */
+    async restoreRecovery(): Promise<void> {
+        const playlist = this.selected();
+        if (!playlist || this.busy() || this.preview()) return;
+        const recovery = parseCloudSyncRecovery(
+            localStorage.getItem(cloudSyncRecoveryKey(playlist._id))
+        );
+        if (!recovery) {
+            this.recoverySavedAt.set(null);
+            return;
+        }
+        this.busy.set(true);
+        this.messageKey.set(null);
+        try {
+            const current = await collectCloudSyncLocal(
+                this.database,
+                this.positions,
+                playlist._id
+            );
+            await applyCloudSyncLocal(
+                this.database,
+                this.positions,
+                playlist._id,
+                recovery.payload,
+                current
+            );
+            this.showMessage('SETTINGS.CLOUD_SYNC_RESTORED', false);
+        } catch (error) {
+            this.showSyncError(error);
         } finally {
             this.busy.set(false);
         }
@@ -217,7 +278,7 @@ export class SettingsCloudSyncFacade {
             this.pending = null;
             this.showMessage('SETTINGS.CLOUD_SYNC_DELETED', false);
         } catch (error) {
-            this.showMessage(cloudSyncErrorKey(error), true);
+            this.showSyncError(error);
         } finally {
             this.busy.set(false);
         }
@@ -228,8 +289,11 @@ export class SettingsCloudSyncFacade {
         this.messageKey.set(null);
         try {
             const keys = await this.deriveKeys(playlist);
-            const { payload: localPayload, categories } =
-                await collectCloudSyncLocal(this.database, this.positions, playlist._id);
+            const localPayload = await collectCloudSyncLocal(
+                this.database,
+                this.positions,
+                playlist._id
+            );
 
             let remotePayload: VaultPayload | null = null;
             let remoteVersion = 0;
@@ -264,7 +328,6 @@ export class SettingsCloudSyncFacade {
                 merged,
                 conflicts,
                 remoteVersion,
-                categories,
             };
 
             if (needsPreview(this.state(), conflicts)) {
@@ -278,7 +341,7 @@ export class SettingsCloudSyncFacade {
             }
             await this.finishSync(pending, merged);
         } catch (error) {
-            this.showMessage(cloudSyncErrorKey(error), true);
+            this.showSyncError(error);
         } finally {
             this.busy.set(false);
         }
@@ -286,20 +349,21 @@ export class SettingsCloudSyncFacade {
 
     /**
      * Save a local recovery copy, upload the merged vault, then apply it
-     * locally. Either side failing leaves a state the next sync re-merges.
+     * locally with the pre-merge payload as rollback snapshot. A failed
+     * local apply restores the pre-merge local data and reports it; the
+     * uploaded vault simply re-merges on the next sync.
      */
     private async finishSync(
         pending: PendingSync,
         payload: VaultPayload
     ): Promise<void> {
         const { playlist, keys, remoteVersion } = pending;
+        const savedAt = Date.now();
         localStorage.setItem(
             cloudSyncRecoveryKey(playlist._id),
-            JSON.stringify({
-                savedAt: Date.now(),
-                payload: pending.localPayload,
-            })
+            JSON.stringify({ savedAt, payload: pending.localPayload })
         );
+        this.recoverySavedAt.set(savedAt);
 
         const nextVersion = remoteVersion + 1;
         const blob = encryptVaultPayload(
@@ -320,7 +384,7 @@ export class SettingsCloudSyncFacade {
             this.positions,
             playlist._id,
             payload,
-            pending.categories
+            pending.localPayload
         );
         this.saveState({
             enabled: true,
@@ -350,6 +414,19 @@ export class SettingsCloudSyncFacade {
                 JSON.stringify(state)
             );
         }
+    }
+
+    private showSyncError(error: unknown): void {
+        if (error instanceof CloudSyncApplyError) {
+            this.showMessage(
+                error.rolledBack
+                    ? 'SETTINGS.CLOUD_SYNC_ERROR_APPLY_ROLLED_BACK'
+                    : 'SETTINGS.CLOUD_SYNC_ERROR_APPLY_ROLLBACK_FAILED',
+                true
+            );
+            return;
+        }
+        this.showMessage(cloudSyncErrorKey(error), true);
     }
 
     private showMessage(key: string, isError: boolean): void {

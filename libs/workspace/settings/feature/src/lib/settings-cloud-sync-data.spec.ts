@@ -4,6 +4,7 @@ import {
     mergeVaultPayloads,
 } from '@iptvnator/shared/cloud-sync';
 import {
+    allConflictsChosen,
     buildApplyPlan,
     buildPreviewRows,
     collectVaultPayload,
@@ -12,6 +13,7 @@ import {
 import {
     cloudSyncErrorKey,
     needsPreview,
+    parseCloudSyncRecovery,
     parseCloudSyncState,
 } from './settings-cloud-sync-state';
 
@@ -147,14 +149,42 @@ describe('preview and conflicts', () => {
         const preview = buildPreviewRows(local, {
             favorites: [{ id: 'movie:1' }],
             hiddenCategories: [],
+            lockedCategories: ['live:3', 'movies:4', 'series:5'],
         });
         expect(preview).toEqual([
             { field: 'favorites', local: 2, remote: 1 },
             { field: 'watchProgress', local: 1, remote: 0 },
             { field: 'watchHistory', local: 1, remote: 0 },
             { field: 'hiddenCategories', local: 2, remote: 0 },
+            { field: 'lockedCategories', local: 2, remote: 3 },
         ]);
         expect(buildPreviewRows(local, null)[0].remote).toBe(0);
+    });
+
+    it('requires an explicit choice for every conflict', () => {
+        const conflicts = [
+            {
+                field: 'hiddenCategories' as const,
+                local: ['live:3'],
+                remote: ['live:99'],
+            },
+            {
+                field: 'lockedCategories' as const,
+                local: [],
+                remote: ['movies:4'],
+            },
+        ];
+        expect(allConflictsChosen(conflicts, {})).toBe(false);
+        expect(
+            allConflictsChosen(conflicts, { hiddenCategories: 'local' })
+        ).toBe(false);
+        expect(
+            allConflictsChosen(conflicts, {
+                hiddenCategories: 'local',
+                lockedCategories: 'remote',
+            })
+        ).toBe(true);
+        expect(allConflictsChosen([], {})).toBe(true);
     });
 
     it('keeps local on unresolved conflicts, applies explicit remote choice', () => {
@@ -216,6 +246,23 @@ describe('enable state', () => {
         expect(needsPreview({ enabled: true, linked: true }, conflict)).toBe(
             true
         );
+    });
+});
+
+describe('parseCloudSyncRecovery', () => {
+    it('accepts a stored pre-merge copy and rejects malformed ones', () => {
+        const payload = collectVaultPayload(rows);
+        expect(
+            parseCloudSyncRecovery(JSON.stringify({ savedAt: 123, payload }))
+        ).toEqual({ savedAt: 123, payload });
+        expect(parseCloudSyncRecovery(null)).toBeNull();
+        expect(parseCloudSyncRecovery('not json')).toBeNull();
+        expect(parseCloudSyncRecovery(JSON.stringify({ payload }))).toBeNull();
+        expect(
+            parseCloudSyncRecovery(
+                JSON.stringify({ savedAt: 123, payload: { bogus: [] } })
+            )
+        ).toBeNull();
     });
 });
 

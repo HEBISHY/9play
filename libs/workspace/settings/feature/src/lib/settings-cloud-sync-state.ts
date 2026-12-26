@@ -3,8 +3,10 @@
  * State lives in localStorage per source and never holds credentials.
  */
 import {
+    assertVaultPayload,
     CloudSyncError,
     type VaultConflict,
+    type VaultPayload,
 } from '@iptvnator/shared/cloud-sync';
 
 /** Per-source enable/link state, kept locally; never holds credentials. */
@@ -49,6 +51,32 @@ export function parseCloudSyncState(raw: string | null): CloudSyncLocalState {
         };
     } catch {
         return { ...CLOUD_SYNC_DEFAULT_STATE };
+    }
+}
+
+/** Pre-merge local recovery copy, as stored before a merge applies. */
+export interface CloudSyncRecoveryCopy {
+    savedAt: number;
+    payload: VaultPayload;
+}
+
+/**
+ * Parse a stored recovery copy. Anything malformed (including a payload
+ * outside the vault allowlist) is treated as absent, never applied.
+ */
+export function parseCloudSyncRecovery(
+    raw: string | null
+): CloudSyncRecoveryCopy | null {
+    if (!raw) return null;
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const record = parsed as Record<string, unknown>;
+        if (typeof record['savedAt'] !== 'number') return null;
+        assertVaultPayload(record['payload']);
+        return { savedAt: record['savedAt'], payload: record['payload'] };
+    } catch {
+        return null;
     }
 }
 
