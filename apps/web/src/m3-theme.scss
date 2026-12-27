@@ -15,20 +15,15 @@
 // The stack is declared once on html; every Material typography token and the
 // typography hierarchy read it through the variable. Inlined, the 103-char
 // stack was copied into ~90 declarations (about 7 KB of the initial CSS).
-$app-font-stack-value: "'Inter Variable', Inter, system-ui, sans-serif";
+// black hibr (bundled, single Regular weight) is the approved UI face for
+// the whole program in every language. IBM Plex Sans Arabic and Inter stay
+// behind it as per-glyph fallback for punctuation and scripts black hibr
+// does not cover.
+$app-font-stack-value: "'black hibr', 'IBM Plex Sans Arabic', 'Inter Variable', Inter, system-ui, sans-serif";
 $app-font-stack: var(--app-font-family);
 
 html {
     --app-font-family: #{$app-font-stack-value};
-}
-
-// Arabic UI renders in IBM Plex Sans Arabic (bundled, SIL OFL 1.1); Inter
-// stays in the stack for Latin runs inside Arabic text, and every other
-// language keeps the default stack untouched.
-html:lang(ar),
-html:lang(ary) {
-    --app-font-family:
-        'IBM Plex Sans Arabic', 'Inter Variable', Inter, system-ui, sans-serif;
 }
 
 $my-typography: mat.m2-define-typography-config(
