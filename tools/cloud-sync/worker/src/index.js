@@ -24,7 +24,34 @@
  *
  * Nothing sensitive is logged: this module contains no logging calls at
  * all, so auth tokens and payloads cannot reach Worker logs.
+ *
+ * CORS: the packaged Electron app loads its renderer with loadFile(), so
+ * fetch() from the renderer carries the serialized opaque origin "null"
+ * and Chromium sends a preflight for the Authorization header. Exactly
+ * that one origin is allowed (never "*"): preflights for the vault
+ * routes get a narrow allow-list, and every response to an Origin: null
+ * request carries Access-Control-Allow-Origin: null plus Vary: Origin.
+ * CORS is not the vault's protection and is not treated as such. This
+ * grant is NOT specific to the 9PLAY app: every source with an opaque
+ * origin serializes to "null" — local file:// pages, data: documents,
+ * and sandboxed iframes (without allow-same-origin) on any external
+ * website included — and all of them receive the same grant and can
+ * read response bodies (verified in Chromium from a sandboxed iframe
+ * on an external page). Without the token that only exposes generic
+ * responses (health, 401, and the same 404 as a missing vault);
+ * reading or changing an existing vault still requires the bearer
+ * token derived from the subscription password, and the payload stays
+ * ciphertext the server cannot decrypt. No cookies are used, so no
+ * credentialed CORS mode is enabled.
  */
+
+/** Serialized opaque origin: packaged Electron renderer, local files,
+ * data: documents and sandboxed iframes all present this same value. */
+const ALLOWED_ORIGIN = 'null';
+const CORS_ALLOW_METHODS = 'GET, PUT, DELETE';
+const CORS_ALLOW_HEADERS = 'Authorization, Content-Type';
+const CORS_ALLOWED_REQUEST_HEADERS = new Set(['authorization', 'content-type']);
+const CORS_MAX_AGE_SECONDS = '600';
 
 /** Max decoded ciphertext size accepted: 1 MiB. */
 export const MAX_PAYLOAD_BYTES = 1024 * 1024;
@@ -323,13 +350,85 @@ export async function handleRequest(request, env) {
     return handlePut(request, db, vaultId, authHash, nowMs);
 }
 
+function isAllowedOrigin(request) {
+    return request.headers.get('Origin') === ALLOWED_ORIGIN;
+}
+
+/** Adds the CORS grant for opaque-origin ("null") requests only. */
+function withCors(request, response) {
+    if (!isAllowedOrigin(request)) return response;
+    const headers = new Headers(response.headers);
+    headers.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    headers.append('Vary', 'Origin');
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
+}
+
+/**
+ * Answers a CORS preflight for the vault routes, or returns null when
+ * the request is not a preflight. A preflight never carries the bearer
+ * token and must not consume rate-limit budget or touch D1. Origins
+ * other than the opaque "null" origin, and methods/headers outside the narrow
+ * allow-list, get no CORS grant, so the browser blocks the real
+ * request; non-browser clients are unaffected either way.
+ */
+function handlePreflight(request, url) {
+    if (request.method !== 'OPTIONS') return null;
+    if (!/^\/v1\/vaults\/[^/]+$/.test(url.pathname)) return null;
+    const requestedMethod = request.headers.get(
+        'Access-Control-Request-Method'
+    );
+    if (requestedMethod === null) return null;
+
+    const requestedHeaders = (
+        request.headers.get('Access-Control-Request-Headers') ?? ''
+    )
+        .split(',')
+        .map((header) => header.trim().toLowerCase())
+        .filter(Boolean);
+    const allowed =
+        isAllowedOrigin(request) &&
+        CORS_ALLOW_METHODS.split(', ').includes(requestedMethod) &&
+        requestedHeaders.every((header) =>
+            CORS_ALLOWED_REQUEST_HEADERS.has(header)
+        );
+    if (!allowed) {
+        return new Response(null, {
+            status: 403,
+            headers: {
+                'Cache-Control': 'no-store',
+                Vary: 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
+            },
+        });
+    }
+    return new Response(null, {
+        status: 204,
+        headers: {
+            'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
+            'Access-Control-Allow-Methods': CORS_ALLOW_METHODS,
+            'Access-Control-Allow-Headers': CORS_ALLOW_HEADERS,
+            'Access-Control-Max-Age': CORS_MAX_AGE_SECONDS,
+            'Cache-Control': 'no-store',
+            Vary: 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
+        },
+    });
+}
+
 export default {
     async fetch(request, env) {
         try {
-            return await handleRequest(request, env);
+            const preflight = handlePreflight(request, new URL(request.url));
+            if (preflight) return preflight;
+            return withCors(request, await handleRequest(request, env));
         } catch {
             // No error detail (and no request data) leaves the Worker.
-            return jsonResponse(500, { error: 'internal' });
+            return withCors(
+                request,
+                jsonResponse(500, { error: 'internal' })
+            );
         }
     },
 };

@@ -44,9 +44,43 @@ Decisions where `client.ts` was silent:
   non-base64 or sub-40-byte payload, bad `vaultId` shape) returns
   `400 {error: "bad_request"}`.
 - Unknown routes return the same generic `404`; wrong methods `405`.
-- All responses carry `Cache-Control: no-store`. No CORS headers: the
-  app is not a browser origin, and permissive CORS would only help
-  third-party web abuse.
+- All responses carry `Cache-Control: no-store`.
+- **CORS, narrowly:** the packaged Electron app loads its renderer with
+  `loadFile()`, so renderer `fetch()` carries the serialized opaque
+  origin `null` and Chromium preflights the `Authorization` header.
+  Exactly that origin is allowed — never `*`. Preflights on vault
+  routes (`OPTIONS` with `Origin: null`) get `204` with
+  `Access-Control-Allow-Origin: null`, allow-methods
+  `GET, PUT, DELETE`, allow-headers `Authorization, Content-Type`, and
+  `Vary: Origin, Access-Control-Request-Method,
+  Access-Control-Request-Headers`; they carry no token, consume no
+  rate-limit budget, and never touch D1. Every response to an
+  `Origin: null` request, errors included, carries
+  `Access-Control-Allow-Origin: null` and `Vary: Origin`. Any other
+  origin gets no grant, so browsers block it from reading responses.
+  Honest limit, stated plainly: this grant is **not** specific to
+  the 9PLAY app. CORS here allows **every** source whose origin is
+  opaque and serializes to `null` — the packaged Electron renderer,
+  local `file://` pages, `data:` documents, and sandboxed iframes
+  (without `allow-same-origin`) embedded in any external website all
+  present the identical `Origin: null` and all receive the same CORS
+  grant. This was verified in Chromium (2026-12-27): an external
+  page's sandboxed iframe got the preflight grant and could read
+  response bodies. `null` is not an identity and CORS is not vault
+  protection; it only controls which browser contexts may read
+  responses. What such a page can do **without** the token: send
+  requests and read the generic responses — `GET /healthz` → `200`,
+  missing/malformed token → `401`, wrong token → the same `404` as a
+  missing vault (no existence oracle) — and claim a previously unused
+  `vaultId` with a token of its own, subject to the rate limits.
+  What it **cannot** do without the token: read, overwrite, or
+  delete an existing vault (verified from that same sandboxed
+  context: wrong-token GET/PUT/DELETE all returned `404` and the
+  vault stayed intact; only presenting the correct token returned
+  the ciphertext). Protection remains the bearer token derived from
+  the subscription password plus client-side encryption the server
+  cannot undo. No cookies are used and no credentialed CORS mode is
+  enabled.
 - Internal failures return `500 {error: "internal"}` with no detail.
 
 ## Storage and security properties

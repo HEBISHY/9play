@@ -199,3 +199,100 @@ test('responses carry Cache-Control: no-store', async () => {
     const fetched = await get(env, VAULT_ID);
     assert.equal(fetched.headers.get('Cache-Control'), 'no-store');
 });
+
+// --- CORS: packaged Electron renderer origin is the opaque "null" ---
+
+function preflight(vaultId, { origin = 'null', method = 'PUT', headers = 'authorization, content-type' } = {}) {
+    return new Request(`https://sync.example.test/v1/vaults/${vaultId}`, {
+        method: 'OPTIONS',
+        headers: {
+            Origin: origin,
+            'Access-Control-Request-Method': method,
+            'Access-Control-Request-Headers': headers,
+        },
+    });
+}
+
+test('preflight from Origin null is granted narrowly, without auth or D1', async () => {
+    const env = makeEnv();
+    const res = await worker.fetch(preflight(VAULT_ID), env);
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), 'null');
+    assert.equal(res.headers.get('Access-Control-Allow-Methods'), 'GET, PUT, DELETE');
+    assert.equal(res.headers.get('Access-Control-Allow-Headers'), 'Authorization, Content-Type');
+    assert.match(res.headers.get('Vary'), /Origin/);
+    // No vault was created and no rate-limit budget was consumed.
+    assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS n FROM vaults').get().n, 0);
+    assert.equal(env.DB._db.prepare('SELECT COUNT(*) AS n FROM rate_limits').get().n, 0);
+});
+
+test('preflight from any other origin gets no CORS grant', async () => {
+    const env = makeEnv();
+    for (const origin of ['https://evil.example', 'http://localhost:4200', 'file://']) {
+        const res = await worker.fetch(preflight(VAULT_ID, { origin }), env);
+        assert.equal(res.status, 403, origin);
+        assert.equal(res.headers.get('Access-Control-Allow-Origin'), null, origin);
+    }
+});
+
+test('preflight outside the method/header allow-list gets no grant', async () => {
+    const env = makeEnv();
+    const badMethod = await worker.fetch(preflight(VAULT_ID, { method: 'POST' }), env);
+    assert.equal(badMethod.status, 403);
+    assert.equal(badMethod.headers.get('Access-Control-Allow-Origin'), null);
+    const badHeader = await worker.fetch(
+        preflight(VAULT_ID, { headers: 'authorization, x-custom' }),
+        env
+    );
+    assert.equal(badHeader.status, 403);
+    assert.equal(badHeader.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+test('responses to Origin null carry ACAO null and Vary, including errors', async () => {
+    const env = makeEnv();
+    const origin = { headers: { Origin: 'null' } };
+    const created = await put(env, VAULT_ID, 0, PAYLOAD, origin);
+    assert.equal(created.status, 200);
+    assert.equal(created.headers.get('Access-Control-Allow-Origin'), 'null');
+    assert.match(created.headers.get('Vary'), /Origin/);
+
+    const fetched = await get(env, VAULT_ID, origin);
+    assert.equal(fetched.status, 200);
+    assert.equal(fetched.headers.get('Access-Control-Allow-Origin'), 'null');
+
+    // Error responses too: 404 wrong token, 401 missing token, 409 stale.
+    const wrong = await get(env, VAULT_ID, { token: WRONG_TOKEN, ...origin });
+    assert.equal(wrong.status, 404);
+    assert.equal(wrong.headers.get('Access-Control-Allow-Origin'), 'null');
+    const missing = await get(env, VAULT_ID, { token: null, ...origin });
+    assert.equal(missing.status, 401);
+    assert.equal(missing.headers.get('Access-Control-Allow-Origin'), 'null');
+    const stale = await put(env, VAULT_ID, 0, PAYLOAD_V2, origin);
+    assert.equal(stale.status, 409);
+    assert.equal(stale.headers.get('Access-Control-Allow-Origin'), 'null');
+
+    const deleted = await del(env, VAULT_ID, origin);
+    assert.equal(deleted.status, 204);
+    assert.equal(deleted.headers.get('Access-Control-Allow-Origin'), 'null');
+});
+
+test('responses to other origins carry no ACAO; vault still token-gated', async () => {
+    const env = makeEnv();
+    await put(env, VAULT_ID, 0, PAYLOAD);
+    const evil = { headers: { Origin: 'https://evil.example' } };
+    // Even with the right token a foreign web origin gets no grant, so a
+    // browser blocks it from reading; with a wrong token it is the same
+    // indistinguishable 404 as a missing vault.
+    const withToken = await get(env, VAULT_ID, evil);
+    assert.equal(withToken.headers.get('Access-Control-Allow-Origin'), null);
+    const wrongToken = await get(env, VAULT_ID, { token: WRONG_TOKEN, ...evil });
+    assert.equal(wrongToken.status, 404);
+    assert.equal(wrongToken.headers.get('Access-Control-Allow-Origin'), null);
+    const wrongPut = await put(env, VAULT_ID, 1, PAYLOAD_V2, { token: WRONG_TOKEN, ...evil });
+    assert.equal(wrongPut.status, 404);
+    const wrongDelete = await del(env, VAULT_ID, { token: WRONG_TOKEN, ...evil });
+    assert.equal(wrongDelete.status, 404);
+    // Vault untouched by every unauthorized attempt.
+    const fetched = await get(env, VAULT_ID);
+    assert.deepEqual(await fetched.json(), { version: 1, payload: PAYLOAD });
+});
