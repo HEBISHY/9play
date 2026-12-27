@@ -31,16 +31,22 @@
  * that one origin is allowed (never "*"): preflights for the vault
  * routes get a narrow allow-list, and every response to an Origin: null
  * request carries Access-Control-Allow-Origin: null plus Vary: Origin.
- * CORS is not the vault's protection and is not treated as such: any
- * local file or sandboxed frame also serializes to "null", so this
- * allow-list only lets the app's renderer read responses. Reading or
- * changing a vault still requires the bearer token derived from the
- * subscription password, and the payload stays ciphertext the server
- * cannot decrypt. No cookies are used, so no credentialed CORS mode is
- * enabled.
+ * CORS is not the vault's protection and is not treated as such. This
+ * grant is NOT specific to the 9PLAY app: every source with an opaque
+ * origin serializes to "null" — local file:// pages, data: documents,
+ * and sandboxed iframes (without allow-same-origin) on any external
+ * website included — and all of them receive the same grant and can
+ * read response bodies (verified in Chromium from a sandboxed iframe
+ * on an external page). Without the token that only exposes generic
+ * responses (health, 401, and the same 404 as a missing vault);
+ * reading or changing an existing vault still requires the bearer
+ * token derived from the subscription password, and the payload stays
+ * ciphertext the server cannot decrypt. No cookies are used, so no
+ * credentialed CORS mode is enabled.
  */
 
-/** Serialized opaque origin of the packaged Electron renderer (file://). */
+/** Serialized opaque origin: packaged Electron renderer, local files,
+ * data: documents and sandboxed iframes all present this same value. */
 const ALLOWED_ORIGIN = 'null';
 const CORS_ALLOW_METHODS = 'GET, PUT, DELETE';
 const CORS_ALLOW_HEADERS = 'Authorization, Content-Type';
@@ -348,7 +354,7 @@ function isAllowedOrigin(request) {
     return request.headers.get('Origin') === ALLOWED_ORIGIN;
 }
 
-/** Adds the narrow CORS grant to a response for the app origin only. */
+/** Adds the CORS grant for opaque-origin ("null") requests only. */
 function withCors(request, response) {
     if (!isAllowedOrigin(request)) return response;
     const headers = new Headers(response.headers);
@@ -365,7 +371,7 @@ function withCors(request, response) {
  * Answers a CORS preflight for the vault routes, or returns null when
  * the request is not a preflight. A preflight never carries the bearer
  * token and must not consume rate-limit budget or touch D1. Origins
- * other than the app origin, and methods/headers outside the narrow
+ * other than the opaque "null" origin, and methods/headers outside the narrow
  * allow-list, get no CORS grant, so the browser blocks the real
  * request; non-browser clients are unaffected either way.
  */

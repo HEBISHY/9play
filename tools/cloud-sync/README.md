@@ -58,14 +58,29 @@ Decisions where `client.ts` was silent:
   `Origin: null` request, errors included, carries
   `Access-Control-Allow-Origin: null` and `Vary: Origin`. Any other
   origin gets no grant, so browsers block it from reading responses.
-  Honest limit: `null` is not an identity — any local file or
-  sandboxed frame serializes to the same value — so CORS here only
-  lets the app renderer read responses; it is not vault protection.
-  Protection remains the bearer token derived from the subscription
-  password (wrong/missing token cannot read, write, or delete, and
-  reveals nothing about existence) plus client-side encryption the
-  server cannot undo. No cookies are used and no credentialed CORS
-  mode is enabled.
+  Honest limit, stated plainly: this grant is **not** specific to
+  the 9PLAY app. CORS here allows **every** source whose origin is
+  opaque and serializes to `null` — the packaged Electron renderer,
+  local `file://` pages, `data:` documents, and sandboxed iframes
+  (without `allow-same-origin`) embedded in any external website all
+  present the identical `Origin: null` and all receive the same CORS
+  grant. This was verified in Chromium (2026-12-27): an external
+  page's sandboxed iframe got the preflight grant and could read
+  response bodies. `null` is not an identity and CORS is not vault
+  protection; it only controls which browser contexts may read
+  responses. What such a page can do **without** the token: send
+  requests and read the generic responses — `GET /healthz` → `200`,
+  missing/malformed token → `401`, wrong token → the same `404` as a
+  missing vault (no existence oracle) — and claim a previously unused
+  `vaultId` with a token of its own, subject to the rate limits.
+  What it **cannot** do without the token: read, overwrite, or
+  delete an existing vault (verified from that same sandboxed
+  context: wrong-token GET/PUT/DELETE all returned `404` and the
+  vault stayed intact; only presenting the correct token returned
+  the ciphertext). Protection remains the bearer token derived from
+  the subscription password plus client-side encryption the server
+  cannot undo. No cookies are used and no credentialed CORS mode is
+  enabled.
 - Internal failures return `500 {error: "internal"}` with no detail.
 
 ## Storage and security properties
