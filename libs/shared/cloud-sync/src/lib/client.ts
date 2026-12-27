@@ -45,7 +45,13 @@ export class CloudSyncClient {
     private readonly baseUrl: string;
     private readonly fetchFn: FetchFn;
 
-    constructor(baseUrl: string, fetchFn: FetchFn = globalThis.fetch) {
+    // The default wraps globalThis.fetch in an arrow instead of storing
+    // it unbound: Chromium's fetch is a WebIDL operation on Window and
+    // throws "Illegal invocation" when called as this.fetchFn(...).
+    constructor(
+        baseUrl: string,
+        fetchFn: FetchFn = (input, init) => globalThis.fetch(input, init)
+    ) {
         this.baseUrl = baseUrl.replace(/\/+$/, '');
         this.fetchFn = fetchFn;
     }
