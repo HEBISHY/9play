@@ -6,7 +6,6 @@ import { appConfig, getInitialLanguage } from './app/app.config';
 import { prepareSourceConnection } from '@iptvnator/services/source-sync/connection';
 import { preparePlayerLoading } from './player-loading-rollback';
 import { createLogger } from '@iptvnator/shared/logging';
-import { loadPrivateFonts } from './app/private-fonts';
 
 const logger = createLogger('App');
 
@@ -31,7 +30,6 @@ Promise.all([
     rendererRecovery,
     registerAppDateLocale(getInitialLanguage()),
     prepareSourceConnection(window.__IPTVNATOR_CONFIG__?.BACKEND_URL),
-    loadPrivateFonts(document.baseURI),
 ])
     .then(() => bootstrapApplication(AppComponent, appConfig))
     .then(() => {

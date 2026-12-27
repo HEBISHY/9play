@@ -60,10 +60,10 @@
 @import '@fontsource-variable/inter/index.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
-// Thmanyah Sans + Palestine are licensed private fonts injected encrypted
-// at build time (tools/fonts/inject-private-fonts.mjs) and loaded by
-// app/private-fonts.ts; they are never committed to this repository.
-//
+// Thmanyah Sans (whole program) + Palestine (Arabic titles) are licensed
+// to the project owner and embedded directly; see
+// _thmanyah-palestine-fonts.scss for the bundled faces.
+@import './thmanyah-palestine-fonts';
 // IBM Plex Sans Arabic (SIL OFL 1.1) is the Arabic fallback face behind
 // Thmanyah. Whole-weight files carry unicode-range subsets.
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
@@ -492,10 +492,10 @@ body.dark-theme img.brand-symbol-transparent {
 }
 
 
-// Arabic movie/series/episode titles carry Palestine (its FontFace is
-// registered for Arabic unicode ranges only, so Latin titles fall back
-// to Thmanyah Sans). Channel names stay in Thmanyah by design and are
-// deliberately not listed here.
+// Arabic movie/series/episode titles carry Palestine (registered for
+// Arabic unicode ranges only, so Latin titles fall back to Thmanyah
+// Sans). Channel names stay in Thmanyah by design and are deliberately
+// not listed here.
 .card-title,
 .cover-title-overlay__text,
 .details__title,
