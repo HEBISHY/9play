@@ -44,9 +44,28 @@ Decisions where `client.ts` was silent:
   non-base64 or sub-40-byte payload, bad `vaultId` shape) returns
   `400 {error: "bad_request"}`.
 - Unknown routes return the same generic `404`; wrong methods `405`.
-- All responses carry `Cache-Control: no-store`. No CORS headers: the
-  app is not a browser origin, and permissive CORS would only help
-  third-party web abuse.
+- All responses carry `Cache-Control: no-store`.
+- **CORS, narrowly:** the packaged Electron app loads its renderer with
+  `loadFile()`, so renderer `fetch()` carries the serialized opaque
+  origin `null` and Chromium preflights the `Authorization` header.
+  Exactly that origin is allowed — never `*`. Preflights on vault
+  routes (`OPTIONS` with `Origin: null`) get `204` with
+  `Access-Control-Allow-Origin: null`, allow-methods
+  `GET, PUT, DELETE`, allow-headers `Authorization, Content-Type`, and
+  `Vary: Origin, Access-Control-Request-Method,
+  Access-Control-Request-Headers`; they carry no token, consume no
+  rate-limit budget, and never touch D1. Every response to an
+  `Origin: null` request, errors included, carries
+  `Access-Control-Allow-Origin: null` and `Vary: Origin`. Any other
+  origin gets no grant, so browsers block it from reading responses.
+  Honest limit: `null` is not an identity — any local file or
+  sandboxed frame serializes to the same value — so CORS here only
+  lets the app renderer read responses; it is not vault protection.
+  Protection remains the bearer token derived from the subscription
+  password (wrong/missing token cannot read, write, or delete, and
+  reveals nothing about existence) plus client-side encryption the
+  server cannot undo. No cookies are used and no credentialed CORS
+  mode is enabled.
 - Internal failures return `500 {error: "internal"}` with no detail.
 
 ## Storage and security properties
