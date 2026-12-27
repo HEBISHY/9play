@@ -6,8 +6,12 @@
     @for (
         link of links();
         track link.section ??
-            link.path.join('/') + '?' + (link.queryParams?.['view'] ?? '')
+            link.path.join('/') + '?' + (link.queryParams?.['view'] ?? '');
+        let i = $index
     ) {
+        @if (isGroupStart(i)) {
+            <div class="rail-group-separator" aria-hidden="true"></div>
+        }
         <div class="rail-link-row" [class.has-categories]="hasCategories(link)">
             <a
                 #railTooltip="matTooltip"
@@ -25,7 +29,7 @@
                 [matTooltip]="link.tooltip"
                 [matTooltipDisabled]="expanded()"
                 [matTooltipPosition]="'right'"
-                (click)="railTooltip.hide(0); sectionSelected.emit(link)"
+                (click)="railTooltip.hide(0); onSectionClick(link, $event)"
                 (keydown)="onSectionKeydown(link, $event)"
                 [attr.aria-label]="link.tooltip"
                 [attr.aria-current]="isActive(link) ? 'page' : null"
@@ -35,7 +39,24 @@
                 "
                 [attr.data-icon]="resolveIcon(link)"
             >
-                <mat-icon aria-hidden="true">{{ resolveIcon(link) }}</mat-icon>
+                @if (iconPath(link); as path) {
+                    <svg
+                        class="rail-line-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path [attr.d]="path" />
+                    </svg>
+                } @else {
+                    <mat-icon aria-hidden="true">{{
+                        resolveIcon(link)
+                    }}</mat-icon>
+                }
                 <span class="rail-link-label">{{ link.tooltip }}</span>
             </a>
             @if (hasCategories(link)) {

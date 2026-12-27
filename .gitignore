@@ -101,3 +101,7 @@ vendor/embedded-mpv/*/runtime-manifest.json
 mempalace.yaml
 entities.json
 .claude/settings.local.json
+
+# Licensed private fonts: never commit font files or injected ciphertext.
+private-fonts/
+apps/web/src/assets/private-fonts/

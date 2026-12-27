@@ -15,7 +15,7 @@
 @property --workspace-rail-width {
     syntax: '<length>';
     inherits: true;
-    initial-value: 84px;
+    initial-value: 96px;
 }
 
 .workspace-shell {
@@ -27,13 +27,13 @@
     // Collapsed rail: icon + small name under it. `.rail-expanded`
     // (the dashboard/Home route) widens it to icon + readable name
     // beside it; narrow windows keep the collapsed width either way.
-    --workspace-rail-width: 84px;
+    --workspace-rail-width: 96px;
     display: grid;
     grid-template-columns: var(--workspace-rail-width) 1fr;
     transition: --workspace-rail-width 260ms ease;
 
     &.rail-expanded {
-        --workspace-rail-width: 224px;
+        --workspace-rail-width: 248px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -233,7 +233,7 @@ app-workspace-shell-context-sidebar {
 // styles are gated to the same width).
 @media (max-width: 960px) {
     .workspace-shell.rail-expanded {
-        --workspace-rail-width: 84px;
+        --workspace-rail-width: 96px;
     }
 }
 

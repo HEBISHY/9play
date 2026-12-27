@@ -354,3 +354,180 @@
         transition: none;
     }
 }
+
+// ─── Unified rail design system (approved concept 2026-12-28) ─────────
+// One system for expanded (248px) and mini (96px): white line icons,
+// gold #FFC801 for the active section and for the small branch arrow,
+// same icon size/alignment/spacing in both modes, group separators,
+// compact density on short windows. The sub-panel itself is unchanged.
+.rail-links {
+    gap: 4px;
+    padding-inline: 12px;
+    box-sizing: border-box;
+}
+
+.rail-group-separator {
+    width: 100%;
+    height: 1px;
+    margin: 5px 6px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.portal-rail-link {
+    width: 100%;
+    min-height: 60px;
+    padding: 6px 14px;
+    gap: 4px;
+    color: #fff;
+    --rail-link-color: #fff;
+
+    .rail-line-icon {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        color: #fff;
+    }
+
+    mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+        background: transparent;
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .rail-link-label {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.82);
+        white-space: normal;
+        overflow-wrap: normal;
+        word-break: keep-all;
+    }
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+}
+
+.portal-rail-link.is-active,
+.portal-rail-link.active {
+    background: rgba(255, 200, 1, 0.14) !important;
+    box-shadow: inset 3px 0 0 #ffc801 !important;
+
+    .rail-line-icon,
+    mat-icon {
+        transform: none;
+        box-shadow: none;
+        color: #ffc801;
+    }
+
+    .rail-link-label {
+        color: #ffc801 !important;
+        font-weight: 700;
+    }
+}
+
+.portal-rail-link:focus-visible {
+    outline: 2px solid #ffc801;
+    outline-offset: -2px;
+
+    .rail-line-icon,
+    mat-icon {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+// Gold branch arrow: visible in mini too, on the row's right edge.
+.rail-categories-arrow {
+    color: #ffc801;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 28px;
+
+    mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        color: #ffc801;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: #ffc801;
+        background: rgba(255, 200, 1, 0.14);
+    }
+
+    &.is-open {
+        color: #ffc801;
+    }
+}
+
+@media (min-width: 961px) {
+    .rail-links.is-expanded {
+        gap: 4px;
+
+        .portal-rail-link {
+            min-height: 52px;
+            padding: 6px 14px;
+            gap: 12px;
+
+            .rail-line-icon,
+            mat-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 24px;
+            }
+
+            .rail-link-label {
+                font-size: 15.5px;
+                font-weight: 500;
+            }
+        }
+
+        .rail-categories-arrow {
+            width: 26px;
+            height: 40px;
+            transform: none;
+
+            mat-icon {
+                font-size: 16px;
+                width: 16px;
+                height: 16px;
+            }
+        }
+    }
+}
+
+// Compact density: all twelve sections without scrolling at 1280×720.
+@media (max-height: 820px) {
+    .portal-rail-link {
+        min-height: 47px;
+        padding: 4px 10px;
+
+        .rail-line-icon,
+        mat-icon {
+            width: 21px;
+            height: 21px;
+            font-size: 21px;
+        }
+
+        .rail-link-label {
+            font-size: 9.5px;
+        }
+    }
+
+    @media (min-width: 961px) {
+        .rail-links.is-expanded .portal-rail-link {
+            min-height: 44px;
+
+            .rail-link-label {
+                font-size: 14px;
+            }
+        }
+    }
+}

@@ -44,6 +44,7 @@ export function buildOrderedRailLinks(
                   tooltip: translate('WORKSPACE.SHELL.RAIL_DASHBOARD'),
                   path: ['/workspace/dashboard'],
                   exact: true,
+                  group: 0,
               }
             : undefined,
         bySection('live', 'itv', 'all'),
@@ -99,5 +100,23 @@ export function buildOrderedRailLinks(
         ...input.labLinks,
     ];
 
-    return links.filter((link): link is PortalRailLink => link !== undefined);
+    const groupOf = (link: PortalRailLink): number => {
+        if (link.group !== undefined) return link.group;
+        switch (link.section) {
+            case 'live': case 'itv': case 'all': case 'vod':
+            case 'series': case 'radio': case 'groups':
+                return 1;
+            case 'recently-added': case 'favorites': case 'recent':
+            case 'search':
+                return 2;
+            default:
+                return link.path.join('/').includes('capture') ||
+                    link.path.join('/').includes('sources')
+                    ? 3
+                    : 2;
+        }
+    };
+    return links
+        .filter((link): link is PortalRailLink => link !== undefined)
+        .map((link) => ({ ...link, group: groupOf(link) }));
 }
