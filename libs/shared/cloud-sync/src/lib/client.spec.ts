@@ -32,6 +32,42 @@ describe('CloudSyncClient', () => {
         );
     });
 
+    it('default fetch survives Chromium WebIDL receiver checks', async () => {
+        // Chromium's window.fetch throws "Illegal invocation" unless its
+        // receiver is the Window. Simulate that exactly: the stub fails
+        // when called as a member of anything but globalThis, which is
+        // what storing globalThis.fetch unbound and calling
+        // this.fetchFn(...) did in the packaged app.
+        const original = globalThis.fetch;
+        const calls: unknown[][] = [];
+        globalThis.fetch = function (
+            this: unknown,
+            ...args: unknown[]
+        ): Promise<Response> {
+            if (this !== globalThis) {
+                throw new TypeError(
+                    "Failed to execute 'fetch' on 'Window': Illegal invocation"
+                );
+            }
+            calls.push(args);
+            return Promise.resolve(
+                jsonResponse(200, { version: 1, payload: 'blob' })
+            );
+        } as typeof fetch;
+        try {
+            const client = new CloudSyncClient('https://sync.example.test');
+            await expect(client.getVault('vault1', 'token1')).resolves.toEqual(
+                { version: 1, payload: 'blob' }
+            );
+            expect(calls).toHaveLength(1);
+            expect(calls[0][0]).toBe(
+                'https://sync.example.test/v1/vaults/vault1'
+            );
+        } finally {
+            globalThis.fetch = original;
+        }
+    });
+
     it('puts with CAS expectedVersion', async () => {
         const fetchFn = jest.fn(async () => jsonResponse(200, { version: 4 }));
         const client = new CloudSyncClient(
