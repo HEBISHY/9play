@@ -26,6 +26,10 @@ import {
 
 /** A local apply failed; `rolledBack` says if the snapshot was restored. */
 export class CloudSyncApplyError extends Error {
+    // Assigned manually instead of the Error options argument
+    // (ES2022), which the web production build's es2018 lib rejects.
+    readonly cause: unknown;
+
     constructor(
         readonly rolledBack: boolean,
         cause: unknown
@@ -33,10 +37,10 @@ export class CloudSyncApplyError extends Error {
         super(
             rolledBack
                 ? 'cloud sync local apply failed; previous local data restored'
-                : 'cloud sync local apply failed and rollback did not complete',
-            { cause }
+                : 'cloud sync local apply failed and rollback did not complete'
         );
         this.name = 'CloudSyncApplyError';
+        this.cause = cause;
     }
 }
 
@@ -150,13 +154,17 @@ async function applyExact(
 
     // Hidden categories diff against freshly read rows, so a rollback
     // also undoes visibility changes a failed apply already made.
-    const categories = (
-        await Promise.all([
-            database.getAllXtreamCategories(playlistId, 'live'),
-            database.getAllXtreamCategories(playlistId, 'movies'),
-            database.getAllXtreamCategories(playlistId, 'series'),
-        ])
-    ).flat();
+    // concat instead of Array.prototype.flat (ES2019), which the web
+    // production build's es2018 lib does not declare.
+    const categoryGroups = await Promise.all([
+        database.getAllXtreamCategories(playlistId, 'live'),
+        database.getAllXtreamCategories(playlistId, 'movies'),
+        database.getAllXtreamCategories(playlistId, 'series'),
+    ]);
+    const categories = categoryGroups[0].concat(
+        categoryGroups[1],
+        categoryGroups[2]
+    );
     const hidden = new Set(plan.hiddenCategories);
     const toHide: number[] = [];
     const toShow: number[] = [];

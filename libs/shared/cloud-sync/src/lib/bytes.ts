@@ -41,8 +41,15 @@ export function u64be(value: number): Uint8Array {
     if (!Number.isSafeInteger(value) || value < 0) {
         throw new Error('invalid u64');
     }
+    // Written byte by byte instead of DataView.setBigUint64/BigInt
+    // (ES2020), which the web production build's es2018 lib does not
+    // declare. Output is byte-identical for every safe integer.
     const out = new Uint8Array(8);
-    new DataView(out.buffer).setBigUint64(0, BigInt(value), false);
+    let remaining = value;
+    for (let i = 7; i >= 0; i--) {
+        out[i] = remaining % 256;
+        remaining = Math.floor(remaining / 256);
+    }
     return out;
 }
 
