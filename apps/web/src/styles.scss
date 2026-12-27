@@ -60,9 +60,12 @@
 @import '@fontsource-variable/inter/index.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
-// IBM Plex Sans Arabic (SIL OFL 1.1) is the Arabic UI face; the stack in
-// m3-theme.scss selects it only for Arabic document languages. Whole-weight
-// files carry unicode-range subsets, so non-Arabic sessions fetch nothing.
+// black hibr Regular is the approved 9PLAY UI face for the whole program
+// (Arabic and Latin); see _black-hibr-font.scss for the embedded face.
+@import './black-hibr-font';
+
+// IBM Plex Sans Arabic (SIL OFL 1.1) is the Arabic fallback face behind
+// black hibr. Whole-weight files carry unicode-range subsets.
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
