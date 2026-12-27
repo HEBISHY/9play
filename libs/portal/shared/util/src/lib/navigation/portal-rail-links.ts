@@ -27,6 +27,8 @@ export interface PortalRailLink {
     path: (string | number)[];
     exact?: boolean;
     section?: PortalRailSection;
+    /** Visual group in the unified rail; a separator precedes a new group. */
+    group?: number;
     /** Set on the no-source placeholder links, which all open Sources. */
     queryParams?: Record<string, string>;
     /** Router state carried by the link (e.g. a collection view tab). */

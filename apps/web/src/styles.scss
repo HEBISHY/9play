@@ -60,12 +60,12 @@
 @import '@fontsource-variable/inter/index.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
-// black hibr Regular is the approved 9PLAY UI face for the whole program
-// (Arabic and Latin); see _black-hibr-font.scss for the embedded face.
-@import './black-hibr-font';
-
+// Thmanyah Sans (whole program) + Palestine (Arabic titles) are licensed
+// to the project owner and embedded directly; see
+// _thmanyah-palestine-fonts.scss for the bundled faces.
+@import './thmanyah-palestine-fonts';
 // IBM Plex Sans Arabic (SIL OFL 1.1) is the Arabic fallback face behind
-// black hibr. Whole-weight files carry unicode-range subsets.
+// Thmanyah. Whole-weight files carry unicode-range subsets.
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
@@ -489,4 +489,20 @@ p, h1, h2, h3, h4, li, label, .mat-mdc-button, button {
 
 body.dark-theme img.brand-symbol-transparent {
     content: url('assets/icons/9play-symbol-dark-theme.png');
+}
+
+
+// Arabic movie/series/episode titles carry Palestine (registered for
+// Arabic unicode ranges only, so Latin titles fall back to Thmanyah
+// Sans). Channel names stay in Thmanyah by design and are deliberately
+// not listed here.
+.card-title,
+.cover-title-overlay__text,
+.details__title,
+.hero__title,
+.rail__card-title,
+.rail__art-fallback-title,
+.episode-item__title,
+.episode-title {
+    font-family: var(--app-title-font-family);
 }

@@ -447,3 +447,97 @@
         transition: none;
     }
 }
+
+// Unified rail system: Settings footer matches the section rows —
+// white line-style icon, gold when active, no coloured tile.
+.rail-footer .rail-shortcut {
+    width: 100%;
+    min-height: 60px;
+    padding: 6px 14px;
+    color: #fff;
+
+    mat-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 24px;
+        background: transparent;
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .rail-link-label {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    &.is-active {
+        background: rgba(255, 200, 1, 0.14) !important;
+        box-shadow: inset 3px 0 0 #ffc801 !important;
+
+        mat-icon {
+            transform: none;
+            box-shadow: none;
+            color: #ffc801;
+        }
+
+        .rail-link-label {
+            color: #ffc801 !important;
+            font-weight: 700;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid #ffc801;
+        outline-offset: -2px;
+
+        mat-icon {
+            transform: none;
+            box-shadow: none;
+        }
+    }
+}
+
+@media (min-width: 961px) {
+    .app-rail.is-expanded .rail-footer .rail-shortcut {
+        min-height: 52px;
+
+        mat-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 24px;
+        }
+
+        .rail-link-label {
+            font-size: 15.5px;
+            font-weight: 500;
+        }
+    }
+}
+
+@media (max-height: 820px) {
+    .rail-footer .rail-shortcut {
+        min-height: 47px;
+
+        mat-icon {
+            width: 21px;
+            height: 21px;
+            font-size: 21px;
+        }
+
+        .rail-link-label {
+            font-size: 9.5px;
+        }
+    }
+}
+
+// The unified rail is dark oceanic in both themes, so the white line
+// icons and gold active state read identically expanded and mini.
+.app-rail {
+    background: linear-gradient(180deg, #114c5a 0%, #172b36 55%);
+    border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.rail-footer {
+    background: transparent;
+}
