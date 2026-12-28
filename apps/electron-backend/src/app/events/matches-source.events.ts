@@ -13,6 +13,7 @@ export const MATCH_SOURCE_HOSTS = new Set([
     'yallakora.com',
     'www.yallakora.com',
     'site.api.espn.com',
+    'webws.365scores.com',
     'kooora.com',
     'www.kooora.com',
 ]);

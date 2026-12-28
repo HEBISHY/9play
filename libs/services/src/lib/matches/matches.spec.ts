@@ -1,6 +1,6 @@
 import {
     arabicTeamName,
-    espnDatesParam,
+    espnDateParams,
     groupMatches,
     MATCH_LEAGUES,
     matchDayWindow,
@@ -18,7 +18,7 @@ describe('matches logic', () => {
     it('builds a local day window', () => {
         expect(DAY.dateKey).toBe('2026-12-28');
         expect(DAY.toMs - DAY.fromMs).toBe(24 * 3600_000);
-        expect(espnDatesParam(DAY.fromMs, DAY.toMs)).toMatch(/^\d{8}-\d{8}$/);
+        for (const d of espnDateParams(DAY.fromMs, DAY.toMs)) expect(d).toMatch(/^\d{8}$/);
     });
 
     it('parses ESPN live, finished and upcoming events in the window', () => {

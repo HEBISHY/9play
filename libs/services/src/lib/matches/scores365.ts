@@ -1,0 +1,124 @@
+/**
+ * 365Scores web feed (primary matches source, no key, no user step).
+ * Verified live 2026-12-28: GET webws.365scores.com/web/games/ with
+ * langId=27 returns Arabic names for all approved leagues including
+ * the Egyptian league, with score, minute and competitor logos.
+ * Broadcaster/commentator are not in this feed; Yallakora enriches
+ * those by team-name match in MatchesDataService.
+ */
+import type { FootballMatch, MatchLeagueId, MatchState } from './matches';
+
+/** 365Scores competition ids for the approved leagues (sportId 1). */
+export const SCORES365_COMPETITIONS: Readonly<Record<number, MatchLeagueId>> =
+    {
+        552: 'egy',
+        649: 'ksa',
+        7: 'eng',
+        11: 'esp',
+        17: 'ita',
+        25: 'ger',
+        35: 'fra',
+        572: 'ucl',
+    };
+
+export function scores365GamesUrl(dateKey: string): string {
+    const [year, month, day] = dateKey.split('-');
+    const date = `${day}/${month}/${year}`;
+    const params = new URLSearchParams({
+        appTypeId: '5',
+        langId: '27',
+        timezoneName: 'Asia/Riyadh',
+        userCountryId: '1',
+        startDate: date,
+        endDate: date,
+    });
+    return `https://webws.365scores.com/web/games/?${params.toString()}`;
+}
+
+interface Scores365Competitor {
+    id?: number;
+    name?: string;
+    score?: number;
+    imageVersion?: number;
+}
+
+interface Scores365Game {
+    id?: number;
+    sportId?: number;
+    competitionId?: number;
+    startTime?: string;
+    statusGroup?: number;
+    gameTime?: number;
+    gameTimeDisplay?: string;
+    homeCompetitor?: Scores365Competitor;
+    awayCompetitor?: Scores365Competitor;
+}
+
+function logoOf(competitor: Scores365Competitor): string {
+    if (!competitor.id) return '';
+    const version = competitor.imageVersion ?? 1;
+    return (
+        'https://imagecache.365scores.com/image/upload/' +
+        'f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,' +
+        `d_Competitors:default1.png/v${version}/Competitors/${competitor.id}`
+    );
+}
+
+export function parseScores365Games(
+    payload: unknown,
+    window: { fromMs: number; toMs: number }
+): FootballMatch[] {
+    const games = (payload as { games?: Scores365Game[] })?.games;
+    if (!Array.isArray(games)) return [];
+    const matches: FootballMatch[] = [];
+    for (const game of games) {
+        if (game.sportId !== 1) continue;
+        const leagueId =
+            game.competitionId !== undefined
+                ? SCORES365_COMPETITIONS[game.competitionId]
+                : undefined;
+        if (!leagueId) continue;
+        const kickoffMs = Date.parse(game.startTime ?? '');
+        if (!Number.isFinite(kickoffMs)) continue;
+        if (kickoffMs < window.fromMs || kickoffMs >= window.toMs) continue;
+        const home = game.homeCompetitor;
+        const away = game.awayCompetitor;
+        if (!home?.name || !away?.name) continue;
+        // statusGroup: 1 live, 2 upcoming, 3/4 finished (365Scores).
+        const state: MatchState =
+            game.statusGroup === 1
+                ? 'live'
+                : game.statusGroup === 2
+                  ? 'upcoming'
+                  : 'finished';
+        const score = (c: Scores365Competitor) =>
+            state === 'upcoming' ||
+            typeof c.score !== 'number' ||
+            c.score < 0
+                ? null
+                : c.score;
+        const minute =
+            state === 'live'
+                ? game.gameTimeDisplay ||
+                  (typeof game.gameTime === 'number' && game.gameTime > 0
+                      ? `${Math.floor(game.gameTime)}'`
+                      : '')
+                : '';
+        matches.push({
+            id: `365-${leagueId}-${game.id ?? kickoffMs}`,
+            leagueId,
+            kickoffMs,
+            state,
+            minute,
+            homeName: home.name,
+            awayName: away.name,
+            homeLogo: logoOf(home),
+            awayLogo: logoOf(away),
+            homeScore: score(home),
+            awayScore: score(away),
+            broadcaster: '',
+            commentator: '',
+        });
+    }
+    return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);
+}
