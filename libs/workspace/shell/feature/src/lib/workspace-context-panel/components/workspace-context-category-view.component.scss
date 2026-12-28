@@ -93,3 +93,14 @@ mat-card-content {
         margin: 4px;
     }
 }
+
+// Thmanyah's Arabic glyphs sit high in their line box, so a geometrically
+// centred count badge reads half a row low beside the category name.
+// Nudge the badge up to the name's optical centre.
+.category-item {
+    align-items: center;
+
+    .item-count {
+        transform: translateY(-2px);
+    }
+}

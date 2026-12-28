@@ -182,10 +182,10 @@
 // Expanded rail (Home, wide windows only — matches the shell column and
 // the rail links): the footer shortcuts take the same row shape as the
 // sections, Settings included, still pinned to the bottom.
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .app-rail.is-expanded {
         align-items: stretch;
-        padding-inline: 10px;
+        padding-inline: 0;
 
         .rail-footer {
             align-items: stretch;
@@ -498,7 +498,7 @@
     }
 }
 
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .app-rail.is-expanded .rail-footer .rail-shortcut {
         min-height: 52px;
 
@@ -518,17 +518,17 @@
 @media (max-height: 820px) {
     .rail-footer .rail-shortcut {
         min-height: 42px;
-        padding: 2px 10px;
-        gap: 2px;
+        padding: 2px 12px;
+        gap: 10px;
 
         mat-icon {
-            width: 19px;
-            height: 19px;
-            font-size: 19px;
+            width: 20px;
+            height: 20px;
+            font-size: 20px;
         }
 
         .rail-link-label {
-            font-size: 9px;
+            font-size: 13px;
         }
     }
 }
@@ -536,22 +536,22 @@
 @media (max-height: 700px) {
     .rail-footer .rail-shortcut {
         min-height: 38px;
-        padding: 1px 8px;
+        padding: 1px 12px;
 
         mat-icon {
-            width: 17px;
-            height: 17px;
-            font-size: 17px;
+            width: 18px;
+            height: 18px;
+            font-size: 18px;
         }
 
         .rail-link-label {
-            font-size: 8.5px;
+            font-size: 12.5px;
         }
     }
 }
 
 // The unified rail is dark oceanic in both themes, so the white line
-// icons and gold active state read identically expanded and mini.
+// icons and gold active state read the same in the one medium rail.
 .app-rail {
     background: linear-gradient(180deg, #114c5a 0%, #172b36 55%);
     border-right-color: rgba(255, 255, 255, 0.1);

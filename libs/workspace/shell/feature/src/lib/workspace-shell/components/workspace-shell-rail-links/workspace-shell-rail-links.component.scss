@@ -81,7 +81,7 @@
 // icon first then its name beside it, in the rail's fixed LTR order.
 // The label keeps its own bidi direction inside the row, so an Arabic
 // name reads correctly starting right after the icon.
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .rail-links.is-expanded {
         align-items: stretch;
         gap: 2px;
@@ -262,7 +262,7 @@
     }
 }
 
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .rail-links.is-expanded .portal-rail-link mat-icon {
         width: 34px;
         height: 34px;
@@ -325,7 +325,7 @@
     }
 }
 
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .rail-links.is-expanded {
         .rail-link-row {
             align-items: center;
@@ -355,14 +355,14 @@
     }
 }
 
-// ─── Unified rail design system (approved concept 2026-12-28) ─────────
-// One system for expanded (248px) and mini (96px): white line icons,
-// gold #FFC801 for the active section and for the small branch arrow,
-// same icon size/alignment/spacing in both modes, group separators,
-// compact density on short windows. The sub-panel itself is unchanged.
+// ─── Medium rail (approved concept 2026-12-28) ───────────────────────
+// One fixed 186px rail: white line icons 22px, name beside the icon at
+// 13.5px, gold #FFC801 for the active section and the branch arrow,
+// group separators, compact density on short windows so all twelve
+// sections fit without scrolling. The sub-panel itself is unchanged.
 .rail-links {
-    gap: 4px;
-    padding-inline: 12px;
+    gap: 2px;
+    padding-inline: 10px;
     box-sizing: border-box;
 }
 
@@ -467,24 +467,24 @@
     }
 }
 
-@media (min-width: 961px) {
+@media (min-width: 641px) {
     .rail-links.is-expanded {
-        gap: 4px;
+        gap: 2px;
 
         .portal-rail-link {
-            min-height: 52px;
-            padding: 6px 14px;
-            gap: 12px;
+            min-height: 46px;
+            padding: 4px 12px;
+            gap: 11px;
 
             .rail-line-icon,
             mat-icon {
-                width: 24px;
-                height: 24px;
-                font-size: 24px;
+                width: 22px;
+                height: 22px;
+                font-size: 22px;
             }
 
             .rail-link-label {
-                font-size: 15.5px;
+                font-size: 13.5px;
                 font-weight: 500;
             }
         }
@@ -525,12 +525,21 @@
         }
     }
 
-    @media (min-width: 961px) {
+    @media (min-width: 641px) {
         .rail-links.is-expanded .portal-rail-link {
-            min-height: 44px;
+            min-height: 42px;
+            padding: 2px 12px;
+            gap: 10px;
+
+            .rail-line-icon,
+            mat-icon {
+                width: 20px;
+                height: 20px;
+                font-size: 20px;
+            }
 
             .rail-link-label {
-                font-size: 14px;
+                font-size: 13px;
             }
         }
     }
@@ -553,9 +562,21 @@
         }
     }
 
-    @media (min-width: 961px) {
+    @media (min-width: 641px) {
         .rail-links.is-expanded .portal-rail-link {
-            min-height: 40px;
+            min-height: 38px;
+            padding: 1px 12px;
+
+            .rail-line-icon,
+            mat-icon {
+                width: 18px;
+                height: 18px;
+                font-size: 18px;
+            }
+
+            .rail-link-label {
+                font-size: 12.5px;
+            }
         }
     }
 }
