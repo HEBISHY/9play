@@ -57,7 +57,9 @@ export class MatchesDataService {
             .then((html) => parseYallakoraMatches(html, window, nowMs))
             .catch(() => [] as FootballMatch[]);
         try {
-            const text = await this.fetchText(scores365GamesUrl(window.dateKey));
+            const text = await this.fetchText(
+                scores365GamesUrl(window.dateKey)
+            );
             const matches = parseScores365Games(
                 JSON.parse(text) as unknown,
                 window
@@ -67,7 +69,11 @@ export class MatchesDataService {
                     matches,
                     await yallakoraPromise
                 );
-                return { matches: enriched, source: '365scores', failed: false };
+                return {
+                    matches: enriched,
+                    source: '365scores',
+                    failed: false,
+                };
             }
         } catch {
             // Fall through to Yallakora, then ESPN.
@@ -76,36 +82,37 @@ export class MatchesDataService {
         if (yallakora.length > 0) {
             return { matches: yallakora, source: 'yallakora', failed: false };
         }
-        const settled = await Promise.all(
-            MATCH_LEAGUES.filter((league) => league.espnSlug).flatMap(
-                (league) =>
-                    espnDateParams(window.fromMs, window.toMs).map(
-                        async (
-                            date
-                        ): Promise<
-                            | { status: 'fulfilled'; value: FootballMatch[] }
-                            | { status: 'rejected' }
-                        > => {
-                            try {
-                                const url =
-                                    'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
-                                    `${league.espnSlug}/scoreboard?dates=${date}`;
-                                const text = await this.fetchText(url);
-                                return {
-                                    status: 'fulfilled',
-                                    value: parseEspnScoreboard(
-                                        JSON.parse(text) as unknown,
-                                        league.id,
-                                        window
-                                    ),
-                                };
-                            } catch {
-                                return { status: 'rejected' };
-                            }
+        // No Array.prototype.flatMap: the production web lib is es2018.
+        type EspnResult =
+            | { status: 'fulfilled'; value: FootballMatch[] }
+            | { status: 'rejected' };
+        const requests: Array<Promise<EspnResult>> = [];
+        for (const league of MATCH_LEAGUES) {
+            if (!league.espnSlug) continue;
+            for (const date of espnDateParams(window.fromMs, window.toMs)) {
+                requests.push(
+                    (async (): Promise<EspnResult> => {
+                        try {
+                            const url =
+                                'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
+                                `${league.espnSlug}/scoreboard?dates=${date}`;
+                            const text = await this.fetchText(url);
+                            return {
+                                status: 'fulfilled',
+                                value: parseEspnScoreboard(
+                                    JSON.parse(text) as unknown,
+                                    league.id,
+                                    window
+                                ),
+                            };
+                        } catch {
+                            return { status: 'rejected' };
                         }
-                    )
-            )
-        );
+                    })()
+                );
+            }
+        }
+        const settled = await Promise.all(requests);
         const byId = new Map<string, FootballMatch>();
         for (const entry of settled) {
             if (entry.status === 'fulfilled') {
@@ -142,15 +149,13 @@ export class MatchesDataService {
         try {
             const content = await this.catalog.content(playlist, 'live');
             return content
-                .map(
-                    (row): MatchChannel => ({
-                        name: String(row['name'] ?? ''),
-                        icon: String(row['stream_icon'] ?? ''),
-                        streamId: Number(row['stream_id']),
-                        categoryId: String(row['category_id'] ?? ''),
-                        playlistId: playlist._id,
-                    })
-                )
+                .map((row): MatchChannel => ({
+                    name: String(row['name'] ?? ''),
+                    icon: String(row['stream_icon'] ?? ''),
+                    streamId: Number(row['stream_id']),
+                    categoryId: String(row['category_id'] ?? ''),
+                    playlistId: playlist._id,
+                }))
                 .filter((c) => c.name !== '' && c.streamId > 0);
         } catch {
             // No suggestion is better than a wrong one; Watch explains.
