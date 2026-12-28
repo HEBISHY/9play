@@ -67,11 +67,17 @@ function mergeHistory(
     remote: WatchHistoryEntry[] | undefined
 ): WatchHistoryEntry[] | undefined {
     if (!local && !remote) return undefined;
-    const byKey = new Map<string, WatchHistoryEntry>();
+    // One entry per item id, newest watchedAt wins: the local store
+    // keeps a single recently-viewed row per item, so the same item
+    // watched on two devices must not survive the merge twice.
+    const byId = new Map<string, WatchHistoryEntry>();
     for (const entry of [...(local ?? []), ...(remote ?? [])]) {
-        byKey.set(`${entry.id}@${entry.watchedAt}`, entry);
+        const existing = byId.get(entry.id);
+        if (!existing || entry.watchedAt > existing.watchedAt) {
+            byId.set(entry.id, entry);
+        }
     }
-    return [...byKey.values()]
+    return [...byId.values()]
         .sort((a, b) => a.watchedAt - b.watchedAt)
         .slice(-WATCH_HISTORY_CAP);
 }

@@ -417,6 +417,15 @@ export class SettingsCloudSyncFacade {
     }
 
     private showSyncError(error: unknown): void {
+        // Log the underlying cause (message only, never payloads or
+        // credentials) so a failed apply is diagnosable from the log
+        // instead of only the calm user-facing message.
+        const cause =
+            error instanceof CloudSyncApplyError ? error.cause : error;
+        console.error(
+            '[cloud-sync] sync failed:',
+            cause instanceof Error ? cause.message : String(cause)
+        );
         if (error instanceof CloudSyncApplyError) {
             this.showMessage(
                 error.rolledBack

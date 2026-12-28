@@ -187,17 +187,27 @@ export function buildApplyPlan(payload: VaultPayload): CloudSyncApplyPlan {
         });
     }
 
-    const history: CloudSyncApplyPlan['history'] = [];
+    // Dedupe by item, newest watchedAt wins. A vault written before
+    // history merged by id can carry the same item twice; applying
+    // both would collide with the recently-viewed unique index.
+    const historyByItem = new Map<
+        string,
+        CloudSyncApplyPlan['history'][number]
+    >();
     for (const item of payload.watchHistory ?? []) {
         const contentType = asContentType(item['contentType']);
         const xtreamId = item['xtreamId'];
         if (!contentType || typeof xtreamId !== 'number') continue;
-        history.push({
-            contentType,
-            xtreamId,
-            viewedAt: new Date(item.watchedAt || 0).toISOString(),
-        });
+        const key = categoryKey(contentType, xtreamId);
+        const viewedAt = new Date(item.watchedAt || 0).toISOString();
+        const existing = historyByItem.get(key);
+        if (!existing || viewedAt > existing.viewedAt) {
+            historyByItem.set(key, { contentType, xtreamId, viewedAt });
+        }
     }
+    const history = [...historyByItem.values()].sort((a, b) =>
+        a.viewedAt < b.viewedAt ? -1 : a.viewedAt > b.viewedAt ? 1 : 0
+    );
 
     const positions: CloudSyncPositionRow[] = [];
     for (const entry of Object.values(payload.watchProgress ?? {})) {
