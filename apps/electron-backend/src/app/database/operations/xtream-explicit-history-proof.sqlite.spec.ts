@@ -11,6 +11,7 @@ const cases = [
     'proof-survives-later-removal',
     'retains-independent-missing-history',
     'captures-journal-proof-before-progress-await',
+    'duplicate-history-item-newest-wins',
 ] as const;
 
 describe('explicit history replay proof on historical SQLite', () => {
@@ -71,6 +72,13 @@ describe('explicit history replay proof on historical SQLite', () => {
             const remainingArchive = archive.filter(row => !new Set(proof).has(row.contentType + ':' + row.xtreamId));
             result['proof-survives-later-removal'] = Array.isArray(restored.resolvedHistory) && !remainingArchive.some(row => row.xtreamId === 881101) && !(await getRecentItems(db, playlistId, true)).some(row => row.xtream_id === 881101);
             result['retains-independent-missing-history'] = remainingArchive.some(row => row.xtreamId === 881102);
+            const dupRestored = await restoreXtreamUserData(db, playlistId, [], [
+                { contentType: 'movie', xtreamId: 881103, viewedAt: '2026-01-03 00:00:00' },
+                { contentType: 'movie', xtreamId: 881103, viewedAt: '2026-01-05 00:00:00' },
+                { contentType: 'movie', xtreamId: 881103, viewedAt: '2026-01-04 00:00:00' }
+            ]);
+            const dupRows = sqlite.prepare('SELECT viewed_at FROM recently_viewed WHERE playlist_id = ?').all(playlistId);
+            result['duplicate-history-item-newest-wins'] = dupRestored.success && dupRows.length === 1 && String(dupRows[0].viewed_at).startsWith('2026-01-05') && dupRestored.resolvedHistory.length === 1;
             const journalKey = 'xtream-history-recovery:' + playlistId;
             await setAppState(db, journalKey, JSON.stringify({ version: 1, contentTypes: ['live', 'movie'], recentlyViewed: archive }));
             const journalRestored = await restoreXtreamUserData(db, playlistId, [], [], {

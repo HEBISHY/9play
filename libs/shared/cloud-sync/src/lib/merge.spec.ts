@@ -63,6 +63,27 @@ describe('mergeVaultPayloads', () => {
         expect(times).toEqual([...times].sort((a, b) => a - b));
     });
 
+    it('keeps one history entry per item, newest watchedAt wins', () => {
+        const { merged } = mergeVaultPayloads(
+            {
+                watchHistory: [
+                    { id: 'movie:101', watchedAt: 100 },
+                    { id: 'movie:102', watchedAt: 300 },
+                ],
+            },
+            {
+                watchHistory: [
+                    { id: 'movie:101', watchedAt: 200 },
+                    { id: 'movie:101', watchedAt: 50 },
+                ],
+            }
+        );
+        expect(merged.watchHistory).toEqual([
+            { id: 'movie:101', watchedAt: 200 },
+            { id: 'movie:102', watchedAt: 300 },
+        ]);
+    });
+
     it('reports hidden/locked differences as conflicts, keeping local', () => {
         const { merged, conflicts } = mergeVaultPayloads(
             {

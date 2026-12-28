@@ -6,7 +6,7 @@ import {
     replayRecoveredHistory,
 } from './xtream-history-recovery';
 export { restoreXtreamFavorites } from './favorite-restore';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import * as schema from '@iptvnator/shared/database/schema';
 import {
     XTREAM_DATABASE_PERFORMANCE_PHASE,
@@ -351,31 +351,30 @@ export async function restoreXtreamUserData(
         .delete(schema.recentlyViewed)
         .where(eq(schema.recentlyViewed.playlistId, playlistId));
 
-    const recentlyViewedValues = recentlyViewed
-        .map((item) => {
-            const contentId = contentByIdentity.get(
-                toContentIdentityKey(item.contentType, item.xtreamId)
-            );
-
-            if (!contentId) {
-                return null;
-            }
-
-            return {
+    // One row per content item, newest viewedAt wins. Callers can hand
+    // us the same item twice (e.g. a cloud-sync vault written before
+    // history merged by id); inserting both would collide with the
+    // recently_viewed (content_id, playlist_id) unique index, and a
+    // multi-row upsert cannot touch the same row twice either.
+    const recentlyViewedByContent = new Map<
+        number,
+        { contentId: number; playlistId: string; viewedAt: string }
+    >();
+    for (const item of recentlyViewed) {
+        const contentId = contentByIdentity.get(
+            toContentIdentityKey(item.contentType, item.xtreamId)
+        );
+        if (!contentId) continue;
+        const existing = recentlyViewedByContent.get(contentId);
+        if (!existing || item.viewedAt > existing.viewedAt) {
+            recentlyViewedByContent.set(contentId, {
                 contentId,
                 playlistId,
                 viewedAt: item.viewedAt,
-            };
-        })
-        .filter(
-            (
-                value
-            ): value is {
-                contentId: number;
-                playlistId: string;
-                viewedAt: string;
-            } => value !== null
-        );
+            });
+        }
+    }
+    const recentlyViewedValues = [...recentlyViewedByContent.values()];
 
     let restoredRecentlyViewed = 0;
     const totalRecentlyViewed = recentlyViewedValues.length;
@@ -383,7 +382,18 @@ export async function restoreXtreamUserData(
     for (const chunk of chunkValues(recentlyViewedValues, DEFAULT_BATCH_SIZE)) {
         await checkpointOperation(control);
         await db.transaction((tx) => {
-            tx.insert(schema.recentlyViewed).values(chunk).run();
+            tx.insert(schema.recentlyViewed)
+                .values(chunk)
+                .onConflictDoUpdate({
+                    target: [
+                        schema.recentlyViewed.contentId,
+                        schema.recentlyViewed.playlistId,
+                    ],
+                    set: {
+                        viewedAt: sql`MAX(${schema.recentlyViewed.viewedAt}, excluded.viewed_at)`,
+                    },
+                })
+                .run();
         });
         restoredRecentlyViewed += chunk.length;
         await reportOperationProgress(control, {
@@ -394,14 +404,21 @@ export async function restoreXtreamUserData(
         });
     }
 
+    const resolvedByIdentity = new Map<
+        string,
+        Pick<XtreamBackupRecentlyViewedItem, 'contentType' | 'xtreamId'>
+    >();
+    for (const item of recentlyViewed) {
+        const key = toContentIdentityKey(item.contentType, item.xtreamId);
+        if (contentByIdentity.has(key) && !resolvedByIdentity.has(key)) {
+            resolvedByIdentity.set(key, {
+                contentType: item.contentType,
+                xtreamId: item.xtreamId,
+            });
+        }
+    }
     return {
         success: true,
-        resolvedHistory: recentlyViewed
-            .filter((item) =>
-                contentByIdentity.has(
-                    toContentIdentityKey(item.contentType, item.xtreamId)
-                )
-            )
-            .map(({ contentType, xtreamId }) => ({ contentType, xtreamId })),
+        resolvedHistory: [...resolvedByIdentity.values()],
     };
 }

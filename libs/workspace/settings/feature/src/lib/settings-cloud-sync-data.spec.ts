@@ -130,6 +130,38 @@ describe('buildApplyPlan', () => {
         expect(plan.lockedCategories).toEqual(['movies:4', 'series:5']);
     });
 
+    it('dedupes duplicated history items, newest viewedAt wins', () => {
+        const plan = buildApplyPlan({
+            watchHistory: [
+                {
+                    id: 'movie:101',
+                    contentType: 'movie',
+                    xtreamId: 101,
+                    watchedAt: Date.parse('2026-01-02T00:00:00.000Z'),
+                },
+                {
+                    id: 'movie:101',
+                    contentType: 'movie',
+                    xtreamId: 101,
+                    watchedAt: Date.parse('2026-01-04T00:00:00.000Z'),
+                },
+                {
+                    id: 'movie:101',
+                    contentType: 'movie',
+                    xtreamId: 101,
+                    watchedAt: Date.parse('2026-01-03T00:00:00.000Z'),
+                },
+            ],
+        });
+        expect(plan.history).toEqual([
+            {
+                contentType: 'movie',
+                xtreamId: 101,
+                viewedAt: '2026-01-04T00:00:00.000Z',
+            },
+        ]);
+    });
+
     it('skips malformed remote entries instead of guessing', () => {
         const plan = buildApplyPlan({
             favorites: [
