@@ -101,7 +101,7 @@ describe('yallakora parser', () => {
 
     it('builds the match-center URL for a day', () => {
         expect(yallakoraMatchCenterUrl('2026-12-28')).toBe(
-            'https://www.yallakora.com/match-center/?date=2026-12-28'
+            'https://www.yallakora.com/matches-center?date=2026-12-28'
         );
     });
 
@@ -151,5 +151,38 @@ describe('yallakora parser', () => {
     it('returns [] for a page without match cards (ESPN fallback)', () => {
         expect(parseYallakoraMatches('<html>blocked</html>', window, now)).toEqual([]);
         expect(parseYallakoraMatches('', window, now)).toEqual([]);
+    });
+});
+
+describe('yallakora real markup (verified 2026-12-28)', () => {
+    it('parses nested h2 title, score class and channel div', () => {
+        const html = `
+<div class="3031 matchCard matchesList">
+  <div class="title"><a class="tourTitle" href="/tour/160/x">
+    <div class="imgCntnr"><img src="https://img.example.com/league.webp" alt="الدوري المصري"></div>
+    <h2>الدوري المصري</h2></a></div>
+  <div class="ul">
+    <div liveScoreMatchId="1" class="item future liItem">
+      <a href="/match/1"><div class="allData">
+        <div class="channel icon-channel">ON Sport MAX</div>
+        <div class="teamsData">
+          <div class="teams teamA"><img src="https://img.example.com/a.jpg"><p>وادي دجلة</p></div>
+          <div class="MResult"><span class="score">-</span><span>-</span><span class="score">-</span><span class="time">17:00</span></div>
+          <div class="teams teamB"><img src="https://img.example.com/b.jpg"><p>بترول أسيوط</p></div>
+        </div>
+      </div></a>
+    </div>
+  </div>
+</div>`;
+        const window = matchDayWindow(1, new Date(2026, 11, 28, 12).getTime());
+        const matches = parseYallakoraMatches(html, window, Date.now());
+        expect(matches).toHaveLength(1);
+        expect(matches[0]).toMatchObject({
+            leagueId: 'egy',
+            homeName: 'وادي دجلة',
+            awayName: 'بترول أسيوط',
+            broadcaster: 'ON Sport MAX',
+            state: 'upcoming',
+        });
     });
 });

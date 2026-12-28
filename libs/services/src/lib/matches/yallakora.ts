@@ -12,7 +12,7 @@
 import type { FootballMatch, MatchLeagueId, MatchState } from './matches';
 
 export function yallakoraMatchCenterUrl(dateKey: string): string {
-    return `https://www.yallakora.com/match-center/?date=${dateKey}`;
+    return `https://www.yallakora.com/matches-center?date=${dateKey}`;
 }
 
 const LEAGUE_PATTERNS: readonly (readonly [RegExp, MatchLeagueId])[] = [
@@ -139,6 +139,12 @@ const CHANNEL_HINT =
 
 function infoOf(itemHtml: string): MatchInfo {
     const info: MatchInfo = { broadcaster: '', commentator: '' };
+    // Real markup (verified 2026-12-28): broadcaster is a top
+    // `<div class="channel icon-channel">ON Sport</div>`, not matchInfo.
+    const channel = /<div[^>]*class=["'][^"']*\bicon-channel\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/.exec(itemHtml);
+    if (channel) info.broadcaster = textOf(channel[1]);
+    const mic = /<div[^>]*class=["'][^"']*\b(?:icon-mic|commentator)\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/.exec(itemHtml);
+    if (mic) info.commentator = textOf(mic[1]).replace(/^.*?المعلق\s*[:：]?\s*/, '').trim();
     const block = blockByClass(itemHtml, 'matchInfo');
     if (!block) return info;
     for (const li of block.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? []) {
@@ -198,8 +204,9 @@ export function parseYallakoraMatches(
     // League titles in document order; each item belongs to the last
     // title before it.
     const titles: { index: number; leagueId: MatchLeagueId | null }[] = [];
-    const titleRe =
-        /<div[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/g;
+    // Real markup: league name is an <h2> nested inside .title > a.tourTitle;
+    // a non-greedy .title capture stops at the nested logo div and reads ''.
+    const titleRe = /<h2[^>]*>([\s\S]*?)<\/h2>/g;
     let titleMatch: RegExpExecArray | null;
     while ((titleMatch = titleRe.exec(html)) !== null) {
         titles.push({
@@ -227,7 +234,7 @@ export function parseYallakoraMatches(
         const resultBlock = blockByClass(itemHtml, 'MResult');
         const scores: number[] = [];
         const scoreRe =
-            /class=["'][^"']*\bresult\b[^"']*["'][^>]*>([\s\S]*?)</g;
+            /class=["'][^"']*\b(?:result|score)\b[^"']*["'][^>]*>([\s\S]*?)</g;
         let scoreMatch: RegExpExecArray | null;
         while ((scoreMatch = scoreRe.exec(resultBlock)) !== null) {
             scores.push(Number(textOf(scoreMatch[1])));

@@ -209,14 +209,26 @@ export function matchDayWindow(
     };
 }
 
-/** ESPN `dates=` range covering a local day in UTC terms (wide, filtered later). */
-export function espnDatesParam(fromMs: number, toMs: number): string {
+/**
+ * ESPN `dates=` values covering a local day. A range
+ * (`20261229-20261230`) is rejected with HTTP 400 (verified live
+ * 2026-12-28 — that broke the fallback in v0.26.56); single dates work,
+ * so fetch each UTC day the window touches and filter later.
+ */
+export function espnDateParams(fromMs: number, toMs: number): string[] {
     const fmt = (ms: number) => {
         const d = new Date(ms);
         const pad = (n: number) => String(n).padStart(2, '0');
         return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
     };
-    return `${fmt(fromMs - 12 * 3600_000)}-${fmt(toMs + 12 * 3600_000)}`;
+    return [
+        ...new Set([
+            fmt(fromMs - 12 * 3600_000),
+            fmt(fromMs),
+            fmt(toMs - 1),
+            fmt(toMs + 12 * 3600_000),
+        ]),
+    ];
 }
 
 interface EspnCompetitor {

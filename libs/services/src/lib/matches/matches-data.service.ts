@@ -2,18 +2,19 @@ import { inject, Injectable } from '@angular/core';
 import type { PlaylistMeta } from '@iptvnator/shared/interfaces';
 import { XtreamCatalogFetchService } from '../xtream-catalog-fetch.service';
 import {
-    espnDatesParam,
+    espnDateParams,
     MATCH_LEAGUES,
     matchDayWindow,
     parseEspnScoreboard,
     type FootballMatch,
     type MatchChannel,
 } from './matches';
+import { parseScores365Games, scores365GamesUrl } from './scores365';
 import { parseYallakoraMatches, yallakoraMatchCenterUrl } from './yallakora';
 
 export interface MatchesDayResult {
     readonly matches: readonly FootballMatch[];
-    readonly source: 'yallakora' | 'espn' | 'none';
+    readonly source: '365scores' | 'yallakora' | 'espn' | 'none';
     /** True only when every source failed (vs. a genuinely empty day). */
     readonly failed: boolean;
 }
@@ -23,8 +24,9 @@ const MAX_TEXT_CHARS = 4_000_000;
 
 /**
  * Shared matches fetching for the matches page and the dashboard
- * section. Yallakora match center first (broadcaster + commentator,
- * no key); ESPN scoreboard as fallback. In Electron the text comes
+ * section. 365Scores first (all leagues incl. Egyptian, no key),
+ * enriched with Yallakora broadcaster/commentator; Yallakora alone,
+ * then ESPN, as fallbacks so the page does not empty. In Electron the text comes
  * through the main-process IPC (allowlisted hosts) because a file://
  * renderer's fetch is CORS-blocked; the web build fetches directly.
  */
@@ -47,51 +49,74 @@ export class MatchesDataService {
         window: { fromMs: number; toMs: number; dateKey: string },
         nowMs: number
     ): Promise<MatchesDayResult> {
+        // Yallakora carries broadcaster/commentator; fetch it alongside
+        // the primary feed and enrich by team-name match.
+        const yallakoraPromise = this.fetchText(
+            yallakoraMatchCenterUrl(window.dateKey)
+        )
+            .then((html) => parseYallakoraMatches(html, window, nowMs))
+            .catch(() => [] as FootballMatch[]);
         try {
-            const html = await this.fetchText(
-                yallakoraMatchCenterUrl(window.dateKey)
+            const text = await this.fetchText(scores365GamesUrl(window.dateKey));
+            const matches = parseScores365Games(
+                JSON.parse(text) as unknown,
+                window
             );
-            const matches = parseYallakoraMatches(html, window, nowMs);
             if (matches.length > 0) {
-                return { matches, source: 'yallakora', failed: false };
+                const enriched = enrichBroadcasters(
+                    matches,
+                    await yallakoraPromise
+                );
+                return { matches: enriched, source: '365scores', failed: false };
             }
         } catch {
-            // Fall through to ESPN.
+            // Fall through to Yallakora, then ESPN.
+        }
+        const yallakora = await yallakoraPromise;
+        if (yallakora.length > 0) {
+            return { matches: yallakora, source: 'yallakora', failed: false };
         }
         const settled = await Promise.all(
-            MATCH_LEAGUES.filter((league) => league.espnSlug).map(
-                async (
-                    league
-                ): Promise<
-                    | { status: 'fulfilled'; value: FootballMatch[] }
-                    | { status: 'rejected' }
-                > => {
-                    try {
-                        const url =
-                            'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
-                            `${league.espnSlug}/scoreboard?dates=${espnDatesParam(window.fromMs, window.toMs)}`;
-                        const text = await this.fetchText(url);
-                        return {
-                            status: 'fulfilled',
-                            value: parseEspnScoreboard(
-                                JSON.parse(text) as unknown,
-                                league.id,
-                                window
-                            ),
-                        };
-                    } catch {
-                        return { status: 'rejected' };
-                    }
-                }
+            MATCH_LEAGUES.filter((league) => league.espnSlug).flatMap(
+                (league) =>
+                    espnDateParams(window.fromMs, window.toMs).map(
+                        async (
+                            date
+                        ): Promise<
+                            | { status: 'fulfilled'; value: FootballMatch[] }
+                            | { status: 'rejected' }
+                        > => {
+                            try {
+                                const url =
+                                    'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
+                                    `${league.espnSlug}/scoreboard?dates=${date}`;
+                                const text = await this.fetchText(url);
+                                return {
+                                    status: 'fulfilled',
+                                    value: parseEspnScoreboard(
+                                        JSON.parse(text) as unknown,
+                                        league.id,
+                                        window
+                                    ),
+                                };
+                            } catch {
+                                return { status: 'rejected' };
+                            }
+                        }
+                    )
             )
         );
-        const matches: FootballMatch[] = [];
+        const byId = new Map<string, FootballMatch>();
         for (const entry of settled) {
-            if (entry.status === 'fulfilled') matches.push(...entry.value);
+            if (entry.status === 'fulfilled') {
+                for (const match of entry.value) byId.set(match.id, match);
+            }
         }
         const anyOk = settled.some((entry) => entry.status === 'fulfilled');
         return {
-            matches,
+            matches: [...byId.values()].sort(
+                (a, b) => a.kickoffMs - b.kickoffMs
+            ),
             source: anyOk ? 'espn' : 'none',
             failed: !anyOk,
         };
@@ -132,4 +157,37 @@ export class MatchesDataService {
             return [];
         }
     }
+}
+
+function normalizeTeam(name: string): string {
+    return name
+        .replace(/[ً-ٰٟ]/g, '')
+        .replace(/إ|أ|آ/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+}
+
+/** Copy broadcaster/commentator from Yallakora onto primary matches. */
+export function enrichBroadcasters(
+    matches: readonly FootballMatch[],
+    yallakora: readonly FootballMatch[]
+): FootballMatch[] {
+    if (yallakora.length === 0) return [...matches];
+    return matches.map((match) => {
+        const hit = yallakora.find(
+            (y) =>
+                y.leagueId === match.leagueId &&
+                normalizeTeam(y.homeName) === normalizeTeam(match.homeName) &&
+                normalizeTeam(y.awayName) === normalizeTeam(match.awayName)
+        );
+        if (!hit || (!hit.broadcaster && !hit.commentator)) return match;
+        return {
+            ...match,
+            broadcaster: match.broadcaster || hit.broadcaster,
+            commentator: match.commentator || hit.commentator,
+        };
+    });
 }
