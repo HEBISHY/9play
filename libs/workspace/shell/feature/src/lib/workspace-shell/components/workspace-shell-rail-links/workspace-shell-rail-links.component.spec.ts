@@ -107,7 +107,7 @@ describe('WorkspaceShellRailLinksComponent', () => {
         ).toEqual(['live', 'vod']);
     });
 
-    it('emits categoriesRequested from the arrow and from the whole section row', () => {
+    it('opens categories from the arrow only; the section row navigates', () => {
         TestBed.configureTestingModule({
             imports: [WorkspaceShellRailLinksComponent],
             providers: [provideRouter([])],
@@ -154,16 +154,16 @@ describe('WorkspaceShellRailLinksComponent', () => {
         expect(requested).toEqual(['vod']);
         expect(selected).toEqual([]);
 
-        // Unified behaviour: the whole row of a section with branches
-        // opens its sub-panel instead of navigating directly.
+        // The section row itself (icon/name) navigates directly and
+        // never opens the sub-panel; only the arrow does.
         (element.querySelector('a') as HTMLAnchorElement).click();
-        expect(requested).toEqual(['vod', 'vod']);
-        expect(selected).toEqual([]);
+        expect(requested).toEqual(['vod']);
+        expect(selected).toEqual(['vod']);
 
         // A section without branches navigates directly.
         const links = element.querySelectorAll('a');
         (links[links.length - 1] as HTMLAnchorElement).click();
-        expect(selected).toEqual(['Search']);
+        expect(selected).toEqual(['vod', 'Search']);
     });
 
     it('opens categories with ArrowRight on the section (remote/keyboard)', () => {

@@ -83,20 +83,12 @@ export class WorkspaceShellRailLinksComponent {
     }
 
     /**
-     * Unified behaviour: pressing the whole row (icon, name or arrow) of
-     * a section with branches opens its existing sub-panel in both rail
-     * modes; sections without branches navigate directly.
+     * Pressing the section itself (icon, name or the rest of its row)
+     * always navigates straight into the section; only the arrow
+     * beside it opens the categories sub-panel.
      */
-    onSectionClick(link: PortalRailLink, event: Event): void {
-        if (!this.hasCategories(link)) {
-            this.sectionSelected.emit(link);
-            return;
-        }
-        event.preventDefault();
-        this.categoriesRequested.emit({
-            link,
-            origin: event.currentTarget as HTMLElement,
-        });
+    onSectionClick(link: PortalRailLink): void {
+        this.sectionSelected.emit(link);
     }
 
     /** White line-icon path (24 viewBox, stroke) for known sections. */
