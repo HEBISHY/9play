@@ -161,6 +161,8 @@ export class WorkspaceShellRailLinksComponent {
 /** Stroke line icons for the unified rail (white, gold when active). */
 const LINE_ICONS: Record<string, string> = {
     dashboard: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z',
+    sports_soccer:
+        'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4.6 3.1 2.3-1.2 3.7h-3.8L8.9 9.9Zm0-4.6v4.6m8.2 1.8-5.1.5m2.6 7.4-4-3.4m-6.2 3.4 4-3.4M3.8 10l5.1-.5',
     live_tv: 'M4 7h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm4-4 4 4 4-4',
     movie: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4 0v14M16 5v14M3 9h5M3 15h5M16 9h5M16 15h5',
     tv: 'M3 6h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm6 16h6',

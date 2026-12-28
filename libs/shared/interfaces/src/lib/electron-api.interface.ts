@@ -1030,6 +1030,12 @@ export interface ElectronBridgeApi {
      * Optional so older bridges / non-Electron runtimes simply skip it.
      */
     fetchArtworkImage?: (url: string) => Promise<string | null>;
+    /**
+     * Matches source text (Yallakora/ESPN) fetched by the main process:
+     * a file:// renderer's own fetch is CORS-blocked. Allowlisted hosts
+     * only; optional so older bridges / web fall back to direct fetch.
+     */
+    fetchMatchSourceText?: (url: string) => Promise<string>;
     saveFileDialog: (
         defaultPath: string,
         filters?: ElectronBridgeDialogFilter[]

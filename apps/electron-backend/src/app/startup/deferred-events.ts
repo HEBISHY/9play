@@ -12,7 +12,7 @@
  * Keep `bootstrapDeferredEvents()` synchronous: the guarantee that no
  * renderer `invoke` finds a missing handler depends on it.
  */
-import { app } from 'electron';
+import { app, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { registerM3uSourceProbe } from '../events/m3u-source-probe';
 import { registerSourceProbeCancellation } from '../events/source-probe-control';
@@ -55,6 +55,7 @@ import { finishStartupAfterFirstLoad } from './finish-startup';
 import { scheduleDeferredFixPath } from './login-shell-path';
 import { stopHostedServerForRestart } from '../services/hosted-server.service';
 import { registerSourceSyncEvents } from '../events/source-sync.events';
+import { registerMatchesSourceEvents } from '../events/matches-source.events';
 
 export { scheduleDeferredFixPath };
 
@@ -100,6 +101,7 @@ export function bootstrapDeferredEvents(
     registerM3uSourceProbe();
     registerSourceProbeCancellation();
     registerConnectivityGuardHandlers();
+    registerMatchesSourceEvents(ipcMain);
     registerSourceSyncEvents(async () => {
         await stopHostedServerForRestart();
         await shutdownDeferredServices();

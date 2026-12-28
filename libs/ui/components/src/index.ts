@@ -75,3 +75,4 @@ export * from './lib/app-icons/app-icons';
 
 export * from './lib/detail-ui/age-rating-chip.component';
 export * from './lib/rail-chevron/rail-chevron-blur';
+export * from './lib/match-card/match-card.component';

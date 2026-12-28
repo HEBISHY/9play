@@ -507,34 +507,4 @@
         </p>
     }
 
-    <!-- Egyptian league matches key: local only, never synced. -->
-    <section class="settings-section">
-        <div class="settings-card">
-            <div
-                class="setting-item"
-                data-setting-id="matches-api-football-key"
-            >
-                <div class="setting-item__meta">
-                    <div class="setting-item__title">
-                        {{ 'MATCHES.SETTINGS_KEY_TITLE' | translate }}
-                    </div>
-                    <p>{{ 'MATCHES.SETTINGS_KEY_HELP' | translate }}</p>
-                </div>
-                <div class="setting-item__control">
-                    <input
-                        type="password"
-                        autocomplete="off"
-                        [placeholder]="
-                            'MATCHES.EGYPTIAN_KEY_PLACEHOLDER' | translate
-                        "
-                        [value]="matchesKeyDraft()"
-                        (input)="matchesKeyDraft.set($any($event.target).value)"
-                    />
-                    <button type="button" mat-button (click)="saveMatchesKey()">
-                        {{ 'MATCHES.SAVE_KEY' | translate }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
 </section>

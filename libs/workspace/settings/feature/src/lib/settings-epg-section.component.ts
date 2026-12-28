@@ -2,7 +2,6 @@ import {
     Component,
     input,
     output,
-    signal,
     ViewEncapsulation,
     ChangeDetectionStrategy,
 } from '@angular/core';
@@ -78,20 +77,6 @@ export class SettingsEpgSectionComponent {
 
     /** Experimental Xtream catch-up toggle, only in the web version. */
     readonly showsWebCatchUp = input(false);
-
-    /** User's free API-Football key for Egyptian matches; local only. */
-    readonly matchesKeyDraft = signal(
-        localStorage.getItem('9play.matches.apiFootballKey') ?? ''
-    );
-
-    saveMatchesKey(): void {
-        const key = this.matchesKeyDraft().trim();
-        if (key) {
-            localStorage.setItem('9play.matches.apiFootballKey', key);
-        } else {
-            localStorage.removeItem('9play.matches.apiFootballKey');
-        }
-    }
 
     readonly refreshEpg = output<string>();
     readonly browseEpgSource = output<number>();

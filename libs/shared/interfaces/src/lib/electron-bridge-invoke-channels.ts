@@ -71,6 +71,7 @@ export const ELECTRON_BRIDGE_INVOKE_CHANNELS = {
     confirmWindowClose: WINDOW_CONFIRM_CLOSE,
     cancelWindowClose: WINDOW_CANCEL_CLOSE,
     fetchPlaylistByUrl: 'fetch-playlist-by-url',
+    fetchMatchSourceText: 'MATCHES_FETCH_SOURCE_TEXT',
     updatePlaylistFromFilePath: 'update-playlist-from-file-path',
     openPlaylistFromFile: 'open-playlist-from-file',
     announcePlaylistOpenListener: ANNOUNCE_PLAYLIST_OPEN_LISTENER,
