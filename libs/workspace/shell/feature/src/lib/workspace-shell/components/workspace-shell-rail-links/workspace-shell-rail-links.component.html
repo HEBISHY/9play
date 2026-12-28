@@ -29,7 +29,7 @@
                 [matTooltip]="link.tooltip"
                 [matTooltipDisabled]="expanded()"
                 [matTooltipPosition]="'right'"
-                (click)="railTooltip.hide(0); onSectionClick(link, $event)"
+                (click)="railTooltip.hide(0); onSectionClick(link)"
                 (keydown)="onSectionKeydown(link, $event)"
                 [attr.aria-label]="link.tooltip"
                 [attr.aria-current]="isActive(link) ? 'page' : null"
