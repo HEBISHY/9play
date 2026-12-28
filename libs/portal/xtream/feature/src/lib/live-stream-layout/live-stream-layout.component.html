@@ -15,6 +15,16 @@
           !livePanels.canOpenCategoriesPopover()
         : !showPlayerPane && !isSelectedTypeContentLoading();
 
+<!-- Channels / Matches tabs inside Live (approved concept 2026-12-28). -->
+<nav class="live-section-tabs" [attr.aria-label]="'MATCHES.TITLE' | translate">
+    <button type="button" class="on" aria-current="page">
+        {{ 'MATCHES.CHANNELS_TAB' | translate }}
+    </button>
+    <button type="button" (click)="openMatches()">
+        ⚽ {{ 'MATCHES.TITLE' | translate }}
+    </button>
+</nav>
+
 @if (!showsTitle) {
     <!-- The title is folded into the category dropdown, its panel is hidden,
          or the list is still loading. -->

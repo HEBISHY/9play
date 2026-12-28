@@ -171,3 +171,34 @@ app-grid-list.live-all-items-grid {
         }
     }
 }
+
+// Channels / Matches tabs inside Live (approved concept 2026-12-28).
+.live-section-tabs {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 16px;
+    z-index: 30;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    background: rgba(23, 43, 54, 0.85);
+
+    button {
+        padding: 7px 20px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #cfe3ea;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+
+        &.on {
+            background: linear-gradient(180deg, #ffd23e, #ffc801);
+            color: #172b36;
+        }
+    }
+}
