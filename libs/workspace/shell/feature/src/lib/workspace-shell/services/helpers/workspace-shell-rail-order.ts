@@ -14,11 +14,13 @@ export interface OrderedRailLinksInput {
     /** Enabled lab links, shown after Sources. */
     labLinks: readonly PortalRailLink[];
     translate: (key: string) => string;
+    /** Live-matches pill for the Matches link, when any are live. */
+    matchesLiveBadge?: string;
 }
 
 /**
  * The sidebar's one fixed order, whatever the source kind:
- * Home, Live, Movies, Series, Radio, Recently added, Favorites,
+ * Home, Live, Matches, Movies, Series, Radio, Recently added, Favorites,
  * Continue watching, Search, HD TO USB, Sources — then any enabled
  * labs, with Settings pinned below by the rail itself. Recently
  * viewed, Downloads and Player have no rail slot: Continue watching
@@ -48,6 +50,16 @@ export function buildOrderedRailLinks(
               }
             : undefined,
         bySection('live', 'itv', 'all'),
+        {
+            // Matches sits right after Live, no categories arrow: it is
+            // one ranked list, no league choice required.
+            icon: 'sports_soccer',
+            tooltip: translate('WORKSPACE.SHELL.RAIL_MATCHES'),
+            path: ['/workspace/matches'],
+            exact: true,
+            group: 1,
+            badge: input.matchesLiveBadge,
+        },
         bySection('vod'),
         bySection('series'),
         bySection('radio'),

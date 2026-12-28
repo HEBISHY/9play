@@ -29,6 +29,8 @@ export interface PortalRailLink {
     section?: PortalRailSection;
     /** Visual group in the unified rail; a separator precedes a new group. */
     group?: number;
+    /** Small pill after the name (e.g. live matches count). */
+    badge?: string;
     /** Set on the no-source placeholder links, which all open Sources. */
     queryParams?: Record<string, string>;
     /** Router state carried by the link (e.g. a collection view tab). */

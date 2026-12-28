@@ -24,6 +24,10 @@
             <lib-dashboard-hero />
         }
 
+        <!-- Important matches, live now or starting soon. The section
+             hides itself when the source fails or the day is empty. -->
+        <lib-dashboard-matches />
+
         <!-- Continue watching (movies + series) -->
         @if (
             dashboardRails().continueWatching &&

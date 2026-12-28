@@ -14,24 +14,21 @@ import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
 import { buildXtreamNavigationTarget } from '@iptvnator/portal/shared/util';
 import {
     arabicTeamName,
-    espnDatesParam,
-    groupMatches,
     MATCH_LEAGUES,
+    matchBroadcasterChannel,
     matchDayWindow,
-    parseApiFootballFixtures,
-    parseEspnScoreboard,
+    MatchesDataService,
+    rankMatches,
     reminderDue,
     suggestChannel,
-    XtreamCatalogFetchService,
     type FootballMatch,
     type MatchChannel,
     type MatchLeague,
     type MatchLeagueId,
 } from '@iptvnator/services';
+import { MatchCardComponent } from '@iptvnator/ui/components';
 
-/** User's own free API-Football key. Local only: never synced or exported. */
-export const API_FOOTBALL_KEY_STORAGE = '9play.matches.apiFootballKey';
-const CACHE_STORAGE = '9play.matches.cache.v1';
+const CACHE_STORAGE = '9play.matches.cache.v2';
 const REMINDERS_STORAGE = '9play.matches.reminders.v1';
 const REFRESH_MS = 60_000;
 
@@ -42,14 +39,15 @@ interface MatchesCache {
 }
 
 /**
- * `/workspace/matches` — the Matches tab inside Live (approved concept
- * 2026-12-28). ESPN unofficial scoreboard (no key) for Saudi + big five +
- * Champions League; Egyptian league via the user's free API-Football key
- * because ESPN does not serve it (egy.1 → HTTP 400, verified 2026-12-28).
+ * `/workspace/matches` — all important matches by default, ranked
+ * live/importance/proximity (365Scores-style); no league choice is
+ * required and the league chips are an optional secondary filter.
+ * Yallakora match center via MatchesDataService (main-process IPC in
+ * Electron), ESPN fallback, no manual API key anywhere.
  */
 @Component({
     selector: 'app-matches-route',
-    imports: [TranslateModule],
+    imports: [TranslateModule, MatchCardComponent],
     templateUrl: './matches-route.component.html',
     styleUrl: './matches-route.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,7 +55,7 @@ interface MatchesCache {
 export class MatchesRouteComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly translate = inject(TranslateService);
-    private readonly catalog = inject(XtreamCatalogFetchService);
+    private readonly data = inject(MatchesDataService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
@@ -72,17 +70,33 @@ export class MatchesRouteComponent implements OnInit {
     readonly failed = signal(false);
     readonly channels = signal<readonly MatchChannel[]>([]);
     readonly reminders = signal<ReadonlySet<string>>(loadReminders());
-    readonly apiKey = signal(
-        localStorage.getItem(API_FOOTBALL_KEY_STORAGE) ?? ''
-    );
-    readonly keyDraft = signal('');
     readonly notice = signal('');
+    readonly tomorrowTop = signal<readonly FootballMatch[]>([]);
 
-    readonly groups = computed(() =>
-        groupMatches(this.matches(), this.filter())
+    /** Ranked list; an empty league filter falls back to all matches. */
+    readonly displayed = computed(() => {
+        const ranked = rankMatches(this.matches(), Date.now());
+        if (this.filter() === 'all') return ranked;
+        const filtered = ranked.filter((m) => m.leagueId === this.filter());
+        return filtered.length > 0 ? filtered : ranked;
+    });
+    readonly filterFellBack = computed(
+        () =>
+            this.filter() !== 'all' &&
+            this.matches().length > 0 &&
+            !this.matches().some((m) => m.leagueId === this.filter())
+    );
+    readonly liveMatches = computed(() =>
+        this.displayed().filter((m) => m.state === 'live')
+    );
+    readonly upcomingMatches = computed(() =>
+        this.displayed().filter((m) => m.state === 'upcoming')
+    );
+    readonly finishedMatches = computed(() =>
+        this.displayed().filter((m) => m.state === 'finished')
     );
     readonly hasLive = computed(() =>
-        this.matches().some((m: FootballMatch) => m.state === 'live')
+        this.matches().some((m) => m.state === 'live')
     );
     readonly isArabic = computed(() =>
         (this.translate.currentLang ?? 'ar').startsWith('ar')
@@ -124,26 +138,19 @@ export class MatchesRouteComponent implements OnInit {
         return this.isArabic() ? league.nameAr : league.nameEn;
     }
 
-    teamName(name: string): string {
-        return this.isArabic() ? arabicTeamName(name) : name;
-    }
-
-    timeLabel(match: FootballMatch): string {
-        return new Intl.DateTimeFormat(this.isArabic() ? 'ar-EG' : 'en-GB', {
-            hour: 'numeric',
-            minute: '2-digit',
-        }).format(new Date(match.kickoffMs));
-    }
-
-    suggested(match: FootballMatch): MatchChannel | null {
-        const league = MATCH_LEAGUES.find(
-            (l: MatchLeague) => l.id === match.leagueId
+    /** Broadcaster's own channel first; league suggestion as fallback. */
+    channelFor(match: FootballMatch): MatchChannel | null {
+        const byBroadcaster = matchBroadcasterChannel(
+            match.broadcaster,
+            this.channels()
         );
+        if (byBroadcaster) return byBroadcaster;
+        const league = MATCH_LEAGUES.find((l) => l.id === match.leagueId);
         return league ? suggestChannel(league, this.channels()) : null;
     }
 
     watch(match: FootballMatch): void {
-        const channel = this.suggested(match);
+        const channel = this.channelFor(match);
         if (!channel) {
             this.notice.set(
                 this.translate.instant('MATCHES.NO_CHANNEL_SUGGESTION')
@@ -168,74 +175,27 @@ export class MatchesRouteComponent implements OnInit {
         localStorage.setItem(REMINDERS_STORAGE, JSON.stringify([...next]));
     }
 
-    saveKey(): void {
-        const key = this.keyDraft().trim();
-        if (!key) return;
-        localStorage.setItem(API_FOOTBALL_KEY_STORAGE, key);
-        this.apiKey.set(key);
-        this.keyDraft.set('');
-        void this.load();
-    }
-
-    openChannels(): void {
-        const playlist = this.playlists().find(
-            (p: { serverUrl?: string }) => p.serverUrl
-        );
-        if (playlist) {
-            void this.router.navigate([
-                '/workspace/xtreams',
-                playlist._id,
-                'live',
-            ]);
-        }
-    }
-
     private async load(quiet = false): Promise<void> {
         const request = ++this.request;
         if (!quiet) this.loading.set(true);
         const window = matchDayWindow(this.day(), Date.now());
-        const settle = async (
-            job: Promise<FootballMatch[]>
-        ): Promise<{ status: string; value?: FootballMatch[] }> => {
-            try {
-                return { status: 'fulfilled', value: await job };
-            } catch {
-                return { status: 'rejected' };
-            }
-        };
-        const results = await Promise.all([
-            ...([] as Promise<{ status: string; value?: FootballMatch[] }>[]),
-            ...MATCH_LEAGUES.filter((l: MatchLeague) => l.espnSlug).map(
-                (league: MatchLeague) =>
-                    settle(
-                        (async () => {
-                            const url =
-                                'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
-                                `${league.espnSlug}/scoreboard?dates=${espnDatesParam(window.fromMs, window.toMs)}`;
-                            const response = await fetch(url);
-                            if (!response.ok)
-                                throw new Error(`ESPN ${response.status}`);
-                            return parseEspnScoreboard(
-                                await response.json(),
-                                league.id,
-                                window
-                            );
-                        })()
+        const result = await this.data.loadDay(this.day(), quiet);
+        if (this.day() === 0) {
+            void this.data
+                .loadDay(1)
+                .then((tomorrow) =>
+                    this.tomorrowTop.set(
+                        rankMatches(tomorrow.matches, Date.now()).slice(0, 3)
                     )
-            ),
-            settle(this.loadEgyptian(window)),
-        ]);
-        if (request !== this.request) return;
-        const matches: FootballMatch[] = [];
-        let anyFailed = false;
-        for (const result of results) {
-            if (result.status === 'fulfilled' && result.value)
-                matches.push(...result.value);
-            else anyFailed = true;
+                )
+                .catch(() => this.tomorrowTop.set([]));
+        } else {
+            this.tomorrowTop.set([]);
         }
+        if (request !== this.request) return;
         this.loading.set(false);
-        if (matches.length > 0 || !anyFailed) {
-            this.matches.set(matches);
+        if (!result.failed) {
+            this.matches.set(result.matches);
             this.failed.set(false);
             this.staleAtMs.set(null);
             localStorage.setItem(
@@ -243,7 +203,7 @@ export class MatchesRouteComponent implements OnInit {
                 JSON.stringify({
                     savedAtMs: Date.now(),
                     dayKey: window.dateKey,
-                    matches,
+                    matches: result.matches,
                 } satisfies MatchesCache)
             );
             return;
@@ -255,47 +215,11 @@ export class MatchesRouteComponent implements OnInit {
         this.failed.set(true);
     }
 
-    private async loadEgyptian(window: {
-        fromMs: number;
-        toMs: number;
-        dateKey: string;
-    }): Promise<FootballMatch[]> {
-        const key = this.apiKey().trim();
-        if (!key) return [];
-        const response = await fetch(
-            'https://v3.football.api-sports.io/fixtures' +
-                `?league=233&season=${new Date(window.fromMs).getFullYear()}` +
-                `&date=${window.dateKey}`,
-            { headers: { 'x-apisports-key': key } }
-        );
-        if (!response.ok) throw new Error(`API-Football ${response.status}`);
-        return parseApiFootballFixtures(await response.json(), window);
-    }
-
     private async loadChannels(): Promise<void> {
         const playlist = this.playlists().find(
-            (p: { serverUrl?: string; username?: string }) =>
-                p.serverUrl && p.username
+            (p) => p.serverUrl && p.username
         );
-        if (!playlist) return;
-        try {
-            const content = await this.catalog.content(playlist, 'live');
-            this.channels.set(
-                content
-                    .map((row: Record<string, unknown>): MatchChannel => ({
-                        name: String(row['name'] ?? ''),
-                        streamId: Number(row['stream_id']),
-                        categoryId: String(row['category_id'] ?? ''),
-                        playlistId: playlist._id,
-                    }))
-                    .filter(
-                        (c: MatchChannel) => c.name !== '' && c.streamId > 0
-                    )
-            );
-        } catch {
-            // No suggestion is better than a wrong one; Watch explains.
-            this.channels.set([]);
-        }
+        this.channels.set(await this.data.loadChannels(playlist));
     }
 
     private checkReminders(): void {
@@ -304,9 +228,11 @@ export class MatchesRouteComponent implements OnInit {
             if (!this.reminders().has(match.id)) continue;
             if (!reminderDue(match, now, this.firedReminders)) continue;
             this.firedReminders.add(match.id);
+            const name = (n: string) =>
+                this.isArabic() ? arabicTeamName(n) : n;
             const text = this.translate.instant('MATCHES.REMINDER_SOON', {
-                home: this.teamName(match.homeName),
-                away: this.teamName(match.awayName),
+                home: name(match.homeName),
+                away: name(match.awayName),
             });
             this.notice.set(text);
             if (

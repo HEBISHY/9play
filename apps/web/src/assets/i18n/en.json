@@ -631,7 +631,6 @@
         "HERO_EYEBROW": "Workspace settings",
         "HERO_TITLE": "Shape how 9PLAY feels",
         "HERO_DESCRIPTION": "Tune playback, guides, remote access and data handling from one place without losing the current workspace style.",
-        "SUBTITLE": "Change the configuration of the application",
         "DESCRIPTION": "Please adapt the options from the list below and confirm with the save changes button",
         "EPG_SOURCE_LABEL": "EPG source",
         "EPG_URL_LABEL": "EPG source (URL or local file, *.xml or *.xml.gz)",
@@ -2272,7 +2271,6 @@
     },
     "REMOTE_CONTROL": {
         "TITLE": "Remote control",
-        "SUBTITLE": "Control your IPTV player remotely",
         "UP_CHANNEL": "Previous channel",
         "DOWN_CHANNEL": "Next channel",
         "NOW_PLAYING": "Now playing",
@@ -2468,6 +2466,7 @@
             "RAIL_SOURCE_SECTIONS": "Source sections",
             "RAIL_SOURCE_TOOLS": "Source tools",
             "RAIL_DASHBOARD": "Dashboard",
+            "RAIL_MATCHES": "Matches",
             "RAIL_SOURCES": "Sources",
             "RAIL_GLOBAL_FAVORITES": "Favorites",
             "RAIL_GLOBAL_RECENT": "Recently viewed",
@@ -3536,11 +3535,15 @@
         "SOURCE_FAILED": "Could not refresh matches from the source; showing the last saved data if any.",
         "NO_CHANNEL_SUGGESTION": "No matching channel was found in your subscription for this league.",
         "REMINDER_SOON": "Kickoff is near: {{home}} vs {{away}}",
-        "EGYPTIAN_KEY_TITLE": "The Egyptian league needs a free key",
-        "EGYPTIAN_KEY_HELP": "The Egyptian league is not in the free source, so it uses your own free API-Football key: sign up at api-football.com (no card, 100 requests/day), copy your key from the dashboard, and paste it here or in Settings → EPG. It is stored on this device only and never synced.",
-        "EGYPTIAN_KEY_PLACEHOLDER": "Paste your API-Football key",
-        "SAVE_KEY": "Save",
-        "SETTINGS_KEY_TITLE": "Egyptian league matches key (API-Football)",
-        "SETTINGS_KEY_HELP": "Your free key from api-football.com for Egyptian league matches in the Matches tab. Stored on this device only, never synced."
+        "FILTER_EMPTY_SHOWING_ALL": "No matches in this league today, so here are all the important matches.",
+        "DASHBOARD_TITLE": "Top matches now",
+        "SEE_ALL": "All matches",
+        "LIVE_BADGE": "{{count}} live",
+        "LIVE_NOW": "Live now",
+        "UPCOMING_TODAY": "Coming up today",
+        "FINISHED_TODAY": "Finished today",
+        "TOMORROW_TOP": "Top matches tomorrow",
+        "SUBTITLE": "Most important first, live matches at the top — no league choice needed",
+        "COMMENTATOR": "Commentator"
     }
 }

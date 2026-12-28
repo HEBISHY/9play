@@ -1,12 +1,11 @@
 ---
 type: feature
 area: live
-highlight: Matches tab inside Live
+highlight: Matches in the sidebar and on Home
 ---
 
-Live now has a Matches tab beside Channels: yesterday, today and tomorrow
-fixtures for the Egyptian, Saudi, English, Spanish, Italian, German and
-French leagues plus the Champions League, grouped by league with live
-scores and minutes, a Watch button that suggests a channel from your own
-subscription, and a reminder bell before kickoff. The Egyptian league uses
-your own free API-Football key, stored on this device only and never synced.
+Matches now has its own sidebar button after Live TV and a top-matches
+section on Home. Every important match shows ranked live-first with club
+logos, score or kickoff, the broadcaster with its logo from your own
+subscription, and the commentator when announced — no league choice and
+no API key needed, with a Watch button that opens the matched channel.

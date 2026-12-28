@@ -1,0 +1,20 @@
+@if (matches().length > 0) {
+    <section class="dashboard-matches" data-test-id="dashboard-matches">
+        <header class="dashboard-matches__head">
+            <h2>⚽ {{ 'MATCHES.DASHBOARD_TITLE' | translate }}</h2>
+            <a routerLink="/workspace/matches">
+                {{ 'MATCHES.SEE_ALL' | translate }} ←
+            </a>
+        </header>
+        <div class="dashboard-matches__row">
+            @for (match of matches(); track match.id) {
+                <lib-match-card
+                    [match]="match"
+                    [channel]="channelFor(match)"
+                    [compact]="true"
+                    (watch)="watch($event)"
+                />
+            }
+        </div>
+    </section>
+}

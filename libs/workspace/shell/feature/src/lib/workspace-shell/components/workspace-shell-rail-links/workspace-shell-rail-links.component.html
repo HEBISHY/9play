@@ -58,6 +58,9 @@
                     }}</mat-icon>
                 }
                 <span class="rail-link-label">{{ link.tooltip }}</span>
+                @if (link.badge) {
+                    <span class="rail-link-badge">{{ link.badge }}</span>
+                }
             </a>
             @if (hasCategories(link)) {
                 <button

@@ -46,4 +46,7 @@ export * from './lib/server-slow-start';
 export * from './lib/settings-profiles-state.token';
 export * from './lib/profile-switcher.token';
 export * from './lib/matches/matches';
+export * from './lib/matches/matches-ranking';
+export * from './lib/matches/yallakora';
+export * from './lib/matches/matches-data.service';
 export * from './lib/xtream-catalog-fetch.service';

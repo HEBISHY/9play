@@ -1,0 +1,89 @@
+<article
+    class="match"
+    [class.match--live]="match().state === 'live'"
+    [class.match--compact]="compact()"
+>
+    <div class="match__league">
+        <span class="match__stars" aria-hidden="true">{{ stars() }}</span>
+        <span>{{ leagueName() }}</span>
+    </div>
+    <div class="match__row">
+        <div class="match__team match__team--home">
+            <span>{{ teamName(match().homeName) }}</span>
+            @if (match().homeLogo) {
+                <img [src]="match().homeLogo" alt="" loading="lazy" />
+            }
+        </div>
+        <div class="match__mid">
+            @if (match().state === 'upcoming') {
+                <span class="match__time">{{ timeLabel() }}</span>
+            } @else {
+                <span class="match__score">
+                    {{ match().homeScore }} - {{ match().awayScore }}
+                </span>
+                <span
+                    class="match__minute"
+                    [class.match__minute--live]="match().state === 'live'"
+                >
+                    @if (match().state === 'live') {
+                        ● {{ 'MATCHES.LIVE_NOW' | translate }} ·
+                        {{ match().minute }}
+                    } @else {
+                        {{ 'MATCHES.FINISHED' | translate }}
+                    }
+                </span>
+            }
+        </div>
+        <div class="match__team">
+            @if (match().awayLogo) {
+                <img [src]="match().awayLogo" alt="" loading="lazy" />
+            }
+            <span>{{ teamName(match().awayName) }}</span>
+        </div>
+    </div>
+    <div class="match__foot">
+        <div class="match__meta">
+            @if (broadcasterLabel()) {
+                <span class="match__broadcaster">
+                    @if (channel()?.icon) {
+                        <img
+                            class="match__channel-logo"
+                            [src]="channel()?.icon"
+                            alt=""
+                            loading="lazy"
+                        />
+                    }
+                    <span class="match__broadcaster-name">
+                        {{ broadcasterLabel() }}
+                    </span>
+                </span>
+            }
+            @if (match().commentator) {
+                <span class="match__commentator">
+                    🎙 {{ 'MATCHES.COMMENTATOR' | translate }}:
+                    {{ match().commentator }}
+                </span>
+            }
+        </div>
+        <div class="match__actions">
+            @if (showReminder() && match().state === 'upcoming') {
+                <button
+                    type="button"
+                    class="match__bell"
+                    [class.on]="reminderOn()"
+                    [attr.aria-label]="'MATCHES.REMIND_ME' | translate"
+                    (click)="reminderToggled.emit(match())"
+                >
+                    🔔
+                </button>
+            }
+            <button
+                type="button"
+                class="match__watch"
+                (click)="watch.emit(match())"
+            >
+                ▶ {{ 'MATCHES.WATCH' | translate }}
+            </button>
+        </div>
+    </div>
+</article>

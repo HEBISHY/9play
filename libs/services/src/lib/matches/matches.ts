@@ -1,10 +1,9 @@
 /**
- * Football matches schedule (9PLAY round: matches tab inside Live).
- * Pure conversion/filter/matching logic; fetching lives in the route
- * component. Sources verified 2026-12-28: ESPN unofficial scoreboard
- * (no key) for Saudi + big five + Champions League; Egyptian league is
- * NOT served by ESPN (egy.1 → HTTP 400), so it uses the user's own free
- * API-Football key, stored locally only and never synced.
+ * Football matches schedule (9PLAY). Pure conversion/ranking/matching
+ * logic; fetching lives in MatchesDataService. Primary source is the
+ * Yallakora match center (no key, carries broadcaster + commentator);
+ * ESPN's unofficial scoreboard is the fallback when Yallakora fails or
+ * returns nothing. No manual API key anywhere (rejected 2026-12-28).
  */
 
 export type MatchLeagueId =
@@ -94,6 +93,10 @@ export interface FootballMatch {
     readonly awayLogo: string;
     readonly homeScore: number | null;
     readonly awayScore: number | null;
+    /** Broadcaster name as the source states it ('' when unknown). */
+    readonly broadcaster: string;
+    /** Commentator name as the source states it ('' when unknown). */
+    readonly commentator: string;
 }
 
 export interface MatchGroup {
@@ -269,65 +272,8 @@ export function parseEspnScoreboard(
             awayLogo: away.team.logo ?? '',
             homeScore: score(home),
             awayScore: score(away),
-        });
-    }
-    return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);
-}
-
-interface ApiFootballFixture {
-    fixture?: {
-        id?: number;
-        date?: string;
-        status?: { short?: string; elapsed?: number | null };
-    };
-    teams?: {
-        home?: { name?: string; logo?: string };
-        away?: { name?: string; logo?: string };
-    };
-    goals?: { home?: number | null; away?: number | null };
-}
-
-const API_FOOTBALL_LIVE = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE']);
-const API_FOOTBALL_DONE = new Set(['FT', 'AET', 'PEN', 'AWD', 'WO']);
-
-export function parseApiFootballFixtures(
-    payload: unknown,
-    window: { fromMs: number; toMs: number }
-): FootballMatch[] {
-    const response = (payload as { response?: ApiFootballFixture[] })?.response;
-    if (!Array.isArray(response)) return [];
-    const matches: FootballMatch[] = [];
-    for (const item of response) {
-        const kickoffMs = Date.parse(item.fixture?.date ?? '');
-        if (!Number.isFinite(kickoffMs)) continue;
-        if (kickoffMs < window.fromMs || kickoffMs >= window.toMs) continue;
-        const home = item.teams?.home;
-        const away = item.teams?.away;
-        if (!home?.name || !away?.name) continue;
-        const short = item.fixture?.status?.short ?? 'NS';
-        const state: MatchState = API_FOOTBALL_LIVE.has(short)
-            ? 'live'
-            : API_FOOTBALL_DONE.has(short)
-              ? 'finished'
-              : 'upcoming';
-        const elapsed = item.fixture?.status?.elapsed;
-        matches.push({
-            id: `apifb-egy-${item.fixture?.id ?? kickoffMs}`,
-            leagueId: 'egy',
-            kickoffMs,
-            state,
-            minute:
-                state === 'live' && elapsed != null
-                    ? `${elapsed}'`
-                    : state === 'finished'
-                      ? "90'"
-                      : '',
-            homeName: home.name,
-            awayName: away.name,
-            homeLogo: home.logo ?? '',
-            awayLogo: away.logo ?? '',
-            homeScore: state === 'upcoming' ? null : (item.goals?.home ?? 0),
-            awayScore: state === 'upcoming' ? null : (item.goals?.away ?? 0),
+            broadcaster: '',
+            commentator: '',
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);
@@ -352,12 +298,14 @@ export function groupMatches(
 
 export interface MatchChannel {
     readonly name: string;
+    /** The subscription channel's own stream_icon ('' when none). */
+    readonly icon: string;
     readonly streamId: number;
     readonly categoryId: string;
     readonly playlistId: string;
 }
 
-function fold(value: string): string {
+export function foldMatchName(value: string): string {
     return value
         .toLowerCase()
         .normalize('NFKD')
@@ -378,10 +326,10 @@ export function suggestChannel(
     let best: MatchChannel | null = null;
     let bestScore = 0;
     for (const channel of channels) {
-        const name = fold(channel.name);
+        const name = foldMatchName(channel.name);
         let score = 0;
         for (const keyword of league.channelKeywords) {
-            if (name.includes(fold(keyword))) score += 10;
+            if (name.includes(foldMatchName(keyword))) score += 10;
         }
         if (score === 0) continue;
         // Prefer numbered main channels (… 1) and shorter names.
@@ -410,3 +358,4 @@ export function reminderDue(
         nowMs < match.kickoffMs
     );
 }
+

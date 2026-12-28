@@ -20,6 +20,7 @@ import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
 import { isLabEnabled, LAB_DEFINITIONS } from '@iptvnator/shared/interfaces';
 import {
     injectTranslationTick,
+    MatchesDataService,
     RuntimeCapabilitiesService,
     SettingsStore,
 } from '@iptvnator/services';
@@ -50,6 +51,8 @@ export class WorkspaceShellRouteStateService {
     private readonly runtime = inject(RuntimeCapabilitiesService);
     private readonly favoriteFolders = inject(WorkspaceFavoriteFoldersPanel);
     private readonly settingsStore = inject(SettingsStore);
+    private readonly matchesData = inject(MatchesDataService);
+    private readonly liveMatchesCount = signal(0);
 
     private readonly languageTick = injectTranslationTick();
 
@@ -253,6 +256,12 @@ export class WorkspaceShellRouteStateService {
             contextLinks: [...groups.primary, ...groups.secondary],
             labLinks: this.labLinks(),
             translate: (key) => this.translateText(key),
+            matchesLiveBadge:
+                this.liveMatchesCount() > 0
+                    ? this.translateText('MATCHES.LIVE_BADGE', {
+                          count: this.liveMatchesCount(),
+                      })
+                    : undefined,
         });
     });
     readonly isDownloadsView = computed(
@@ -262,6 +271,20 @@ export class WorkspaceShellRouteStateService {
     );
 
     constructor() {
+        const refreshLiveMatches = () => {
+            void this.matchesData
+                .loadDay(0, true)
+                .then((result) =>
+                    this.liveMatchesCount.set(
+                        result.matches.filter((m) => m.state === 'live')
+                            .length
+                    )
+                )
+                .catch(() => undefined);
+        };
+        refreshLiveMatches();
+        const liveTimer = setInterval(refreshLiveMatches, 5 * 60_000);
+        this.destroyRef.onDestroy(() => clearInterval(liveTimer));
         this.router.events
             .pipe(
                 filter(

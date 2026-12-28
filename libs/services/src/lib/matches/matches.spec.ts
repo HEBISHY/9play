@@ -4,12 +4,12 @@ import {
     groupMatches,
     MATCH_LEAGUES,
     matchDayWindow,
-    parseApiFootballFixtures,
     parseEspnScoreboard,
     reminderDue,
     suggestChannel,
     type FootballMatch,
 } from './matches';
+import { matchBroadcasterChannel, rankMatches } from './matches-ranking';
 
 const DAY = matchDayWindow(0, new Date(2026, 11, 28, 12).getTime());
 const at = (hour: number) => new Date(2026, 11, 28, hour).getTime();
@@ -71,32 +71,6 @@ describe('matches logic', () => {
         expect(arabicTeamName('Unknown FC')).toBe('Unknown FC');
     });
 
-    it('parses API-Football Egyptian fixtures', () => {
-        const payload = {
-            response: [
-                {
-                    fixture: {
-                        id: 9,
-                        date: new Date(at(19)).toISOString(),
-                        status: { short: '2H', elapsed: 67 },
-                    },
-                    teams: {
-                        home: { name: 'Al Ahly', logo: 'a.png' },
-                        away: { name: 'Zamalek' },
-                    },
-                    goals: { home: 2, away: 1 },
-                },
-            ],
-        };
-        const matches = parseApiFootballFixtures(payload, DAY);
-        expect(matches[0]).toMatchObject({
-            leagueId: 'egy',
-            state: 'live',
-            minute: "67'",
-        });
-        expect(arabicTeamName('Al Ahly')).toBe('الأهلي');
-    });
-
     it('groups by league in order and applies the filter', () => {
         const mk = (leagueId: FootballMatch['leagueId']): FootballMatch => ({
             id: leagueId,
@@ -110,6 +84,8 @@ describe('matches logic', () => {
             awayLogo: '',
             homeScore: null,
             awayScore: null,
+            broadcaster: '',
+            commentator: '',
         });
         const groups = groupMatches([mk('eng'), mk('egy'), mk('ksa')], 'all');
         expect(groups.map((g) => g.league.id)).toEqual(['egy', 'ksa', 'eng']);
@@ -123,14 +99,16 @@ describe('matches logic', () => {
                 streamId: 2,
                 categoryId: '1',
                 playlistId: 'p',
+                icon: '',
             },
             {
                 name: 'beIN SPORTS 1 HD',
                 streamId: 1,
                 categoryId: '1',
                 playlistId: 'p',
+                icon: '',
             },
-            { name: 'SSC 1', streamId: 3, categoryId: '1', playlistId: 'p' },
+            { name: 'SSC 1', streamId: 3, categoryId: '1', playlistId: 'p', icon: 'ssc.png' },
         ];
         const eng = MATCH_LEAGUES.find((l) => l.id === 'eng')!;
         const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
@@ -153,6 +131,8 @@ describe('matches logic', () => {
             awayLogo: '',
             homeScore: null,
             awayScore: null,
+            broadcaster: '',
+            commentator: '',
         };
         expect(reminderDue(match, at(19), new Set())).toBe(false);
         expect(reminderDue(match, at(20) - 5 * 60_000, new Set())).toBe(true);
@@ -160,5 +140,56 @@ describe('matches logic', () => {
             false
         );
         expect(reminderDue(match, at(20), new Set())).toBe(false);
+    });
+
+    it('matches the broadcaster to the subscription channel by name', () => {
+        const channels = [
+            { name: 'ON Sport 1 HD', streamId: 1, categoryId: '1', playlistId: 'p', icon: 'on.png' },
+            { name: 'ON Sport Plus', streamId: 2, categoryId: '1', playlistId: 'p', icon: 'onp.png' },
+            { name: 'beIN SPORTS 2', streamId: 3, categoryId: '1', playlistId: 'p', icon: 'b2.png' },
+            { name: 'beIN SPORTS 1', streamId: 4, categoryId: '1', playlistId: 'p', icon: 'b1.png' },
+            { name: 'ثمانية 1', streamId: 5, categoryId: '1', playlistId: 'p', icon: 'th.png' },
+            { name: 'SSC 1 HD', streamId: 6, categoryId: '1', playlistId: 'p', icon: 'ssc.png' },
+        ];
+        expect(matchBroadcasterChannel('أون سبورت', channels)?.streamId).toBe(1);
+        expect(matchBroadcasterChannel('ON Sport Plus', channels)?.streamId).toBe(2);
+        expect(matchBroadcasterChannel('بي إن سبورت 1', channels)?.streamId).toBe(4);
+        expect(matchBroadcasterChannel('beIN Sports 2', channels)?.icon).toBe('b2.png');
+        expect(matchBroadcasterChannel('Thmanyah', channels)?.streamId).toBe(5);
+        expect(matchBroadcasterChannel('SSC', channels)?.streamId).toBe(6);
+        expect(matchBroadcasterChannel('قناة غير موجودة', channels)).toBeNull();
+        expect(matchBroadcasterChannel('', channels)).toBeNull();
+    });
+
+    it('ranks live and important matches first without a league choice', () => {
+        const mk = (
+            id: string,
+            leagueId: FootballMatch['leagueId'],
+            state: FootballMatch['state'],
+            kickoffMs: number,
+            homeName = 'A'
+        ): FootballMatch => ({
+            id, leagueId, state, kickoffMs,
+            minute: '', homeName, awayName: 'B',
+            homeLogo: '', awayLogo: '',
+            homeScore: null, awayScore: null,
+            broadcaster: '', commentator: '',
+        });
+        const now = at(18);
+        const ranked = rankMatches(
+            [
+                mk('fra-late', 'fra', 'upcoming', at(23)),
+                mk('egy-live', 'egy', 'live', at(17), 'الأهلي'),
+                mk('eng-soon', 'eng', 'upcoming', at(19)),
+                mk('egy-done', 'egy', 'finished', at(15)),
+            ],
+            now
+        );
+        expect(ranked.map((m) => m.id)).toEqual([
+            'egy-live',
+            'eng-soon',
+            'fra-late',
+            'egy-done',
+        ]);
     });
 });

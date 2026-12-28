@@ -631,7 +631,6 @@
         "HERO_EYEBROW": "إعدادات مساحة العمل",
         "HERO_TITLE": "خصّص تجربة 9PLAY",
         "HERO_DESCRIPTION": "اضبط التشغيل، والأدلة، والوصول عن بعد، ومعالجة البيانات من مكان واحد دون فقدان نمط مساحة العمل الحالي.",
-        "SUBTITLE": "تعديل تكوين التطبيق",
         "DESCRIPTION": "يرجى ضبط الخيارات أدناه ثم النقر على حفظ التغييرات",
         "EPG_SOURCE_LABEL": "مصدر EPG",
         "EPG_URL_LABEL": "مصدر EPG (رابط URL أو ملف محلي، *.xml أو *.xml.gz)",
@@ -2272,7 +2271,6 @@
     },
     "REMOTE_CONTROL": {
         "TITLE": "التحكم عن بعد",
-        "SUBTITLE": "تحكم في مشغل IPTV عن بعد",
         "UP_CHANNEL": "القناة السابقة",
         "DOWN_CHANNEL": "القناة التالية",
         "NOW_PLAYING": "قيد التشغيل",
@@ -2468,6 +2466,7 @@
             "RAIL_SOURCE_SECTIONS": "أقسام المصدر",
             "RAIL_SOURCE_TOOLS": "أدوات المصدر",
             "RAIL_DASHBOARD": "الرئيسية",
+            "RAIL_MATCHES": "المباريات",
             "RAIL_SOURCES": "المصادر",
             "RAIL_GLOBAL_FAVORITES": "المفضلة",
             "RAIL_GLOBAL_RECENT": "شوهد مؤخرًا",
@@ -3536,11 +3535,15 @@
         "SOURCE_FAILED": "تعذّر تحديث المباريات من المصدر، وهذه آخر بيانات محفوظة إن وُجدت.",
         "NO_CHANNEL_SUGGESTION": "لم نجد قناة مطابقة في اشتراكك لهذا الدوري.",
         "REMINDER_SOON": "المباراة على وشك البدء: {{home}} × {{away}}",
-        "EGYPTIAN_KEY_TITLE": "الدوري المصري يحتاج مفتاحًا مجانيًا",
-        "EGYPTIAN_KEY_HELP": "الدوري المصري غير متاح في المصدر المجاني، فيعمل بمفتاح API-Football المجاني الخاص بك: سجّل في api-football.com (بلا بطاقة، 100 طلب يوميًا)، انسخ مفتاحك من لوحة التحكم، والصقه هنا أو في الإعدادات ← دليل القنوات. يُحفظ على جهازك فقط ولا يدخل المزامنة أبدًا.",
-        "EGYPTIAN_KEY_PLACEHOLDER": "الصق مفتاح API-Football",
-        "SAVE_KEY": "حفظ",
-        "SETTINGS_KEY_TITLE": "مفتاح مباريات الدوري المصري (API-Football)",
-        "SETTINGS_KEY_HELP": "مفتاحك المجاني من api-football.com لعرض مباريات الدوري المصري في تبويب المباريات. يُحفظ على هذا الجهاز فقط ولا يدخل المزامنة أبدًا."
+        "FILTER_EMPTY_SHOWING_ALL": "لا مباريات لهذا الدوري اليوم، فعرضنا كل المباريات المهمة.",
+        "DASHBOARD_TITLE": "مباريات مهمة الآن",
+        "SEE_ALL": "كل المباريات",
+        "LIVE_BADGE": "{{count}} مباشر",
+        "LIVE_NOW": "مباشر الآن",
+        "UPCOMING_TODAY": "القادمة اليوم",
+        "FINISHED_TODAY": "انتهت اليوم",
+        "TOMORROW_TOP": "أهم مباريات غدًا",
+        "SUBTITLE": "الأهم أولًا، والمباشر الآن في المقدمة — من غير ما تختار دوري",
+        "COMMENTATOR": "المعلق"
     }
 }

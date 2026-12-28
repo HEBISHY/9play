@@ -24,11 +24,12 @@ function orderedLinks(
 }
 
 describe('buildOrderedRailLinks', () => {
-    it('orders an Xtream rail Home, Live, Movies, Series, Radio, …', () => {
+    it('orders an Xtream rail Home, Live, Matches, Movies, Series, Radio, …', () => {
         const links = orderedLinks('xtreams');
         expect(links.map((link) => link.tooltip)).toEqual([
             'WORKSPACE.SHELL.RAIL_DASHBOARD',
             'Live TV (this playlist)',
+            'WORKSPACE.SHELL.RAIL_MATCHES',
             'Movies (this playlist)',
             'Series (this playlist)',
             'Radio (this playlist)',
@@ -39,7 +40,7 @@ describe('buildOrderedRailLinks', () => {
             'WORKSPACE.SHELL.RAIL_CAPTURE',
             'WORKSPACE.SHELL.RAIL_SOURCES',
         ]);
-        expect(links[4].path).toEqual([
+        expect(links[5].path).toEqual([
             '/workspace',
             'xtreams',
             'source-1',
@@ -51,9 +52,10 @@ describe('buildOrderedRailLinks', () => {
         const sections = orderedLinks('stalker').map(
             (link) => link.section ?? link.path.join('/')
         );
-        expect(sections.slice(0, 6)).toEqual([
+        expect(sections.slice(0, 7)).toEqual([
             '/workspace/dashboard',
             'itv',
+            '/workspace/matches',
             'vod',
             'series',
             'radio',
@@ -68,6 +70,7 @@ describe('buildOrderedRailLinks', () => {
         ).toEqual([
             '/workspace/dashboard',
             'all',
+            '/workspace/matches',
             'radio',
             'groups',
             '/workspace/global-favorites',

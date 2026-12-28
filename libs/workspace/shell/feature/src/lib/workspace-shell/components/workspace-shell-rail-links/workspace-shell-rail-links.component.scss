@@ -358,7 +358,7 @@
 // ─── Medium rail (approved concept 2026-12-28) ───────────────────────
 // One fixed 186px rail: white line icons 22px, name beside the icon at
 // 13.5px, gold #FFC801 for the active section and the branch arrow,
-// group separators, compact density on short windows so all twelve
+// group separators, compact density on short windows so all thirteen
 // sections fit without scrolling. The sub-panel itself is unchanged.
 .rail-links {
     gap: 2px;
@@ -503,13 +503,19 @@
     }
 }
 
-// Compact density: all twelve sections without scrolling at 1280×720.
+// Compact density: all thirteen sections (twelve links + pinned
+// Settings) without scrolling at 1280×720: 12×40px rows + gaps and
+// separators ≈ 540px, leaving room for Settings and the header band.
 // Two-line mini labels (متابعة المشاهدة, HD TO USB) make rows taller
 // than min-height, so the tier shrinks icon, label and padding too;
 // a shorter tier keeps 600px-tall windows overlap-free as well.
 @media (max-height: 820px) {
+    .rail-group-separator {
+        margin: 3px 6px;
+    }
+
     .portal-rail-link {
-        min-height: 42px;
+        min-height: 40px;
         padding: 2px 10px;
         gap: 2px;
 
@@ -527,7 +533,7 @@
 
     @media (min-width: 641px) {
         .rail-links.is-expanded .portal-rail-link {
-            min-height: 42px;
+            min-height: 40px;
             padding: 2px 12px;
             gap: 10px;
 
@@ -579,4 +585,35 @@
             }
         }
     }
+}
+
+
+// Live pill beside a section name (Matches): red, compact, never
+// pushes the name out — the label ellipsizes first.
+.rail-link-badge {
+    flex: none;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.rail-links:not(.is-expanded) .rail-link-badge {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 2px;
+    padding: 0 5px;
+    font-size: 8.5px;
+}
+
+.rail-links.is-expanded .rail-link-badge {
+    margin-inline-start: auto;
+}
+
+.rail-links.is-expanded .portal-rail-link .rail-link-label {
+    flex: none;
 }
