@@ -339,7 +339,7 @@
         margin: 0;
         font-size: clamp(28px, 3.2vw, 40px);
         font-weight: 700;
-        line-height: 1.08;
+        line-height: 1.3;
         letter-spacing: -0.5px;
         text-wrap: balance;
         overflow-wrap: anywhere;
@@ -590,7 +590,7 @@
         border-radius: 10px;
     }
 
-    // 11px eyebrow; the title's own line box (font size × 1.08).
+    // 11px eyebrow; the title's own line box (font size × 1.3).
     &--kind {
         width: 140px;
         height: 11px;
@@ -598,7 +598,7 @@
 
     &--title {
         width: min(60%, 420px);
-        height: calc(clamp(28px, 3.2vw, 40px) * 1.08);
+        height: calc(clamp(28px, 3.2vw, 40px) * 1.3);
         border-radius: 6px;
     }
 
