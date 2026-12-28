@@ -1,0 +1,163 @@
+<main class="matches">
+    <header class="matches__top">
+        <div>
+            <h1>{{ 'MATCHES.TITLE' | translate }}</h1>
+            <p class="matches__sub">{{ dateLabel() }}</p>
+        </div>
+        <nav
+            class="matches__tabs"
+            [attr.aria-label]="'MATCHES.TITLE' | translate"
+        >
+            <button type="button" (click)="openChannels()">
+                {{ 'MATCHES.CHANNELS_TAB' | translate }}
+            </button>
+            <button type="button" class="on" aria-current="page">
+                ⚽ {{ 'MATCHES.TITLE' | translate }}
+            </button>
+        </nav>
+    </header>
+
+    <div class="matches__days">
+        <button type="button" [class.on]="day() === -1" (click)="setDay(-1)">
+            {{ 'MATCHES.YESTERDAY' | translate }}
+        </button>
+        <button type="button" [class.on]="day() === 0" (click)="setDay(0)">
+            {{ 'MATCHES.TODAY' | translate }}
+        </button>
+        <button type="button" [class.on]="day() === 1" (click)="setDay(1)">
+            {{ 'MATCHES.TOMORROW' | translate }}
+        </button>
+    </div>
+
+    <div class="matches__chips">
+        <button
+            type="button"
+            [class.on]="filter() === 'all'"
+            (click)="setFilter('all')"
+        >
+            {{ 'MATCHES.ALL_LEAGUES' | translate }}
+        </button>
+        @for (league of leagues; track league.id) {
+            <button
+                type="button"
+                [class.on]="filter() === league.id"
+                (click)="setFilter(league.id)"
+            >
+                {{ leagueName(league) }}
+            </button>
+        }
+    </div>
+
+    @if (notice()) {
+        <p class="matches__notice" role="status">{{ notice() }}</p>
+    }
+    @if (failed()) {
+        <p class="matches__notice" role="alert">
+            {{ 'MATCHES.SOURCE_FAILED' | translate }}
+        </p>
+    }
+
+    @if (!apiKey() && (filter() === 'all' || filter() === 'egy')) {
+        <section class="matches__key">
+            <h2>{{ 'MATCHES.EGYPTIAN_KEY_TITLE' | translate }}</h2>
+            <p>{{ 'MATCHES.EGYPTIAN_KEY_HELP' | translate }}</p>
+            <div class="matches__key-row">
+                <input
+                    type="password"
+                    autocomplete="off"
+                    [placeholder]="
+                        'MATCHES.EGYPTIAN_KEY_PLACEHOLDER' | translate
+                    "
+                    [value]="keyDraft()"
+                    (input)="keyDraft.set($any($event.target).value)"
+                />
+                <button type="button" (click)="saveKey()">
+                    {{ 'MATCHES.SAVE_KEY' | translate }}
+                </button>
+            </div>
+        </section>
+    }
+
+    @if (loading()) {
+        <p class="matches__empty">{{ 'MATCHES.LOADING' | translate }}</p>
+    } @else if (groups().length === 0) {
+        <p class="matches__empty">{{ 'MATCHES.NO_MATCHES' | translate }}</p>
+    } @else {
+        @for (group of groups(); track group.league.id) {
+            <section class="matches__group">
+                <h2>{{ leagueName(group.league) }}</h2>
+                @for (match of group.matches; track match.id) {
+                    <article
+                        class="match"
+                        [class.match--live]="match.state === 'live'"
+                    >
+                        <div class="match__team match__team--home">
+                            @if (match.homeLogo) {
+                                <img [src]="match.homeLogo" alt="" />
+                            }
+                            <span>{{ teamName(match.homeName) }}</span>
+                        </div>
+                        <div class="match__mid">
+                            @if (match.state === 'upcoming') {
+                                <span class="match__time">
+                                    {{ timeLabel(match) }}
+                                </span>
+                            } @else {
+                                <span class="match__score">
+                                    {{ match.homeScore }} -
+                                    {{ match.awayScore }}
+                                </span>
+                                <span
+                                    class="match__minute"
+                                    [class.match__minute--live]="
+                                        match.state === 'live'
+                                    "
+                                >
+                                    @if (match.state === 'live') {
+                                        ● {{ match.minute }}
+                                    } @else {
+                                        {{ 'MATCHES.FINISHED' | translate }}
+                                    }
+                                </span>
+                            }
+                        </div>
+                        <div class="match__team">
+                            @if (match.awayLogo) {
+                                <img [src]="match.awayLogo" alt="" />
+                            }
+                            <span>{{ teamName(match.awayName) }}</span>
+                        </div>
+                        <div class="match__actions">
+                            @if (match.state === 'upcoming') {
+                                <button
+                                    type="button"
+                                    class="match__bell"
+                                    [class.on]="reminders().has(match.id)"
+                                    [attr.aria-label]="
+                                        'MATCHES.REMIND_ME' | translate
+                                    "
+                                    (click)="toggleReminder(match)"
+                                >
+                                    🔔
+                                </button>
+                            }
+                            <button
+                                type="button"
+                                class="match__watch"
+                                (click)="watch(match)"
+                            >
+                                ▶ {{ 'MATCHES.WATCH' | translate }}
+                            </button>
+                        </div>
+                    </article>
+                    @if (suggested(match); as channel) {
+                        <p class="match__channel">
+                            {{ 'MATCHES.SUGGESTED_CHANNEL' | translate }}:
+                            {{ channel.name }}
+                        </p>
+                    }
+                }
+            </section>
+        }
+    }
+</main>

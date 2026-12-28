@@ -224,6 +224,14 @@ export const routes: Routes = [
                     ),
             },
             {
+                // Matches tab inside Live (approved concept 2026-12-28).
+                path: 'matches',
+                loadComponent: () =>
+                    import('./matches/matches-route.component').then(
+                        (c) => c.MatchesRouteComponent
+                    ),
+            },
+            {
                 path: 'sports',
                 canActivate: [labRouteGuard('sports')],
                 loadComponent: () =>

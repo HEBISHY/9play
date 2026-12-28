@@ -996,6 +996,11 @@ export class LiveStreamLayoutComponent
         });
     }
 
+    /** Matches tab inside Live (approved concept 2026-12-28). */
+    openMatches(): void {
+        void this.router.navigate(['/workspace/matches']);
+    }
+
     ngOnInit() {
         this.disconnectRemoteControl = connectRemoteControl(
             this.remoteControlBridge,

@@ -3519,5 +3519,28 @@
         "ERROR_BUSY": "The device is busy in another app. Close that app, then try again.",
         "SHORTCUTS": "Shortcuts: Space play/pause · F fullscreen · P picture-in-picture · M mute · ↑/↓ volume · S screenshot · R record · double-click fullscreen",
         "ERROR": "Could not open the device. Check it is connected and not used by another app, then try again."
+    },
+    "MATCHES": {
+        "TITLE": "Matches",
+        "CHANNELS_TAB": "Channels",
+        "TODAY": "Today",
+        "TOMORROW": "Tomorrow",
+        "YESTERDAY": "Yesterday",
+        "ALL_LEAGUES": "All",
+        "FINISHED": "Finished",
+        "WATCH": "Watch",
+        "REMIND_ME": "Remind me before the match",
+        "SUGGESTED_CHANNEL": "Suggested channel from your subscription",
+        "LOADING": "Loading matches…",
+        "NO_MATCHES": "No matches on this day.",
+        "SOURCE_FAILED": "Could not refresh matches from the source; showing the last saved data if any.",
+        "NO_CHANNEL_SUGGESTION": "No matching channel was found in your subscription for this league.",
+        "REMINDER_SOON": "Kickoff is near: {{home}} vs {{away}}",
+        "EGYPTIAN_KEY_TITLE": "The Egyptian league needs a free key",
+        "EGYPTIAN_KEY_HELP": "The Egyptian league is not in the free source, so it uses your own free API-Football key: sign up at api-football.com (no card, 100 requests/day), copy your key from the dashboard, and paste it here or in Settings → EPG. It is stored on this device only and never synced.",
+        "EGYPTIAN_KEY_PLACEHOLDER": "Paste your API-Football key",
+        "SAVE_KEY": "Save",
+        "SETTINGS_KEY_TITLE": "Egyptian league matches key (API-Football)",
+        "SETTINGS_KEY_HELP": "Your free key from api-football.com for Egyptian league matches in the Matches tab. Stored on this device only, never synced."
     }
 }
