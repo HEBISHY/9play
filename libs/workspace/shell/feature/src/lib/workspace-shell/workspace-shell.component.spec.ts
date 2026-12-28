@@ -357,25 +357,15 @@ describe('WorkspaceShellComponent', () => {
         externalDock.dismissClicked.emit();
         expect(facade.dismissActiveExternalSession).toHaveBeenCalledTimes(1);
 
-        // Home (dashboard) expands the rail; any other section collapses
-        // it, and returning Home expands it again.
-        const shell = fixture.nativeElement.querySelector(
-            '.workspace-shell'
-        ) as HTMLElement;
+        // One fixed medium rail: expanded row shape in every section,
+        // on Home and elsewhere alike.
         const rail = fixture.debugElement.query(
             By.directive(MockWorkspaceShellRailComponent)
         ).componentInstance as MockWorkspaceShellRailComponent;
-        expect(shell.classList).toContain('rail-expanded');
         expect(rail.expanded()).toBe(true);
 
         facade.isDashboardRoute.set(false);
         fixture.detectChanges();
-        expect(shell.classList).not.toContain('rail-expanded');
-        expect(rail.expanded()).toBe(false);
-
-        facade.isDashboardRoute.set(true);
-        fixture.detectChanges();
-        expect(shell.classList).toContain('rail-expanded');
         expect(rail.expanded()).toBe(true);
     });
 

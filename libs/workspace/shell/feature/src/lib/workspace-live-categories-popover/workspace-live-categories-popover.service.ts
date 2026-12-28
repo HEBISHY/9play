@@ -161,14 +161,14 @@ export class WorkspaceLiveCategoriesPopoverService implements LiveCategoriesPopo
                                   originY: 'top',
                                   overlayX: 'start',
                                   overlayY: 'top',
-                                  offsetX: 8,
+                                  offsetX: 11,
                               },
                               {
                                   originX: 'end',
                                   originY: 'bottom',
                                   overlayX: 'start',
                                   overlayY: 'bottom',
-                                  offsetX: 8,
+                                  offsetX: 11,
                               },
                           ]
                         : [
