@@ -105,7 +105,10 @@ export function channelQualityBaseKey(item: QualityChannelLike): string {
             continue;
         }
         if (QUALITY_TOKENS[tokens[i]]) continue;
-        kept.push(tokens[i]);
+        // Providers mix "Sport" and "Sports" across quality copies of
+        // the same channel (beIN Sport 2 FHD beside beIN Sports 2 HD);
+        // fold them so the copies group and HD can win by default.
+        kept.push(tokens[i] === 'sports' ? 'sport' : tokens[i]);
     }
     return kept.join(' ');
 }

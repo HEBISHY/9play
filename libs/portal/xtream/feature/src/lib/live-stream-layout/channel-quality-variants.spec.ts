@@ -36,7 +36,7 @@ describe('channel quality variants', () => {
 
     it('removes only the quality marker from the identity', () => {
         expect(channelQualityBaseKey(channel(1, 'beIN SPORTS 1 HD'))).toBe(
-            'bein sports 1'
+            'bein sport 1'
         );
         expect(channelQualityBaseKey(channel(1, 'ON Sport MAX HD'))).toBe(
             'on sport max'
@@ -90,6 +90,25 @@ describe('channel quality variants', () => {
         );
         expect(preferred.label).toBe('SD');
         expect(preferred.item.xtream_id).toBe(1);
+    });
+
+    it('groups Sport/Sports spellings and opens HD over FHD', () => {
+        const mixed = [
+            channel(1, 'beIN Sport 2 FHD'),
+            channel(2, 'beIN Sports 2 HD'),
+            channel(3, 'beIN Sports 2 SD'),
+        ];
+        const variants = channelQualityVariants(mixed, mixed[0]);
+        expect(variants.map((variant) => variant.item.xtream_id)).toEqual([
+            1, 2, 3,
+        ]);
+        const preferred = preferredChannelQualityVariant(
+            mixed,
+            mixed[0],
+            null
+        );
+        expect(preferred.label).toBe('HD');
+        expect(preferred.item.xtream_id).toBe(2);
     });
 
     it('falls back to HD when the saved quality is gone', () => {
