@@ -110,6 +110,17 @@ export class MatchesRouteComponent implements OnInit {
         }).format(new Date(fromMs));
     });
 
+    /** Broadcaster/commentator merged in after first paint. */
+    private readonly onEnriched = (
+        result: { readonly matches: readonly FootballMatch[] },
+        dateKey: string
+    ): void => {
+        const shown = matchDayWindow(this.day(), Date.now()).dateKey;
+        if (!this.loading() && shown === dateKey) {
+            this.matches.set(result.matches);
+        }
+    };
+
     private request = 0;
     private timer?: ReturnType<typeof setInterval>;
     private readonly firedReminders = new Set<string>();
@@ -179,7 +190,12 @@ export class MatchesRouteComponent implements OnInit {
         const request = ++this.request;
         if (!quiet) this.loading.set(true);
         const window = matchDayWindow(this.day(), Date.now());
-        const result = await this.data.loadDay(this.day(), quiet);
+        const dayAtLoad = this.day();
+        const result = await this.data.loadDay(
+            dayAtLoad,
+            quiet,
+            this.onEnriched
+        );
         if (this.day() === 0) {
             void this.data
                 .loadDay(1)

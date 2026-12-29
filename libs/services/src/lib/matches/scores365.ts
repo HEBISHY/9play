@@ -31,6 +31,11 @@ export function scores365GamesUrl(dateKey: string): string {
         userCountryId: '1',
         startDate: date,
         endDate: date,
+        // Approved leagues only: unfiltered this feed is ~730 KB of
+        // every sport/league; filtered it is ~18 KB (measured live
+        // 2026-12-29). Do not add sports=1 — combined with
+        // competitions the feed ignores the league filter again.
+        competitions: Object.keys(SCORES365_COMPETITIONS).join(','),
     });
     return `https://webws.365scores.com/web/games/?${params.toString()}`;
 }
@@ -59,7 +64,7 @@ function logoOf(competitor: Scores365Competitor): string {
     const version = competitor.imageVersion ?? 1;
     return (
         'https://imagecache.365scores.com/image/upload/' +
-        'f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,' +
+        'f_png,w_48,h_48,c_limit,q_auto:eco,dpr_2,' +
         `d_Competitors:default1.png/v${version}/Competitors/${competitor.id}`
     );
 }

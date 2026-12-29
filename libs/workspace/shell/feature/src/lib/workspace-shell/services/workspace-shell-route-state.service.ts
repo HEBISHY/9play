@@ -273,7 +273,7 @@ export class WorkspaceShellRouteStateService {
     constructor() {
         const refreshLiveMatches = () => {
             void this.matchesData
-                .loadDay(0, true)
+                .loadDay(0)
                 .then((result) =>
                     this.liveMatchesCount.set(
                         result.matches.filter((m) => m.state === 'live')
