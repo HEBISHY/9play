@@ -3,10 +3,6 @@
     [class.match--live]="match().state === 'live'"
     [class.match--compact]="compact()"
 >
-    <div class="match__league">
-        <span class="match__stars" aria-hidden="true">{{ stars() }}</span>
-        <span>{{ leagueName() }}</span>
-    </div>
     <div class="match__row">
         <div class="match__team match__team--home">
             <span>{{ teamName(match().homeName) }}</span>
@@ -43,15 +39,20 @@
     </div>
     <div class="match__foot">
         <div class="match__meta">
+            <span class="match__stars" aria-hidden="true">{{ stars() }}</span>
             @if (broadcasterLabel()) {
                 <span class="match__broadcaster">
-                    @if (channel()?.icon) {
+                    @if (channelLogo()) {
                         <img
                             class="match__channel-logo"
-                            [src]="channel()?.icon"
+                            [src]="channelLogo()"
                             alt=""
                             loading="lazy"
                         />
+                    } @else {
+                        <span class="match__channel-badge" aria-hidden="true">
+                            {{ broadcasterShort() }}
+                        </span>
                     }
                     <span class="match__broadcaster-name">
                         {{ broadcasterLabel() }}

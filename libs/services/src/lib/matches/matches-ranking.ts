@@ -25,10 +25,20 @@ export function normalizeChannelName(value: string): string {
 
 /** The same broadcaster written in Arabic or English in a subscription. */
 const BROADCASTER_ALIASES: readonly (readonly string[])[] = [
-    ['on sport', 'اون سبورت', 'on time', 'اون تايم'],
-    ['bein', 'بي ان'],
+    // Subscriptions write ON many ways: ON Sport, ONtime Sports,
+    // أون تايم سبورتس… all the same network.
+    [
+        'on sport',
+        'on sports',
+        'ontime',
+        'on time',
+        'اون سبورت',
+        'اون سبورتس',
+        'اون تايم',
+    ],
+    ['bein', 'بي ان', 'بي ان سبورت', 'bein sports'],
     ['thmanyah', 'ثمانيه'],
-    ['ssc'],
+    ['ssc', 'ssc sports'],
     ['alkass', 'الكاس'],
     ['abu dhabi sports', 'ابوظبي الرياضيه', 'ad sports'],
     ['dubai sports', 'دبي الرياضيه'],
@@ -39,9 +49,11 @@ const BROADCASTER_ALIASES: readonly (readonly string[])[] = [
 
 function aliasGroupOf(normalized: string): number {
     return BROADCASTER_ALIASES.findIndex((group) =>
-        group.some((alias) =>
-            ` ${normalized} `.includes(` ${normalizeChannelName(alias)} `) ||
-            normalized.includes(normalizeChannelName(alias))
+        group.some(
+            (alias) =>
+                ` ${normalized} `.includes(
+                    ` ${normalizeChannelName(alias)} `
+                ) || normalized.includes(normalizeChannelName(alias))
         )
     );
 }
@@ -67,7 +79,13 @@ export function matchBroadcasterChannel(
     if (!wanted) return null;
     const group = aliasGroupOf(wanted);
     const number = channelNumber(wanted);
-    const plus = /(^| )(plus|بلس)( |$)/.test(wanted);
+    const variant = (name: string): string =>
+        /(^| )(max|ماكس)( |$)/.test(name)
+            ? 'max'
+            : /(^| )(plus|بلس)( |$)/.test(name)
+              ? 'plus'
+              : '';
+    const wantedVariant = variant(wanted);
     let best: MatchChannel | null = null;
     let bestScore = 0;
     for (const channel of channels) {
@@ -80,9 +98,13 @@ export function matchBroadcasterChannel(
         if (number !== null && candidateNumber === number) score += 8;
         else if (number !== null && candidateNumber !== null) score -= 6;
         else if (number === null && candidateNumber === 1) score += 3;
-        const candidatePlus = /(^| )(plus|بلس)( |$)/.test(name);
-        if (plus === candidatePlus) score += 4;
-        else score -= 4;
+        // MAX / Plus / plain are different channels: exact variant
+        // wins, a wrong variant is penalised but still usable.
+        if (variant(name) === wantedVariant) score += 6;
+        else score -= 6;
+        // The logo is the point of the card: a same-network channel
+        // that carries a stream_icon beats one without.
+        if (channel.icon) score += 5;
         score -= Math.min(3, name.length / 30);
         if (score > bestScore) {
             bestScore = score;
@@ -105,20 +127,48 @@ const LEAGUE_WEIGHT: Readonly<Record<MatchLeagueId, number>> = {
 
 /** Clubs whose matches are "important" regardless of the league slot. */
 const BIG_TEAMS = new Set([
-    'الأهلي', 'الزمالك', 'بيراميدز', 'الهلال', 'النصر', 'الاتحاد',
-    'الأهلي السعودي', 'ريال مدريد', 'برشلونة', 'ليفربول', 'أرسنال',
-    'مانشستر سيتي', 'مانشستر يونايتد', 'تشيلسي', 'بايرن ميونخ',
-    'باريس سان جيرمان', 'إنتر ميلان', 'ميلان', 'يوفنتوس',
-    'al ahly', 'zamalek', 'pyramids', 'al hilal', 'al nassr',
-    'real madrid', 'barcelona', 'liverpool', 'arsenal',
-    'manchester city', 'manchester united', 'chelsea',
-    'bayern munich', 'paris saint-germain',
+    'الأهلي',
+    'الزمالك',
+    'بيراميدز',
+    'الهلال',
+    'النصر',
+    'الاتحاد',
+    'الأهلي السعودي',
+    'ريال مدريد',
+    'برشلونة',
+    'ليفربول',
+    'أرسنال',
+    'مانشستر سيتي',
+    'مانشستر يونايتد',
+    'تشيلسي',
+    'بايرن ميونخ',
+    'باريس سان جيرمان',
+    'إنتر ميلان',
+    'ميلان',
+    'يوفنتوس',
+    'al ahly',
+    'zamalek',
+    'pyramids',
+    'al hilal',
+    'al nassr',
+    'real madrid',
+    'barcelona',
+    'liverpool',
+    'arsenal',
+    'manchester city',
+    'manchester united',
+    'chelsea',
+    'bayern munich',
+    'paris saint-germain',
 ]);
 
 export function matchImportance(match: FootballMatch): number {
     let score = LEAGUE_WEIGHT[match.leagueId];
     for (const name of [match.homeName, match.awayName]) {
-        if (BIG_TEAMS.has(name.trim()) || BIG_TEAMS.has(name.trim().toLowerCase()))
+        if (
+            BIG_TEAMS.has(name.trim()) ||
+            BIG_TEAMS.has(name.trim().toLowerCase())
+        )
             score += 16;
     }
     return score;

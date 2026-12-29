@@ -23,38 +23,12 @@
         </div>
     </header>
 
-    <!-- Optional secondary filter: the default list already shows every
-         important match ranked, no league choice required. -->
-    <div class="matches__chips">
-        <button
-            type="button"
-            [class.on]="filter() === 'all'"
-            (click)="setFilter('all')"
-        >
-            {{ 'MATCHES.ALL_LEAGUES' | translate }}
-        </button>
-        @for (league of leagues; track league.id) {
-            <button
-                type="button"
-                [class.on]="filter() === league.id"
-                (click)="setFilter(league.id)"
-            >
-                {{ leagueName(league) }}
-            </button>
-        }
-    </div>
-
     @if (notice()) {
         <p class="matches__notice" role="status">{{ notice() }}</p>
     }
     @if (failed()) {
         <p class="matches__notice" role="alert">
             {{ 'MATCHES.SOURCE_FAILED' | translate }}
-        </p>
-    }
-    @if (filterFellBack()) {
-        <p class="matches__notice" role="status">
-            {{ 'MATCHES.FILTER_EMPTY_SHOWING_ALL' | translate }}
         </p>
     }
 

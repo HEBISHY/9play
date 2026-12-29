@@ -23,8 +23,6 @@ import {
     suggestChannel,
     type FootballMatch,
     type MatchChannel,
-    type MatchLeague,
-    type MatchLeagueId,
 } from '@iptvnator/services';
 import { MatchCardComponent } from '@iptvnator/ui/components';
 
@@ -41,7 +39,7 @@ interface MatchesCache {
 /**
  * `/workspace/matches` — all important matches by default, ranked
  * live/importance/proximity (365Scores-style); no league choice is
- * required and the league chips are an optional secondary filter.
+ * required; league names are not shown at all.
  * Yallakora match center via MatchesDataService (main-process IPC in
  * Electron), ESPN fallback, no manual API key anywhere.
  */
@@ -61,9 +59,7 @@ export class MatchesRouteComponent implements OnInit {
         selectAllPlaylistsMeta
     );
 
-    readonly leagues = MATCH_LEAGUES;
     readonly day = signal(0);
-    readonly filter = signal<MatchLeagueId | 'all'>('all');
     readonly matches = signal<readonly FootballMatch[]>([]);
     readonly loading = signal(true);
     readonly staleAtMs = signal<number | null>(null);
@@ -73,18 +69,9 @@ export class MatchesRouteComponent implements OnInit {
     readonly notice = signal('');
     readonly tomorrowTop = signal<readonly FootballMatch[]>([]);
 
-    /** Ranked list; an empty league filter falls back to all matches. */
-    readonly displayed = computed(() => {
-        const ranked = rankMatches(this.matches(), Date.now());
-        if (this.filter() === 'all') return ranked;
-        const filtered = ranked.filter((m) => m.leagueId === this.filter());
-        return filtered.length > 0 ? filtered : ranked;
-    });
-    readonly filterFellBack = computed(
-        () =>
-            this.filter() !== 'all' &&
-            this.matches().length > 0 &&
-            !this.matches().some((m) => m.leagueId === this.filter())
+    /** Every important match, ranked; no league names or filter. */
+    readonly displayed = computed(() =>
+        rankMatches(this.matches(), Date.now())
     );
     readonly liveMatches = computed(() =>
         this.displayed().filter((m) => m.state === 'live')
@@ -139,14 +126,6 @@ export class MatchesRouteComponent implements OnInit {
         if (this.day() === day) return;
         this.day.set(day);
         void this.load();
-    }
-
-    setFilter(filter: MatchLeagueId | 'all'): void {
-        this.filter.set(filter);
-    }
-
-    leagueName(league: MatchLeague): string {
-        return this.isArabic() ? league.nameAr : league.nameEn;
     }
 
     /** Broadcaster's own channel first; league suggestion as fallback. */
