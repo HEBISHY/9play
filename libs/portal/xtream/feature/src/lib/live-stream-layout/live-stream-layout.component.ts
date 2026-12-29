@@ -141,6 +141,12 @@ import { EpgRefreshCoordinator } from '../portal-channels-list/epg-refresh-coord
 import { EpgRefillLimiter } from '../portal-channels-list/epg-refill-limiter.service';
 import { XtreamFavoriteMarksService } from '../portal-channels-list/xtream-favorite-marks.service';
 import { createXtreamLiveRootGrid } from './xtream-live-root-grid';
+import {
+    channelQualityBaseKey,
+    channelQualityVariants,
+    preferredChannelQualityVariant,
+    type ChannelQualityLabel,
+} from './channel-quality-variants';
 
 const LIVE_CHANNEL_SORT_STORAGE_KEY = 'xtream-live-channel-sort-mode';
 
@@ -574,6 +580,80 @@ export class LiveStreamLayoutComponent
     readonly activeStreamUrl = computed(
         () => this.activePlayback()?.streamUrl ?? ''
     );
+    /**
+     * Quality copies of the playing channel for the in-player quality
+     * button. Empty (button hidden) unless the provider lists the same
+     * channel in more than one quality.
+     */
+    readonly channelQualityOptions = computed(() => {
+        const item = this.activeGuideItem();
+        if (!item || !this.activePlayback()) return [];
+        const variants = channelQualityVariants(
+            this.getAllLiveStreams(),
+            item
+        );
+        if (variants.length < 2) return [];
+        return variants.map((variant) => ({
+            id: variant.item.xtream_id,
+            label: variant.label ?? '—',
+            selected: variant.item.xtream_id === item.xtream_id,
+        }));
+    });
+
+    /** Switch to another quality copy of the playing channel, in place. */
+    switchChannelQuality(streamId: number): void {
+        const item = this.activeGuideItem();
+        if (!item || streamId === item.xtream_id) return;
+        const variant = channelQualityVariants(
+            this.getAllLiveStreams(),
+            item
+        ).find((candidate) => candidate.item.xtream_id === streamId);
+        if (!variant) return;
+        this.saveChannelQuality(item, variant.label);
+        this.playLive(variant.item, true, undefined, false, undefined, true);
+    }
+
+    private channelQualityStorageKey(
+        item: XtreamLiveChannelItem
+    ): string | null {
+        const playlistId = this.xtreamStore.currentPlaylist()?.id;
+        const baseKey = channelQualityBaseKey(item);
+        return playlistId && baseKey
+            ? `9play-channel-quality:${playlistId}:${baseKey}`
+            : null;
+    }
+
+    private savedChannelQuality(
+        item: XtreamLiveChannelItem
+    ): ChannelQualityLabel | null {
+        const key = this.channelQualityStorageKey(item);
+        if (!key) return null;
+        try {
+            const value = localStorage.getItem(key);
+            return value === '4K' ||
+                value === 'FHD' ||
+                value === 'HD' ||
+                value === 'SD'
+                ? value
+                : null;
+        } catch {
+            return null;
+        }
+    }
+
+    private saveChannelQuality(
+        item: XtreamLiveChannelItem,
+        label: ChannelQualityLabel | null
+    ): void {
+        const key = this.channelQualityStorageKey(item);
+        if (!key) return;
+        try {
+            if (label) localStorage.setItem(key, label);
+            else localStorage.removeItem(key);
+        } catch {
+            // Storage unavailable: the switch itself still applies.
+        }
+    }
     private readonly externalGuide = inject(XtreamGuideExternalPlayback);
     private readonly archiveReturnSource = computed(() => {
         if (this.usesEmbeddedPlayer()) return undefined;
@@ -1021,8 +1101,18 @@ export class LiveStreamLayoutComponent
         startPlayback = !this.settingsStore.openStreamOnDoubleClick(),
         displayedChannels?: readonly XtreamLiveChannelItem[],
         remote = false,
-        onConfirmed?: () => void
+        onConfirmed?: () => void,
+        exactQuality = false
     ): void {
+        if (!exactQuality) {
+            // Opening any copy of a channel opens the saved quality, or
+            // HD by default, instead of whichever copy was clicked.
+            item = preferredChannelQualityVariant(
+                this.getAllLiveStreams(),
+                item,
+                this.savedChannelQuality(item)
+            ).item;
+        }
         const request = this.tuneRequests.begin();
         const { owner } = request;
         const launchesExternal =
