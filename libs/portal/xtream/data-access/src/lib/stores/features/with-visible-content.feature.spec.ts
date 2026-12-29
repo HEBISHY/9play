@@ -155,6 +155,34 @@ describe('withSelection visible content', () => {
         }
     );
 
+    it('STRICT: a stale or hidden live category never empties the channel list', () => {
+        store.setSelectedContentType('live');
+        // 20 is hidden, 999 does not exist (stale/quality-variant copy).
+        for (const categoryId of [20, 999]) {
+            store.setSelectedCategory(categoryId);
+            expect(
+                store
+                    .selectItemsFromSelectedCategory()
+                    .map((item) => item.title)
+            ).toEqual(['Visible Night News']);
+        }
+    });
+
+    it('STRICT: a stuck live search never empties the channel list', () => {
+        store.setSelectedContentType('live');
+        store.setSelectedCategory(10);
+        store.setCategorySearchTerm('no-such-channel');
+        expect(
+            store.selectItemsFromSelectedCategory().map((item) => item.title)
+        ).toEqual(['Visible Night News']);
+
+        store.setSelectedCategory(null);
+        store.setCategorySearchTerm('no-such-channel');
+        expect(
+            store.selectItemsFromSelectedCategory().map((item) => item.title)
+        ).toEqual(['Visible Night News']);
+    });
+
     it('preserves uncategorized items when the SQLite source is unavailable', () => {
         // Simulate a partial/older Electron bridge that uses the PWA source.
         runtime.supportsXtreamSqliteDataSource = false;
