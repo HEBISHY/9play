@@ -3,7 +3,9 @@
  * order: live and important first, no league choice required).
  */
 import {
+    channelQualityTier,
     foldMatchName,
+    isBetterKey,
     type FootballMatch,
     type MatchChannel,
     type MatchLeagueId,
@@ -87,7 +89,7 @@ export function matchBroadcasterChannel(
               : '';
     const wantedVariant = variant(wanted);
     let best: MatchChannel | null = null;
-    let bestScore = 0;
+    let bestKey: readonly number[] = [];
     for (const channel of channels) {
         const name = normalizeChannelName(channel.name);
         let score = 0;
@@ -102,12 +104,17 @@ export function matchBroadcasterChannel(
         // wins, a wrong variant is penalised but still usable.
         if (variant(name) === wantedVariant) score += 6;
         else score -= 6;
-        // The logo is the point of the card: a same-network channel
-        // that carries a stream_icon beats one without.
-        if (channel.icon) score += 5;
-        score -= Math.min(3, name.length / 30);
-        if (score > bestScore) {
-            bestScore = score;
+        // Identity (network, number, variant) first; among copies of
+        // the same channel the HD copy wins, then FHD, 4K, unmarked,
+        // SD last. A stream_icon and shorter names break final ties.
+        const key = [
+            score,
+            channelQualityTier(channel.name),
+            channel.icon ? 1 : 0,
+            -name.length,
+        ];
+        if (isBetterKey(key, bestKey)) {
+            bestKey = key;
             best = channel;
         }
     }

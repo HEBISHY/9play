@@ -343,6 +343,32 @@ export function foldMatchName(value: string): string {
 }
 
 /**
+ * Stream quality tier read from a channel name, in the owner's
+ * preferred order: HD first, then FHD/1080, 4K/UHD, an unmarked
+ * channel, and SD last — Watch opens the HD copy of the same channel
+ * whenever the subscription carries one.
+ */
+export function channelQualityTier(name: string): number {
+    const folded = ` ${foldMatchName(name)} `;
+    if (/(^| )(fhd|full hd|1080p?)( |$)/.test(folded)) return 3;
+    if (/(^| )(hd|720p?)( |$)/.test(folded)) return 4;
+    if (/(^| )(4k|uhd|2160p?)( |$)/.test(folded)) return 2;
+    if (/(^| )(sd|480p?|360p?)( |$)/.test(folded)) return 0;
+    return 1;
+}
+
+/** Lexicographic key comparison: earlier elements outrank later ones. */
+export function isBetterKey(
+    key: readonly number[],
+    best: readonly number[]
+): boolean {
+    for (let i = 0; i < key.length; i++) {
+        if (key[i] !== best[i]) return key[i] > (best[i] ?? -Infinity);
+    }
+    return false;
+}
+
+/**
  * Suggest a channel for a league from the user's own subscription by name
  * keywords. Approximate by design: returns null rather than guessing when
  * nothing matches, so Watch never opens a wrong channel silently.
@@ -352,7 +378,7 @@ export function suggestChannel(
     channels: readonly MatchChannel[]
 ): MatchChannel | null {
     let best: MatchChannel | null = null;
-    let bestScore = 0;
+    let bestKey: readonly number[] = [];
     for (const channel of channels) {
         const name = foldMatchName(channel.name);
         let score = 0;
@@ -360,12 +386,19 @@ export function suggestChannel(
             if (name.includes(foldMatchName(keyword))) score += 10;
         }
         if (score === 0) continue;
-        // Prefer numbered main channels (… 1), a logo, shorter names.
+        // Prefer numbered main channels (… 1).
         if (/(^| )1($| )/.test(name)) score += 3;
-        if (channel.icon) score += 5;
-        score -= Math.min(2, name.length / 40);
-        if (score > bestScore) {
-            bestScore = score;
+        // Identity first, then the highest quality copy of that
+        // channel (SD only when nothing better exists), then a logo
+        // and shorter names.
+        const key = [
+            score,
+            channelQualityTier(channel.name),
+            channel.icon ? 1 : 0,
+            -name.length,
+        ];
+        if (isBetterKey(key, bestKey)) {
+            bestKey = key;
             best = channel;
         }
     }

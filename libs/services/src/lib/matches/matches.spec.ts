@@ -272,6 +272,40 @@ describe('matches logic', () => {
         );
     });
 
+    it('opens the HD copy of the broadcaster, never SD while better exists', () => {
+        const mk = (name: string, streamId: number) => ({
+            name,
+            streamId,
+            categoryId: '1',
+            playlistId: 'p',
+            icon: '',
+        });
+        const channels = [
+            mk('beIN SPORTS 1 SD', 21),
+            mk('beIN SPORTS 1 4K', 22),
+            mk('beIN SPORTS 1 FHD', 23),
+            mk('beIN SPORTS 1 HD', 24),
+            mk('beIN SPORTS 2 HD', 25),
+            mk('ON Sport MAX SD', 26),
+            mk('ON Sport MAX 1080', 27),
+            mk('ON Sport HD', 28),
+            mk('SSC 1 SD', 29),
+        ];
+        // HD beats FHD, 4K and SD; the channel number stays exact.
+        expect(
+            matchBroadcasterChannel('beIN SPORTS 1', channels)?.streamId
+        ).toBe(24);
+        expect(
+            matchBroadcasterChannel('beIN SPORTS 2', channels)?.streamId
+        ).toBe(25);
+        // Variant stays exact: MAX 1080 over MAX SD, not plain HD.
+        expect(
+            matchBroadcasterChannel('ON Sport MAX', channels)?.streamId
+        ).toBe(27);
+        // SD only when it is the sole copy.
+        expect(matchBroadcasterChannel('SSC', channels)?.streamId).toBe(29);
+    });
+
     it('ranks live and important matches first without a league choice', () => {
         const mk = (
             id: string,
