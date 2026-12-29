@@ -1,28 +1,29 @@
 import {
     ChangeDetectionStrategy,
     Component,
-    ElementRef,
     OnDestroy,
     OnInit,
     signal,
-    viewChild,
 } from '@angular/core';
 
 type SplashVariant = 'dark' | 'light';
 
 /** How long to wait for the saved theme to be applied before guessing. */
 const THEME_WAIT_MS = 800;
+/** Approved entrance: one smooth fade-and-rise, then it leaves. */
+const ANIMATION_MS = 1800;
+const FADE_MS = 350;
 /**
  * Hard stop: the splash must never block the app, whatever happens.
- * Covers the theme wait plus the 2.6s animation, with load margin.
+ * Covers the theme wait plus the animation, with load margin.
  */
-const SAFETY_TIMEOUT_MS = 4000;
-const FADE_MS = 450;
+const SAFETY_TIMEOUT_MS = THEME_WAIT_MS + ANIMATION_MS + 900;
 
 /**
- * Startup splash: the approved 9PLAY logo animation, dark or light to
- * match the active theme. Plays once, then fades away. A click, tap, or
- * any key skips it; a load/playback failure dismisses it immediately.
+ * Startup splash: the approved 9p symbol over the 9PLAY wordmark and
+ * BY ALAA HEBISHY on a clean dark (or light) ground, one smooth
+ * fade-and-rise, then it fades away. A click, tap, or any key skips
+ * it immediately; it never delays the app behind it.
  */
 @Component({
     selector: 'app-splash',
@@ -37,18 +38,24 @@ const FADE_MS = 450;
                 aria-hidden="true"
             >
                 @if (variant(); as current) {
-                    <video
-                        #video
-                        class="splash-video"
-                        [src]="'assets/splash/9play-splash-' + current + '.mp4'"
-                        autoplay
-                        muted
-                        playsinline
-                        preload="auto"
-                        (loadedmetadata)="play()"
-                        (ended)="dismiss()"
-                        (error)="dismiss()"
-                    ></video>
+                    <div class="splash-lockup">
+                        <img
+                            class="splash-symbol"
+                            [src]="
+                                'assets/icons/9play-symbol-' +
+                                current +
+                                '-theme.png'
+                            "
+                            alt=""
+                            draggable="false"
+                            (error)="dismiss()"
+                        />
+                        <div class="splash-wordmark">
+                            <span class="splash-nine">9</span
+                            ><span class="splash-play">PLAY</span>
+                        </div>
+                        <div class="splash-byline">BY ALAA HEBISHY</div>
+                    </div>
                 }
             </div>
         }
@@ -61,23 +68,69 @@ const FADE_MS = 450;
             display: flex;
             align-items: center;
             justify-content: center;
-            /* Same navy as the dark video's background. */
-            background: #0b1e35;
+            /* Clean oceanic dark with a barely-there vertical fall. */
+            background: linear-gradient(180deg, #10222e 0%, #0b1a23 100%);
             opacity: 1;
             transition: opacity ${FADE_MS}ms ease;
+            user-select: none;
         }
         .splash--light {
-            /* Same pale blue as the light video's background. */
-            background: #eef6ff;
+            background: linear-gradient(180deg, #f4f9fd 0%, #e8f1f8 100%);
         }
         .splash--fading {
             opacity: 0;
             pointer-events: none;
         }
-        .splash-video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
+        .splash-lockup {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: splash-rise ${ANIMATION_MS}ms
+                cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        }
+        .splash-symbol {
+            height: min(300px, 42vh);
+            width: auto;
+        }
+        .splash-wordmark {
+            margin-top: 44px;
+            font-family: var(--app-font-family, sans-serif);
+            font-size: 54px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.01em;
+        }
+        .splash-nine {
+            color: #ffffff;
+        }
+        .splash--light .splash-nine {
+            color: #10222e;
+        }
+        .splash-play {
+            color: #00aff5;
+        }
+        .splash-byline {
+            margin-top: 26px;
+            font-family: var(--app-font-family, sans-serif);
+            font-size: 17px;
+            font-weight: 400;
+            letter-spacing: 0.42em;
+            /* Optical centering against the trailing letter-spacing. */
+            text-indent: 0.42em;
+            color: rgba(210, 226, 238, 0.72);
+        }
+        .splash--light .splash-byline {
+            color: rgba(16, 34, 46, 0.62);
+        }
+        @keyframes splash-rise {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     `,
 })
@@ -86,7 +139,6 @@ export class AppSplashComponent implements OnInit, OnDestroy {
     readonly fading = signal(false);
     readonly variant = signal<SplashVariant | null>(null);
 
-    private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
     private themeObserver: MutationObserver | null = null;
     private timers: ReturnType<typeof setTimeout>[] = [];
     private readonly onKeydown = (): void => this.dismiss();
@@ -105,26 +157,11 @@ export class AppSplashComponent implements OnInit, OnDestroy {
         this.cleanup();
     }
 
-    /** The animation is silent; muted playback is never autoplay-blocked. */
-    play(): void {
-        const video = this.video()?.nativeElement;
-        if (!video || this.fading()) {
-            return;
-        }
-        video.muted = true;
-        this.attemptPlay(video)?.catch(() => this.dismiss());
-    }
-
     dismiss(): void {
         if (!this.visible() || this.fading()) {
             return;
         }
         this.fading.set(true);
-        try {
-            this.video()?.nativeElement.pause();
-        } catch {
-            // Nothing to pause if playback never started.
-        }
         this.timers.push(
             setTimeout(() => {
                 this.visible.set(false);
@@ -137,18 +174,19 @@ export class AppSplashComponent implements OnInit, OnDestroy {
      * The saved theme is applied asynchronously at startup and lands as a
      * `dark-theme` / `light-theme` class on <body>. Wait briefly for it so
      * the splash matches the app, then fall back to the system preference.
+     * Once the variant shows, the entrance runs and dismisses itself.
      */
     private resolveVariant(): void {
         const applied = this.appliedVariant();
         if (applied) {
-            this.variant.set(applied);
+            this.show(applied);
             return;
         }
         this.themeObserver = new MutationObserver(() => {
             const current = this.appliedVariant();
             if (current) {
                 this.stopThemeWatch();
-                this.variant.set(current);
+                this.show(current);
             }
         });
         this.themeObserver.observe(document.body, {
@@ -159,12 +197,18 @@ export class AppSplashComponent implements OnInit, OnDestroy {
             setTimeout(() => {
                 if (!this.variant()) {
                     this.stopThemeWatch();
-                    this.variant.set(
-                        this.systemPrefersDark() ? 'dark' : 'light'
-                    );
+                    this.show(this.systemPrefersDark() ? 'dark' : 'light');
                 }
             }, THEME_WAIT_MS)
         );
+    }
+
+    private show(variant: SplashVariant): void {
+        if (this.variant() || this.fading()) {
+            return;
+        }
+        this.variant.set(variant);
+        this.timers.push(setTimeout(() => this.dismiss(), ANIMATION_MS));
     }
 
     private appliedVariant(): SplashVariant | null {
@@ -191,14 +235,6 @@ export class AppSplashComponent implements OnInit, OnDestroy {
             'matchMedia' in window &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
         );
-    }
-
-    private attemptPlay(video: HTMLVideoElement): Promise<void> | undefined {
-        try {
-            return video.play() ?? undefined;
-        } catch {
-            return Promise.reject(new Error('playback failed'));
-        }
     }
 
     private stopThemeWatch(): void {
