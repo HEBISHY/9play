@@ -95,10 +95,11 @@
                                     <div class="url-row">
                                         <a
                                             [href]="
-                                                'http://' +
-                                                ip +
-                                                ':' +
-                                                form().value.remoteControlPort
+                                                remoteUrl(
+                                                    ip,
+                                                    form().value
+                                                        .remoteControlPort
+                                                )
                                             "
                                             target="_blank"
                                             class="remote-control-url"
@@ -127,11 +128,11 @@
                                         <div class="qr-code-container">
                                             <qrcode
                                                 [qrdata]="
-                                                    'http://' +
-                                                    ip +
-                                                    ':' +
-                                                    form().value
-                                                        .remoteControlPort
+                                                    remoteUrl(
+                                                        ip,
+                                                        form().value
+                                                            .remoteControlPort
+                                                    )
                                                 "
                                                 [width]="150"
                                                 errorCorrectionLevel="M"
@@ -143,6 +144,28 @@
                         </div>
                     </div>
                 }
+                <div class="setting-item">
+                    <div class="setting-item__meta">
+                        <p>
+                            {{
+                                'SETTINGS.REMOTE_CONTROL_PAIRING_NOTE'
+                                    | translate
+                            }}
+                        </p>
+                    </div>
+                    <div class="setting-item__control">
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            (click)="disconnectPaired.emit()"
+                        >
+                            {{
+                                'SETTINGS.REMOTE_CONTROL_DISCONNECT'
+                                    | translate
+                            }}
+                        </button>
+                    </div>
+                </div>
             }
         </div>
     </section>

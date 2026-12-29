@@ -259,7 +259,7 @@ describe('XtreamCodeImportComponent form', () => {
         );
 
         expect(root.querySelector('mat-form-field')).toBeNull();
-        expect(inputs.length).toBe(5);
+        expect(inputs.length).toBe(6);
         for (const input of inputs) {
             const label = root.querySelector(`label[for="${input.id}"]`);
             expect(label?.closest('app-field')).toBe(

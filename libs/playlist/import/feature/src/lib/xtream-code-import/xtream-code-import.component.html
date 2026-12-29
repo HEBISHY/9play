@@ -68,6 +68,41 @@
             </button>
         </app-field>
     </div>
+    <details class="app-dialog-disclosure" data-test-id="xtream-qr">
+        <summary>{{ 'HOME.XTREAM_PLAYLIST.QR_TITLE' | translate }}</summary>
+        <div class="app-dialog-disclosure__fields">
+            <p>{{ 'HOME.XTREAM_PLAYLIST.QR_WARNING' | translate }}</p>
+            <app-field [label]="'HOME.XTREAM_PLAYLIST.QR_PASTE' | translate">
+                <input
+                    appFieldControl
+                    type="text"
+                    id="qrPayload"
+                    [value]="qrPayloadInput()"
+                    (input)="qrPayloadInput.set($any($event.target).value)"
+                />
+            </app-field>
+            <button type="button" (click)="applyQrPayload()">
+                {{ 'HOME.XTREAM_PLAYLIST.QR_APPLY' | translate }}
+            </button>
+            @if (qrError()) {
+                <p role="alert">
+                    {{ 'HOME.XTREAM_PLAYLIST.QR_INVALID' | translate }}
+                </p>
+            }
+            @if (subscriptionQrPayload()) {
+                <button type="button" (click)="showQr.set(!showQr())">
+                    {{ 'HOME.XTREAM_PLAYLIST.QR_SHOW' | translate }}
+                </button>
+                @if (showQr()) {
+                    <qrcode
+                        [qrdata]="subscriptionQrPayload()"
+                        [width]="180"
+                        errorCorrectionLevel="M"
+                    ></qrcode>
+                }
+            }
+        </div>
+    </details>
     <details
         class="app-dialog-disclosure"
         data-test-id="xtream-advanced-settings"

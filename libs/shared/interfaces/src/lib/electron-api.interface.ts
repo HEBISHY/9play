@@ -1543,6 +1543,8 @@ export interface ElectronBridgeApi {
         callback: (data: ElectronBridgePlayerError) => void
     ) => void;
     getLocalIpAddresses: () => Promise<string[]>;
+    getRemotePairingToken?: () => Promise<string>;
+    regenerateRemotePairingToken?: () => Promise<string>;
     onEpgProgress?: (
         callback: (data: ElectronBridgeEpgProgress) => void
     ) => void;

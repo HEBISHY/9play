@@ -40,7 +40,10 @@ export interface RequestInvocation {
 export interface InvokeOptions {
     method: string;
     body?: string | Buffer;
+    token?: string | null;
 }
+export const TEST_PAIRING_TOKEN = 'test-pairing-token-0123456789abcdef';
+export const mockStoreSet = jest.fn();
 
 export const REMOTE_CONTROL_PATHS = {
     STATUS: '/api/remote-control/status',
@@ -190,6 +193,9 @@ export function bootstrapRemoteControl<
             if (key === 'remoteControlPort') {
                 return settings.port;
             }
+            if (key === 'REMOTE_CONTROL_PAIRING_TOKEN') {
+                return TEST_PAIRING_TOKEN;
+            }
 
             return fallbackValue;
         }
@@ -215,6 +221,13 @@ export async function invokeHttpHandler(
     const incomingMessage = Object.assign(request, {
         method: options.method,
         url: path,
+        headers:
+            options.token === null
+                ? {}
+                : {
+                      'x-9play-remote-token':
+                          options.token ?? TEST_PAIRING_TOKEN,
+                  },
     }) as unknown as http.IncomingMessage;
     const recorder = createResponseRecorder();
 

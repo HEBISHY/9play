@@ -1,7 +1,12 @@
 import { BrowserWindow, ipcMain } from 'electron';
+import * as crypto from 'crypto';
 import * as http from 'http';
 import { httpServer } from '../server/http-server';
-import { store } from '../services/store.service';
+import {
+    REMOTE_CONTROL_PAIRING_TOKEN,
+    store,
+} from '../services/store.service';
+import { handleBridgeInvoke } from './bridge-invoke-handler';
 import { createLogger } from '@iptvnator/shared/logging';
 
 const logger = createLogger('Remote control');
@@ -40,7 +45,44 @@ export class RemoteControlEvents {
     /**
      * Bootstrap remote control events
      */
+    /** Pairing token shown only inside the settings QR code. */
+    getPairingToken(): string {
+        let token = store.get(REMOTE_CONTROL_PAIRING_TOKEN);
+        if (!token || typeof token !== 'string' || token.length < 24) {
+            token = crypto.randomBytes(18).toString('hex');
+            store.set(REMOTE_CONTROL_PAIRING_TOKEN, token);
+        }
+        return token;
+    }
+
+    regeneratePairingToken(): string {
+        const token = crypto.randomBytes(18).toString('hex');
+        store.set(REMOTE_CONTROL_PAIRING_TOKEN, token);
+        return token;
+    }
+
+    private isPaired(req: http.IncomingMessage): boolean {
+        const presented = req.headers['x-9play-remote-token'];
+        if (typeof presented !== 'string') return false;
+        const expected = Buffer.from(this.getPairingToken());
+        const actual = Buffer.from(presented);
+        return actual.length === expected.length &&
+            crypto.timingSafeEqual(actual, expected);
+    }
+
+    private rejectUnpaired(res: http.ServerResponse): boolean {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Pairing required' }));
+        return true;
+    }
+
     bootstrapRemoteControlEvents(): void {
+        handleBridgeInvoke(ipcMain, 'getRemotePairingToken', () =>
+            this.getPairingToken()
+        );
+        handleBridgeInvoke(ipcMain, 'regenerateRemotePairingToken', () =>
+            this.regeneratePairingToken()
+        );
         // Register HTTP API endpoints
         httpServer.registerRemoteControlHandler(
             '/api/remote-control/channel/up',
@@ -124,6 +166,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -143,6 +186,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -162,6 +206,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -190,6 +235,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -205,6 +251,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -220,6 +267,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'POST') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
@@ -235,6 +283,7 @@ export class RemoteControlEvents {
         req: http.IncomingMessage,
         res: http.ServerResponse
     ): void {
+        if (!this.isPaired(req)) { this.rejectUnpaired(res); return; }
         if (req.method !== 'GET') {
             res.writeHead(405, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Method not allowed' }));
