@@ -1,0 +1,1 @@
+- Match Watch now opens the HD copy of the broadcaster channel when the subscription carries one (then FHD/1080, 4K, unmarked, SD last), keeping the exact channel number and variant.
