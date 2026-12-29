@@ -879,6 +879,25 @@ export class LiveStreamLayoutComponent
                 this.guideArchiveProgram() === null
             )
         );
+        // STRICT: while a channel plays, a stuck header search (`q`)
+        // that matches nothing never leaves an empty channel list —
+        // clear it so every channel is reachable again and the playing
+        // channel stays highlighted in the restored list.
+        let clearedStuckSearch = '';
+        effect(() => {
+            const term = this.workspaceSearchTerm();
+            if (
+                !term ||
+                term === clearedStuckSearch ||
+                !this.searchMatchedNothing() ||
+                !this.activeStreamUrl() ||
+                this.liveRootItemCount() === 0
+            ) {
+                return;
+            }
+            clearedStuckSearch = term;
+            untracked(() => this.clearSearch());
+        });
         effect(() => {
             const items = this.guideSource.activePlayingScheduleItems();
             if (!items) return;

@@ -189,14 +189,30 @@ export function withSelection() {
                         : filtered;
                 }
 
+                const allVisible = sortedContent();
                 if (!categoryId) {
-                    return filterBySearchTerm(sortedContent(), searchTerm);
+                    const searched = filterBySearchTerm(
+                        allVisible,
+                        searchTerm
+                    );
+                    // STRICT: a stuck live search/category filter never
+                    // empties the channel list while channels exist.
+                    return searched.length || !allVisible.length
+                        ? searched
+                        : allVisible;
                 }
 
                 const filtered = getVisibleContentForType(categoryType).filter(
                     (item) => Number(item.category_id) === categoryId
                 );
-                return filterBySearchTerm(filtered, searchTerm);
+                const searched = filterBySearchTerm(filtered, searchTerm);
+                // STRICT: a stale, hidden or quality-variant category
+                // (or a stuck search inside it) never empties the live
+                // channel list while the subscription has channels —
+                // show them all instead of "no channels found".
+                return searched.length || !allVisible.length
+                    ? searched
+                    : allVisible;
             });
 
             const watchFilteredContent = computed(() => {
