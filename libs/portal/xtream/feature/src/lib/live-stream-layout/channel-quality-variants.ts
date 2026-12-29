@@ -60,6 +60,12 @@ const DEFAULT_ORDER: readonly (ChannelQualityLabel | null)[] = [
 
 export function foldChannelName(value: string): string {
     return value
+        .replace(/[\u0660-\u0669]/g, (d) =>
+            String(d.charCodeAt(0) - 0x0660)
+        )
+        .replace(/[\u06f0-\u06f9]/g, (d) =>
+            String(d.charCodeAt(0) - 0x06f0)
+        )
         .toLowerCase()
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -69,7 +75,19 @@ export function foldChannelName(value: string): string {
 
 function nameTokens(item: QualityChannelLike): string[] {
     const name = item.name?.trim() || item.title?.trim() || '';
-    return foldChannelName(name).split(' ').filter(Boolean);
+    const tokens: string[] = [];
+    for (const raw of foldChannelName(name).split(' ').filter(Boolean)) {
+        // "1hd" / "hd1" are the same identity+quality as "1 hd".
+        const attached = /^(\d+)(4k|fhd|hd|sd)$/.exec(raw);
+        const prefixed = /^(4k|fhd|hd|sd)(\d+)$/.exec(raw);
+        if (attached) tokens.push(attached[1], attached[2]);
+        else if (prefixed) tokens.push(prefixed[1], prefixed[2]);
+        else tokens.push(raw);
+    }
+    // "01" and "1" are the same channel number.
+    return tokens.map((token) =>
+        /^\d+$/.test(token) ? String(Number(token)) : token
+    );
 }
 
 /** The quality marker in the channel name, or null when unmarked. */
@@ -105,9 +123,7 @@ export function channelQualityBaseKey(item: QualityChannelLike): string {
             continue;
         }
         if (QUALITY_TOKENS[tokens[i]]) continue;
-        // Providers mix "Sport" and "Sports" across quality copies of
-        // the same channel (beIN Sport 2 FHD beside beIN Sports 2 HD);
-        // fold them so the copies group and HD can win by default.
+        // Providers mix "Sport"/"Sports" across quality copies.
         kept.push(tokens[i] === 'sports' ? 'sport' : tokens[i]);
     }
     return kept.join(' ');
@@ -145,11 +161,12 @@ export function channelQualityVariants<T extends QualityChannelLike>(
 export function preferredChannelQualityVariant<T extends QualityChannelLike>(
     catalog: readonly T[],
     current: T,
-    savedLabel: ChannelQualityLabel | null | undefined
+    savedLabel: ChannelQualityLabel | 'NONE' | null | undefined
 ): ChannelQualityVariant<T> {
     const variants = channelQualityVariants(catalog, current);
     if (savedLabel) {
-        const saved = variants.find((variant) => variant.label === savedLabel);
+        const wanted = savedLabel === 'NONE' ? null : savedLabel;
+        const saved = variants.find((variant) => variant.label === wanted);
         if (saved) return saved;
     }
     for (const label of DEFAULT_ORDER) {

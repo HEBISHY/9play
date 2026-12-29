@@ -306,6 +306,21 @@ describe('matches logic', () => {
         expect(matchBroadcasterChannel('SSC', channels)?.streamId).toBe(29);
     });
 
+    it('STRICT: never substitutes a different number or edition', () => {
+        const mk = (name: string, streamId: number) => ({
+            name, streamId, categoryId: '1', playlistId: 'p', icon: '',
+        });
+        // Only beIN 2 exists: beIN 1 must resolve to nothing, not to 2.
+        expect(matchBroadcasterChannel('beIN Sports 1', [mk('beIN Sports 2 HD', 1)])).toBeNull();
+        // Only MAX exists: plain ON Sport must not open MAX, or reverse.
+        expect(matchBroadcasterChannel('ON Sport', [mk('ON Sport MAX HD', 2)])).toBeNull();
+        expect(matchBroadcasterChannel('ON Sport MAX', [mk('ON Sport HD', 3)])).toBeNull();
+        // Unnumbered broadcaster never opens channel 2+.
+        expect(matchBroadcasterChannel('beIN Sports', [mk('beIN Sports 2 HD', 4)])).toBeNull();
+        // Arabic-Indic digits are the same number.
+        expect(matchBroadcasterChannel('بي إن سبورت ١', [mk('beIN Sports 1 HD', 5)])?.streamId).toBe(5);
+    });
+
     it('ranks live and important matches first without a league choice', () => {
         const mk = (
             id: string,
