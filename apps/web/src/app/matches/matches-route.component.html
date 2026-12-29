@@ -55,12 +55,29 @@
                 }
             </div>
         }
-        @if (upcomingMatches().length > 0) {
+        @if (soonMatches().length > 0) {
+            <h2 class="matches__section">
+                {{ 'MATCHES.STARTING_SOON' | translate }}
+            </h2>
+            <div class="matches__list">
+                @for (match of soonMatches(); track match.id) {
+                    <lib-match-card
+                        [match]="match"
+                        [channel]="channelFor(match)"
+                        [showReminder]="true"
+                        [reminderOn]="reminders().has(match.id)"
+                        (watch)="watch($event)"
+                        (reminderToggled)="toggleReminder($event)"
+                    />
+                }
+            </div>
+        }
+        @if (laterMatches().length > 0) {
             <h2 class="matches__section">
                 {{ 'MATCHES.UPCOMING_TODAY' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of upcomingMatches(); track match.id) {
+                @for (match of laterMatches(); track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"

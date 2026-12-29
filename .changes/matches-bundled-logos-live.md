@@ -1,0 +1,3 @@
+- Broadcaster logos (ON Sport/MAX/PLUS, beIN Sports, SSC, Thmanyah) are now bundled transparent SVGs in the app and always show on match cards, with the subscription channel icon as fallback.
+- Live matches show the real minute refreshed every minute, the half-time break, and stoppage time as 90+3; matches starting within two hours get a "starting soon" section and a "starts in X minutes" label on the matches page and home.
+- Home matches are one fixed row of 3 full cards (live first, else nearest), with no scrolling or clipping.

@@ -169,7 +169,7 @@ function stateOf(
     timeText: string,
     hasScore: boolean
 ): { state: MatchState; minute: string } {
-    const minuteMatch = /(\d{1,3})\s*'/.exec(timeText);
+    const minuteMatch = /(\d{1,3}(?:\+\d{1,2})?)\s*'/.exec(timeText);
     if (
         /\blive\b/.test(itemClass) ||
         /مباشر|الشوط|استراحة|بين الشوطين/.test(timeText) ||
@@ -268,6 +268,7 @@ export function parseYallakoraMatches(
             awayScore: state === 'upcoming' || !hasScore ? null : scores[1],
             broadcaster: info.broadcaster,
             commentator: info.commentator,
+            statusText: state === 'live' ? timeText : '',
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);

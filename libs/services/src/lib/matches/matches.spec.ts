@@ -9,7 +9,13 @@ import {
     suggestChannel,
     type FootballMatch,
 } from './matches';
-import { matchBroadcasterChannel, rankMatches } from './matches-ranking';
+import {
+    bundledChannelLogo,
+    isHalftime,
+    matchBroadcasterChannel,
+    rankMatches,
+    startsInMinutes,
+} from './matches-ranking';
 
 const DAY = matchDayWindow(0, new Date(2026, 11, 28, 12).getTime());
 const at = (hour: number) => new Date(2026, 11, 28, hour).getTime();
@@ -304,5 +310,55 @@ describe('matches logic', () => {
             'fra-late',
             'egy-done',
         ]);
+    });
+
+    it('bundles broadcaster logos so they always show', () => {
+        expect(bundledChannelLogo('ON Sport')).toBe(
+            'assets/channel-logos/on-sport.svg'
+        );
+        expect(bundledChannelLogo('ON Sport MAX')).toBe(
+            'assets/channel-logos/on-sport-max.svg'
+        );
+        expect(bundledChannelLogo('أون سبورت بلس')).toBe(
+            'assets/channel-logos/on-sport-plus.svg'
+        );
+        expect(bundledChannelLogo('beIN SPORTS 1')).toBe(
+            'assets/channel-logos/bein-sports.svg'
+        );
+        expect(bundledChannelLogo('SSC 1')).toBe(
+            'assets/channel-logos/ssc.svg'
+        );
+        expect(bundledChannelLogo('ثمانية')).toBe(
+            'assets/channel-logos/thmanyah.svg'
+        );
+        expect(bundledChannelLogo('قناة أخرى')).toBeNull();
+        expect(bundledChannelLogo('')).toBeNull();
+    });
+
+    it('detects halftime and starts-soon within two hours', () => {
+        const base = {
+            id: 'm1',
+            leagueId: 'egy' as const,
+            kickoffMs: 1_000_000,
+            minute: "45'",
+            homeName: 'أ',
+            awayName: 'ب',
+            homeLogo: '',
+            awayLogo: '',
+            homeScore: 1,
+            awayScore: 0,
+            broadcaster: '',
+            commentator: '',
+        };
+        expect(
+            isHalftime({ ...base, state: 'live', statusText: 'استراحة' })
+        ).toBe(true);
+        expect(
+            isHalftime({ ...base, state: 'live', statusText: 'الشوط الأول' })
+        ).toBe(false);
+        const upcoming = { ...base, state: 'upcoming' as const };
+        expect(startsInMinutes(upcoming, 1_000_000 - 45 * 60_000)).toBe(45);
+        expect(startsInMinutes(upcoming, 1_000_000 - 3 * 3600_000)).toBeNull();
+        expect(startsInMinutes(upcoming, 1_000_000 + 60_000)).toBeNull();
     });
 });

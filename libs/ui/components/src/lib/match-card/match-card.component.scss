@@ -91,6 +91,11 @@
         &--live {
             color: #ff5a5a;
         }
+
+        &--soon {
+            display: block;
+            color: #ffc801;
+        }
     }
 
     &__foot {

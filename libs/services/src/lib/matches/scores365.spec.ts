@@ -58,4 +58,52 @@ describe('365scores parser', () => {
         });
         expect(matches[0].homeLogo).toContain('/Competitors/10');
     });
+
+    it('reads live, halftime and stoppage time from the real feed shape', () => {
+        const game = (id: number, extra: object) => ({
+            id,
+            sportId: 1,
+            competitionId: 552,
+            startTime: '2026-12-29T21:00:00+03:00',
+            homeCompetitor: { id: 10, name: 'زد', score: 1 },
+            awayCompetitor: { id: 11, name: 'سموحة', score: 0 },
+            ...extra,
+        });
+        const matches = parseScores365Games(
+            {
+                games: [
+                    // Verified live 2026-12-29: statusGroup 3 is live.
+                    game(1, {
+                        statusGroup: 3,
+                        statusText: 'الشوط الأول',
+                        gameTime: 34,
+                        gameTimeDisplay: "34'",
+                    }),
+                    game(2, {
+                        statusGroup: 3,
+                        statusText: 'استراحة',
+                        gameTime: 45,
+                        gameTimeDisplay: "45'",
+                    }),
+                    game(3, {
+                        statusGroup: 3,
+                        statusText: 'الشوط الثاني',
+                        gameTime: 93,
+                        gameTimeDisplay: "90'+3'",
+                    }),
+                    game(4, { statusGroup: 4, statusText: 'انتهت' }),
+                ],
+            },
+            matchDayWindow(1, new Date(2026, 11, 28, 12).getTime())
+        );
+        expect(matches.map((m) => m.state)).toEqual([
+            'live',
+            'live',
+            'live',
+            'finished',
+        ]);
+        expect(matches[0].minute).toBe("34'");
+        expect(matches[1].statusText).toBe('استراحة');
+        expect(matches[2].minute).toBe("90+3'");
+    });
 });
