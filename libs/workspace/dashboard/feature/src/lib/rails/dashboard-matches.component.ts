@@ -1,6 +1,7 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     inject,
     OnInit,
     signal,
@@ -22,10 +23,11 @@ import {
 import { MatchCardComponent } from '@iptvnator/ui/components';
 
 /**
- * Dashboard matches section: the most important matches, live now or
- * starting soon, same ranked order and card as the matches page.
- * Renders nothing while loading, when the day is empty, or when the
- * source fails — the home page never shows a matches error.
+ * Dashboard matches section: one fixed-height row of exactly 3 full
+ * cards, no scrolling and nothing clipped — live matches first, else
+ * the nearest upcoming. Refreshes every minute while live/near so
+ * the minute, halftime and "starts in" stay real. Renders nothing
+ * while loading, when the day is empty, or when the source fails.
  */
 @Component({
     selector: 'lib-dashboard-matches',
@@ -45,8 +47,12 @@ export class DashboardMatchesComponent implements OnInit {
     readonly matches = signal<readonly FootballMatch[]>([]);
     readonly channels = signal<readonly MatchChannel[]>([]);
 
+    private readonly destroyRef = inject(DestroyRef);
+
     ngOnInit(): void {
         void this.load();
+        const timer = setInterval(() => void this.load(true), 60_000);
+        this.destroyRef.onDestroy(() => clearInterval(timer));
     }
 
     channelFor(match: FootballMatch): MatchChannel | null {
@@ -75,10 +81,10 @@ export class DashboardMatchesComponent implements OnInit {
         void this.router.navigate(target.link, { state: target.state });
     }
 
-    private async load(): Promise<void> {
+    private async load(quiet = false): Promise<void> {
         try {
             const [result, channels] = await Promise.all([
-                this.data.loadDay(0, false, (enriched) =>
+                this.data.loadDay(0, quiet, (enriched) =>
                     this.applyMatches(enriched.matches)
                 ),
                 this.data.loadChannels(
@@ -98,11 +104,13 @@ export class DashboardMatchesComponent implements OnInit {
         // Live and near/upcoming important matches; finished only
         // fills the row when nothing else exists today.
         const ranked = rankMatches(matches, now);
-        const relevant = ranked.filter(
-            (m) =>
-                m.state === 'live' ||
-                (m.state === 'upcoming' && m.kickoffMs - now < 12 * 3600_000)
-        );
-        this.matches.set((relevant.length ? relevant : ranked).slice(0, 6));
+        const live = ranked.filter((m) => m.state === 'live');
+        const upcoming = ranked
+            .filter((m) => m.state === 'upcoming')
+            .sort((a, b) => a.kickoffMs - b.kickoffMs);
+        // Exactly 3 full cards: live first, then nearest upcoming;
+        // finished only fills an otherwise empty row.
+        const picked = [...live, ...upcoming].slice(0, 3);
+        this.matches.set(picked.length ? picked : ranked.slice(0, 3));
     }
 }

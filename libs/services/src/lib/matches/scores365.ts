@@ -53,6 +53,8 @@ interface Scores365Game {
     competitionId?: number;
     startTime?: string;
     statusGroup?: number;
+    statusText?: string;
+    shortStatusText?: string;
     gameTime?: number;
     gameTimeDisplay?: string;
     homeCompetitor?: Scores365Competitor;
@@ -89,13 +91,18 @@ export function parseScores365Games(
         const home = game.homeCompetitor;
         const away = game.awayCompetitor;
         if (!home?.name || !away?.name) continue;
-        // statusGroup: 1 live, 2 upcoming, 3/4 finished (365Scores).
+        // statusGroup (verified live 2026-12-29): 2 upcoming,
+        // 3 live (الشوط الأول…), 4 finished. The Arabic status text
+        // is the tie-breaker so a group change cannot hide a live
+        // match as finished again.
+        const statusText = game.statusText ?? '';
         const state: MatchState =
-            game.statusGroup === 1
+            game.statusGroup === 3 ||
+            /الشوط|استراحة|بين الشوطين|الوقت الإضافي|مباشر/.test(statusText)
                 ? 'live'
-                : game.statusGroup === 2
-                  ? 'upcoming'
-                  : 'finished';
+                : game.statusGroup === 4 || /انتهت|انتهى/.test(statusText)
+                  ? 'finished'
+                  : 'upcoming';
         const score = (c: Scores365Competitor) =>
             state === 'upcoming' ||
             typeof c.score !== 'number' ||
@@ -104,7 +111,8 @@ export function parseScores365Games(
                 : c.score;
         const minute =
             state === 'live'
-                ? game.gameTimeDisplay ||
+                ? // Stoppage time stays 90+3, never 90'+3'.
+                  (game.gameTimeDisplay || '').replace(/'(?=\+)/, '') ||
                   (typeof game.gameTime === 'number' && game.gameTime > 0
                       ? `${Math.floor(game.gameTime)}'`
                       : '')
@@ -123,6 +131,7 @@ export function parseScores365Games(
             awayScore: score(away),
             broadcaster: '',
             commentator: '',
+            statusText,
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);

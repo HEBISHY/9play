@@ -3547,6 +3547,9 @@
         "FINISHED_TODAY": "انتهت اليوم",
         "TOMORROW_TOP": "أهم مباريات غدًا",
         "SUBTITLE": "الأهم أولًا، والمباشر الآن في المقدمة — من غير ما تختار دوري",
-        "COMMENTATOR": "المعلق"
+        "COMMENTATOR": "المعلق",
+        "HALFTIME": "استراحة بين الشوطين",
+        "STARTING_SOON": "تبدأ قريبًا",
+        "STARTS_IN": "تبدأ بعد {{minutes}} دقيقة"
     }
 }

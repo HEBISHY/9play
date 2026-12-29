@@ -79,6 +79,17 @@ export class MatchesRouteComponent implements OnInit {
     readonly upcomingMatches = computed(() =>
         this.displayed().filter((m) => m.state === 'upcoming')
     );
+    /** Starting within 2 hours: its own "starts soon" section. */
+    readonly soonMatches = computed(() => {
+        const now = Date.now();
+        return this.upcomingMatches()
+            .filter((m) => m.kickoffMs - now <= 2 * 3600_000)
+            .sort((a, b) => a.kickoffMs - b.kickoffMs);
+    });
+    readonly laterMatches = computed(() => {
+        const soon = new Set(this.soonMatches().map((m) => m.id));
+        return this.upcomingMatches().filter((m) => !soon.has(m.id));
+    });
     readonly finishedMatches = computed(() =>
         this.displayed().filter((m) => m.state === 'finished')
     );
@@ -117,7 +128,9 @@ export class MatchesRouteComponent implements OnInit {
         void this.loadChannels();
         this.timer = setInterval(() => {
             this.checkReminders();
-            if (this.hasLive() && this.day() === 0) void this.load(true);
+            // Real minute/halftime/stoppage and "starts in" need a
+            // refresh every minute while anything is live or near.
+            if (this.day() === 0) void this.load(true);
         }, REFRESH_MS);
         this.destroyRef.onDestroy(() => clearInterval(this.timer));
     }

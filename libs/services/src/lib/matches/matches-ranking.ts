@@ -199,3 +199,49 @@ export function rankMatches(
             a.kickoffMs - b.kickoffMs
     );
 }
+
+/**
+ * Broadcaster logo bundled with the app (assets/channel-logos), so it
+ * always shows even when the subscription has no channel icon.
+ * Sources are documented in assets/channel-logos/SOURCES.md.
+ * Null for a broadcaster we do not bundle — the card then falls back
+ * to the subscription channel icon, then a name badge.
+ */
+export function bundledChannelLogo(broadcaster: string): string | null {
+    const name = normalizeChannelName(broadcaster);
+    if (!name) return null;
+    const base = 'assets/channel-logos/';
+    if (/(^| )(on|ontime|اون)( |$)/.test(name) || name.includes('ontime')) {
+        if (/(^| )(max|ماكس)( |$)/.test(name)) return `${base}on-sport-max.svg`;
+        if (/(^| )(plus|بلس)( |$)/.test(name)) return `${base}on-sport-plus.svg`;
+        return `${base}on-sport.svg`;
+    }
+    if (name.includes('bein') || name.includes('بي ان')) {
+        return `${base}bein-sports.svg`;
+    }
+    if (/(^| )ssc( |$)/.test(name)) return `${base}ssc.svg`;
+    if (name.includes('thmanyah') || name.includes('ثمانيه')) {
+        return `${base}thmanyah.svg`;
+    }
+    return null;
+}
+
+/** True while the match is in the half-time break. */
+export function isHalftime(match: FootballMatch): boolean {
+    const text = `${match.statusText ?? ''} ${match.minute}`;
+    return /استراحة|بين الشوطين|half[\s-]?time|\bHT\b/i.test(text);
+}
+
+/**
+ * Minutes until kickoff when the match starts soon (within 2 hours),
+ * else null. Drives the "starts in X minutes" label.
+ */
+export function startsInMinutes(
+    match: FootballMatch,
+    nowMs: number
+): number | null {
+    if (match.state !== 'upcoming') return null;
+    const diff = match.kickoffMs - nowMs;
+    if (diff <= 0 || diff > 2 * 3600_000) return null;
+    return Math.max(1, Math.round(diff / 60_000));
+}

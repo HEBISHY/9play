@@ -3547,6 +3547,9 @@
         "FINISHED_TODAY": "Finished today",
         "TOMORROW_TOP": "Top matches tomorrow",
         "SUBTITLE": "Most important first, live matches at the top — no league choice needed",
-        "COMMENTATOR": "Commentator"
+        "COMMENTATOR": "Commentator",
+        "HALFTIME": "Half-time break",
+        "STARTING_SOON": "Starting soon",
+        "STARTS_IN": "Starts in {{minutes}} min"
     }
 }

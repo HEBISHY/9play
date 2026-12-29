@@ -13,6 +13,14 @@
         <div class="match__mid">
             @if (match().state === 'upcoming') {
                 <span class="match__time">{{ timeLabel() }}</span>
+                @if (startsIn() !== null) {
+                    <span class="match__minute match__minute--soon">
+                        {{
+                            'MATCHES.STARTS_IN'
+                                | translate: { minutes: startsIn() }
+                        }}
+                    </span>
+                }
             } @else {
                 <span class="match__score">
                     {{ match().homeScore }} - {{ match().awayScore }}
@@ -21,7 +29,9 @@
                     class="match__minute"
                     [class.match__minute--live]="match().state === 'live'"
                 >
-                    @if (match().state === 'live') {
+                    @if (match().state === 'live' && halftime()) {
+                        ● {{ 'MATCHES.HALFTIME' | translate }}
+                    } @else if (match().state === 'live') {
                         ● {{ 'MATCHES.LIVE_NOW' | translate }} ·
                         {{ match().minute }}
                     } @else {

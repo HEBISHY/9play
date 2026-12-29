@@ -104,6 +104,8 @@ export interface FootballMatch {
     readonly broadcaster: string;
     /** Commentator name as the source states it ('' when unknown). */
     readonly commentator: string;
+    /** Source live-phase text, e.g. الشوط الأول / استراحة ('' unknown). */
+    readonly statusText?: string;
 }
 
 export interface MatchGroup {
@@ -246,7 +248,10 @@ interface EspnCompetitor {
 interface EspnEvent {
     id?: string;
     date?: string;
-    status?: { type?: { state?: string }; displayClock?: string };
+    status?: {
+        type?: { state?: string; detail?: string; description?: string };
+        displayClock?: string;
+    };
     competitions?: { competitors?: EspnCompetitor[] }[];
 }
 
@@ -293,6 +298,10 @@ export function parseEspnScoreboard(
             awayScore: score(away),
             broadcaster: '',
             commentator: '',
+            statusText:
+                event.status?.type?.detail ??
+                event.status?.type?.description ??
+                '',
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);

@@ -11,7 +11,10 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
     arabicTeamName,
+    bundledChannelLogo,
+    isHalftime,
     matchImportance,
+    startsInMinutes,
     type FootballMatch,
     type MatchChannel,
 } from '@iptvnator/services';
@@ -19,9 +22,10 @@ import {
 /**
  * One football match card, shared by the matches page and the
  * dashboard section: club logos, score/minute or kickoff, the
- * broadcaster with its logo from the user's own subscription channel
- * (stream_icon) when matched — otherwise the broadcaster name as text,
- * never a fake logo — the commentator when announced, and Watch.
+ * broadcaster with its bundled logo (assets/channel-logos, always
+ * shown), else the subscription channel icon, else a name badge —
+ * the commentator when announced, live minute / halftime / stoppage
+ * time, "starts in X minutes" when near, and Watch.
  */
 @Component({
     selector: 'lib-match-card',
@@ -57,8 +61,22 @@ export class MatchCardComponent {
             .slice(0, 12)
     );
 
+    /** Bundled broadcaster logo wins; subscription icon is fallback. */
+    readonly bundledLogo = computed(() =>
+        bundledChannelLogo(this.broadcasterLabel())
+    );
+    readonly halftime = computed(() => isHalftime(this.match()));
+    readonly startsIn = computed(() =>
+        startsInMinutes(this.match(), Date.now())
+    );
+
     constructor() {
         effect(() => {
+            const bundled = this.bundledLogo();
+            if (bundled) {
+                this.channelLogo.set(bundled);
+                return;
+            }
             const icon = this.channel()?.icon ?? '';
             this.channelLogo.set(icon);
             if (icon)
