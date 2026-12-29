@@ -88,6 +88,8 @@ export const EMBEDDED_MPV_AUTO_RECONNECT = 'EMBEDDED_MPV_AUTO_RECONNECT';
 export const EMBEDDED_MPV_SCREEN_RESOLUTION = 'EMBEDDED_MPV_SCREEN_RESOLUTION';
 
 export const HOSTED_SERVER_ENABLED = 'HOSTED_SERVER_ENABLED';
+/** LAN remote pairing token; only a phone that scanned the QR holds it. */
+export const REMOTE_CONTROL_PAIRING_TOKEN = 'REMOTE_CONTROL_PAIRING_TOKEN';
 
 export const HOSTED_SERVER_LAN_ADDRESS = 'HOSTED_SERVER_LAN_ADDRESS';
 export const HOSTED_SERVER_MODE = 'HOSTED_SERVER_MODE';
@@ -120,6 +122,7 @@ export type StoreType = {
     [APP_UPDATE_CHANNEL]: AppUpdateChannel;
     [APP_UPDATE_CHECK_ON_STARTUP]: boolean;
     [TRUSTED_LOCAL_EPG_SOURCES]: string[];
+    [REMOTE_CONTROL_PAIRING_TOKEN]: string;
 };
 
 // Export singleton store instance

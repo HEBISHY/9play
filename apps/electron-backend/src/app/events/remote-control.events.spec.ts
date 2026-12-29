@@ -13,6 +13,7 @@ import {
     mockSecondRendererSend,
     mockStartHttpServer,
     mockStoreGet,
+    mockStoreSet,
     REMOTE_CONTROL_PATHS,
     resetRemoteControlMocks,
     SUCCESS_RESPONSE,
@@ -37,8 +38,10 @@ jest.mock('../server/http-server', () => ({
 }));
 
 jest.mock('../services/store.service', () => ({
+    REMOTE_CONTROL_PAIRING_TOKEN: 'REMOTE_CONTROL_PAIRING_TOKEN',
     store: {
         get: mockStoreGet,
+        set: mockStoreSet,
     },
 }));
 
@@ -98,10 +101,12 @@ describe('RemoteControlEvents bootstrap and dispatch', () => {
     it('registers and dispatches both main-app channel IPC handlers', () => {
         bootstrapRemoteControl();
 
-        expect(mockIpcHandle).toHaveBeenCalledTimes(2);
+        expect(mockIpcHandle).toHaveBeenCalledTimes(4);
         expect([...mockIpcHandlers.keys()].sort()).toEqual([
             'REMOTE_CONTROL_CHANNEL_DOWN',
             'REMOTE_CONTROL_CHANNEL_UP',
+            'get-remote-pairing-token',
+            'regenerate-remote-pairing-token',
         ]);
 
         const ipcEventPlaceholder = {};
@@ -185,4 +190,17 @@ describe('RemoteControlEvents bootstrap and dispatch', () => {
         expect(mockFirstRendererSend).not.toHaveBeenCalled();
         expect(mockSecondRendererSend).not.toHaveBeenCalled();
     });
+
+    it.each([null, 'wrong-token'])(
+        'rejects unpaired remote requests (%s) with 401',
+        async (token) => {
+            bootstrapRemoteControl();
+            const result = await invokeHttpHandler(
+                REMOTE_CONTROL_PATHS.CHANNEL_UP,
+                { method: 'POST', token }
+            );
+            expect(result.response.statusCode).toBe(401);
+            expect(mockFirstRendererSend).not.toHaveBeenCalled();
+        }
+    );
 });

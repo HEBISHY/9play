@@ -126,7 +126,11 @@
                                 remoteControl.localIpAddresses()
                             "
                             [visibleQrCodeIp]="remoteControl.visibleQrCodeIp()"
+                            [pairingToken]="remoteControl.pairingToken()"
                             (toggleQrCode)="remoteControl.toggleQrCode($event)"
+                            (disconnectPaired)="
+                                remoteControl.disconnectPairedDevices()
+                            "
                         />
                     }
                     @case ('tmdb') {

@@ -43,6 +43,12 @@ import {
 } from '@iptvnator/ui/components/form-field';
 import { RevealDetailsDirective } from '@iptvnator/ui/components/reveal-details';
 import { createLogger } from '@iptvnator/shared/logging';
+import { QRCodeComponent } from 'angularx-qrcode';
+import { signal } from '@angular/core';
+import {
+    decodeSubscriptionQr,
+    encodeSubscriptionQr,
+} from './subscription-qr';
 
 const logger = createLogger('XtreamImport');
 
@@ -74,6 +80,7 @@ function xtreamServerUrlValidator(
         ReactiveFormsModule,
         TranslatePipe,
         RevealDetailsDirective,
+        QRCodeComponent,
     ],
     selector: 'app-xtream-code-import',
     templateUrl: './xtream-code-import.component.html',
@@ -137,6 +144,37 @@ export class XtreamCodeImportComponent {
             if (this.connectionTest.result() && status) {
                 status.nativeElement.scrollIntoView?.({ block: 'nearest' });
             }
+        });
+    }
+
+    readonly qrPayloadInput = signal('');
+    readonly qrError = signal(false);
+    readonly showQr = signal(false);
+
+    /** QR for the filled form, or empty until it is complete. */
+    subscriptionQrPayload(): string {
+        const { title, serverUrl, username, password } = this.form.value;
+        if (!serverUrl || !username || !password) return '';
+        return encodeSubscriptionQr({
+            title: title ?? '',
+            serverUrl,
+            username,
+            password,
+        });
+    }
+
+    applyQrPayload(): void {
+        const data = decodeSubscriptionQr(this.qrPayloadInput());
+        if (!data) {
+            this.qrError.set(true);
+            return;
+        }
+        this.qrError.set(false);
+        this.form.patchValue({
+            title: data.title || this.form.value.title,
+            serverUrl: data.serverUrl,
+            username: data.username,
+            password: data.password,
         });
     }
 

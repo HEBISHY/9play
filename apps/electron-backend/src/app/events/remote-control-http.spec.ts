@@ -13,6 +13,7 @@ import {
     mockSecondRendererSend,
     mockStartHttpServer,
     mockStoreGet,
+    mockStoreSet,
     REMOTE_CONTROL_PATHS,
     resetRemoteControlMocks,
     SUCCESS_RESPONSE,
@@ -37,8 +38,10 @@ jest.mock('../server/http-server', () => ({
 }));
 
 jest.mock('../services/store.service', () => ({
+    REMOTE_CONTROL_PAIRING_TOKEN: 'REMOTE_CONTROL_PAIRING_TOKEN',
     store: {
         get: mockStoreGet,
+        set: mockStoreSet,
     },
 }));
 

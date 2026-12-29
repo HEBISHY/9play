@@ -47,6 +47,15 @@ export class SettingsRemoteControlSectionComponent {
 
     readonly localIpAddresses = input.required<string[]>();
     readonly visibleQrCodeIp = input<string | null>(null);
+    readonly pairingToken = input<string>('');
 
     readonly toggleQrCode = output<string>();
+    readonly disconnectPaired = output<void>();
+
+    remoteUrl(ip: string, port: unknown): string {
+        const base = `http://${ip}:${port}`;
+        return this.pairingToken()
+            ? `${base}/?token=${encodeURIComponent(this.pairingToken())}`
+            : base;
+    }
 }

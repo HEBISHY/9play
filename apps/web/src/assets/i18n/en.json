@@ -343,7 +343,13 @@
                 "UNKNOWN_ERROR": "Could not test the connection.",
                 "TEST_PROTOCOLS": "Test HTTPS and HTTP",
                 "HTTP_PERMISSION": "This test may send your username and password over unencrypted HTTP if HTTPS is unavailable."
-            }
+            },
+            "QR_TITLE": "Subscription QR code",
+            "QR_WARNING": "Warning: this code contains your subscription password. Anyone who scans it owns the subscription. Never share or save its picture.",
+            "QR_PASTE": "Paste a 9PLAY subscription code",
+            "QR_APPLY": "Fill from code",
+            "QR_INVALID": "This code is not a valid 9PLAY subscription code.",
+            "QR_SHOW": "Show QR for another device"
         },
         "STALKER_PORTAL": {
             "ADDITIONAL_SETTINGS": "Additional portal settings",
@@ -1110,7 +1116,9 @@
             "LINKS_COUNT": "{{count}} links",
             "AVAILABLE_ONLY": "Only titles I have",
             "AVAILABLE_ONLY_DESCRIPTION": "Hide movies and series none of your sources has. People always stay on the map."
-        }
+        },
+        "REMOTE_CONTROL_PAIRING_NOTE": "Only a phone that scanned the QR code can control 9PLAY. Disconnect rotates the pairing code.",
+        "REMOTE_CONTROL_DISCONNECT": "Disconnect paired phones"
     },
     "SERVER_STORAGE": {
         "WRITE_FAILED": "Could not save to the server. Check the connection and try again.",

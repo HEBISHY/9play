@@ -169,6 +169,8 @@ export const ELECTRON_BRIDGE_INVOKE_CHANNELS = {
     dbSavePlaybackPositionsBatch: 'DB_SAVE_PLAYBACK_POSITIONS_BATCH',
     dbClearPlaybackPositionsBatch: 'DB_CLEAR_PLAYBACK_POSITIONS_BATCH',
     getLocalIpAddresses: 'get-local-ip-addresses',
+    getRemotePairingToken: 'get-remote-pairing-token',
+    regenerateRemotePairingToken: 'regenerate-remote-pairing-token',
     downloadsStart: 'DOWNLOADS_START',
     downloadsCancel: 'DOWNLOADS_CANCEL',
     downloadsPause: 'DOWNLOADS_PAUSE',
