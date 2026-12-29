@@ -8,6 +8,10 @@ describe('365scores parser', () => {
         expect(scores365GamesUrl('2026-12-29')).toContain(
             'startDate=29%2F12%2F2026'
         );
+        // Approved leagues only — the unfiltered feed is ~40x larger.
+        expect(scores365GamesUrl('2026-12-29')).toContain(
+            'competitions=7%2C11%2C17%2C25%2C35%2C552%2C572%2C649'
+        );
     });
 
     it('keeps approved football leagues with Arabic names and logos', () => {

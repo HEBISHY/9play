@@ -9,6 +9,7 @@ import {
     type FootballMatch,
     type MatchChannel,
 } from './matches';
+import { normalizeChannelName } from './matches-ranking';
 import { parseScores365Games, scores365GamesUrl } from './scores365';
 import { parseYallakoraMatches, yallakoraMatchCenterUrl } from './yallakora';
 
@@ -21,41 +22,106 @@ export interface MatchesDayResult {
 
 const FETCH_TIMEOUT_MS = 12_000;
 const MAX_TEXT_CHARS = 4_000_000;
+/** Cache lifetimes: live scores move, finished/other days barely do. */
+const TTL_LIVE_MS = 45_000;
+const TTL_TODAY_MS = 3 * 60_000;
+const TTL_OTHER_DAY_MS = 15 * 60_000;
+const TTL_CHANNELS_MS = 10 * 60_000;
+/** ESPN fallback fan-out cap (7 leagues x up to 2 UTC dates). */
+const ESPN_CONCURRENCY = 4;
+
+interface CacheEntry {
+    readonly result: MatchesDayResult;
+    readonly savedAtMs: number;
+    /** Yallakora enrichment already merged into `result`. */
+    readonly enriched: boolean;
+}
+
+type EnrichedListener = (result: MatchesDayResult, dateKey: string) => void;
 
 /**
- * Shared matches fetching for the matches page and the dashboard
- * section. 365Scores first (all leagues incl. Egyptian, no key),
- * enriched with Yallakora broadcaster/commentator; Yallakora alone,
- * then ESPN, as fallbacks so the page does not empty. In Electron the text comes
- * through the main-process IPC (allowlisted hosts) because a file://
- * renderer's fetch is CORS-blocked; the web build fetches directly.
+ * Shared matches fetching for the matches page, the dashboard section
+ * and the sidebar live badge. One in-flight request per day is shared
+ * by every caller and results are cached with a TTL, so navigating
+ * between home/matches (or the badge timer) never refetches.
+ *
+ * 365Scores is primary (all leagues incl. Egyptian, no key) and is
+ * returned as soon as it lands; Yallakora broadcaster/commentator
+ * enrichment merges in afterwards via the optional listener instead
+ * of blocking first paint on a full HTML page. Yallakora alone, then
+ * ESPN, run only when 365Scores actually fails or returns nothing.
+ * In Electron the text comes through the main-process IPC
+ * (allowlisted hosts) because a file:// renderer's fetch is
+ * CORS-blocked; the web build fetches directly.
  */
 @Injectable({ providedIn: 'root' })
 export class MatchesDataService {
     private readonly catalog = inject(XtreamCatalogFetchService);
-    private readonly cache = new Map<string, MatchesDayResult>();
+    private readonly cache = new Map<string, CacheEntry>();
+    private readonly inflight = new Map<string, Promise<MatchesDayResult>>();
+    private readonly listeners = new Map<string, Set<EnrichedListener>>();
+    private channelsCache: {
+        readonly key: string;
+        readonly savedAtMs: number;
+        readonly channels: MatchChannel[];
+    } | null = null;
+    private channelsInflight: Promise<MatchChannel[]> | null = null;
 
-    async loadDay(dayOffset: number, force = false): Promise<MatchesDayResult> {
+    async loadDay(
+        dayOffset: number,
+        force = false,
+        onEnriched?: EnrichedListener
+    ): Promise<MatchesDayResult> {
         const nowMs = Date.now();
         const window = matchDayWindow(dayOffset, nowMs);
+        if (onEnriched) this.addListener(window.dateKey, onEnriched);
         const cached = this.cache.get(window.dateKey);
-        if (cached && !force) return cached;
-        const result = await this.fetchDay(window, nowMs);
-        if (!result.failed) this.cache.set(window.dateKey, result);
-        return result;
+        if (cached && !force && nowMs - cached.savedAtMs < ttlFor(cached, dayOffset)) {
+            return cached.result;
+        }
+        const pending = this.inflight.get(window.dateKey);
+        if (pending) return pending;
+        const request = this.fetchDay(window, nowMs, cached)
+            .then((result) => {
+                if (!result.failed) {
+                    const previous = this.cache.get(window.dateKey);
+                    this.cache.set(window.dateKey, {
+                        result,
+                        savedAtMs: Date.now(),
+                        enriched:
+                            result.source !== '365scores' ||
+                            (previous?.enriched ?? false),
+                    });
+                }
+                return result;
+            })
+            .finally(() => this.inflight.delete(window.dateKey));
+        this.inflight.set(window.dateKey, request);
+        return request;
+    }
+
+    private addListener(dateKey: string, listener: EnrichedListener): void {
+        let set = this.listeners.get(dateKey);
+        if (!set) {
+            set = new Set();
+            this.listeners.set(dateKey, set);
+        }
+        set.add(listener);
     }
 
     private async fetchDay(
         window: { fromMs: number; toMs: number; dateKey: string },
-        nowMs: number
+        nowMs: number,
+        cached: CacheEntry | undefined
     ): Promise<MatchesDayResult> {
-        // Yallakora carries broadcaster/commentator; fetch it alongside
-        // the primary feed and enrich by team-name match.
-        const yallakoraPromise = this.fetchText(
-            yallakoraMatchCenterUrl(window.dateKey)
-        )
-            .then((html) => parseYallakoraMatches(html, window, nowMs))
-            .catch(() => [] as FootballMatch[]);
+        // On a live refresh the broadcaster/commentator cannot have
+        // changed, so reuse the enriched cache and skip Yallakora.
+        const reuseEnrichment = cached?.enriched === true;
+        const yallakoraPromise = reuseEnrichment
+            ? null
+            : this.fetchText(yallakoraMatchCenterUrl(window.dateKey))
+                  .then((html) => parseYallakoraMatches(html, window, nowMs))
+                  .catch(() => [] as FootballMatch[]);
         try {
             const text = await this.fetchText(
                 scores365GamesUrl(window.dateKey)
@@ -65,61 +131,90 @@ export class MatchesDataService {
                 window
             );
             if (matches.length > 0) {
-                const enriched = enrichBroadcasters(
+                if (reuseEnrichment && cached) {
+                    return {
+                        matches: enrichBroadcasters(
+                            matches,
+                            cached.result.matches
+                        ),
+                        source: '365scores',
+                        failed: false,
+                    };
+                }
+                const result: MatchesDayResult = {
                     matches,
-                    await yallakoraPromise
-                );
-                return {
-                    matches: enriched,
                     source: '365scores',
                     failed: false,
                 };
+                // Enrichment lands after first paint; listeners and
+                // the cache get the merged result when it arrives.
+                void yallakoraPromise?.then((yallakora) => {
+                    if (yallakora.length === 0) return;
+                    const enriched: MatchesDayResult = {
+                        matches: enrichBroadcasters(matches, yallakora),
+                        source: '365scores',
+                        failed: false,
+                    };
+                    this.cache.set(window.dateKey, {
+                        result: enriched,
+                        savedAtMs: Date.now(),
+                        enriched: true,
+                    });
+                    const set = this.listeners.get(window.dateKey);
+                    if (set) for (const listener of set) listener(enriched, window.dateKey);
+                });
+                return result;
             }
         } catch {
             // Fall through to Yallakora, then ESPN.
         }
-        const yallakora = await yallakoraPromise;
+        const yallakora = yallakoraPromise ? await yallakoraPromise : [];
         if (yallakora.length > 0) {
             return { matches: yallakora, source: 'yallakora', failed: false };
         }
-        // No Array.prototype.flatMap: the production web lib is es2018.
-        type EspnResult =
-            | { status: 'fulfilled'; value: FootballMatch[] }
-            | { status: 'rejected' };
-        const requests: Array<Promise<EspnResult>> = [];
+        return this.fetchEspn(window);
+    }
+
+    private async fetchEspn(window: {
+        fromMs: number;
+        toMs: number;
+    }): Promise<MatchesDayResult> {
+        const jobs: Array<() => Promise<FootballMatch[]>> = [];
         for (const league of MATCH_LEAGUES) {
             if (!league.espnSlug) continue;
             for (const date of espnDateParams(window.fromMs, window.toMs)) {
-                requests.push(
-                    (async (): Promise<EspnResult> => {
-                        try {
-                            const url =
-                                'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
-                                `${league.espnSlug}/scoreboard?dates=${date}`;
-                            const text = await this.fetchText(url);
-                            return {
-                                status: 'fulfilled',
-                                value: parseEspnScoreboard(
-                                    JSON.parse(text) as unknown,
-                                    league.id,
-                                    window
-                                ),
-                            };
-                        } catch {
-                            return { status: 'rejected' };
-                        }
-                    })()
+                const url =
+                    'https://site.api.espn.com/apis/site/v2/sports/soccer/' +
+                    `${league.espnSlug}/scoreboard?dates=${date}`;
+                jobs.push(async () =>
+                    parseEspnScoreboard(
+                        JSON.parse(await this.fetchText(url)) as unknown,
+                        league.id,
+                        window
+                    )
                 );
             }
         }
-        const settled = await Promise.all(requests);
         const byId = new Map<string, FootballMatch>();
-        for (const entry of settled) {
-            if (entry.status === 'fulfilled') {
-                for (const match of entry.value) byId.set(match.id, match);
+        let anyOk = false;
+        let next = 0;
+        const worker = async (): Promise<void> => {
+            while (next < jobs.length) {
+                const job = jobs[next++];
+                try {
+                    for (const match of await job()) byId.set(match.id, match);
+                    anyOk = true;
+                } catch {
+                    // One league failing must not empty the rest.
+                }
             }
-        }
-        const anyOk = settled.some((entry) => entry.status === 'fulfilled');
+        };
+        await Promise.all(
+            Array.from(
+                { length: Math.min(ESPN_CONCURRENCY, jobs.length) },
+                () => worker()
+            )
+        );
         return {
             matches: [...byId.values()].sort(
                 (a, b) => a.kickoffMs - b.kickoffMs
@@ -141,27 +236,81 @@ export class MatchesDataService {
         return (await response.text()).slice(0, MAX_TEXT_CHARS);
     }
 
-    /** The user's live channels with their own stream_icon logos. */
+    /**
+     * The user's live channels that could carry a match (broadcaster
+     * aliases / league keywords only), with their stream_icon logos.
+     * Cached and shared: the full live catalog is the heaviest fetch
+     * on the page and must not repeat per mount/navigation.
+     */
     async loadChannels(
         playlist: PlaylistMeta | undefined
     ): Promise<MatchChannel[]> {
         if (!playlist?.serverUrl || !playlist.username) return [];
-        try {
-            const content = await this.catalog.content(playlist, 'live');
-            return content
-                .map((row): MatchChannel => ({
-                    name: String(row['name'] ?? ''),
-                    icon: String(row['stream_icon'] ?? ''),
-                    streamId: Number(row['stream_id']),
-                    categoryId: String(row['category_id'] ?? ''),
-                    playlistId: playlist._id,
-                }))
-                .filter((c) => c.name !== '' && c.streamId > 0);
-        } catch {
-            // No suggestion is better than a wrong one; Watch explains.
-            return [];
+        const key = `${playlist._id}|${playlist.serverUrl}|${playlist.username}`;
+        const cached = this.channelsCache;
+        if (
+            cached &&
+            cached.key === key &&
+            Date.now() - cached.savedAtMs < TTL_CHANNELS_MS
+        ) {
+            return cached.channels;
         }
+        if (this.channelsInflight) return this.channelsInflight;
+        this.channelsInflight = (async (): Promise<MatchChannel[]> => {
+            try {
+                const content = await this.catalog.content(playlist, 'live');
+                const channels = content
+                    .map((row): MatchChannel => ({
+                        name: String(row['name'] ?? ''),
+                        icon: String(row['stream_icon'] ?? ''),
+                        streamId: Number(row['stream_id']),
+                        categoryId: String(row['category_id'] ?? ''),
+                        playlistId: playlist._id,
+                    }))
+                    .filter(
+                        (c) =>
+                            c.name !== '' &&
+                            c.streamId > 0 &&
+                            isMatchChannelName(c.name)
+                    );
+                this.channelsCache = {
+                    key,
+                    savedAtMs: Date.now(),
+                    channels,
+                };
+                return channels;
+            } catch {
+                // No suggestion is better than a wrong one; Watch explains.
+                return cached?.key === key ? cached.channels : [];
+            } finally {
+                this.channelsInflight = null;
+            }
+        })();
+        return this.channelsInflight;
     }
+}
+
+function ttlFor(entry: CacheEntry, dayOffset: number): number {
+    if (entry.result.matches.some((m) => m.state === 'live')) {
+        return TTL_LIVE_MS;
+    }
+    return dayOffset === 0 ? TTL_TODAY_MS : TTL_OTHER_DAY_MS;
+}
+
+/** Channel names that can carry an approved league's matches. */
+const MATCH_CHANNEL_HINTS: readonly string[] = [
+    'on sport', 'on time', 'اون سبورت', 'اون تايم',
+    'bein', 'بي ان', 'ssc', 'thmanyah', 'ثمانيه',
+    'alkass', 'الكاس', 'abu dhabi', 'ابوظبي', 'ad sports',
+    'dubai sports', 'دبي الرياضيه', 'sharjah', 'الشارقه',
+    'ksa sports', 'السعوديه الرياضيه', 'al rabiaa', 'الرابعه',
+];
+
+export function isMatchChannelName(name: string): boolean {
+    const normalized = normalizeChannelName(name);
+    return MATCH_CHANNEL_HINTS.some((hint) =>
+        normalized.includes(normalizeChannelName(hint))
+    );
 }
 
 function normalizeTeam(name: string): string {
