@@ -20,10 +20,12 @@ export function applyVideoFit(
     video: HTMLVideoElement,
     mode: VideoFitMode
 ): () => void {
-    if (mode === 'original') return () => undefined;
+    // Original = native aspect at the largest size inside the screen
+    // (contain), never the natural pixel size shrinking mid-screen.
     const values = {
         ...fitProperties,
-        'object-fit': mode === 'crop' ? 'cover' : 'fill',
+        'object-fit':
+            mode === 'crop' ? 'cover' : mode === 'stretch' ? 'fill' : 'contain',
     };
     const previous = Object.keys(values).map((property) => ({
         property,

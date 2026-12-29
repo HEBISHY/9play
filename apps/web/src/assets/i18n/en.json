@@ -1352,7 +1352,7 @@
             "DESCRIPTION": "The stream failed in the built-in player, but the error did not identify a specific codec, container, or network cause."
         },
         "NATIVE_FALLBACK_TITLE": "Open it in a native player instead",
-        "INLINE_FAILURE_TITLE": "Copy the URL or try again",
+        "INLINE_FAILURE_TITLE": "Built-in player failed — we tried the alternative automatically",
         "UNTRANSFERABLE_FAILURE_TITLE": "Protected playback could not continue",
         "RECOMMENDATIONS_LABEL": "Recommended recovery actions",
         "ACTION_TRY_PLAYER": "Try {{player}}",

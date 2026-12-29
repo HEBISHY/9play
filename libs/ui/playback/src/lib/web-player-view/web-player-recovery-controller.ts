@@ -23,7 +23,10 @@ import type {
 } from './playback-recovery-session';
 import type { WebPlayerApplicationHandoffCoordinator } from './web-player-application-handoff';
 import type { WebPlayerApplicationToken } from './web-player-application-state';
-import { createWebPlayerRecommendations } from './web-player-recovery-policy';
+import {
+    createWebPlayerRecommendations,
+    shouldAutoFallbackToMpv,
+} from './web-player-recovery-policy';
 
 export interface WebPlayerRecoveryControllerDeps {
     readonly recoverySession: PlaybackRecoverySession;
@@ -108,6 +111,8 @@ export class WebPlayerRecoveryController {
             alternativeSourceCount: this.deps.alternativeSourceCount(),
         });
     });
+
+    private readonly autoMpvTried = new WeakSet<object>();
 
     constructor(private readonly deps: WebPlayerRecoveryControllerDeps) {}
 
@@ -233,6 +238,37 @@ export class WebPlayerRecoveryController {
         this.diagnosticOwnerToken.set(this.diagnosticIntentToken());
         this.playbackDiagnostic.set(issue);
         this.deps.emitPlaybackFailed(issue.code);
+        // Strict rule: never leave the user on a dead built-in player —
+        // auto-try MPV once; the diagnostic (with its clear reason)
+        // stays visible if that also fails.
+        if (
+            shouldAutoFallbackToMpv({
+                managedExternalPlayersAvailable:
+                    this.deps.managedExternalPlayersAvailable(),
+                playbackExternallyTransferable:
+                    this.deps.playbackExternallyTransferable(),
+                mpvAttempts: this.deps.externalRecovery.states().mpv.attempts,
+                alreadyAutoTried: this.autoMpvTried.has(issue),
+            })
+        ) {
+            this.autoMpvTried.add(issue);
+            this.deps.externalRecovery.request(
+                'mpv',
+                () => recoverySession.recordExternalAttempt('mpv'),
+                (trackLaunch) => {
+                    if (this.visiblePlaybackDiagnostic() !== issue) {
+                        return false;
+                    }
+                    this.deps.emitExternalFallbackRequested({
+                        player: 'mpv',
+                        playback: this.deps.resolvedPlayback(),
+                        diagnostic: issue,
+                        trackLaunch,
+                    });
+                    return true;
+                }
+            );
+        }
     }
 
     requestRecommendedPlayer(target: PlaybackRecommendationTarget): void {

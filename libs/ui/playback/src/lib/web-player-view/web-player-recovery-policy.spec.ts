@@ -6,7 +6,10 @@ import {
     type PlaybackRecommendationTarget,
 } from '@iptvnator/playback/util';
 import type { ExternalRecoveryStates } from './external-playback-recovery';
-import { createWebPlayerRecommendations } from './web-player-recovery-policy';
+import {
+    createWebPlayerRecommendations,
+    shouldAutoFallbackToMpv,
+} from './web-player-recovery-policy';
 
 const DIAGNOSTIC: PlaybackDiagnostic = {
     code: PlaybackDiagnosticCode.UnsupportedContainer,
@@ -165,5 +168,34 @@ describe('createWebPlayerRecommendations external outcomes', () => {
 
         expect([...attemptedTargets]).toEqual(attemptedBefore);
         expect(JSON.stringify(states)).toBe(statesBefore);
+    });
+});
+
+
+describe('shouldAutoFallbackToMpv (strict rule)', () => {
+    const base = {
+        managedExternalPlayersAvailable: true,
+        playbackExternallyTransferable: true,
+        mpvAttempts: 0,
+        alreadyAutoTried: false,
+    };
+    it('auto-tries MPV once when built-in fails', () => {
+        expect(shouldAutoFallbackToMpv(base)).toBe(true);
+    });
+    it('never loops or tries unavailable/untransferable', () => {
+        expect(shouldAutoFallbackToMpv({ ...base, mpvAttempts: 1 })).toBe(false);
+        expect(shouldAutoFallbackToMpv({ ...base, alreadyAutoTried: true })).toBe(false);
+        expect(
+            shouldAutoFallbackToMpv({
+                ...base,
+                managedExternalPlayersAvailable: false,
+            })
+        ).toBe(false);
+        expect(
+            shouldAutoFallbackToMpv({
+                ...base,
+                playbackExternallyTransferable: false,
+            })
+        ).toBe(false);
     });
 });

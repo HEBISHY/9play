@@ -224,3 +224,18 @@ export function resolveRenderableWebPlayer(
         configured === VideoPlayer.MPV || configured === VideoPlayer.VLC;
     return external && previous ? previous.value : configured;
 }
+
+/** Strict rule: built-in failure auto-tries MPV once instead of leaving the user. */
+export function shouldAutoFallbackToMpv(options: {
+    readonly managedExternalPlayersAvailable: boolean;
+    readonly playbackExternallyTransferable: boolean;
+    readonly mpvAttempts: number;
+    readonly alreadyAutoTried: boolean;
+}): boolean {
+    return (
+        options.managedExternalPlayersAvailable &&
+        options.playbackExternallyTransferable &&
+        options.mpvAttempts === 0 &&
+        !options.alreadyAutoTried
+    );
+}

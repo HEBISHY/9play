@@ -18,9 +18,13 @@ describe('video fit', () => {
         expect(video.style.cssText).toBe(original);
     });
 
-    it('leaves Original untouched and removes properties absent before fit', () => {
+    it('Original is largest native-aspect size inside screen, not natural pixels', () => {
         const video = document.createElement('video');
-        applyVideoFit(video, 'original')();
+        const restore = applyVideoFit(video, 'original');
+        expect(video.style.objectFit).toBe('contain');
+        expect(video.style.width).toBe('100%');
+        expect(video.style.height).toBe('100%');
+        restore();
         expect(video.style.cssText).toBe('');
         applyVideoFit(video, 'crop')();
         expect(video.style.cssText).toBe('');

@@ -8,11 +8,11 @@ const key = 'playerVideoFit';
 function readMode(): VideoFitMode {
     try {
         const value = globalThis.localStorage?.getItem(key);
-        if (value === 'crop' || value === 'stretch') return value;
+        if (value === 'original' || value === 'stretch') return value;
     } catch {
         // Storage can be blocked even when reading the localStorage property.
     }
-    return 'original';
+    return 'crop'; // default: fill screen, aspect kept, no distortion
 }
 
 /** Device preference for the main player. Only a user selection writes it. */
@@ -24,8 +24,7 @@ export class PlayerVideoFitStore {
     select(mode: VideoFitMode): void {
         this.current.set(mode);
         try {
-            if (mode === 'original') globalThis.localStorage?.removeItem(key);
-            else globalThis.localStorage?.setItem(key, mode);
+            globalThis.localStorage?.setItem(key, mode);
         } catch {
             // Keep the choice in memory for the rest of this app session.
         }

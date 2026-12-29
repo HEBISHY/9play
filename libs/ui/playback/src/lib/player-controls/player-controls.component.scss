@@ -155,15 +155,17 @@
     bottom: 0;
     left: 0;
     z-index: 1;
-    height: 55%;
+    height: 38%;
     opacity: 0;
     pointer-events: none;
+    // Transparent glass: video shows through, controls stay readable.
     background: linear-gradient(
         to top,
-        rgba(var(--pc-scrim-ink), 0.92) 0%,
-        rgba(var(--pc-scrim-ink), 0.55) 45%,
+        rgba(var(--pc-scrim-ink), 0.42) 0%,
+        rgba(var(--pc-scrim-ink), 0.16) 55%,
         rgba(var(--pc-scrim-ink), 0) 100%
     );
+    backdrop-filter: blur(2px);
     transition: opacity 200ms ease-out;
 }
 
