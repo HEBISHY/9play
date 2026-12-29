@@ -35,6 +35,14 @@ import { WorkspaceKeyboardShortcutsService } from '../workspace-keyboard-shortcu
 class MockWorkspaceShellServerBannerComponent {}
 
 @Component({
+    selector: 'app-subscription-expiry-alert',
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: true,
+})
+class MockSubscriptionExpiryAlertComponent {}
+
+@Component({
     selector: 'app-workspace-shell-rail',
     template: '',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -295,6 +303,7 @@ describe('WorkspaceShellComponent', () => {
                         MockWorkspaceShellImportOverlayComponent,
                         MockWorkspaceShellRailComponent,
                         MockWorkspaceShellServerBannerComponent,
+                        MockSubscriptionExpiryAlertComponent,
                         TrafficLightsClearanceDirective,
                         LayoutSlideDirective,
                     ],
@@ -406,6 +415,7 @@ describe('WorkspaceShellComponent', () => {
                         MockWorkspaceShellImportOverlayComponent,
                         MockWorkspaceShellRailComponent,
                         MockWorkspaceShellServerBannerComponent,
+                        MockSubscriptionExpiryAlertComponent,
                         TrafficLightsClearanceDirective,
                         LayoutSlideDirective,
                     ],
@@ -490,6 +500,7 @@ describe('WorkspaceShellComponent', () => {
                         MockWorkspaceShellImportOverlayComponent,
                         MockWorkspaceShellRailComponent,
                         MockWorkspaceShellServerBannerComponent,
+                        MockSubscriptionExpiryAlertComponent,
                         TrafficLightsClearanceDirective,
                         LayoutSlideDirective,
                     ],
@@ -563,6 +574,7 @@ describe('WorkspaceShellComponent', () => {
                         MockWorkspaceShellImportOverlayComponent,
                         MockWorkspaceShellRailComponent,
                         MockWorkspaceShellServerBannerComponent,
+                        MockSubscriptionExpiryAlertComponent,
                         TrafficLightsClearanceDirective,
                         LayoutSlideDirective,
                     ],
@@ -666,6 +678,7 @@ describe('WorkspaceShellComponent', () => {
                         MockWorkspaceShellImportOverlayComponent,
                         MockWorkspaceShellRailComponent,
                         MockWorkspaceShellServerBannerComponent,
+                        MockSubscriptionExpiryAlertComponent,
                         TrafficLightsClearanceDirective,
                         LayoutSlideDirective,
                     ],
