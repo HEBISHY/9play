@@ -625,7 +625,7 @@ export class LiveStreamLayoutComponent
 
     private savedChannelQuality(
         item: XtreamLiveChannelItem
-    ): ChannelQualityLabel | null {
+    ): ChannelQualityLabel | 'NONE' | null {
         const key = this.channelQualityStorageKey(item);
         if (!key) return null;
         try {
@@ -633,7 +633,8 @@ export class LiveStreamLayoutComponent
             return value === '4K' ||
                 value === 'FHD' ||
                 value === 'HD' ||
-                value === 'SD'
+                value === 'SD' ||
+                value === 'NONE'
                 ? value
                 : null;
         } catch {
@@ -648,8 +649,9 @@ export class LiveStreamLayoutComponent
         const key = this.channelQualityStorageKey(item);
         if (!key) return;
         try {
-            if (label) localStorage.setItem(key, label);
-            else localStorage.removeItem(key);
+            // The unmarked copy is a real saved choice ('NONE'), not
+            // "no choice": HD must not override it on the next open.
+            localStorage.setItem(key, label ?? 'NONE');
         } catch {
             // Storage unavailable: the switch itself still applies.
         }

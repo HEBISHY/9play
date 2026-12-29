@@ -15,6 +15,12 @@ import {
 export function normalizeChannelName(value: string): string {
     return foldMatchName(
         value
+            .replace(/[\u0660-\u0669]/g, (d) =>
+                String(d.charCodeAt(0) - 0x0660)
+            )
+            .replace(/[\u06f0-\u06f9]/g, (d) =>
+                String(d.charCodeAt(0) - 0x06f0)
+            )
             .replace(/[ً-ٰٟ]/g, '')
             .replace(/ـ/g, '')
             .replace(/[إأآ]/g, 'ا')
@@ -55,7 +61,7 @@ function aliasGroupOf(normalized: string): number {
             (alias) =>
                 ` ${normalized} `.includes(
                     ` ${normalizeChannelName(alias)} `
-                ) || normalized.includes(normalizeChannelName(alias))
+                )
         )
     );
 }
@@ -97,13 +103,23 @@ export function matchBroadcasterChannel(
         else if (name.includes(wanted) || wanted.includes(name)) score += 12;
         else continue;
         const candidateNumber = channelNumber(name);
+        // STRICT IDENTITY: a different explicit number or edition is a
+        // different channel, never a fallback. beIN 2 must not open
+        // for beIN 1, and plain ON Sport must not open for MAX (or
+        // the reverse). An unnumbered copy is unspecified, not wrong,
+        // so it stays usable below an exact-number copy.
+        if (
+            number !== null &&
+            candidateNumber !== null &&
+            candidateNumber !== number
+        )
+            continue;
+        if (number === null && candidateNumber !== null && candidateNumber > 1)
+            continue;
+        if (variant(name) !== wantedVariant) continue;
         if (number !== null && candidateNumber === number) score += 8;
-        else if (number !== null && candidateNumber !== null) score -= 6;
         else if (number === null && candidateNumber === 1) score += 3;
-        // MAX / Plus / plain are different channels: exact variant
-        // wins, a wrong variant is penalised but still usable.
-        if (variant(name) === wantedVariant) score += 6;
-        else score -= 6;
+        score += 6;
         // Identity (network, number, variant) first; among copies of
         // the same channel the HD copy wins, then FHD, 4K, unmarked,
         // SD last. A stream_icon and shorter names break final ties.

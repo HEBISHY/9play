@@ -92,25 +92,6 @@ describe('channel quality variants', () => {
         expect(preferred.item.xtream_id).toBe(1);
     });
 
-    it('groups Sport/Sports spellings and opens HD over FHD', () => {
-        const mixed = [
-            channel(1, 'beIN Sport 2 FHD'),
-            channel(2, 'beIN Sports 2 HD'),
-            channel(3, 'beIN Sports 2 SD'),
-        ];
-        const variants = channelQualityVariants(mixed, mixed[0]);
-        expect(variants.map((variant) => variant.item.xtream_id)).toEqual([
-            1, 2, 3,
-        ]);
-        const preferred = preferredChannelQualityVariant(
-            mixed,
-            mixed[0],
-            null
-        );
-        expect(preferred.label).toBe('HD');
-        expect(preferred.item.xtream_id).toBe(2);
-    });
-
     it('falls back to HD when the saved quality is gone', () => {
         const preferred = preferredChannelQualityVariant(
             [catalog[0], catalog[1]],
@@ -118,5 +99,28 @@ describe('channel quality variants', () => {
             '4K'
         );
         expect(preferred.label).toBe('HD');
+    });
+    it('groups Sport/Sports spellings and opens HD over FHD', () => {
+        const mixed = [channel(1,'beIN Sport 2 FHD'),channel(2,'beIN Sports 2 HD'),channel(3,'beIN Sports 2 SD')];
+        expect(channelQualityVariants(mixed, mixed[0]).map(v=>v.item.xtream_id)).toEqual([1,2,3]);
+        expect(preferredChannelQualityVariant(mixed, mixed[0], null).item.xtream_id).toBe(2);
+    });
+
+    it('STRICT: attached quality, leading zeros, Arabic digits group as one', () => {
+        const copies = [
+            channel(1, 'beIN SPORTS 01 SD'),
+            channel(2, 'beIN SPORTS 1HD'),
+            channel(3, 'beIN SPORTS ١ FHD'),
+            channel(4, 'beIN SPORTS 2 HD'),
+        ];
+        const variants = channelQualityVariants(copies, copies[0]);
+        expect(variants.map((v) => v.item.xtream_id)).toEqual([3, 2, 1]);
+        expect(preferredChannelQualityVariant(copies, copies[0], null).item.xtream_id).toBe(2);
+    });
+
+    it('STRICT: saved unmarked choice beats the HD default', () => {
+        const copies = [channel(1, 'SSC 1'), channel(2, 'SSC 1 HD')];
+        expect(preferredChannelQualityVariant(copies, copies[1], 'NONE').item.xtream_id).toBe(1);
+        expect(preferredChannelQualityVariant(copies, copies[0], null).item.xtream_id).toBe(2);
     });
 });
