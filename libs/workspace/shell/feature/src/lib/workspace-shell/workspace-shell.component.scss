@@ -9,7 +9,6 @@
     min-height: 0;
 }
 
-
 .workspace-shell {
     // The header band. On macOS it also holds the traffic lights, which app
     // zoom does not scale: zoomed out, it stays tall enough to contain them
@@ -29,7 +28,11 @@
     min-height: 0;
     overflow: hidden;
     background:
-        radial-gradient(90% 60% at 85% 0%, rgba(17, 76, 90, 0.35), transparent 60%),
+        radial-gradient(
+            90% 60% at 85% 0%,
+            rgba(17, 76, 90, 0.35),
+            transparent 60%
+        ),
         var(--app-shell-bg, var(--mat-sys-surface));
     color: var(--mat-sys-on-surface);
 }
@@ -105,9 +108,10 @@ app-workspace-shell-context-sidebar {
 
     position: relative;
     display: grid;
-    // Server banner (empty unless the self-hosted server is offline), then
-    // the scroller.
-    grid-template-rows: auto minmax(0, 1fr);
+    // Server banner (empty unless the self-hosted server is offline),
+    // subscription-expiry alert (empty above a week left), then the
+    // scroller.
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     min-height: 0;
@@ -208,6 +212,87 @@ app-workspace-shell-context-sidebar {
             flex-shrink: 0;
             margin-left: auto;
             @include controls.secondary-button(sm);
+        }
+    }
+}
+
+// The expiry alert likewise has no stylesheet of its own (same launch
+// reason as the offline banner above). Oceanic identity: saffron inside
+// the last week, stronger at three days / the last day, red once ended.
+:host ::ng-deep app-subscription-expiry-alert {
+    display: block;
+    min-width: 0;
+
+    .expiry-alert {
+        @include scales.body(20px);
+        font-family: var(--app-font-family);
+        letter-spacing: normal;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px;
+        background: var(--app-expiry-warn-surface);
+        border-bottom: 1px solid var(--app-separator);
+        border-inline-start: 4px solid #ffc801;
+        color: var(--app-heading-color);
+
+        > mat-icon {
+            flex-shrink: 0;
+            color: var(--app-status-expiry);
+        }
+
+        .expiry-alert__text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 12px;
+            min-width: 0;
+        }
+
+        .expiry-alert__title {
+            font-weight: 700;
+        }
+
+        .expiry-alert__detail {
+            opacity: 0.85;
+        }
+
+        .expiry-alert__dismiss {
+            flex-shrink: 0;
+            margin-inline-start: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+
+            &:hover {
+                background: rgba(255, 201, 1, 0.18);
+            }
+        }
+
+        &--strong {
+            border-inline-start-color: #ff9932;
+
+            > mat-icon {
+                color: #ff9932;
+            }
+        }
+
+        &--expired {
+            background: var(--app-expiry-expired-surface);
+            border-inline-start-color: #ef4444;
+            color: var(--app-expiry-expired-text);
+
+            > mat-icon {
+                color: #ef4444;
+            }
         }
     }
 }
