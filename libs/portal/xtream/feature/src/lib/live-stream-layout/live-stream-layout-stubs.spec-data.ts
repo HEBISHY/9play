@@ -76,6 +76,10 @@ export class StubWebPlayerViewComponent {
     readonly playback = input<unknown>(null);
     readonly timelineSegments = input<unknown>(null);
     readonly recordingMetadata = input<RecordingStartMetadata | null>(null);
+    readonly channelQualityOptions = input<
+        readonly { id: number; label: string; selected: boolean }[]
+    >([]);
+    readonly channelQualityRequested = output<number>();
     readonly externalFallbackRequested = output<PlaybackFallbackRequest>();
     readonly playbackStarted = output<ResolvedPortalPlayback>();
     readonly hasStartedPlayback = signal(false);

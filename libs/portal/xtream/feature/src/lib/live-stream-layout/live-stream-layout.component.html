@@ -216,6 +216,8 @@
                     [playback]="activePlayback()"
                     [timelineSegments]="catchupTimelineSegments()"
                     [recordingMetadata]="recordingMetadata()"
+                    [channelQualityOptions]="channelQualityOptions()"
+                    (channelQualityRequested)="switchChannelQuality($event)"
                     (playbackStarted)="onInlinePlaybackStarted($event)"
                     (externalFallbackRequested)="
                         handleExternalFallbackRequest($event)

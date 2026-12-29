@@ -200,6 +200,53 @@
     }
 }
 
+@if (channelQualityOptions().length > 1) {
+    <div class="channel-quality">
+        <button
+            type="button"
+            class="channel-quality__button"
+            data-test-id="channel-quality-button"
+            [attr.aria-label]="
+                ('EMBEDDED_MPV.PLAYER.QUALITY' | translate) +
+                ': ' +
+                currentChannelQualityLabel()
+            "
+            [attr.aria-expanded]="channelQualityMenuOpen()"
+            (click)="channelQualityMenuOpen.set(!channelQualityMenuOpen())"
+        >
+            {{ currentChannelQualityLabel() }}
+        </button>
+        @if (channelQualityMenuOpen()) {
+            <div
+                class="channel-quality__menu"
+                role="menu"
+                [attr.aria-label]="'EMBEDDED_MPV.PLAYER.QUALITY' | translate"
+            >
+                @for (option of channelQualityOptions(); track option.id) {
+                    <button
+                        type="button"
+                        role="menuitemradio"
+                        class="channel-quality__option"
+                        [class.channel-quality__option--selected]="
+                            option.selected
+                        "
+                        [attr.aria-checked]="option.selected"
+                        (click)="
+                            channelQualityMenuOpen.set(false);
+                            channelQualityRequested.emit(option.id)
+                        "
+                    >
+                        <span>{{ option.label }}</span>
+                        @if (option.selected) {
+                            <span aria-hidden="true">✓</span>
+                        }
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}
+
 <!-- Sibling of the engine, inside the fullscreen host: survives the engine
      remount a channel switch causes and stays visible in fullscreen. Off for
      native-view Embedded MPV, which paints above the DOM. -->

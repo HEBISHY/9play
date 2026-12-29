@@ -170,12 +170,27 @@ export class WebPlayerViewComponent implements OnDestroy {
         null
     );
     readonly alternativeSources = input<VodSourceDescriptor[]>([]);
+    /**
+     * Quality copies of the playing channel (SD/HD/FHD/4K as separate
+     * provider streams). More than one option shows the quality button
+     * inside the player; the host switches streams on request.
+     */
+    readonly channelQualityOptions = input<
+        readonly { id: number; label: string; selected: boolean }[]
+    >([]);
+    readonly channelQualityMenuOpen = signal(false);
+    readonly currentChannelQualityLabel = computed(
+        () =>
+            this.channelQualityOptions().find((option) => option.selected)
+                ?.label ?? ''
+    );
     /** Channel/EPG snapshot for the embedded-MPV recording tracker. */
     readonly recordingMetadata = input<RecordingStartMetadata | null>(null);
 
     readonly timeUpdate = output<PlayerTimeUpdate>();
     readonly externalFallbackRequested = output<PlaybackFallbackRequest>();
     readonly alternativeSourceRequested = output<string>();
+    readonly channelQualityRequested = output<number>();
     readonly sourceCheckRequested = output<string>();
     readonly playbackFailed = output<PlaybackDiagnosticCode>();
     readonly playbackStarted = output<ResolvedPortalPlayback>();
