@@ -38,6 +38,8 @@ describe('matches speed: enrichment + channel filter', () => {
         expect(isMatchChannelName('beIN Sports 1 HD')).toBe(true);
         expect(isMatchChannelName('أون سبورت')).toBe(true);
         expect(isMatchChannelName('ثمانية 2')).toBe(true);
+        expect(isMatchChannelName('ONTIME SPORTS MAX')).toBe(true);
+        expect(isMatchChannelName('أون تايم سبورتس')).toBe(true);
         expect(isMatchChannelName('قناة أفلام عربية')).toBe(false);
         expect(isMatchChannelName('News 24')).toBe(false);
     });
@@ -95,9 +97,7 @@ describe('MatchesDataService sharing/cache', () => {
         // 365 + Yallakora enrichment only; no ESPN on success.
         expect(callsAfterFirst).toBe(2);
         expect(
-            fetchMock.mock.calls.some(([url]) =>
-                String(url).includes('espn')
-            )
+            fetchMock.mock.calls.some(([url]) => String(url).includes('espn'))
         ).toBe(false);
         await service.loadDay(0);
         await service.loadDay(0);

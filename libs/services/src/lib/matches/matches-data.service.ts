@@ -76,7 +76,11 @@ export class MatchesDataService {
         const window = matchDayWindow(dayOffset, nowMs);
         if (onEnriched) this.addListener(window.dateKey, onEnriched);
         const cached = this.cache.get(window.dateKey);
-        if (cached && !force && nowMs - cached.savedAtMs < ttlFor(cached, dayOffset)) {
+        if (
+            cached &&
+            !force &&
+            nowMs - cached.savedAtMs < ttlFor(cached, dayOffset)
+        ) {
             return cached.result;
         }
         const pending = this.inflight.get(window.dateKey);
@@ -161,7 +165,9 @@ export class MatchesDataService {
                         enriched: true,
                     });
                     const set = this.listeners.get(window.dateKey);
-                    if (set) for (const listener of set) listener(enriched, window.dateKey);
+                    if (set)
+                        for (const listener of set)
+                            listener(enriched, window.dateKey);
                 });
                 return result;
             }
@@ -299,11 +305,31 @@ function ttlFor(entry: CacheEntry, dayOffset: number): number {
 
 /** Channel names that can carry an approved league's matches. */
 const MATCH_CHANNEL_HINTS: readonly string[] = [
-    'on sport', 'on time', 'اون سبورت', 'اون تايم',
-    'bein', 'بي ان', 'ssc', 'thmanyah', 'ثمانيه',
-    'alkass', 'الكاس', 'abu dhabi', 'ابوظبي', 'ad sports',
-    'dubai sports', 'دبي الرياضيه', 'sharjah', 'الشارقه',
-    'ksa sports', 'السعوديه الرياضيه', 'al rabiaa', 'الرابعه',
+    'on sport',
+    'on sports',
+    'ontime',
+    'on time',
+    'اون سبورت',
+    'اون سبورتس',
+    'اون تايم',
+    'bein',
+    'بي ان',
+    'ssc',
+    'thmanyah',
+    'ثمانيه',
+    'alkass',
+    'الكاس',
+    'abu dhabi',
+    'ابوظبي',
+    'ad sports',
+    'dubai sports',
+    'دبي الرياضيه',
+    'sharjah',
+    'الشارقه',
+    'ksa sports',
+    'السعوديه الرياضيه',
+    'al rabiaa',
+    'الرابعه',
 ];
 
 export function isMatchChannelName(name: string): boolean {

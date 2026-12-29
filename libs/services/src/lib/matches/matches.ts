@@ -25,7 +25,14 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         espnSlug: null,
         nameAr: 'الدوري المصري',
         nameEn: 'Egyptian Premier League',
-        channelKeywords: ['on sport', 'on time', 'أون سبورت', 'اون سبورت'],
+        channelKeywords: [
+            'on sport',
+            'ontime',
+            'on time',
+            'أون سبورت',
+            'اون سبورت',
+            'اون تايم',
+        ],
     },
     {
         id: 'ksa',
@@ -344,8 +351,9 @@ export function suggestChannel(
             if (name.includes(foldMatchName(keyword))) score += 10;
         }
         if (score === 0) continue;
-        // Prefer numbered main channels (… 1) and shorter names.
+        // Prefer numbered main channels (… 1), a logo, shorter names.
         if (/(^| )1($| )/.test(name)) score += 3;
+        if (channel.icon) score += 5;
         score -= Math.min(2, name.length / 40);
         if (score > bestScore) {
             bestScore = score;
@@ -370,4 +378,3 @@ export function reminderDue(
         nowMs < match.kickoffMs
     );
 }
-

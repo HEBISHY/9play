@@ -18,7 +18,8 @@ describe('matches logic', () => {
     it('builds a local day window', () => {
         expect(DAY.dateKey).toBe('2026-12-28');
         expect(DAY.toMs - DAY.fromMs).toBe(24 * 3600_000);
-        for (const d of espnDateParams(DAY.fromMs, DAY.toMs)) expect(d).toMatch(/^\d{8}$/);
+        for (const d of espnDateParams(DAY.fromMs, DAY.toMs))
+            expect(d).toMatch(/^\d{8}$/);
     });
 
     it('parses ESPN live, finished and upcoming events in the window', () => {
@@ -108,7 +109,13 @@ describe('matches logic', () => {
                 playlistId: 'p',
                 icon: '',
             },
-            { name: 'SSC 1', streamId: 3, categoryId: '1', playlistId: 'p', icon: 'ssc.png' },
+            {
+                name: 'SSC 1',
+                streamId: 3,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'ssc.png',
+            },
         ];
         const eng = MATCH_LEAGUES.find((l) => l.id === 'eng')!;
         const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
@@ -144,21 +151,119 @@ describe('matches logic', () => {
 
     it('matches the broadcaster to the subscription channel by name', () => {
         const channels = [
-            { name: 'ON Sport 1 HD', streamId: 1, categoryId: '1', playlistId: 'p', icon: 'on.png' },
-            { name: 'ON Sport Plus', streamId: 2, categoryId: '1', playlistId: 'p', icon: 'onp.png' },
-            { name: 'beIN SPORTS 2', streamId: 3, categoryId: '1', playlistId: 'p', icon: 'b2.png' },
-            { name: 'beIN SPORTS 1', streamId: 4, categoryId: '1', playlistId: 'p', icon: 'b1.png' },
-            { name: 'ثمانية 1', streamId: 5, categoryId: '1', playlistId: 'p', icon: 'th.png' },
-            { name: 'SSC 1 HD', streamId: 6, categoryId: '1', playlistId: 'p', icon: 'ssc.png' },
+            {
+                name: 'ON Sport 1 HD',
+                streamId: 1,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'on.png',
+            },
+            {
+                name: 'ON Sport Plus',
+                streamId: 2,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'onp.png',
+            },
+            {
+                name: 'beIN SPORTS 2',
+                streamId: 3,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'b2.png',
+            },
+            {
+                name: 'beIN SPORTS 1',
+                streamId: 4,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'b1.png',
+            },
+            {
+                name: 'ثمانية 1',
+                streamId: 5,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'th.png',
+            },
+            {
+                name: 'SSC 1 HD',
+                streamId: 6,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'ssc.png',
+            },
         ];
-        expect(matchBroadcasterChannel('أون سبورت', channels)?.streamId).toBe(1);
-        expect(matchBroadcasterChannel('ON Sport Plus', channels)?.streamId).toBe(2);
-        expect(matchBroadcasterChannel('بي إن سبورت 1', channels)?.streamId).toBe(4);
-        expect(matchBroadcasterChannel('beIN Sports 2', channels)?.icon).toBe('b2.png');
+        expect(matchBroadcasterChannel('أون سبورت', channels)?.streamId).toBe(
+            1
+        );
+        expect(
+            matchBroadcasterChannel('ON Sport Plus', channels)?.streamId
+        ).toBe(2);
+        expect(
+            matchBroadcasterChannel('بي إن سبورت 1', channels)?.streamId
+        ).toBe(4);
+        expect(matchBroadcasterChannel('beIN Sports 2', channels)?.icon).toBe(
+            'b2.png'
+        );
         expect(matchBroadcasterChannel('Thmanyah', channels)?.streamId).toBe(5);
         expect(matchBroadcasterChannel('SSC', channels)?.streamId).toBe(6);
         expect(matchBroadcasterChannel('قناة غير موجودة', channels)).toBeNull();
         expect(matchBroadcasterChannel('', channels)).toBeNull();
+    });
+
+    it('matches ON variants and prefers a channel that has a logo', () => {
+        const channels = [
+            {
+                name: 'ONTIME SPORTS MAX HD',
+                streamId: 11,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'max.png',
+            },
+            {
+                name: 'ON Sport MAX',
+                streamId: 12,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: '',
+            },
+            {
+                name: 'أون تايم سبورتس بلس',
+                streamId: 13,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'plus.png',
+            },
+            {
+                name: 'ON Sport 1',
+                streamId: 14,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: '',
+            },
+            {
+                name: 'اون سبورت 1',
+                streamId: 15,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'on1.png',
+            },
+        ];
+        // MAX broadcaster: MAX channel with a logo, not plain/Plus.
+        expect(
+            matchBroadcasterChannel('ON Sport MAX', channels)?.streamId
+        ).toBe(11);
+        expect(matchBroadcasterChannel('أون سبورت ماكس', channels)?.icon).toBe(
+            'max.png'
+        );
+        expect(
+            matchBroadcasterChannel('ON Sport Plus', channels)?.streamId
+        ).toBe(13);
+        // Plain ON Sport: the numbered channel that carries a logo.
+        expect(matchBroadcasterChannel('ON Sport', channels)?.streamId).toBe(
+            15
+        );
     });
 
     it('ranks live and important matches first without a league choice', () => {
@@ -169,11 +274,19 @@ describe('matches logic', () => {
             kickoffMs: number,
             homeName = 'A'
         ): FootballMatch => ({
-            id, leagueId, state, kickoffMs,
-            minute: '', homeName, awayName: 'B',
-            homeLogo: '', awayLogo: '',
-            homeScore: null, awayScore: null,
-            broadcaster: '', commentator: '',
+            id,
+            leagueId,
+            state,
+            kickoffMs,
+            minute: '',
+            homeName,
+            awayName: 'B',
+            homeLogo: '',
+            awayLogo: '',
+            homeScore: null,
+            awayScore: null,
+            broadcaster: '',
+            commentator: '',
         });
         const now = at(18);
         const ranked = rankMatches(
