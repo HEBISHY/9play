@@ -68,16 +68,25 @@ export class MatchesRouteComponent implements OnInit {
     readonly reminders = signal<ReadonlySet<string>>(loadReminders());
     readonly notice = signal('');
     readonly tomorrowTop = signal<readonly FootballMatch[]>([]);
+    /** STRICT: "live now" is a fixed section on top, whatever day
+     * shortcut is selected; yesterday/today/tomorrow only navigate. */
+    readonly liveNow = signal<readonly FootballMatch[]>([]);
 
     /** Every important match, ranked; no league names or filter. */
     readonly displayed = computed(() =>
         rankMatches(this.matches(), Date.now())
     );
     readonly liveMatches = computed(() =>
-        this.displayed().filter((m) => m.state === 'live')
+        rankMatches(this.liveNow(), Date.now()).filter(
+            (m) => m.state === 'live'
+        )
     );
+    // 365Scores pattern: live first always, then upcoming/finished in
+    // clear chronological order inside their sections.
     readonly upcomingMatches = computed(() =>
-        this.displayed().filter((m) => m.state === 'upcoming')
+        this.displayed()
+            .filter((m) => m.state === 'upcoming')
+            .sort((a, b) => a.kickoffMs - b.kickoffMs)
     );
     /** Starting within 2 hours: its own "starts soon" section. */
     readonly soonMatches = computed(() => {
@@ -91,10 +100,19 @@ export class MatchesRouteComponent implements OnInit {
         return this.upcomingMatches().filter((m) => !soon.has(m.id));
     });
     readonly finishedMatches = computed(() =>
-        this.displayed().filter((m) => m.state === 'finished')
+        this.displayed()
+            .filter((m) => m.state === 'finished')
+            .sort((a, b) => b.kickoffMs - a.kickoffMs)
     );
-    readonly hasLive = computed(() =>
-        this.matches().some((m) => m.state === 'live')
+    readonly hasLive = computed(() => this.liveMatches().length > 0);
+    /** 365Scores grouping: competition heading over its matches. */
+    readonly liveGroups = computed(() => groupByLeague(this.liveMatches()));
+    readonly soonGroups = computed(() => groupByLeague(this.soonMatches()));
+    readonly laterGroups = computed(() =>
+        groupByLeague(this.laterMatches())
+    );
+    readonly finishedGroups = computed(() =>
+        groupByLeague(this.finishedMatches())
     );
     readonly isArabic = computed(() =>
         (this.translate.currentLang ?? 'ar').startsWith('ar')
@@ -125,11 +143,13 @@ export class MatchesRouteComponent implements OnInit {
 
     ngOnInit(): void {
         void this.load();
+        void this.loadLiveNow();
         void this.loadChannels();
         this.timer = setInterval(() => {
             this.checkReminders();
             // Real minute/halftime/stoppage and "starts in" need a
             // refresh every minute while anything is live or near.
+            void this.loadLiveNow(true);
             if (this.day() === 0) void this.load(true);
         }, REFRESH_MS);
         this.destroyRef.onDestroy(() => clearInterval(this.timer));
@@ -204,6 +224,7 @@ export class MatchesRouteComponent implements OnInit {
         this.loading.set(false);
         if (!result.failed) {
             this.matches.set(result.matches);
+            if (dayAtLoad === 0) this.liveNow.set(result.matches);
             this.failed.set(false);
             this.staleAtMs.set(null);
             localStorage.setItem(
@@ -221,6 +242,15 @@ export class MatchesRouteComponent implements OnInit {
         this.matches.set(cache?.matches ?? []);
         this.staleAtMs.set(cache?.savedAtMs ?? null);
         this.failed.set(true);
+    }
+
+    private async loadLiveNow(quiet = false): Promise<void> {
+        try {
+            const result = await this.data.loadDay(0, quiet);
+            if (!result.failed) this.liveNow.set(result.matches);
+        } catch {
+            // Keep the last live section rather than blanking it.
+        }
     }
 
     private async loadChannels(): Promise<void> {
@@ -277,4 +307,28 @@ function loadCache(dayKey: string): MatchesCache | null {
     } catch {
         return null;
     }
+}
+
+export interface MatchLeagueGroup {
+    readonly name: string;
+    readonly matches: readonly FootballMatch[];
+}
+
+export function groupByLeague(
+    matches: readonly FootballMatch[]
+): MatchLeagueGroup[] {
+    const groups = new Map<string, FootballMatch[]>();
+    for (const match of matches) {
+        const name =
+            match.leagueName ||
+            MATCH_LEAGUES.find((l) => l.id === match.leagueId)?.nameAr ||
+            '';
+        const list = groups.get(name) ?? [];
+        list.push(match);
+        groups.set(name, list);
+    }
+    return [...groups.entries()].map(([name, list]) => ({
+        name,
+        matches: list,
+    }));
 }

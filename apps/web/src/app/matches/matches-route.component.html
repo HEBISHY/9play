@@ -34,7 +34,7 @@
 
     @if (loading()) {
         <p class="matches__empty">{{ 'MATCHES.LOADING' | translate }}</p>
-    } @else if (displayed().length === 0) {
+    } @else if (displayed().length === 0 && liveMatches().length === 0) {
         <p class="matches__empty">{{ 'MATCHES.NO_MATCHES' | translate }}</p>
     } @else {
         @if (liveMatches().length > 0) {
@@ -43,7 +43,9 @@
                 {{ 'MATCHES.LIVE_NOW' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of liveMatches(); track match.id) {
+                @for (group of liveGroups(); track group.name) {
+                    <h3 class="matches__league">{{ group.name }}</h3>
+                    @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"
@@ -52,6 +54,7 @@
                         (watch)="watch($event)"
                         (reminderToggled)="toggleReminder($event)"
                     />
+                    }
                 }
             </div>
         }
@@ -60,7 +63,9 @@
                 {{ 'MATCHES.STARTING_SOON' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of soonMatches(); track match.id) {
+                @for (group of soonGroups(); track group.name) {
+                    <h3 class="matches__league">{{ group.name }}</h3>
+                    @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"
@@ -69,6 +74,7 @@
                         (watch)="watch($event)"
                         (reminderToggled)="toggleReminder($event)"
                     />
+                    }
                 }
             </div>
         }
@@ -77,7 +83,9 @@
                 {{ 'MATCHES.UPCOMING_TODAY' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of laterMatches(); track match.id) {
+                @for (group of laterGroups(); track group.name) {
+                    <h3 class="matches__league">{{ group.name }}</h3>
+                    @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"
@@ -86,6 +94,7 @@
                         (watch)="watch($event)"
                         (reminderToggled)="toggleReminder($event)"
                     />
+                    }
                 }
             </div>
         }
@@ -94,7 +103,9 @@
                 {{ 'MATCHES.FINISHED_TODAY' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of finishedMatches(); track match.id) {
+                @for (group of finishedGroups(); track group.name) {
+                    <h3 class="matches__league">{{ group.name }}</h3>
+                    @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"
@@ -103,6 +114,7 @@
                         (watch)="watch($event)"
                         (reminderToggled)="toggleReminder($event)"
                     />
+                    }
                 }
             </div>
         }

@@ -1,7 +1,15 @@
 @if (matches().length > 0) {
     <section class="dashboard-matches" data-test-id="dashboard-matches">
         <header class="dashboard-matches__head">
-            <h2>⚽ {{ 'MATCHES.DASHBOARD_TITLE' | translate }}</h2>
+            <h2>
+                ⚽
+                {{
+                    (hasLive()
+                        ? 'MATCHES.LIVE_NOW'
+                        : 'MATCHES.DASHBOARD_TITLE'
+                    ) | translate
+                }}
+            </h2>
             <a routerLink="/workspace/matches">
                 {{ 'MATCHES.SEE_ALL' | translate }} ←
             </a>

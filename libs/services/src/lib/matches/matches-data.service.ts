@@ -72,6 +72,31 @@ export class MatchesDataService {
         force = false,
         onEnriched?: EnrichedListener
     ): Promise<MatchesDayResult> {
+        const result = await this.loadDayInternal(dayOffset, force, onEnriched);
+        if (dayOffset !== 0) return result;
+        // STRICT: a match that kicked off yesterday (e.g. 23:00) and is
+        // still live after midnight stays in "live now" — merge
+        // yesterday's live matches into today, deduplicated.
+        const yesterday = await this.loadDayInternal(-1, force, undefined, false);
+        const live = yesterday.matches.filter((m) => m.state === 'live');
+        if (live.length === 0) return result;
+        const seen = new Set(result.matches.map(matchIdentity));
+        const extra = live.filter((m) => !seen.has(matchIdentity(m)));
+        if (extra.length === 0) return result;
+        return {
+            ...result,
+            matches: [...extra, ...result.matches].sort(
+                (a, b) => a.kickoffMs - b.kickoffMs
+            ),
+        };
+    }
+
+    private async loadDayInternal(
+        dayOffset: number,
+        force = false,
+        onEnriched?: EnrichedListener,
+        allowEspn = true
+    ): Promise<MatchesDayResult> {
         const nowMs = Date.now();
         const window = matchDayWindow(dayOffset, nowMs);
         if (onEnriched) this.addListener(window.dateKey, onEnriched);
@@ -79,13 +104,13 @@ export class MatchesDataService {
         if (
             cached &&
             !force &&
-            nowMs - cached.savedAtMs < ttlFor(cached, dayOffset)
+            nowMs - cached.savedAtMs < ttlFor(cached, dayOffset, nowMs)
         ) {
             return cached.result;
         }
         const pending = this.inflight.get(window.dateKey);
         if (pending) return pending;
-        const request = this.fetchDay(window, nowMs, cached)
+        const request = this.fetchDay(window, nowMs, cached, allowEspn)
             .then((result) => {
                 if (!result.failed) {
                     const previous = this.cache.get(window.dateKey);
@@ -116,7 +141,8 @@ export class MatchesDataService {
     private async fetchDay(
         window: { fromMs: number; toMs: number; dateKey: string },
         nowMs: number,
-        cached: CacheEntry | undefined
+        cached: CacheEntry | undefined,
+        allowEspn = true
     ): Promise<MatchesDayResult> {
         // On a live refresh the broadcaster/commentator cannot have
         // changed, so reuse the enriched cache and skip Yallakora.
@@ -178,6 +204,8 @@ export class MatchesDataService {
         if (yallakora.length > 0) {
             return { matches: yallakora, source: 'yallakora', failed: false };
         }
+        // Yesterday-live merge only: no ESPN fan-out for an empty day.
+        if (!allowEspn) return { matches: [], source: 'none', failed: false };
         return this.fetchEspn(window);
     }
 
@@ -296,8 +324,18 @@ export class MatchesDataService {
     }
 }
 
-function ttlFor(entry: CacheEntry, dayOffset: number): number {
-    if (entry.result.matches.some((m) => m.state === 'live')) {
+function ttlFor(entry: CacheEntry, dayOffset: number, nowMs: number): number {
+    if (
+        entry.result.matches.some(
+            (m) =>
+                m.state === 'live' ||
+                // A late kickoff may turn live after midnight; do not let
+                // yesterday's long cache hide it from "live now".
+                (dayOffset < 0 &&
+                    m.state === 'upcoming' &&
+                    m.kickoffMs > nowMs - 4 * 3600_000)
+        )
+    ) {
         return TTL_LIVE_MS;
     }
     return dayOffset === 0 ? TTL_TODAY_MS : TTL_OTHER_DAY_MS;
@@ -370,4 +408,14 @@ export function enrichBroadcasters(
             commentator: match.commentator || hit.commentator,
         };
     });
+}
+
+/** Identity for cross-day deduplication (ids differ between sources). */
+function matchIdentity(match: FootballMatch): string {
+    return [
+        match.leagueId,
+        match.kickoffMs,
+        normalizeTeam(match.homeName),
+        normalizeTeam(match.awayName),
+    ].join('|');
 }

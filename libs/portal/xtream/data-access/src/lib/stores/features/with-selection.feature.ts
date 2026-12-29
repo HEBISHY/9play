@@ -129,20 +129,17 @@ export function withSelection() {
             // Each computed only recomputes when ITS streams array changes —
             // switching content tabs no longer triggers an O(n) full scan.
             // ---------------------------------------------------------------------------
+            // STRICT: counts and the list share one visible-content
+            // source. Counting hidden categories while the list excludes
+            // them showed "27" over an empty list.
             const liveItemCounts = computed(() =>
-                buildCountMap(
-                    (store as ParentSelectionStoreLike).liveStreams?.() || []
-                )
+                buildCountMap(getVisibleContentForType('live'))
             );
             const vodItemCounts = computed(() =>
-                buildCountMap(
-                    (store as ParentSelectionStoreLike).vodStreams?.() || []
-                )
+                buildCountMap(getVisibleContentForType('vod'))
             );
             const seriesItemCounts = computed(() =>
-                buildCountMap(
-                    (store as ParentSelectionStoreLike).serialStreams?.() || []
-                )
+                buildCountMap(getVisibleContentForType('series'))
             );
             const selectedTypeContentState = computed(() => {
                 const storeAny = store as ParentSelectionStoreLike;

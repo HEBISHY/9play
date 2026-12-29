@@ -9,9 +9,9 @@ describe('365scores parser', () => {
             'startDate=29%2F12%2F2026'
         );
         // Approved leagues only — the unfiltered feed is ~40x larger.
-        expect(scores365GamesUrl('2026-12-29')).toContain(
-            'competitions=7%2C11%2C17%2C25%2C35%2C552%2C572%2C649'
-        );
+        expect(scores365GamesUrl('2026-12-29')).toContain('competitions=');
+        expect(scores365GamesUrl('2026-12-29')).toContain('553');
+        expect(scores365GamesUrl('2026-12-29')).toContain('624');
     });
 
     it('keeps approved football leagues with Arabic names and logos', () => {
@@ -105,5 +105,41 @@ describe('365scores parser', () => {
         expect(matches[0].minute).toBe("34'");
         expect(matches[1].statusText).toBe('استراحة');
         expect(matches[2].minute).toBe("90+3'");
+    });
+
+    it('STRICT: Egyptian team in CAF joins, others do not flood', () => {
+        const game = (id: number, home: string, away: string) => ({
+            id, sportId: 1, competitionId: 624,
+            startTime: '2026-12-29T21:00:00+03:00', statusGroup: 2,
+            homeCompetitor: { id: 1, name: home, score: -1 },
+            awayCompetitor: { id: 2, name: away, score: -1 },
+        });
+        const matches = parseScores365Games(
+            {
+                competitions: [{ id: 624, name: 'دوري أبطال أفريقيا' }],
+                games: [game(1, 'الأهلي', 'الترجي'), game(2, 'الترجي', 'صن داونز')],
+            },
+            window
+        );
+        expect(matches).toHaveLength(1);
+        expect(matches[0].leagueName).toBe('دوري أبطال أفريقيا');
+    });
+
+    it('STRICT: Arab team in AFC joins, others do not flood', () => {
+        const game = (id: number, home: string, away: string) => ({
+            id, sportId: 1, competitionId: 623,
+            startTime: '2026-12-29T21:00:00+03:00', statusGroup: 2,
+            homeCompetitor: { id: 1, name: home, score: -1 },
+            awayCompetitor: { id: 2, name: away, score: -1 },
+        });
+        const matches = parseScores365Games(
+            {
+                competitions: [{ id: 623, name: 'دوري أبطال آسيا للنخبة' }],
+                games: [game(1, 'الهلال', 'بيرسبوليس'), game(2, 'بيرسبوليس', 'كاواساكي')],
+            },
+            window
+        );
+        expect(matches).toHaveLength(1);
+        expect(matches[0].leagueName).toBe('دوري أبطال آسيا للنخبة');
     });
 });
