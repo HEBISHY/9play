@@ -1164,7 +1164,8 @@ export class LiveStreamLayoutComponent
                         remote,
                         tune.categoryId,
                         onConfirmed,
-                        keepPanel
+                        keepPanel,
+                        exactQuality
                     );
                 };
                 const categoryId = readCommittedRow
@@ -1187,7 +1188,9 @@ export class LiveStreamLayoutComponent
             displayedChannels,
             remote,
             undefined,
-            onConfirmed
+            onConfirmed,
+            false,
+            exactQuality
         );
     }
 
@@ -1198,7 +1201,8 @@ export class LiveStreamLayoutComponent
         remote: boolean,
         category?: number | null | 'unknown',
         onConfirmed?: () => void,
-        keepPanel = false
+        keepPanel = false,
+        preserveChannelList = false
     ): void {
         const streamUrl = keepPanel
             ? this.xtreamStore.constructStreamUrl(item, undefined, false)
@@ -1219,11 +1223,16 @@ export class LiveStreamLayoutComponent
             tracksExternalPlayback && !startPlayback
                 ? { item, queue: scope }
                 : undefined;
-        const queuePolicy = remote
-            ? displayedChannels
-                ? 'replace'
-                : 'preserve'
-            : 'on-channel-change';
+        // STRICT: a quality switch never touches the channel list, its
+        // search, category, queue or scroll — the variant copy may live
+        // in another provider category, and selecting it emptied the list.
+        const queuePolicy = preserveChannelList
+            ? 'preserve'
+            : remote
+              ? displayedChannels
+                  ? 'replace'
+                  : 'preserve'
+              : 'on-channel-change';
         if (captureOnSelection)
             this.channelNavigation.capture(item, scope, queuePolicy);
         const categoryId = this.resolveLiveProviderCategoryId(item, category);
@@ -1248,7 +1257,7 @@ export class LiveStreamLayoutComponent
         };
         if (!keepPanel) {
             this.panelCatchupProgram.set(null);
-            if (!remote && !this.guide.isOpen())
+            if (!remote && !this.guide.isOpen() && !preserveChannelList)
                 this.selectLiveItemCategory(item);
             this.activeLiveItemId.set(item.xtream_id);
             this.activeGuideItem.set(item);
@@ -1714,9 +1723,15 @@ export class LiveStreamLayoutComponent
 
     private selectLiveItemCategory(item: XtreamLiveChannelItem): void {
         const categoryId = Number(item.category_id);
-        if (Number.isFinite(categoryId) && categoryId > 0) {
-            this.xtreamStore.setSelectedCategory(categoryId);
-        }
+        if (!Number.isFinite(categoryId) || categoryId <= 0) return;
+        // STRICT: never select a hidden category — its channels are
+        // excluded from the list, so the list would empty under a
+        // non-zero count. Keep the current visible list instead.
+        const category = this.categories()?.find(
+            (c) => String(c.category_id ?? c.id) === String(categoryId)
+        );
+        if (category && 'hidden' in category && category.hidden) return;
+        this.xtreamStore.setSelectedCategory(categoryId);
     }
 
     private async playCatchup(

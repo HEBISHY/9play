@@ -50,6 +50,9 @@
     <div class="match__foot">
         <div class="match__meta">
             <span class="match__stars" aria-hidden="true">{{ stars() }}</span>
+            @if (match().leagueName) {
+                <span class="match__league">{{ match().leagueName }}</span>
+            }
             @if (broadcasterLabel()) {
                 <span class="match__broadcaster">
                     @if (channelLogo()) {

@@ -19,7 +19,50 @@ export const SCORES365_COMPETITIONS: Readonly<Record<number, MatchLeagueId>> =
         25: 'ger',
         35: 'fra',
         572: 'ucl',
+        // Egypt Cup (553), CAF Champions League (624) and CAF
+        // Confederation Cup (627): verified live 2026-12-30. Any
+        // Egyptian team playing anywhere joins the list.
+        553: 'egy-cup',
+        624: 'caf',
+        627: 'caf',
+        // AFC Champions League Elite (623) + AFC Champions League Two
+        // (568): verified live 2026-12-30. Arab teams only.
+        623: 'afc',
+        568: 'afc',
     };
+
+/** Egyptian clubs + national team (Arabic source names). */
+const EGYPTIAN_TEAMS: readonly string[] = [
+    'الأهلي', 'الزمالك', 'بيراميدز', 'المصري', 'الإسماعيلي', 'الاتحاد السكندري',
+    'سموحة', 'إنبي', 'زد', 'سيراميكا', 'البنك الأهلي', 'فاركو', 'طلائع الجيش',
+    'غزل المحلة', 'حرس الحدود', 'مودرن سبورت', 'الجونة', 'بتروجيت',
+    'كهرباء الإسماعيلية', 'وادي دجلة', 'المقاولون', 'منتخب مصر', 'مصر',
+];
+
+/** Arab clubs in Asian competitions (Arabic source names). */
+const ARAB_TEAMS: readonly string[] = [
+    'الهلال', 'النصر', 'الاتحاد', 'الأهلي السعودي', 'القادسية', 'التعاون',
+    'الشباب', 'الاتفاق', 'الفتح', 'الفيحاء', 'السد', 'الدحيل', 'الريان',
+    'الغرافة', 'العربي القطري', 'الوكرة', 'العين', 'الشارقة', 'الوحدة',
+    'شباب الأهلي', 'الوصل', 'الجزيرة', 'بني ياس', 'العربي الكويتي',
+    'القادسية الكويتي', 'الكويت', 'المحرق', 'الرفاع', 'الفيصلي الأردني',
+    'الوحدات', 'الحسين إربد', 'الزوراء', 'الشرطة', 'القوة الجوية',
+    'الطلبة', 'دهوك', 'زاخو',
+];
+
+export function hasArabTeam(home: string, away: string): boolean {
+    return [home, away].some((name) =>
+        ARAB_TEAMS.some((team) => name.trim() === team || name.includes(team))
+    );
+}
+
+export function hasEgyptianTeam(home: string, away: string): boolean {
+    return [home, away].some((name) =>
+        EGYPTIAN_TEAMS.some(
+            (team) => name.trim() === team || name.includes(team)
+        )
+    );
+}
 
 export function scores365GamesUrl(dateKey: string): string {
     const [year, month, day] = dateKey.split('-');
@@ -77,6 +120,14 @@ export function parseScores365Games(
 ): FootballMatch[] {
     const games = (payload as { games?: Scores365Game[] })?.games;
     if (!Array.isArray(games)) return [];
+    const competitionNames = new Map<number, string>(
+        (
+            (payload as { competitions?: { id?: number; name?: string }[] })
+                .competitions ?? []
+        )
+            .filter((c) => c.id !== undefined && c.name)
+            .map((c) => [c.id as number, c.name as string])
+    );
     const matches: FootballMatch[] = [];
     for (const game of games) {
         if (game.sportId !== 1) continue;
@@ -91,6 +142,14 @@ export function parseScores365Games(
         const home = game.homeCompetitor;
         const away = game.awayCompetitor;
         if (!home?.name || !away?.name) continue;
+        // Continental/cup slots: only Egyptian teams, no flooding.
+        if (
+            (leagueId === 'caf' || leagueId === 'egy-team') &&
+            !hasEgyptianTeam(home.name, away.name)
+        )
+            continue;
+        if (leagueId === 'afc' && !hasArabTeam(home.name, away.name))
+            continue;
         // statusGroup (verified live 2026-12-29): 2 upcoming,
         // 3 live (الشوط الأول…), 4 finished. The Arabic status text
         // is the tie-breaker so a group change cannot hide a live
@@ -132,6 +191,10 @@ export function parseScores365Games(
             broadcaster: '',
             commentator: '',
             statusText,
+            leagueName:
+                game.competitionId !== undefined
+                    ? competitionNames.get(game.competitionId)
+                    : undefined,
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);

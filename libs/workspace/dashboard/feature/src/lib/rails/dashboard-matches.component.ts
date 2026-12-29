@@ -45,6 +45,8 @@ export class DashboardMatchesComponent implements OnInit {
     );
 
     readonly matches = signal<readonly FootballMatch[]>([]);
+    /** STRICT: live-now is fixed on top of home too, incl. yesterday. */
+    readonly hasLive = signal(false);
     readonly channels = signal<readonly MatchChannel[]>([]);
 
     private readonly destroyRef = inject(DestroyRef);
@@ -110,6 +112,7 @@ export class DashboardMatchesComponent implements OnInit {
             .sort((a, b) => a.kickoffMs - b.kickoffMs);
         // Exactly 3 full cards: live first, then nearest upcoming;
         // finished only fills an otherwise empty row.
+        this.hasLive.set(live.length > 0);
         const picked = [...live, ...upcoming].slice(0, 3);
         this.matches.set(picked.length ? picked : ranked.slice(0, 3));
     }

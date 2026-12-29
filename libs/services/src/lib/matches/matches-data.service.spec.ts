@@ -94,13 +94,53 @@ describe('MatchesDataService sharing/cache', () => {
         expect(b).toBe(a);
         expect(c).toBe(a);
         const callsAfterFirst = fetchMock.mock.calls.length;
-        // 365 + Yallakora enrichment only; no ESPN on success.
-        expect(callsAfterFirst).toBe(2);
+        // Today + yesterday (live-after-midnight merge), 365 + Yallakora each; no ESPN.
+        expect(callsAfterFirst).toBe(4);
         expect(
             fetchMock.mock.calls.some(([url]) => String(url).includes('espn'))
         ).toBe(false);
         await service.loadDay(0);
         await service.loadDay(0);
         expect(fetchMock.mock.calls.length).toBe(callsAfterFirst);
+    });
+
+    it('STRICT: yesterday 23:00 live match stays in today after midnight', async () => {
+        const now = new Date();
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        yesterday.setHours(23, 0, 0, 0);
+        const fmt = (d: Date) =>
+            `${String(d.getDate()).padStart(2, '0')}%2F${String(d.getMonth() + 1).padStart(2, '0')}%2F${d.getFullYear()}`;
+        fetchMock.mockImplementation(async (url: string) => ({
+            ok: true,
+            text: async () => {
+                if (!url.includes('365scores')) return '<html></html>';
+                const live = url.includes(`startDate=${fmt(yesterday)}`);
+                return JSON.stringify({
+                    games: [
+                        {
+                            id: live ? 9 : 1,
+                            sportId: 1,
+                            competitionId: 7,
+                            startTime: live
+                                ? yesterday.toISOString()
+                                : new Date(Date.now() + 3600_000).toISOString(),
+                            statusGroup: live ? 3 : 2,
+                            statusText: live ? 'الشوط الثاني' : '',
+                            homeCompetitor: { id: 10, name: 'أ' },
+                            awayCompetitor: { id: 11, name: 'ب' },
+                        },
+                    ],
+                });
+            },
+        }));
+        const result = await service.loadDay(0);
+        const liveMatches = result.matches.filter((m) => m.state === 'live');
+        expect(liveMatches).toHaveLength(1);
+        expect(liveMatches[0].kickoffMs).toBe(yesterday.getTime());
+        // No duplicate of the same match.
+        expect(
+            result.matches.filter((m) => m.id === liveMatches[0].id)
+        ).toHaveLength(1);
     });
 });

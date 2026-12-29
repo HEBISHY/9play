@@ -7,7 +7,18 @@
  */
 
 export type MatchLeagueId =
-    'egy' | 'ksa' | 'eng' | 'esp' | 'ita' | 'ger' | 'fra' | 'ucl';
+    | 'egy'
+    | 'ksa'
+    | 'eng'
+    | 'esp'
+    | 'ita'
+    | 'ger'
+    | 'fra'
+    | 'ucl'
+    | 'egy-cup'
+    | 'caf'
+    | 'egy-team'
+    | 'afc';
 
 export interface MatchLeague {
     readonly id: MatchLeagueId;
@@ -106,6 +117,8 @@ export interface FootballMatch {
     readonly commentator: string;
     /** Source live-phase text, e.g. الشوط الأول / استراحة ('' unknown). */
     readonly statusText?: string;
+    /** Competition name as the source states it (group heading). */
+    readonly leagueName?: string;
 }
 
 export interface MatchGroup {

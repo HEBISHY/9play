@@ -531,6 +531,32 @@ describe('LiveStreamLayoutComponent', () => {
         ).toBeNull();
     });
 
+    it('STRICT: quality switch never touches the channel list category', () => {
+        const hd = {
+            xtream_id: 201,
+            name: 'beIN Sports 1 HD',
+            category_id: '7',
+        };
+        const fhd = {
+            xtream_id: 202,
+            name: 'beIN Sports 1 FHD',
+            category_id: '99',
+        };
+        liveStreams.set([hd, fhd]);
+        selectedCategoryId.set(7);
+        component.playLive(hd, true, undefined, false, undefined, true);
+        xtreamStore.setSelectedCategory.mockClear();
+
+        component.switchChannelQuality(202);
+
+        // The FHD copy lives in category 99; selecting it emptied the list.
+        expect(xtreamStore.setSelectedCategory).not.toHaveBeenCalled();
+        expect(selectedCategoryId()).toBe(7);
+        expect(component.activeStreamUrl()).toBe(
+            'https://example.com/live.ts'
+        );
+    });
+
     it('plays a live all-items grid card and selects its category', () => {
         const channel = {
             xtream_id: 301,

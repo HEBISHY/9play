@@ -146,6 +146,10 @@ const LEAGUE_WEIGHT: Readonly<Record<MatchLeagueId, number>> = {
     ita: 36,
     ger: 34,
     fra: 32,
+    'egy-cup': 47,
+    caf: 49,
+    'egy-team': 49,
+    afc: 48,
 };
 
 /** Clubs whose matches are "important" regardless of the league slot. */
@@ -185,8 +189,23 @@ const BIG_TEAMS = new Set([
     'paris saint-germain',
 ]);
 
+/** Abu Ahmed's Egyptian order: Ahly, Zamalek, Pyramids, then the
+ * league's top six. The source feed carries no standings table, so
+ * the top-six tail is the documented club order below, refreshed
+ * when he gives a new order — not invented live standings. */
+const EGYPTIAN_ORDER: readonly string[] = [
+    'الأهلي', 'الزمالك', 'بيراميدز', 'المصري', 'سيراميكا', 'زد',
+    'إنبي', 'سموحة', 'البنك الأهلي',
+];
+
 export function matchImportance(match: FootballMatch): number {
     let score = LEAGUE_WEIGHT[match.leagueId];
+    for (const name of [match.homeName, match.awayName]) {
+        const rank = EGYPTIAN_ORDER.findIndex(
+            (team) => name.trim() === team || name.includes(team)
+        );
+        if (rank >= 0) score += (EGYPTIAN_ORDER.length - rank) * 4;
+    }
     for (const name of [match.homeName, match.awayName]) {
         if (
             BIG_TEAMS.has(name.trim()) ||
