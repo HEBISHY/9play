@@ -323,7 +323,7 @@
 
 .rail__card-title {
     @include geometry.card-title-type;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--app-heading-color);
     white-space: nowrap;
     overflow: hidden;

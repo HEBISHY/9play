@@ -492,17 +492,24 @@ body.dark-theme img.brand-symbol-transparent {
 }
 
 
-// Arabic movie/series/episode titles carry Palestine (registered for
-// Arabic unicode ranges only, so Latin titles fall back to Thmanyah
-// Sans). Channel names stay in Thmanyah by design and are deliberately
-// not listed here.
+// Large display titles (details page, home hero) carry Palestine
+// (registered for Arabic unicode ranges only, so Latin titles fall back
+// to Thmanyah Sans). Poster titles under artwork are small, where the
+// thin Palestine face was hard to read from a distance, so home rails,
+// section grids, similar rails and episode lists use bold Thmanyah Sans
+// instead. Channel names stay in Thmanyah by design.
+.details__title,
+.hero__title {
+    font-family: var(--app-title-font-family);
+}
+
 .card-title,
 .cover-title-overlay__text,
-.details__title,
-.hero__title,
 .rail__card-title,
 .rail__art-fallback-title,
+.similar-card__title,
 .episode-item__title,
 .episode-title {
-    font-family: var(--app-title-font-family);
+    font-family: var(--app-font-family);
+    font-weight: 700;
 }
