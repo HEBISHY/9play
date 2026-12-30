@@ -9,12 +9,14 @@ import {
     reminderDue,
     suggestChannel,
     type FootballMatch,
+    type MatchChannel,
 } from './matches';
 import {
     bundledChannelLogo,
     isHalftime,
     matchBroadcasterChannel,
     rankMatches,
+    resolveMatchChannels,
     startsInMinutes,
 } from './matches-ranking';
 
@@ -427,5 +429,41 @@ describe('matches logic', () => {
         expect(startsInMinutes(upcoming, 1_000_000 - 45 * 60_000)).toBe(45);
         expect(startsInMinutes(upcoming, 1_000_000 - 3 * 3600_000)).toBeNull();
         expect(startsInMinutes(upcoming, 1_000_000 + 60_000)).toBeNull();
+    });
+});
+
+describe('STRICT simultaneous channel assignment', () => {
+    const kickoffMs = at(22);
+    const base = (over: Partial<FootballMatch>): FootballMatch => ({
+        id: 'x', leagueId: 'eng', kickoffMs, state: 'upcoming', minute: '',
+        homeName: 'أرسنال', awayName: 'فولهام', homeLogo: '', awayLogo: '',
+        homeScore: null, awayScore: null, broadcaster: '', commentator: '',
+        ...over,
+    });
+    const chan = (name: string, streamId: number): MatchChannel => ({
+        name, icon: '', streamId, categoryId: '1', playlistId: 'p1',
+    });
+
+    it('suggestion never takes a channel a simultaneous match claims', () => {
+        const assigned = resolveMatchChannels(
+            [
+                base({ id: 'known', broadcaster: 'beIN SPORTS 1' }),
+                base({ id: 'unknown', homeName: 'نيوكاسل', awayName: 'سندرلاند' }),
+            ],
+            [chan('beIN Sports 1 HD', 1), chan('beIN Sports 5 HD', 5)]
+        );
+        expect(assigned.get('known')?.streamId).toBe(1);
+        expect(assigned.get('unknown')?.streamId).not.toBe(1);
+    });
+
+    it('no free channel means no Watch, never a shared channel', () => {
+        const assigned = resolveMatchChannels(
+            [
+                base({ id: 'known', broadcaster: 'beIN SPORTS 1' }),
+                base({ id: 'unknown', homeName: 'نيوكاسل', awayName: 'سندرلاند' }),
+            ],
+            [chan('beIN Sports 1 HD', 1)]
+        );
+        expect(assigned.get('unknown')).toBeNull();
     });
 });

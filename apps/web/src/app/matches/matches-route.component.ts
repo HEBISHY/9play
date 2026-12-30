@@ -15,13 +15,12 @@ import { buildXtreamNavigationTarget } from '@iptvnator/portal/shared/util';
 import {
     buildMatchReminder,
     MATCH_LEAGUES,
-    matchBroadcasterChannel,
+    resolveMatchChannels,
     matchDayWindow,
     MatchesDataService,
     rankMatches,
     REMINDER_LEAD_OPTIONS_MINUTES,
     RemindersService,
-    suggestChannel,
     type FootballMatch,
     type MatchChannel,
 } from '@iptvnator/services';
@@ -170,15 +169,17 @@ export class MatchesRouteComponent implements OnInit {
         void this.load();
     }
 
-    /** Broadcaster's own channel first; league suggestion as fallback. */
-    channelFor(match: FootballMatch): MatchChannel | null {
-        const byBroadcaster = matchBroadcasterChannel(
-            match.broadcaster,
+    /** STRICT: channels assigned to all matches at once, so two
+     * simultaneous matches never share one channel. */
+    readonly assignedChannels = computed(() =>
+        resolveMatchChannels(
+            [...this.matches(), ...this.liveNow()],
             this.channels()
-        );
-        if (byBroadcaster) return byBroadcaster;
-        const league = MATCH_LEAGUES.find((l) => l.id === match.leagueId);
-        return league ? suggestChannel(league, this.channels()) : null;
+        )
+    );
+
+    channelFor(match: FootballMatch): MatchChannel | null {
+        return this.assignedChannels().get(match.id) ?? null;
     }
 
     watch(match: FootballMatch): void {
