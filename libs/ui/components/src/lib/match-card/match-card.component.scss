@@ -44,9 +44,11 @@
         }
 
         span {
-            // Long names wrap whole inside the card, never out or cut.
+            // Long names wrap at word boundaries inside the card,
+            // never out, cut, or broken letter by letter.
             min-width: 0;
-            overflow-wrap: anywhere;
+            overflow-wrap: normal;
+            word-break: normal;
             line-height: 1.3;
         }
 
@@ -292,11 +294,21 @@
     }
 
     .match__team {
-        font-size: 15px;
+        // Logo above the name, centred: the name gets the column's
+        // full width and wraps whole words, never letter by letter.
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        font-size: 14.5px;
+        text-align: center;
 
         img {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
+        }
+
+        span {
+            width: 100%;
         }
     }
 

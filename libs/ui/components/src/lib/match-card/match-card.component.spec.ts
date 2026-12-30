@@ -87,4 +87,25 @@ describe('MatchCardComponent reminder bell', () => {
         expect(names).toContain(match.homeName);
         expect(names).toContain(match.awayName);
     });
+
+    it('STRICT: Egypt Cup without broadcaster shows ON Sport, no Watch', () => {
+        TestBed.configureTestingModule({
+            imports: [MatchCardComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(MatchCardComponent);
+        fixture.componentRef.setInput('match', {
+            ...match,
+            leagueId: 'egy-cup',
+            broadcaster: '',
+            homeName: 'نيوكاسل يونايتد',
+            awayName: 'نوتنجهام فورست',
+        });
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.textContent).toContain('ON Sport');
+        expect(el.querySelector('.match__watch')).toBeNull();
+        expect(el.textContent).toContain('نيوكاسل يونايتد');
+        expect(el.textContent).toContain('نوتنجهام فورست');
+    });
 });

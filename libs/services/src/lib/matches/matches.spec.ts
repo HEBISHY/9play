@@ -312,6 +312,56 @@ describe('matches logic', () => {
         ]);
     });
 
+    it('STRICT: Saudi searches ثمانية first, then SSC, never Tagesschau', () => {
+        const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
+        const ch = (name: string, streamId: number) => ({
+            name,
+            icon: '',
+            streamId,
+            categoryId: '1',
+            playlistId: 'p1',
+        });
+        // Abu Ahmed's exact case: only the German channel matches a
+        // substring — no channel is better than a wrong channel.
+        expect(
+            suggestChannel(ksa, [ch('Tagesschau 24 [DE]', 1)])
+        ).toBeNull();
+        expect(
+            suggestChannel(ksa, [
+                ch('Tagesschau 24 [DE]', 1),
+                ch('SSC 1 HD', 2),
+            ])?.name
+        ).toBe('SSC 1 HD');
+        expect(
+            suggestChannel(ksa, [
+                ch('SSC 1 HD', 2),
+                ch('ثمانية 1 HD', 3),
+            ])?.name
+        ).toBe('ثمانية 1 HD');
+        expect(ksa.fallbackBroadcaster).toBe('ثمانية');
+    });
+
+    it('STRICT: Egypt Cup always falls back to ON Sport', () => {
+        const cup = MATCH_LEAGUES.find((l) => l.id === 'egy-cup');
+        expect(cup).toBeDefined();
+        expect(cup!.fallbackBroadcaster).toBe('ON Sport');
+        expect(
+            suggestChannel(cup!, [
+                {
+                    name: 'ON Sport HD 720',
+                    icon: '',
+                    streamId: 1,
+                    categoryId: '1',
+                    playlistId: 'p1',
+                },
+            ])?.name
+        ).toBe('ON Sport HD 720');
+        // Every league id the feed can produce has a fallback.
+        for (const league of MATCH_LEAGUES) {
+            expect(league.fallbackBroadcaster).not.toBe('');
+        }
+    });
+
     it('bundles broadcaster logos so they always show', () => {
         expect(bundledChannelLogo('ON Sport')).toBe(
             'assets/channel-logos/on-sport.svg'

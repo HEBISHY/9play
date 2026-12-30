@@ -42,6 +42,9 @@ describe('matches speed: enrichment + channel filter', () => {
         expect(isMatchChannelName('أون تايم سبورتس')).toBe(true);
         expect(isMatchChannelName('قناة أفلام عربية')).toBe(false);
         expect(isMatchChannelName('News 24')).toBe(false);
+        // STRICT: 'ssc' inside Tagesschau is not SSC.
+        expect(isMatchChannelName('Tagesschau 24 [DE]')).toBe(false);
+        expect(isMatchChannelName('SSC1 HD')).toBe(true);
     });
 });
 
