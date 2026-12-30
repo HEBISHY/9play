@@ -1,38 +1,48 @@
 <main class="matches">
     <header class="matches__top">
-        <div>
+        <div class="matches__heading">
             <h1>{{ 'MATCHES.TITLE' | translate }}</h1>
             <p class="matches__sub">
                 {{ 'MATCHES.SUBTITLE' | translate }} · {{ dateLabel() }}
             </p>
         </div>
-        <label class="matches__lead">
-            {{ 'REMINDERS.LEAD_LABEL' | translate }}
-            <select [value]="leadMinutes()" (change)="setLead($event)">
-                @for (option of leadOptions; track option) {
-                    <option [value]="option">
-                        {{
-                            'REMINDERS.LEAD_MINUTES'
-                                | translate: { minutes: option }
-                        }}
-                    </option>
-                }
-            </select>
-        </label>
-        <div class="matches__days">
-            <button
-                type="button"
-                [class.on]="day() === -1"
-                (click)="setDay(-1)"
-            >
-                {{ 'MATCHES.YESTERDAY' | translate }}
-            </button>
-            <button type="button" [class.on]="day() === 0" (click)="setDay(0)">
-                {{ 'MATCHES.TODAY' | translate }}
-            </button>
-            <button type="button" [class.on]="day() === 1" (click)="setDay(1)">
-                {{ 'MATCHES.TOMORROW' | translate }}
-            </button>
+        <div class="matches__controls">
+            <div class="matches__days" role="group">
+                <button
+                    type="button"
+                    [class.on]="day() === -1"
+                    (click)="setDay(-1)"
+                >
+                    {{ 'MATCHES.YESTERDAY' | translate }}
+                </button>
+                <button
+                    type="button"
+                    [class.on]="day() === 0"
+                    (click)="setDay(0)"
+                >
+                    {{ 'MATCHES.TODAY' | translate }}
+                </button>
+                <button
+                    type="button"
+                    [class.on]="day() === 1"
+                    (click)="setDay(1)"
+                >
+                    {{ 'MATCHES.TOMORROW' | translate }}
+                </button>
+            </div>
+            <label class="matches__lead">
+                {{ 'REMINDERS.LEAD_LABEL' | translate }}
+                <select [value]="leadMinutes()" (change)="setLead($event)">
+                    @for (option of leadOptions; track option) {
+                        <option [value]="option">
+                            {{
+                                'REMINDERS.LEAD_MINUTES'
+                                    | translate: { minutes: option }
+                            }}
+                        </option>
+                    }
+                </select>
+            </label>
         </div>
     </header>
 

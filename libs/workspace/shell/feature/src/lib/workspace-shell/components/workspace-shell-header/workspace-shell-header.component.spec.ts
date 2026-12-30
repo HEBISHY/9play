@@ -585,30 +585,26 @@ describe('WorkspaceShellHeaderComponent', () => {
             expect(backButton()).toBeNull();
         });
 
-        it('leads the header at the far left, before the brand, and emits Back requests', () => {
+        it('leads the header at the far left and emits Back requests', () => {
             const requested = jest.fn();
             component.backRequested.subscribe(requested);
             setBackTarget('Back to Downloads', true);
 
             const button = backButton();
-            // Back is the header's first element, left of the logo and
-            // separated from it by its divider; the brand then leads the
-            // content controls (the playlist switcher follows it here,
-            // where no phone drawer toggle renders).
+            // Back is the header's first element; the brand lives at
+            // the top of the rail and no source switcher sits in the
+            // top bar (owner request 2026-12-30).
             const header = fixture.nativeElement.querySelector('header');
             expect(header?.firstElementChild).toBe(button);
             expect(button?.nextElementSibling?.classList).toContain(
                 'header-back-divider'
             );
-            const brand = button?.nextElementSibling?.nextElementSibling;
-            expect(brand?.classList).toContain('header-brand');
-            expect(brand?.nextElementSibling?.tagName.toLowerCase()).toBe(
-                'app-playlist-switcher'
-            );
-            // The brand slides aside when Back appears instead of jumping.
-            expect(header?.getAttribute('layoutslidetargets')).toContain(
-                '.header-brand'
-            );
+            expect(
+                fixture.nativeElement.querySelector('.header-brand')
+            ).toBeNull();
+            expect(
+                fixture.nativeElement.querySelector('app-playlist-switcher')
+            ).toBeNull();
             expect(button?.type).toBe('button');
             button?.click();
 
@@ -678,21 +674,16 @@ describe('WorkspaceShellHeaderComponent', () => {
             ).not.toBeNull();
         });
 
-        it('keeps the drawer toggle after the brand for a page whose sections live in the drawer', () => {
+        it('keeps the drawer toggle after Back for a page whose sections live in the drawer', () => {
             fixture.componentRef.setInput('showContextDrawerToggle', true);
             setBackTarget(null, false, 'beside');
 
             expect(drawerToggle()).not.toBeNull();
-            // Back stays at the far left; the brand sits between it and
-            // the phone drawer toggle.
             expect(backButton()?.nextElementSibling?.classList).toContain(
                 'header-back-divider'
             );
-            expect(
-                backButton()?.nextElementSibling?.nextElementSibling?.classList
-            ).toContain('header-brand');
             expect(drawerToggle()?.previousElementSibling?.classList).toContain(
-                'header-brand'
+                'header-back-divider'
             );
             expect(backButton()?.classList).not.toContain(
                 'header-back--yields'
@@ -753,30 +744,11 @@ describe('WorkspaceShellHeaderComponent', () => {
         expect(badgeStyles).toContain('background: var(--mat-sys-primary);');
     });
 
-    it('colours PLAY with the symbol p cyan while the 9 keeps the heading colour', () => {
-        const nine = fixture.nativeElement.querySelector('.header-brand-nine');
-        const play = fixture.nativeElement.querySelector('.header-brand-play');
-        expect(nine?.textContent).toBe('9');
-        expect(play?.textContent).toBe('PLAY');
+    it('has no brand lockup or source switcher in the top bar', () => {
+        expect(fixture.nativeElement.querySelector('.header-brand')).toBeNull();
         expect(
-            fixture.nativeElement.querySelector('.header-brand-name')
-                ?.textContent
-        ).toBe('9PLAY');
-
-        const styleSource = readFileSync(
-            join(__dirname, 'workspace-shell-header.component.scss'),
-            'utf8'
-        );
-        // One fixed cyan for both themes (the symbol's p is the same cyan
-        // in its light and dark variants); the 9 inherits the themed
-        // heading colour from .header-brand-name.
-        expect(styleSource).toMatch(
-            /\.header-brand-play\s*\{[^}]*color:\s*#00aff5;/
-        );
-        expect(styleSource).not.toMatch(/dark-theme[^}]*header-brand-play/);
-        expect(styleSource).toMatch(
-            /\.header-brand-name\s*\{[^}]*color:\s*var\(--app-heading-color/
-        );
+            fixture.nativeElement.querySelector('app-playlist-switcher')
+        ).toBeNull();
     });
 
     describe('overflow menu', () => {
@@ -1099,12 +1071,12 @@ describe('WorkspaceShellHeaderComponent', () => {
             const root: HTMLElement = observedFixture.nativeElement;
             const header = root.querySelector('.workspace-header') as Element;
             const switcher = root.querySelector(
-                '.playlist-switcher'
+                'app-subscription-badge'
             ) as Element;
             const observed = observers.find((set) => set.has(header));
             expect(observed?.has(switcher)).toBe(true);
 
-            // Settings drops the playlist switcher from the row.
+            // Settings drops the subscription badge from the row.
             observedFixture.componentRef.setInput('isSettingsRoute', true);
             observedFixture.detectChanges();
 

@@ -1,5 +1,5 @@
-<!-- No brand mark: it linked to the page the first workspace link opens.
-     The page's Back lives in the header's leading slot. -->
+<!-- Brand at the top of the rail (owner request 2026-12-30): the
+     9PLAY lockup lives above the sections, not in the top bar. -->
 <!-- dir="ltr": the rail's order and side never mirror, whatever the UI
      language. Expanded (Home) each section's name sits beside its icon;
      collapsed it sits under the icon. -->
@@ -10,6 +10,20 @@
     [class.is-macos]="isMacOS()"
     [attr.aria-label]="'WORKSPACE.SHELL.RAIL_LABEL' | translate"
 >
+    <span class="rail-brand" aria-label="9PLAY">
+        <img
+            class="rail-brand-logo brand-symbol-transparent"
+            src="assets/icons/9play-symbol-light-theme.png"
+            alt=""
+        />
+        <span class="rail-brand-text"
+            ><span class="rail-brand-name"
+                ><span class="rail-brand-nine">9</span
+                ><span class="rail-brand-play">PLAY</span></span
+            ><span class="rail-brand-by">BY ALAA HEBISHY</span></span
+        >
+    </span>
+
     <app-workspace-shell-rail-links
         activeClass="is-active"
         [expanded]="expanded()"
