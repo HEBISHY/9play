@@ -6,6 +6,19 @@
                 {{ 'MATCHES.SUBTITLE' | translate }} · {{ dateLabel() }}
             </p>
         </div>
+        <label class="matches__lead">
+            {{ 'REMINDERS.LEAD_LABEL' | translate }}
+            <select [value]="leadMinutes()" (change)="setLead($event)">
+                @for (option of leadOptions; track option) {
+                    <option [value]="option">
+                        {{
+                            'REMINDERS.LEAD_MINUTES'
+                                | translate: { minutes: option }
+                        }}
+                    </option>
+                }
+            </select>
+        </label>
         <div class="matches__days">
             <button
                 type="button"

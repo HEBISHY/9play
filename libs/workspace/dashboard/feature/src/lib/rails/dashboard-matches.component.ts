@@ -1,6 +1,7 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    computed,
     DestroyRef,
     inject,
     OnInit,
@@ -12,7 +13,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
 import { buildXtreamNavigationTarget } from '@iptvnator/portal/shared/util';
 import {
+    buildMatchReminder,
     MATCH_LEAGUES,
+    RemindersService,
     matchBroadcasterChannel,
     MatchesDataService,
     rankMatches,
@@ -40,6 +43,7 @@ export class DashboardMatchesComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly translate = inject(TranslateService);
     private readonly data = inject(MatchesDataService);
+    private readonly remindersService = inject(RemindersService);
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
     );
@@ -48,6 +52,9 @@ export class DashboardMatchesComponent implements OnInit {
     /** STRICT: live-now is fixed on top of home too, incl. yesterday. */
     readonly hasLive = signal(false);
     readonly channels = signal<readonly MatchChannel[]>([]);
+    readonly reminderIds = computed(
+        () => new Set(this.remindersService.reminders().map((r) => r.id))
+    );
 
     private readonly destroyRef = inject(DestroyRef);
 
@@ -65,6 +72,33 @@ export class DashboardMatchesComponent implements OnInit {
         if (byBroadcaster) return byBroadcaster;
         const league = MATCH_LEAGUES.find((l) => l.id === match.leagueId);
         return league ? suggestChannel(league, this.channels()) : null;
+    }
+
+    toggleReminder(match: FootballMatch): void {
+        const channel = this.channelFor(match);
+        const target = channel
+            ? buildXtreamNavigationTarget({
+                  playlistId: channel.playlistId,
+                  type: 'live',
+                  categoryId: channel.categoryId,
+                  itemId: channel.streamId,
+                  title: channel.name,
+              })
+            : null;
+        this.remindersService.toggle(
+            buildMatchReminder(
+                match,
+                channel,
+                channel && target
+                    ? {
+                          link: target.link,
+                          state: target.state,
+                          channelName: channel.name,
+                      }
+                    : undefined,
+                (this.translate.currentLang ?? 'ar').startsWith('ar')
+            )
+        );
     }
 
     watch(match: FootballMatch): void {

@@ -107,3 +107,19 @@
     font-weight: 700;
     opacity: 0.85;
 }
+
+.matches__lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    opacity: 0.85;
+
+    select {
+        background: rgba(255, 255, 255, 0.08);
+        color: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        padding: 6px 8px;
+    }
+}

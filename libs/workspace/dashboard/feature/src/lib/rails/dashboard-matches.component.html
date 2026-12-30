@@ -20,7 +20,10 @@
                     [match]="match"
                     [channel]="channelFor(match)"
                     [compact]="true"
+                    [showReminder]="true"
+                    [reminderOn]="reminderIds().has(match.id)"
                     (watch)="watch($event)"
+                    (reminderToggled)="toggleReminder($event)"
                 />
             }
         </div>

@@ -28,6 +28,7 @@ import {
     RuntimeCapabilitiesService,
     SettingsStore,
     EpgSourceSettingsService,
+    RemindersService,
 } from '@iptvnator/services';
 import {
     Language,
@@ -102,6 +103,7 @@ export class AppComponent implements OnInit {
     );
     private playlistOpenRequests = inject(PlaylistOpenRequestService);
     private runtime = inject(RuntimeCapabilitiesService);
+    private readonly reminders = inject(RemindersService);
     private readonly injector = inject(Injector);
     private readonly workspaceShellActions = inject(WORKSPACE_SHELL_ACTIONS);
     private readonly contextDrawer = inject(WorkspaceShellContextDrawerService);
@@ -127,6 +129,9 @@ export class AppComponent implements OnInit {
         // Keep the display awake while a built-in player is playing video
         // (Electron powerSaveBlocker / PWA Screen Wake Lock, issue #1095).
         this.playbackKeepAwake.start();
+
+        // Match/EPG reminders fire app-wide while the app runs.
+        this.reminders.start();
 
         // Parental lock: load the PIN hash and lock store, then keep the
         // in-memory catalogs in step with lock/unlock (issue #285).

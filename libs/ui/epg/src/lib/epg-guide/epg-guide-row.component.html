@@ -123,6 +123,24 @@
                     item.block.program.title
                 }}</span>
             </button>
+            @if (item.block.when === 'future') {
+                <button
+                    type="button"
+                    class="epg-guide-row__watch"
+                    [class.on]="reminderOn(item)"
+                    (click)="onReminderClick($event, item)"
+                    [attr.aria-label]="
+                        'REMINDERS.REMIND_ME_PROGRAM' | translate
+                    "
+                    [attr.aria-pressed]="reminderOn(item)"
+                >
+                    <mat-icon>{{
+                        reminderOn(item)
+                            ? 'notifications_active'
+                            : 'notifications_none'
+                    }}</mat-icon>
+                </button>
+            }
             @if (item.canCatchUp && item.block.when === 'past') {
                 <button
                     type="button"
