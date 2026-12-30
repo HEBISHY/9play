@@ -21,6 +21,8 @@ jobs:
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
 
             - name: Install pnpm
               uses: pnpm/action-setup@v6.1.1
@@ -136,7 +138,8 @@ jobs:
                   EXE="$(find dist/executables -maxdepth 2 -name '*-setup.exe' | head -n 1)"
                   LATEST_YML="$(find dist/executables -maxdepth 2 -name 'latest.yml' | head -n 1)"
                   BLOCKMAP="$(find dist/executables -maxdepth 2 -name '*.blockmap' | head -n 1)"
+                  node tools/release/9play-whats-new.mjs --version "${VERSION}" > whats-new.md
                   gh release create "${TAG}" "${EXE}" "${LATEST_YML}" "${BLOCKMAP}" \
                       --title "9PLAY ${VERSION} Windows" \
-                      --notes "9PLAY ${VERSION} Windows x64 installer built from ${{ github.sha }}. Installed copies update from inside the app." \
+                      --notes-file whats-new.md \
                       --latest
