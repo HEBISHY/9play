@@ -271,6 +271,88 @@ export function arabicTeamName(englishName: string): string {
     return TEAM_NAMES_AR[englishName.trim().toLowerCase()] ?? englishName;
 }
 
+/**
+ * STRICT (2026-12-30): foreign teams are shown in English. Sources
+ * state Arabic names, so known Arabic names map back to English;
+ * Latin names pass through. Unknown Arabic names stay as stated —
+ * never invent a transliteration.
+ */
+const TEAM_NAMES_EN: Readonly<Record<string, string>> = {
+    أرسنال: 'Arsenal',
+    تشيلسي: 'Chelsea',
+    ليفربول: 'Liverpool',
+    'مانشستر سيتي': 'Manchester City',
+    'مانشستر يونايتد': 'Manchester United',
+    توتنهام: 'Tottenham',
+    'توتنهام هوتسبير': 'Tottenham',
+    نيوكاسل: 'Newcastle United',
+    'نيوكاسل يونايتد': 'Newcastle United',
+    'أستون فيلا': 'Aston Villa',
+    إيفرتون: 'Everton',
+    'وست هام': 'West Ham',
+    'وست هام يونايتد': 'West Ham',
+    برايتون: 'Brighton',
+    'نوتنجهام فورست': 'Nottingham Forest',
+    'نوتنغهام فورست': 'Nottingham Forest',
+    فولهام: 'Fulham',
+    سندرلاند: 'Sunderland',
+    'كريستال بالاس': 'Crystal Palace',
+    برينتفورد: 'Brentford',
+    بورنموث: 'Bournemouth',
+    'ليدز يونايتد': 'Leeds United',
+    بيرنلي: 'Burnley',
+    وولفرهامبتون: 'Wolves',
+    'ريال مدريد': 'Real Madrid',
+    برشلونة: 'Barcelona',
+    'أتلتيكو مدريد': 'Atlético Madrid',
+    إشبيلية: 'Sevilla',
+    فالنسيا: 'Valencia',
+    'ريال بيتيس': 'Real Betis',
+    'ريال سوسيداد': 'Real Sociedad',
+    فياريال: 'Villarreal',
+    'أتلتيك بلباو': 'Athletic Club',
+    'إنتر ميلان': 'Inter',
+    ميلان: 'AC Milan',
+    يوفنتوس: 'Juventus',
+    نابولي: 'Napoli',
+    روما: 'Roma',
+    لاتسيو: 'Lazio',
+    أتالانتا: 'Atalanta',
+    'بايرن ميونخ': 'Bayern Munich',
+    'بوروسيا دورتموند': 'Borussia Dortmund',
+    لايبزيغ: 'RB Leipzig',
+    'باير ليفركوزن': 'Bayer Leverkusen',
+    'باريس سان جيرمان': 'Paris Saint-Germain',
+    مارسيليا: 'Marseille',
+    موناكو: 'Monaco',
+    ليل: 'Lille',
+    ليون: 'Lyon',
+};
+
+const FOREIGN_LEAGUES: ReadonlySet<MatchLeagueId> = new Set([
+    'eng',
+    'esp',
+    'ita',
+    'ger',
+    'fra',
+    'ucl',
+]);
+
+export function englishTeamName(name: string): string {
+    const trimmed = name.trim();
+    return TEAM_NAMES_EN[trimmed] ?? trimmed;
+}
+
+/** Display name: foreign leagues in English, Arab leagues in Arabic. */
+export function displayTeamName(
+    name: string,
+    leagueId: MatchLeagueId,
+    arabicUi: boolean
+): string {
+    if (FOREIGN_LEAGUES.has(leagueId)) return englishTeamName(name);
+    return arabicUi ? arabicTeamName(name) : name;
+}
+
 /** Local calendar day window [fromMs, toMs) for a day offset from today. */
 export function matchDayWindow(
     dayOffset: number,

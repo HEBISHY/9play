@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
-    arabicTeamName,
+    displayTeamName,
     bundledChannelLogo,
     isHalftime,
     MATCH_LEAGUES,
@@ -143,8 +143,22 @@ export class MatchCardComponent {
     }
 
     teamName(name: string): string {
-        return this.isArabic() ? arabicTeamName(name) : name;
+        return displayTeamName(name, this.match().leagueId, this.isArabic());
     }
+
+    /**
+     * STRICT (2026-12-30): the broadcaster logo IS the channel name;
+     * only what the logo lacks is printed beside it — the number
+     * (beIN Sports 4 -> "4") or variant (ON Sport MAX -> "MAX").
+     * No logo, no suffix: the name badge carries the full name.
+     */
+    readonly broadcasterSuffix = computed(() => {
+        if (!this.channelLogo()) return '';
+        const label = this.broadcasterLabel();
+        const variant = label.match(/\b(MAX|PLUS|PREMIUM)\b/i)?.[1];
+        const number = label.match(/(\d+)\s*(?:HD|FHD|4K|SD)?\s*$/i)?.[1];
+        return [variant?.toUpperCase(), number].filter(Boolean).join(' ');
+    });
 
     timeLabel(): string {
         return new Intl.DateTimeFormat(this.isArabic() ? 'ar-EG' : 'en-GB', {

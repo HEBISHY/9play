@@ -79,13 +79,50 @@ describe('MatchCardComponent reminder bell', () => {
         expect(el.querySelector('.match__channel-badge')).not.toBeNull();
     });
 
-    it('STRICT: longest team names render whole inside the card', () => {
+    it('STRICT: fixed card, one-line names clipped not wrapped', () => {
         const el = render(false);
-        const names = [...el.querySelectorAll('.match__team span')].map(
-            (s) => s.textContent?.trim()
-        );
-        expect(names).toContain(match.homeName);
-        expect(names).toContain(match.awayName);
+        const names = [...el.querySelectorAll('.match__team-name')];
+        expect(names.length).toBe(2);
+        // Full name kept as title; CSS clips the one line.
+        expect(names[0].getAttribute('title')).toBe(match.homeName);
+    });
+
+    it('STRICT: beIN logo is the name — only the number beside it', () => {
+        const el = render(false);
+        const bc = el.querySelector('.match__broadcaster');
+        expect(bc?.querySelector('.match__channel-logo')).not.toBeNull();
+        expect(
+            bc?.querySelector('.match__broadcaster-suffix')?.textContent?.trim()
+        ).toBe('1');
+        expect(bc?.textContent).not.toContain('beIN');
+        expect(bc?.getAttribute('aria-label')).toBe('beIN Sport 1');
+    });
+
+    it('STRICT: foreign teams in English, symmetric logo over name', () => {
+        TestBed.configureTestingModule({
+            imports: [MatchCardComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(MatchCardComponent);
+        fixture.componentRef.setInput('match', {
+            ...match,
+            leagueId: 'eng',
+            homeName: 'نيوكاسل يونايتد',
+            awayName: 'نوتنجهام فورست',
+            homeLogo: 'https://example.test/n.png',
+            awayLogo: 'https://example.test/f.png',
+        });
+        fixture.componentRef.setInput('compact', true);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        const teams = [...el.querySelectorAll('.match__team')];
+        expect(teams[0].textContent).toContain('Newcastle United');
+        expect(teams[1].textContent).toContain('Nottingham Forest');
+        for (const team of teams) {
+            expect(team.firstElementChild?.tagName).toBe('IMG');
+            expect(
+                team.lastElementChild?.classList.contains('match__team-name')
+            ).toBe(true);
+        }
     });
 
     it('STRICT: Egypt Cup without broadcaster shows ON Sport, no Watch', () => {
@@ -97,15 +134,16 @@ describe('MatchCardComponent reminder bell', () => {
             ...match,
             leagueId: 'egy-cup',
             broadcaster: '',
-            homeName: 'نيوكاسل يونايتد',
-            awayName: 'نوتنجهام فورست',
+            homeName: 'الأهلي',
+            awayName: 'الزمالك',
         });
         fixture.componentRef.setInput('compact', true);
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;
-        expect(el.textContent).toContain('ON Sport');
+        // Logo is the name; full name stays as the label.
+        expect(
+            el.querySelector('.match__broadcaster')?.getAttribute('aria-label')
+        ).toBe('ON Sport');
         expect(el.querySelector('.match__watch')).toBeNull();
-        expect(el.textContent).toContain('نيوكاسل يونايتد');
-        expect(el.textContent).toContain('نوتنجهام فورست');
     });
 });

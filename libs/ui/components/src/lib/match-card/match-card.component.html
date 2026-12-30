@@ -4,8 +4,7 @@
     [class.match--compact]="compact()"
 >
     <div class="match__row">
-        <div class="match__team match__team--home">
-            <span>{{ teamName(match().homeName) }}</span>
+        <div class="match__team">
             @if (match().homeLogo && !failedTeamLogos().has(match().homeLogo)) {
                 <img
                     [src]="match().homeLogo"
@@ -13,7 +12,10 @@
                     loading="lazy"
                     (error)="onTeamLogoError(match().homeLogo)"
                 />
+            } @else {
+                <span class="match__team-logo-spacer" aria-hidden="true"></span>
             }
+            <span class="match__team-name" [title]="teamName(match().homeName)">{{ teamName(match().homeName) }}</span>
         </div>
         <div class="match__mid">
             @if (match().state === 'upcoming') {
@@ -54,7 +56,10 @@
                     (error)="onTeamLogoError(match().awayLogo)"
                 />
             }
-            <span>{{ teamName(match().awayName) }}</span>
+            @if (!match().awayLogo || failedTeamLogos().has(match().awayLogo)) {
+                <span class="match__team-logo-spacer" aria-hidden="true"></span>
+            }
+            <span class="match__team-name" [title]="teamName(match().awayName)">{{ teamName(match().awayName) }}</span>
         </div>
     </div>
     <div class="match__foot">
@@ -74,7 +79,11 @@
                 </span>
             }
             @if (broadcasterLabel()) {
-                <span class="match__broadcaster">
+                <span
+                    class="match__broadcaster"
+                    [title]="broadcasterLabel()"
+                    [attr.aria-label]="broadcasterLabel()"
+                >
                     @if (channelLogo()) {
                         <img
                             class="match__channel-logo"
@@ -88,9 +97,11 @@
                             {{ broadcasterShort() }}
                         </span>
                     }
-                    <span class="match__broadcaster-name">
-                        {{ broadcasterLabel() }}
-                    </span>
+                    @if (broadcasterSuffix()) {
+                        <span class="match__broadcaster-suffix">
+                            {{ broadcasterSuffix() }}
+                        </span>
+                    }
                 </span>
             }
             @if (match().commentator) {

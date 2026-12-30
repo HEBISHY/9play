@@ -158,3 +158,18 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   بلا زر شاهد، ولا بطاقة بلا قناة أبدًا.
 - بطاقة مباريات الرئيسية: أسماء الفرق كاملة تلتف عند حدود الكلمات،
   لا تكسير حرفًا حرفًا (`overflow-wrap: anywhere` ممنوع فيها).
+
+
+## §10 Match card design (2026-12-30)
+
+- The broadcaster logo IS the channel name; only the number/variant
+  the logo lacks is printed beside it (beIN Sports 4 → logo + "4").
+  The full name stays as title/aria-label. No logo → name badge.
+- Card height and club-name size are fixed; a long name clips on one
+  line with an ellipsis (full name as title), never wraps the card
+  taller or breaks letter by letter.
+- Foreign teams (eng/esp/ita/ger/fra/ucl) are shown in English;
+  Arab leagues keep Arabic names.
+- Both teams are symmetric: logo above name, centred; time/score
+  clear in the middle; competition logo+name at readable size;
+  card border clearly readable against the page background.
