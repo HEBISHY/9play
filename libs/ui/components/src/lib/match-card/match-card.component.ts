@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     effect,
     inject,
     input,
@@ -13,7 +14,6 @@ import {
     arabicTeamName,
     bundledChannelLogo,
     isHalftime,
-    MATCH_LEAGUES,
     startsInMinutes,
     type FootballMatch,
     type MatchChannel,
@@ -36,6 +36,19 @@ import {
 })
 export class MatchCardComponent {
     private readonly translate = inject(TranslateService);
+    private readonly destroyRef = inject(DestroyRef);
+    /**
+     * STRICT: the card surface follows the body theme class, so the
+     * bundled logo variant must too — dark card, light logo variant.
+     * Observed live so a theme switch repaints existing cards.
+     */
+    readonly darkTheme = signal(
+        typeof document !== 'undefined' &&
+            document.body.classList.contains('dark-theme')
+    );
+    /** Team logo URLs that failed to load: hidden, never broken icons. */
+    readonly failedTeamLogos = signal<ReadonlySet<string>>(new Set());
+    private readonly failedChannelLogo = signal('');
 
     readonly match = input.required<FootballMatch>();
     /** Subscription channel matched to the broadcaster, if any. */
@@ -63,7 +76,7 @@ export class MatchCardComponent {
 
     /** Bundled broadcaster logo wins; subscription icon is fallback. */
     readonly bundledLogo = computed(() =>
-        bundledChannelLogo(this.broadcasterLabel())
+        bundledChannelLogo(this.broadcasterLabel(), this.darkTheme())
     );
     readonly halftime = computed(() => isHalftime(this.match()));
     readonly startsIn = computed(() =>
@@ -71,14 +84,30 @@ export class MatchCardComponent {
     );
 
     constructor() {
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(() =>
+                this.darkTheme.set(
+                    document.body.classList.contains('dark-theme')
+                )
+            );
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class'],
+            });
+            this.destroyRef.onDestroy(() => observer.disconnect());
+        }
         effect(() => {
             const bundled = this.bundledLogo();
             if (bundled) {
-                this.channelLogo.set(bundled);
+                this.channelLogo.set(
+                    bundled === this.failedChannelLogo() ? '' : bundled
+                );
                 return;
             }
             const icon = this.channel()?.icon ?? '';
-            this.channelLogo.set(icon);
+            this.channelLogo.set(
+                icon === this.failedChannelLogo() ? '' : icon
+            );
             if (icon)
                 void stripWhiteBox(icon).then((clean) => {
                     if ((this.channel()?.icon ?? '') === icon) {
@@ -87,23 +116,19 @@ export class MatchCardComponent {
                 });
         });
     }
-    /**
-     * Source broadcaster first; else the suggested subscription
-     * channel; else the league fallback (Egypt Cup → ON Sport,
-     * Saudi league → SSC) so the card never shows no channel at
-     * all. Fallback/suggestion is marked suggested in the template.
-     */
     readonly broadcasterLabel = computed(
-        () =>
-            this.match().broadcaster ||
-            this.channel()?.name ||
-            MATCH_LEAGUES.find((l) => l.id === this.match().leagueId)
-                ?.fallbackBroadcaster ||
-            ''
+        () => this.match().broadcaster || this.channel()?.name || ''
     );
-    readonly broadcasterSuggested = computed(
-        () => !this.match().broadcaster && !!this.broadcasterLabel()
-    );
+
+    /** STRICT: a failed channel logo becomes the name badge. */
+    onChannelLogoError(): void {
+        this.failedChannelLogo.set(this.channelLogo());
+        this.channelLogo.set('');
+    }
+
+    onTeamLogoError(url: string): void {
+        this.failedTeamLogos.update((failed) => new Set(failed).add(url));
+    }
 
     teamName(name: string): string {
         return this.isArabic() ? arabicTeamName(name) : name;

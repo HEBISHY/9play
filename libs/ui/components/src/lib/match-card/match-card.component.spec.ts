@@ -21,6 +21,7 @@ const match: FootballMatch = {
 };
 
 describe('MatchCardComponent reminder bell', () => {
+    let fixtureRef: { detectChanges(): void } | null = null;
     function render(reminderOn: boolean) {
         TestBed.configureTestingModule({
             imports: [MatchCardComponent, TranslateModule.forRoot()],
@@ -31,6 +32,7 @@ describe('MatchCardComponent reminder bell', () => {
         fixture.componentRef.setInput('showReminder', true);
         fixture.componentRef.setInput('reminderOn', reminderOn);
         fixture.detectChanges();
+        fixtureRef = fixture;
         return fixture.nativeElement as HTMLElement;
     }
 
@@ -49,6 +51,32 @@ describe('MatchCardComponent reminder bell', () => {
         const bell = el.querySelector('.match__bell');
         expect(bell?.classList.contains('on')).toBe(true);
         expect(bell?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('STRICT: dark theme card shows the light beIN logo variant', () => {
+        document.body.classList.add('dark-theme');
+        try {
+            const el = render(false);
+            const img = el.querySelector<HTMLImageElement>(
+                '.match__channel-logo'
+            );
+            expect(img?.getAttribute('src')).toBe(
+                'assets/channel-logos/bein-sports-dark-theme.svg'
+            );
+        } finally {
+            document.body.classList.remove('dark-theme');
+        }
+    });
+
+    it('STRICT: failed channel logo becomes a name badge, never broken', () => {
+        const el = render(false);
+        const img = el.querySelector<HTMLImageElement>(
+            '.match__channel-logo'
+        );
+        img?.dispatchEvent(new Event('error'));
+        fixtureRef?.detectChanges();
+        expect(el.querySelector('.match__channel-logo')).toBeNull();
+        expect(el.querySelector('.match__channel-badge')).not.toBeNull();
     });
 
     it('STRICT: longest team names render whole inside the card', () => {

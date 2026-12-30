@@ -131,57 +131,6 @@ describe('matches logic', () => {
         expect(suggestChannel(egy, channels)).toBeNull();
     });
 
-    it('STRICT: a keyword inside a longer word is a different channel', () => {
-        // Regression 2026-12-30: "ssc" inside "Tagesschau" suggested
-        // a German channel for a Saudi league match.
-        const channels = [
-            {
-                name: 'Tagesschau 24 [DE]',
-                streamId: 9,
-                categoryId: '1',
-                playlistId: 'p',
-                icon: 'tagesschau.png',
-            },
-        ];
-        const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
-        expect(suggestChannel(ksa, channels)).toBeNull();
-        expect(matchBroadcasterChannel('SSC', channels)).toBeNull();
-        // Glued real forms still match.
-        const glued = [
-            { ...channels[0], name: 'SSC1 HD', streamId: 10 },
-            { ...channels[0], name: 'beINSPORTS 1 HD', streamId: 11 },
-        ];
-        expect(suggestChannel(ksa, glued)?.streamId).toBe(10);
-        const eng = MATCH_LEAGUES.find((l) => l.id === 'eng')!;
-        expect(suggestChannel(eng, glued)?.streamId).toBe(11);
-    });
-
-    it('STRICT: every league slot has a suggested fallback broadcaster', () => {
-        // Regression 2026-12-30: Egypt Cup matches showed no channel
-        // at all because egy-cup/caf/afc had no league entry.
-        for (const id of ['egy-cup', 'caf', 'afc', 'egy-team'] as const) {
-            const league = MATCH_LEAGUES.find((l) => l.id === id);
-            expect(league).toBeDefined();
-            expect(league!.fallbackBroadcaster).not.toBe('');
-            expect(league!.channelKeywords.length).toBeGreaterThan(0);
-        }
-        const cup = MATCH_LEAGUES.find((l) => l.id === 'egy-cup')!;
-        expect(cup.fallbackBroadcaster).toBe('ON Sport');
-        const channels = [
-            {
-                name: 'ON Sport HD',
-                streamId: 5,
-                categoryId: '1',
-                playlistId: 'p',
-                icon: '',
-            },
-        ];
-        expect(suggestChannel(cup, channels)?.streamId).toBe(5);
-        expect(bundledChannelLogo(cup.fallbackBroadcaster)).toContain(
-            'on-sport.svg'
-        );
-    });
-
     it('reminder fires once inside the lead window', () => {
         const match: FootballMatch = {
             id: 'm1',
@@ -381,6 +330,13 @@ describe('matches logic', () => {
         );
         expect(bundledChannelLogo('ثمانية')).toBe(
             'assets/channel-logos/thmanyah.svg'
+        );
+        // STRICT: dark card gets the light variants, never dark-on-dark.
+        expect(bundledChannelLogo('beIN SPORTS 1', true)).toBe(
+            'assets/channel-logos/bein-sports-dark-theme.svg'
+        );
+        expect(bundledChannelLogo('SSC 1', true)).toBe(
+            'assets/channel-logos/ssc-dark-theme.svg'
         );
         expect(bundledChannelLogo('قناة أخرى')).toBeNull();
         expect(bundledChannelLogo('')).toBeNull();

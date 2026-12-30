@@ -5,21 +5,17 @@
 
 .match {
     padding: 10px 16px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid var(--app-separator);
     border-radius: 16px;
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.065),
-        rgba(255, 255, 255, 0.035)
-    );
-    color: #fff;
+    background: var(--app-widget-bg);
+    color: var(--app-body-color);
 
     &--live {
         border-color: rgba(255, 200, 1, 0.45);
-        background: linear-gradient(
-            180deg,
-            rgba(255, 200, 1, 0.1),
-            rgba(255, 255, 255, 0.035)
+        background: color-mix(
+            in srgb,
+            rgba(255, 200, 1, 0.12),
+            var(--app-widget-bg)
         );
     }
 
@@ -79,7 +75,7 @@
 
     &__minute {
         display: block;
-        color: #8fb2bf;
+        color: var(--app-muted-color);
         font-size: 12px;
         font-weight: 700;
 
@@ -89,7 +85,7 @@
 
         &--soon {
             display: block;
-            color: #ffc801;
+            color: var(--app-selection-text-color);
         }
     }
 
@@ -99,7 +95,7 @@
         gap: 10px;
         margin-top: 8px;
         padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        border-top: 1px solid var(--app-separator);
     }
 
     &__meta {
@@ -109,7 +105,7 @@
         align-items: center;
         gap: 6px 14px;
         min-width: 0;
-        color: #cfe3ea;
+        color: var(--app-body-color);
         font-size: 12.5px;
         font-weight: 600;
     }
@@ -143,7 +139,7 @@
         border: 1px solid rgba(255, 200, 1, 0.55);
         border-radius: 8px;
         background: rgba(255, 200, 1, 0.1);
-        color: #ffc801;
+        color: var(--app-selection-text-color);
         font-size: 11px;
         font-weight: 900;
         line-height: 1.15;
@@ -151,7 +147,7 @@
     }
 
     &__commentator {
-        color: #a9c4cf;
+        color: var(--app-muted-color);
     }
 
     &__actions {
@@ -168,10 +164,10 @@
         width: 38px;
         height: 38px;
         flex: none;
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        border: 1px solid var(--app-separator);
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
-        color: #cfe3ea;
+        background: var(--app-hover-overlay);
+        color: var(--app-body-color);
         cursor: pointer;
 
         svg {
@@ -241,7 +237,7 @@
     .match__broadcaster-name {
         font-size: 13.5px;
         font-weight: 800;
-        color: #fff;
+        color: var(--app-heading-color);
     }
 
     .match__bell {
@@ -305,18 +301,3 @@
     }
 }
 
-// Bundled broadcaster logos stay readable in both themes: SSC's dark
-// blue mark swaps to a lightened variant on dark cards, and beIN's
-// purple/white mark gets contrast so it reads at card size.
-:host-context(body.dark-theme) .match__channel-logo[src$='ssc.svg'] {
-    content: url('/assets/channel-logos/ssc-dark-theme.svg');
-}
-.match__channel-logo[src$='bein-sports.svg'] {
-    filter: contrast(1.1)
-        drop-shadow(0 0 5px rgba(255, 255, 255, 0.35))
-        drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
-}
-
-:host-context(body.dark-theme) .match__channel-logo[src$='bein-sports.svg'] {
-    content: url('/assets/channel-logos/bein-sports-dark-theme.svg');
-}

@@ -7,8 +7,12 @@
 .matches {
     min-height: 100%;
     padding: 20px 30px 24px;
-    background: radial-gradient(1100px 600px at 75% -10%, #14586a, #101d24 60%);
-    color: #fff;
+    background: radial-gradient(
+        1100px 600px at 75% -10%,
+        color-mix(in srgb, var(--app-heading-color) 22%, var(--app-content-bg)),
+        var(--app-content-bg) 60%
+    );
+    color: var(--app-body-color);
 
     // Header band (owner request 2026-12-30): title + subtitle on one
     // side, day switcher + reminder lead grouped on the other, one
@@ -20,9 +24,9 @@
         flex-wrap: wrap;
         gap: 12px 24px;
         padding: 16px 20px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--app-separator);
         border-radius: 18px;
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--app-widget-bg);
     }
 
     &__heading {
@@ -45,7 +49,7 @@
 
     &__sub {
         margin: 4px 0 0;
-        color: #a9c4cf;
+        color: var(--app-muted-color);
         font-size: 13px;
     }
 
@@ -53,24 +57,24 @@
         display: flex;
         gap: 4px;
         padding: 4px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--app-separator);
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--app-hover-overlay);
 
         button {
             padding: 7px 18px;
             border: 0;
             border-radius: 999px;
             background: transparent;
-            color: #cfe3ea;
+            color: var(--app-body-color);
             font: inherit;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
 
             &.on {
-                background: #fff;
-                color: #172b36;
+                background: var(--app-heading-color);
+                color: var(--app-content-bg);
             }
         }
     }
@@ -86,7 +90,7 @@
 
     &__empty {
         margin-top: 32px;
-        color: #a9c4cf;
+        color: var(--app-muted-color);
         font-size: 15px;
         text-align: center;
     }
@@ -109,7 +113,7 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: rgba(255, 255, 255, 0.12);
+            background: var(--app-separator);
         }
     }
 
@@ -134,13 +138,13 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #cfe3ea;
+    color: var(--app-body-color);
     white-space: nowrap;
 
     select {
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--app-hover-overlay);
         color: inherit;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid var(--app-separator);
         border-radius: 999px;
         padding: 7px 12px;
         font: inherit;
