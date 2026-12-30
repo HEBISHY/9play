@@ -617,3 +617,8 @@
 .rail-links.is-expanded .portal-rail-link .rail-link-label {
     flex: none;
 }
+
+// Matches tab in Rubik, like the whole matches section (2026-12-30).
+.portal-rail-link[href*='matches'] .rail-link-label {
+    font-family: 'Rubik', sans-serif;
+}
