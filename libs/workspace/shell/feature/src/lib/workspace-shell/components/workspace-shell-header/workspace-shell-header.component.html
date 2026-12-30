@@ -3,7 +3,7 @@
     [class.is-settings-route]="isSettingsRoute()"
     [appLayoutSlide]="leadingNavigationKey()"
     [layoutSlideRecordOn]="controlsLayoutKey()"
-    layoutSlideTargets=".header-brand, .context-drawer-toggle, .playlist-switcher, .search-field, .header-actions"
+    layoutSlideTargets=".context-drawer-toggle, .search-field, .header-actions"
 >
     <!-- The page's Back, or browser history while an in-app previous page
          exists, at the far left of the header, before the brand. The rail
@@ -38,20 +38,6 @@
         ></span>
     }
 
-    <span class="header-brand" aria-label="9PLAY">
-        <img
-            class="header-brand-logo brand-symbol-transparent"
-            src="assets/icons/9play-symbol-light-theme.png"
-            alt=""
-        />
-        <span class="header-brand-text"
-            ><span class="header-brand-name"
-                ><span class="header-brand-nine">9</span
-                ><span class="header-brand-play">PLAY</span></span
-            ><span class="header-brand-by">BY ALAA HEBISHY</span></span
-        >
-    </span>
-
     <!-- Phone-only (≤640px, CSS-hidden above): on phones the context panel
          is an off-canvas drawer, and this button is the only way to open
          it. A detail page's Back replaces it (one navigation icon, as in
@@ -80,20 +66,10 @@
         </button>
     }
 
-    <!-- Playlist switcher hidden on /settings: those controls are
-         playlist-scoped, but Settings is a global page. Per the UX
-         audit, leaving them visible implied switching playlists changes
-         which settings you're editing. -->
+    <!-- Source switching lives in the Sources section only (owner
+         request 2026-12-30): no playlist switcher in the top bar. The
+         remaining-subscription badge stays beside the search. -->
     @if (!isSettingsRoute()) {
-        <app-playlist-switcher
-            class="playlist-switcher"
-            [currentTitle]="playlistTitle()"
-            [subtitle]="playlistSubtitle()"
-            (accountInfoForPlaylistRequested)="
-                onAccountInfoForPlaylistRequested($event)
-            "
-            (addPlaylistRequested)="onAddPlaylistRequested()"
-        />
         <!-- Remaining subscription of the active Xtream source, beside
              its name so it is seen on every page. -->
         <app-subscription-badge />

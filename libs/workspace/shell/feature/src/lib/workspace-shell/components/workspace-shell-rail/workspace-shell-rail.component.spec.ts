@@ -174,14 +174,16 @@ describe('WorkspaceShellRailComponent', () => {
         ).toEqual(['WORKSPACE.SHELL.RAIL_MAIN_NAVIGATION']);
     });
 
-    it('has no brand mark duplicating the first workspace link', () => {
+    it('leads the rail with the brand lockup above the links', () => {
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.querySelector('img')).toBeNull();
+        expect(
+            fixture.nativeElement.querySelector('.rail-brand-logo')
+        ).not.toBeNull();
         expect(
             fixture.nativeElement.querySelector('.app-rail')?.firstElementChild
-                ?.tagName
-        ).toBe('APP-WORKSPACE-SHELL-RAIL-LINKS');
+                ?.classList
+        ).toContain('rail-brand');
     });
 
     describe('server status', () => {
@@ -307,5 +309,26 @@ describe('WorkspaceShellRailComponent', () => {
                 .click();
             expect(manage).toHaveBeenCalled();
         });
+    });
+
+    it('shows the 9PLAY brand lockup at the top of the rail', () => {
+        fixture.detectChanges();
+        const brand = fixture.nativeElement.querySelector('.rail-brand');
+        expect(brand).not.toBeNull();
+        expect(
+            fixture.nativeElement.querySelector('.rail-brand-nine')
+                ?.textContent
+        ).toBe('9');
+        expect(
+            fixture.nativeElement.querySelector('.rail-brand-play')
+                ?.textContent
+        ).toBe('PLAY');
+        expect(
+            fixture.nativeElement.querySelector('.rail-brand-by')?.textContent
+        ).toBe('BY ALAA HEBISHY');
+        // Brand precedes the section links.
+        expect(brand?.nextElementSibling?.tagName.toLowerCase()).toBe(
+            'app-workspace-shell-rail-links'
+        );
     });
 });

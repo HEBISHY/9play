@@ -22,7 +22,6 @@ import {
     PHONE_VIEWPORT_QUERY,
     viewportMediaQuery,
 } from '@iptvnator/ui/breakpoints';
-import { PlaylistSwitcherComponent } from '@iptvnator/playlist/shared/ui';
 import {
     WorkspaceBackTarget,
     WorkspaceHeaderAction,
@@ -59,7 +58,6 @@ import {
         MatMenuItem,
         MatMenuTrigger,
         MatTooltip,
-        PlaylistSwitcherComponent,
         SubscriptionBadgeComponent,
         TranslatePipe,
     ],

@@ -563,3 +563,68 @@
     // windows. Match the rail gradient's bottom colour.
     background: #172b36;
 }
+
+// Brand lockup at the top of the rail (owner request 2026-12-30),
+// moved out of the top bar. Same symbol, colours and BY line as before.
+.rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--workspace-header-band, 56px);
+    padding: 6px 14px;
+    pointer-events: none;
+}
+
+.rail-brand-logo {
+    display: block;
+    height: 40px;
+    width: auto;
+    flex: none;
+    object-fit: contain;
+}
+
+.rail-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.05;
+}
+
+.rail-brand-by {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--app-heading-color, inherit);
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
+.rail-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--app-heading-color, inherit);
+}
+
+.rail-brand-play {
+    color: #00aff5;
+}
+
+@include bp.width-below(phone) {
+    .rail-brand {
+        width: auto;
+        min-height: 0;
+        padding: 2px 6px;
+    }
+
+    .rail-brand-logo {
+        height: 30px;
+    }
+
+    .rail-brand-text {
+        display: none;
+    }
+}
