@@ -454,7 +454,7 @@
     width: 100%;
     min-height: 60px;
     padding: 6px 14px;
-    color: #fff;
+    color: var(--app-body-color);
 
     mat-icon {
         width: 24px;
@@ -462,13 +462,13 @@
         font-size: 24px;
         background: transparent;
         box-shadow: none;
-        color: #fff;
+        color: var(--app-body-color);
     }
 
     .rail-link-label {
         font-size: 10.5px;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.82);
+        color: var(--app-muted-color);
     }
 
     &.is-active {
@@ -478,11 +478,11 @@
         mat-icon {
             transform: none;
             box-shadow: none;
-            color: #ffc801;
+            color: var(--app-selection-text-color);
         }
 
         .rail-link-label {
-            color: #ffc801 !important;
+            color: var(--app-selection-text-color) !important;
             font-weight: 700;
         }
     }
@@ -550,18 +550,22 @@
     }
 }
 
-// The unified rail is dark oceanic in both themes, so the white line
-// icons and gold active state read the same in the one medium rail.
+// The rail follows the theme like every surface: oceanic tint over
+// the rail token, so light theme lightens the rail too.
 .app-rail {
-    background: linear-gradient(180deg, #114c5a 0%, #172b36 55%);
-    border-right-color: rgba(255, 255, 255, 0.1);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--app-heading-color) 22%, var(--app-rail-bg)),
+        var(--app-rail-bg) 55%
+    );
+    border-right-color: var(--app-separator);
 }
 
 .rail-footer {
     // Opaque: Settings is sticky-pinned, and a transparent footer let
     // the last section (Sources) show through and overlap it on short
     // windows. Match the rail gradient's bottom colour.
-    background: #172b36;
+    background: var(--app-rail-bg);
 }
 
 // Brand lockup at the top of the rail (owner request 2026-12-30),
