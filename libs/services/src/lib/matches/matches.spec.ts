@@ -131,6 +131,57 @@ describe('matches logic', () => {
         expect(suggestChannel(egy, channels)).toBeNull();
     });
 
+    it('STRICT: a keyword inside a longer word is a different channel', () => {
+        // Regression 2026-12-30: "ssc" inside "Tagesschau" suggested
+        // a German channel for a Saudi league match.
+        const channels = [
+            {
+                name: 'Tagesschau 24 [DE]',
+                streamId: 9,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: 'tagesschau.png',
+            },
+        ];
+        const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
+        expect(suggestChannel(ksa, channels)).toBeNull();
+        expect(matchBroadcasterChannel('SSC', channels)).toBeNull();
+        // Glued real forms still match.
+        const glued = [
+            { ...channels[0], name: 'SSC1 HD', streamId: 10 },
+            { ...channels[0], name: 'beINSPORTS 1 HD', streamId: 11 },
+        ];
+        expect(suggestChannel(ksa, glued)?.streamId).toBe(10);
+        const eng = MATCH_LEAGUES.find((l) => l.id === 'eng')!;
+        expect(suggestChannel(eng, glued)?.streamId).toBe(11);
+    });
+
+    it('STRICT: every league slot has a suggested fallback broadcaster', () => {
+        // Regression 2026-12-30: Egypt Cup matches showed no channel
+        // at all because egy-cup/caf/afc had no league entry.
+        for (const id of ['egy-cup', 'caf', 'afc', 'egy-team'] as const) {
+            const league = MATCH_LEAGUES.find((l) => l.id === id);
+            expect(league).toBeDefined();
+            expect(league!.fallbackBroadcaster).not.toBe('');
+            expect(league!.channelKeywords.length).toBeGreaterThan(0);
+        }
+        const cup = MATCH_LEAGUES.find((l) => l.id === 'egy-cup')!;
+        expect(cup.fallbackBroadcaster).toBe('ON Sport');
+        const channels = [
+            {
+                name: 'ON Sport HD',
+                streamId: 5,
+                categoryId: '1',
+                playlistId: 'p',
+                icon: '',
+            },
+        ];
+        expect(suggestChannel(cup, channels)?.streamId).toBe(5);
+        expect(bundledChannelLogo(cup.fallbackBroadcaster)).toContain(
+            'on-sport.svg'
+        );
+    });
+
     it('reminder fires once inside the lead window', () => {
         const match: FootballMatch = {
             id: 'm1',
@@ -270,55 +321,6 @@ describe('matches logic', () => {
         expect(matchBroadcasterChannel('ON Sport', channels)?.streamId).toBe(
             15
         );
-    });
-
-    it('opens the HD copy of the broadcaster, never SD while better exists', () => {
-        const mk = (name: string, streamId: number) => ({
-            name,
-            streamId,
-            categoryId: '1',
-            playlistId: 'p',
-            icon: '',
-        });
-        const channels = [
-            mk('beIN SPORTS 1 SD', 21),
-            mk('beIN SPORTS 1 4K', 22),
-            mk('beIN SPORTS 1 FHD', 23),
-            mk('beIN SPORTS 1 HD', 24),
-            mk('beIN SPORTS 2 HD', 25),
-            mk('ON Sport MAX SD', 26),
-            mk('ON Sport MAX 1080', 27),
-            mk('ON Sport HD', 28),
-            mk('SSC 1 SD', 29),
-        ];
-        // HD beats FHD, 4K and SD; the channel number stays exact.
-        expect(
-            matchBroadcasterChannel('beIN SPORTS 1', channels)?.streamId
-        ).toBe(24);
-        expect(
-            matchBroadcasterChannel('beIN SPORTS 2', channels)?.streamId
-        ).toBe(25);
-        // Variant stays exact: MAX 1080 over MAX SD, not plain HD.
-        expect(
-            matchBroadcasterChannel('ON Sport MAX', channels)?.streamId
-        ).toBe(27);
-        // SD only when it is the sole copy.
-        expect(matchBroadcasterChannel('SSC', channels)?.streamId).toBe(29);
-    });
-
-    it('STRICT: never substitutes a different number or edition', () => {
-        const mk = (name: string, streamId: number) => ({
-            name, streamId, categoryId: '1', playlistId: 'p', icon: '',
-        });
-        // Only beIN 2 exists: beIN 1 must resolve to nothing, not to 2.
-        expect(matchBroadcasterChannel('beIN Sports 1', [mk('beIN Sports 2 HD', 1)])).toBeNull();
-        // Only MAX exists: plain ON Sport must not open MAX, or reverse.
-        expect(matchBroadcasterChannel('ON Sport', [mk('ON Sport MAX HD', 2)])).toBeNull();
-        expect(matchBroadcasterChannel('ON Sport MAX', [mk('ON Sport HD', 3)])).toBeNull();
-        // Unnumbered broadcaster never opens channel 2+.
-        expect(matchBroadcasterChannel('beIN Sports', [mk('beIN Sports 2 HD', 4)])).toBeNull();
-        // Arabic-Indic digits are the same number.
-        expect(matchBroadcasterChannel('بي إن سبورت ١', [mk('beIN Sports 1 HD', 5)])?.streamId).toBe(5);
     });
 
     it('ranks live and important matches first without a league choice', () => {

@@ -68,6 +68,11 @@
                     }
                     <span class="match__broadcaster-name">
                         {{ broadcasterLabel() }}
+                        @if (broadcasterSuggested()) {
+                            <span class="match__suggested">
+                                {{ 'MATCHES.SUGGESTED_SHORT' | translate }}
+                            </span>
+                        }
                     </span>
                 </span>
             }
