@@ -173,3 +173,13 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
 - Both teams are symmetric: logo above name, centred; time/score
   clear in the middle; competition logo+name at readable size;
   card border clearly readable against the page background.
+
+## §11 No two simultaneous matches on one channel (2026-12-30)
+
+- Broadcaster enrichment joins sources by league + kickoff + both
+  clubs similar, never exact spelling only (نوتنجهام/نوتينجهام).
+- A broadcaster claimed by two overlapping matches is kept only for
+  the most important one and cleared on the rest.
+- Channel assignment is resolved for all matches at once: exact
+  broadcaster first, and a league suggestion never takes a channel
+  an overlapping match claims. No free channel = no Watch.

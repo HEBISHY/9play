@@ -10,7 +10,10 @@ import {
     type MatchChannel,
     channelKeywordMatches,
 } from './matches';
-import { normalizeChannelName } from './matches-ranking';
+import {
+    normalizeChannelName,
+    resolveBroadcasterConflicts,
+} from './matches-ranking';
 import { parseScores365Games, scores365GamesUrl } from './scores365';
 import { parseYallakoraMatches, yallakoraMatchCenterUrl } from './yallakora';
 
@@ -203,7 +206,11 @@ export class MatchesDataService {
         }
         const yallakora = yallakoraPromise ? await yallakoraPromise : [];
         if (yallakora.length > 0) {
-            return { matches: yallakora, source: 'yallakora', failed: false };
+            return {
+                matches: resolveBroadcasterConflicts(yallakora),
+                source: 'yallakora',
+                failed: false,
+            };
         }
         // Yesterday-live merge only: no ESPN fan-out for an empty day.
         if (!allowEspn) return { matches: [], source: 'none', failed: false };
@@ -390,19 +397,58 @@ function normalizeTeam(name: string): string {
         .toLowerCase();
 }
 
-/** Copy broadcaster/commentator from Yallakora onto primary matches. */
+function editDistance(a: string, b: string): number {
+    const rows = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) rows[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+        for (let j = 1; j <= b.length; j++)
+            rows[i][j] = Math.min(
+                rows[i - 1][j] + 1,
+                rows[i][j - 1] + 1,
+                rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+            );
+    return rows[a.length][b.length];
+}
+
+/** Same club written differently (نوتنجهام / نوتينجهام فورست). */
+function teamSimilar(a: string, b: string): boolean {
+    const x = normalizeTeam(a);
+    const y = normalizeTeam(b);
+    if (!x || !y) return false;
+    if (x === y || x.includes(y) || y.includes(x)) return true;
+    const longest = Math.max(x.length, y.length);
+    return longest >= 5 && editDistance(x, y) <= Math.max(1, longest / 6);
+}
+
+/**
+ * Copy broadcaster/commentator from Yallakora onto primary matches.
+ * STRICT: sources spell clubs differently (365Scores نوتنجهام فورست
+ * vs Yallakora نوتينجهام فورست), and an exact-name join silently
+ * dropped that match's beIN Sports 5, so the league suggestion put
+ * it on beIN Sports 1 beside another simultaneous match. Join by
+ * league + kickoff + both clubs similar; then no two simultaneous
+ * matches may claim the same broadcaster.
+ */
 export function enrichBroadcasters(
     matches: readonly FootballMatch[],
     yallakora: readonly FootballMatch[]
 ): FootballMatch[] {
-    if (yallakora.length === 0) return [...matches];
-    return matches.map((match) => {
-        const hit = yallakora.find(
-            (y) =>
-                y.leagueId === match.leagueId &&
-                normalizeTeam(y.homeName) === normalizeTeam(match.homeName) &&
-                normalizeTeam(y.awayName) === normalizeTeam(match.awayName)
-        );
+    if (yallakora.length === 0)
+        return resolveBroadcasterConflicts(matches);
+    const enriched = matches.map((match) => {
+        const hit = yallakora
+            .filter(
+                (y) =>
+                    y.leagueId === match.leagueId &&
+                    Math.abs(y.kickoffMs - match.kickoffMs) <= 90 * 60_000 &&
+                    teamSimilar(y.homeName, match.homeName) &&
+                    teamSimilar(y.awayName, match.awayName)
+            )
+            .sort(
+                (a, b) =>
+                    Math.abs(a.kickoffMs - match.kickoffMs) -
+                    Math.abs(b.kickoffMs - match.kickoffMs)
+            )[0];
         if (!hit || (!hit.broadcaster && !hit.commentator)) return match;
         return {
             ...match,
@@ -410,6 +456,7 @@ export function enrichBroadcasters(
             commentator: match.commentator || hit.commentator,
         };
     });
+    return resolveBroadcasterConflicts(enriched);
 }
 
 /** Identity for cross-day deduplication (ids differ between sources). */

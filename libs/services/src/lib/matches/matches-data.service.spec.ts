@@ -34,6 +34,49 @@ describe('matches speed: enrichment + channel filter', () => {
         expect(enriched[0].commentator).toBe('معلق');
     });
 
+    it('STRICT: club spelled differently still gets its channel (beIN 5, not suggested beIN 1)', () => {
+        const kickoffMs = Date.now() + 3600_000;
+        const enriched = enrichBroadcasters(
+            [
+                match({
+                    id: 'new', leagueId: 'eng', kickoffMs,
+                    homeName: 'نيوكاسل يونايتد', awayName: 'نوتنجهام فورست',
+                }),
+                match({
+                    id: 'ful', leagueId: 'eng', kickoffMs,
+                    homeName: 'فولهام', awayName: 'أرسنال',
+                }),
+            ],
+            [
+                match({
+                    id: 'yk1', leagueId: 'eng', kickoffMs,
+                    homeName: 'نيوكاسل', awayName: 'نوتينجهام فورست',
+                    broadcaster: 'beIN SPORTS 5',
+                }),
+                match({
+                    id: 'yk2', leagueId: 'eng', kickoffMs,
+                    homeName: 'فولهام', awayName: 'أرسنال',
+                    broadcaster: 'beIN SPORTS 1',
+                }),
+            ]
+        );
+        expect(enriched[0].broadcaster).toBe('beIN SPORTS 5');
+        expect(enriched[1].broadcaster).toBe('beIN SPORTS 1');
+    });
+
+    it('STRICT: simultaneous matches never claim the same broadcaster', () => {
+        const kickoffMs = Date.now() + 3600_000;
+        const enriched = enrichBroadcasters(
+            [
+                match({ id: 'a', leagueId: 'eng', kickoffMs, homeName: 'أرسنال', awayName: 'فولهام', broadcaster: 'beIN SPORTS 1' }),
+                match({ id: 'b', leagueId: 'eng', kickoffMs, homeName: 'نيوكاسل', awayName: 'سندرلاند', broadcaster: 'beIN SPORTS 1' }),
+            ],
+            []
+        );
+        const claims = enriched.map((m) => m.broadcaster).filter(Boolean);
+        expect(claims).toEqual(['beIN SPORTS 1']);
+    });
+
     it('keeps only channels that can carry a match', () => {
         expect(isMatchChannelName('beIN Sports 1 HD')).toBe(true);
         expect(isMatchChannelName('أون سبورت')).toBe(true);

@@ -6,6 +6,8 @@ import {
     channelQualityTier,
     foldMatchName,
     isBetterKey,
+    MATCH_LEAGUES,
+    suggestChannel,
     type FootballMatch,
     type MatchChannel,
     type MatchLeagueId,
@@ -295,4 +297,91 @@ export function startsInMinutes(
     const diff = match.kickoffMs - nowMs;
     if (diff <= 0 || diff > 2 * 3600_000) return null;
     return Math.max(1, Math.round(diff / 60_000));
+}
+
+/** Channel identity ignoring quality copies (beIN Sports 1 HD = 1). */
+export function channelIdentity(name: string): string {
+    return normalizeChannelName(name)
+        .replace(/(^| )(hd|fhd|uhd|4k|sd|1080p?|720p?|2160p?|480p?|360p?)(?=$| )/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+const MATCH_WINDOW_MS = 2 * 3600_000;
+function overlaps(a: FootballMatch, b: FootballMatch): boolean {
+    return Math.abs(a.kickoffMs - b.kickoffMs) < MATCH_WINDOW_MS;
+}
+
+/**
+ * STRICT (2026-12-30): two simultaneous matches never share one
+ * channel. A source that states the same broadcaster for overlapping
+ * matches is wrong for at least one of them, so the claim is kept
+ * only for the most important match and cleared (unknown) on the
+ * rest — never displayed twice, never guessed.
+ */
+export function resolveBroadcasterConflicts(
+    matches: readonly FootballMatch[]
+): FootballMatch[] {
+    const claimed: { identity: string; match: FootballMatch }[] = [];
+    const cleared = new Set<string>();
+    const ordered = [...matches].sort(
+        (a, b) => matchImportance(b) - matchImportance(a) || a.kickoffMs - b.kickoffMs
+    );
+    for (const match of ordered) {
+        const identity = channelIdentity(match.broadcaster);
+        if (!identity) continue;
+        if (claimed.some((c) => c.identity === identity && overlaps(c.match, match))) {
+            cleared.add(match.id);
+        } else {
+            claimed.push({ identity, match });
+        }
+    }
+    if (cleared.size === 0) return [...matches];
+    return matches.map((m) =>
+        cleared.has(m.id) ? { ...m, broadcaster: '' } : m
+    );
+}
+
+/**
+ * STRICT: assign a subscription channel to every match at once.
+ * Exact broadcaster matches claim their channel first; a league
+ * suggestion for an unknown broadcaster must never take a channel
+ * an overlapping match already claims (that put two simultaneous
+ * matches on beIN Sports 1). No free channel = no Watch, never a
+ * wrong/shared channel.
+ */
+export function resolveMatchChannels(
+    matches: readonly FootballMatch[],
+    channels: readonly MatchChannel[]
+): ReadonlyMap<string, MatchChannel | null> {
+    const assigned = new Map<string, MatchChannel | null>();
+    const claims: { identity: string; match: FootballMatch }[] = [];
+    for (const match of matches) {
+        const exact = matchBroadcasterChannel(match.broadcaster, channels);
+        assigned.set(match.id, exact);
+        const identity = channelIdentity(match.broadcaster);
+        if (identity) claims.push({ identity, match });
+        else if (exact)
+            claims.push({ identity: channelIdentity(exact.name), match });
+    }
+    for (const match of matches) {
+        if (assigned.get(match.id)) continue;
+        const taken = new Set(
+            claims
+                .filter((c) => c.match.id !== match.id && overlaps(c.match, match))
+                .map((c) => c.identity)
+        );
+        const free = channels.filter(
+            (c) => !taken.has(channelIdentity(c.name))
+        );
+        const league = MATCH_LEAGUES.find((l) => l.id === match.leagueId);
+        const suggested = league ? suggestChannel(league, free) : null;
+        assigned.set(match.id, suggested);
+        if (suggested)
+            claims.push({
+                identity: channelIdentity(suggested.name),
+                match,
+            });
+    }
+    return assigned;
 }

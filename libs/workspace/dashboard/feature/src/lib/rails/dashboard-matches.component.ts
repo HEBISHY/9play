@@ -14,12 +14,10 @@ import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
 import { buildXtreamNavigationTarget } from '@iptvnator/portal/shared/util';
 import {
     buildMatchReminder,
-    MATCH_LEAGUES,
     RemindersService,
-    matchBroadcasterChannel,
+    resolveMatchChannels,
     MatchesDataService,
     rankMatches,
-    suggestChannel,
     type FootballMatch,
     type MatchChannel,
 } from '@iptvnator/services';
@@ -64,14 +62,14 @@ export class DashboardMatchesComponent implements OnInit {
         this.destroyRef.onDestroy(() => clearInterval(timer));
     }
 
+    /** STRICT: channels assigned to all matches at once, so two
+     * simultaneous matches never share one channel. */
+    readonly assignedChannels = computed(() =>
+        resolveMatchChannels(this.matches(), this.channels())
+    );
+
     channelFor(match: FootballMatch): MatchChannel | null {
-        const byBroadcaster = matchBroadcasterChannel(
-            match.broadcaster,
-            this.channels()
-        );
-        if (byBroadcaster) return byBroadcaster;
-        const league = MATCH_LEAGUES.find((l) => l.id === match.leagueId);
-        return league ? suggestChannel(league, this.channels()) : null;
+        return this.assignedChannels().get(match.id) ?? null;
     }
 
     toggleReminder(match: FootballMatch): void {
