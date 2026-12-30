@@ -6,6 +6,7 @@ import {
     channelQualityTier,
     foldMatchName,
     isBetterKey,
+    keywordMatchesName,
     type FootballMatch,
     type MatchChannel,
     type MatchLeagueId,
@@ -100,7 +101,11 @@ export function matchBroadcasterChannel(
         const name = normalizeChannelName(channel.name);
         let score = 0;
         if (group >= 0 && aliasGroupOf(name) === group) score += 20;
-        else if (name.includes(wanted) || wanted.includes(name)) score += 12;
+        else if (
+            keywordMatchesName(name, wanted) ||
+            keywordMatchesName(wanted, name)
+        )
+            score += 12;
         else continue;
         const candidateNumber = channelNumber(name);
         // STRICT IDENTITY: a different explicit number or edition is a

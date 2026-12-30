@@ -13,6 +13,7 @@ import {
     arabicTeamName,
     bundledChannelLogo,
     isHalftime,
+    MATCH_LEAGUES,
     startsInMinutes,
     type FootballMatch,
     type MatchChannel,
@@ -86,8 +87,22 @@ export class MatchCardComponent {
                 });
         });
     }
+    /**
+     * Source broadcaster first; else the suggested subscription
+     * channel; else the league fallback (Egypt Cup → ON Sport,
+     * Saudi league → SSC) so the card never shows no channel at
+     * all. Fallback/suggestion is marked suggested in the template.
+     */
     readonly broadcasterLabel = computed(
-        () => this.match().broadcaster || this.channel()?.name || ''
+        () =>
+            this.match().broadcaster ||
+            this.channel()?.name ||
+            MATCH_LEAGUES.find((l) => l.id === this.match().leagueId)
+                ?.fallbackBroadcaster ||
+            ''
+    );
+    readonly broadcasterSuggested = computed(
+        () => !this.match().broadcaster && !!this.broadcasterLabel()
     );
 
     teamName(name: string): string {

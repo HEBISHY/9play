@@ -3541,6 +3541,7 @@
         "WATCH": "Watch",
         "REMIND_ME": "Remind me before the match",
         "SUGGESTED_CHANNEL": "Suggested channel from your subscription",
+        "SUGGESTED_SHORT": "Suggested",
         "LOADING": "Loading matches…",
         "NO_MATCHES": "No matches on this day.",
         "SOURCE_FAILED": "Could not refresh matches from the source; showing the last saved data if any.",
