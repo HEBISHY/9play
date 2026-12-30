@@ -1,5 +1,6 @@
 import {
     arabicTeamName,
+    displayTeamName,
     espnDateParams,
     groupMatches,
     MATCH_LEAGUES,
@@ -21,6 +22,15 @@ const DAY = matchDayWindow(0, new Date(2026, 11, 28, 12).getTime());
 const at = (hour: number) => new Date(2026, 11, 28, hour).getTime();
 
 describe('matches logic', () => {
+    it('STRICT: foreign teams English, Arab leagues Arabic', () => {
+        expect(displayTeamName('نيوكاسل يونايتد', 'eng', true)).toBe(
+            'Newcastle United'
+        );
+        expect(displayTeamName('Arsenal', 'eng', true)).toBe('Arsenal');
+        expect(displayTeamName('Al Ahly', 'egy', true)).toBe('الأهلي');
+        expect(displayTeamName('الهلال', 'ksa', true)).toBe('الهلال');
+    });
+
     it('builds a local day window', () => {
         expect(DAY.dateKey).toBe('2026-12-28');
         expect(DAY.toMs - DAY.fromMs).toBe(24 * 3600_000);
