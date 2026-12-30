@@ -51,8 +51,8 @@
 .similar-card__title {
     overflow: hidden;
     color: var(--app-heading-color, #e7ecf3);
-    font-size: var(--app-text-sm);
-    font-weight: 500;
+    font-size: var(--app-text-lg);
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
