@@ -7,9 +7,10 @@ were lightened for the dark card; shapes are unchanged.
 - on-sport.svg / on-sport-max.svg / on-sport-plus.svg — ON Sport logo,
   Wikimedia Commons `File:ON Sport Logo.svg` (United Media Services);
   MAX/PLUS word added beside the same mark. Black parts turned white.
-- bein-sports.svg — Wikimedia Commons
-  `File:BeIN Sports logo (horizontal version).svg` (source beinsports.com,
-  public-domain text logo); purple lightened for dark background.
+- bein-sports.svg / bein-sports-dark-theme.svg — beIN SPORTS wordmark
+  only, no badge (shape chosen by the owner, example 3; Wikimedia Commons
+  `File:BeIN Sports.svg`, public-domain text logo). Purple on light
+  cards, light lavender on dark cards.
 - ssc.svg — Wikimedia Commons `File:Saudi Sports Company Logo.svg`
   (source ssc.tv).
 - thmanyah.svg — Wikimedia Commons `File:Thmanyah Logo.svg` (Thmanyah
