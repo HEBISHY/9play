@@ -41,10 +41,12 @@ export class EpgListViewRowComponent {
     readonly currentLocale = input('en');
     /** Current wall-clock ms from the list's 30s tick (drives minutes-left). */
     readonly nowMs = input(0);
+    readonly reminderOn = input(false);
 
     readonly activate = output<void>();
     readonly watch = output<void>();
     readonly info = output<void>();
+    readonly reminderToggled = output<void>();
 
     /** Archive-playback highlight: the active programme is a past one. */
     readonly isPlaying = computed(() => {
@@ -68,6 +70,11 @@ export class EpgListViewRowComponent {
     onWatch(event: Event): void {
         event.stopPropagation();
         this.watch.emit();
+    }
+
+    onReminder(event: Event): void {
+        event.stopPropagation();
+        this.reminderToggled.emit();
     }
 
     onInfo(event: Event): void {

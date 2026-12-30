@@ -3559,5 +3559,14 @@
         "HALFTIME": "Half-time break",
         "STARTING_SOON": "Starting soon",
         "STARTS_IN": "Starts in {{minutes}} min"
+    },
+    "REMINDERS": {
+        "MATCH_SOON": "Kickoff in {{minutes}} min: {{title}} — {{channel}}",
+        "PROGRAM_SOON": "Programme starts in {{minutes}} min: {{title}} — {{channel}}",
+        "LEAD_LABEL": "Remind me before start by",
+        "LEAD_MINUTES": "{{minutes}} min",
+        "REMIND_ME_PROGRAM": "Remind me before the programme",
+        "ENABLED": "Reminder set",
+        "DISABLED": "Reminder cancelled"
     }
 }

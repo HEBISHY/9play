@@ -3559,5 +3559,14 @@
         "HALFTIME": "استراحة بين الشوطين",
         "STARTING_SOON": "تبدأ قريبًا",
         "STARTS_IN": "تبدأ بعد {{minutes}} دقيقة"
+    },
+    "REMINDERS": {
+        "MATCH_SOON": "المباراة تبدأ بعد {{minutes}} دقيقة: {{title}} — {{channel}}",
+        "PROGRAM_SOON": "البرنامج يبدأ بعد {{minutes}} دقيقة: {{title}} — {{channel}}",
+        "LEAD_LABEL": "ذكّرني قبل البدء بـ",
+        "LEAD_MINUTES": "{{minutes}} دقيقة",
+        "REMIND_ME_PROGRAM": "ذكّرني قبل البرنامج",
+        "ENABLED": "تم ضبط التذكير",
+        "DISABLED": "تم إلغاء التذكير"
     }
 }

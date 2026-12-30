@@ -12,6 +12,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EpgProgram } from '@iptvnator/shared/interfaces';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+    programReminderId,
+    RemindersService,
+} from '@iptvnator/services';
 import { TimelineRenderBlock } from '../epg-timeline/epg-timeline-render.util';
 import {
     buildGuideRowBlocks,
@@ -69,6 +73,35 @@ export class EpgGuideRowComponent {
     readonly clampToStart = input(false);
 
     private readonly source = inject(EPG_GUIDE_SOURCE, { optional: true });
+    private readonly reminders = inject(RemindersService);
+
+    reminderOn(item: TimelineRenderBlock): boolean {
+        return this.reminders.has(
+            programReminderId(
+                this.channel().name,
+                item.block.program.title,
+                item.block.startMs
+            )
+        );
+    }
+
+    onReminderClick(
+        event: Event,
+        item: TimelineRenderBlock
+    ): void {
+        event.stopPropagation();
+        this.reminders.toggle({
+            id: programReminderId(
+                this.channel().name,
+                item.block.program.title,
+                item.block.startMs
+            ),
+            kind: 'program',
+            title: item.block.program.title,
+            subtitle: this.channel().name,
+            startMs: item.block.startMs,
+        });
+    }
     /** The host's late logo (guide icons) when it has one, else the row's own. */
     readonly logoUrl = computed(() => {
         const channel = this.channel();

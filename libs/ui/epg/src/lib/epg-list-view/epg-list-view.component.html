@@ -223,6 +223,8 @@
                                 [nowMs]="nowMs()"
                                 (activate)="onRowActivate(row)"
                                 (watch)="onWatch(row)"
+                                [reminderOn]="reminderOn(row)"
+                                (reminderToggled)="toggleReminder(row)"
                                 (info)="openDetails(row)"
                             />
                         }

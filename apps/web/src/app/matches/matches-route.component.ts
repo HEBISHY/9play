@@ -13,13 +13,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { selectAllPlaylistsMeta } from '@iptvnator/m3u-state';
 import { buildXtreamNavigationTarget } from '@iptvnator/portal/shared/util';
 import {
-    arabicTeamName,
+    buildMatchReminder,
     MATCH_LEAGUES,
     matchBroadcasterChannel,
     matchDayWindow,
     MatchesDataService,
     rankMatches,
-    reminderDue,
+    REMINDER_LEAD_OPTIONS_MINUTES,
+    RemindersService,
     suggestChannel,
     type FootballMatch,
     type MatchChannel,
@@ -27,7 +28,7 @@ import {
 import { MatchCardComponent } from '@iptvnator/ui/components';
 
 const CACHE_STORAGE = '9play.matches.cache.v2';
-const REMINDERS_STORAGE = '9play.matches.reminders.v1';
+const LEGACY_REMINDERS_STORAGE = '9play.matches.reminders.v1';
 const REFRESH_MS = 60_000;
 
 interface MatchesCache {
@@ -54,6 +55,7 @@ export class MatchesRouteComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly translate = inject(TranslateService);
     private readonly data = inject(MatchesDataService);
+    private readonly remindersService = inject(RemindersService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
@@ -65,7 +67,11 @@ export class MatchesRouteComponent implements OnInit {
     readonly staleAtMs = signal<number | null>(null);
     readonly failed = signal(false);
     readonly channels = signal<readonly MatchChannel[]>([]);
-    readonly reminders = signal<ReadonlySet<string>>(loadReminders());
+    readonly leadOptions = REMINDER_LEAD_OPTIONS_MINUTES;
+    readonly leadMinutes = this.remindersService.leadMinutes;
+    readonly reminders = computed(
+        () => new Set(this.remindersService.reminders().map((r) => r.id))
+    );
     readonly notice = signal('');
     readonly tomorrowTop = signal<readonly FootballMatch[]>([]);
     /** STRICT: "live now" is a fixed section on top, whatever day
@@ -139,14 +145,12 @@ export class MatchesRouteComponent implements OnInit {
 
     private request = 0;
     private timer?: ReturnType<typeof setInterval>;
-    private readonly firedReminders = new Set<string>();
 
     ngOnInit(): void {
         void this.load();
         void this.loadLiveNow();
         void this.loadChannels();
         this.timer = setInterval(() => {
-            this.checkReminders();
             // Real minute/halftime/stoppage and "starts in" need a
             // refresh every minute while anything is live or near.
             void this.loadLiveNow(true);
@@ -191,11 +195,68 @@ export class MatchesRouteComponent implements OnInit {
     }
 
     toggleReminder(match: FootballMatch): void {
-        const next = new Set(this.reminders());
-        if (next.has(match.id)) next.delete(match.id);
-        else next.add(match.id);
-        this.reminders.set(next);
-        localStorage.setItem(REMINDERS_STORAGE, JSON.stringify([...next]));
+        const channel = this.channelFor(match);
+        const target = channel
+            ? buildXtreamNavigationTarget({
+                  playlistId: channel.playlistId,
+                  type: 'live',
+                  categoryId: channel.categoryId,
+                  itemId: channel.streamId,
+                  title: channel.name,
+              })
+            : null;
+        const enabled = this.remindersService.toggle(
+            buildMatchReminder(
+                match,
+                channel,
+                channel && target
+                    ? {
+                          link: target.link,
+                          state: target.state,
+                          channelName: channel.name,
+                      }
+                    : undefined,
+                this.isArabic()
+            )
+        );
+        this.notice.set(
+            this.translate.instant(
+                enabled ? 'REMINDERS.ENABLED' : 'REMINDERS.DISABLED'
+            )
+        );
+    }
+
+    setLead(event: Event): void {
+        this.remindersService.setLeadMinutes(
+            Number((event.target as HTMLSelectElement).value)
+        );
+    }
+
+    /** One-time migration of pre-round-5 match reminder ids. */
+    private migrateLegacyReminders(matches: readonly FootballMatch[]): void {
+        const raw = localStorage.getItem(LEGACY_REMINDERS_STORAGE);
+        if (!raw) return;
+        let ids: string[] = [];
+        try {
+            const parsed: unknown = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                ids = parsed.filter(
+                    (v): v is string => typeof v === 'string'
+                );
+            }
+        } catch {
+            ids = [];
+        }
+        for (const match of matches) {
+            if (
+                ids.includes(match.id) &&
+                match.state === 'upcoming' &&
+                !this.remindersService.has(match.id)
+            ) {
+                this.toggleReminder(match);
+            }
+        }
+        localStorage.removeItem(LEGACY_REMINDERS_STORAGE);
     }
 
     private async load(quiet = false): Promise<void> {
@@ -224,6 +285,7 @@ export class MatchesRouteComponent implements OnInit {
         this.loading.set(false);
         if (!result.failed) {
             this.matches.set(result.matches);
+            this.migrateLegacyReminders(result.matches);
             if (dayAtLoad === 0) this.liveNow.set(result.matches);
             this.failed.set(false);
             this.staleAtMs.set(null);
@@ -260,42 +322,6 @@ export class MatchesRouteComponent implements OnInit {
         this.channels.set(await this.data.loadChannels(playlist));
     }
 
-    private checkReminders(): void {
-        const now = Date.now();
-        for (const match of this.matches()) {
-            if (!this.reminders().has(match.id)) continue;
-            if (!reminderDue(match, now, this.firedReminders)) continue;
-            this.firedReminders.add(match.id);
-            const name = (n: string) =>
-                this.isArabic() ? arabicTeamName(n) : n;
-            const text = this.translate.instant('MATCHES.REMINDER_SOON', {
-                home: name(match.homeName),
-                away: name(match.awayName),
-            });
-            this.notice.set(text);
-            if (
-                'Notification' in window &&
-                Notification.permission === 'granted'
-            ) {
-                new Notification('9PLAY', { body: text });
-            }
-        }
-    }
-}
-
-function loadReminders(): ReadonlySet<string> {
-    try {
-        const parsed: unknown = JSON.parse(
-            localStorage.getItem(REMINDERS_STORAGE) ?? '[]'
-        );
-        return new Set(
-            Array.isArray(parsed)
-                ? parsed.filter((v): v is string => typeof v === 'string')
-                : []
-        );
-    } catch {
-        return new Set();
-    }
 }
 
 function loadCache(dayKey: string): MatchesCache | null {

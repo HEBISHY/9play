@@ -50,3 +50,6 @@ export * from './lib/matches/matches-ranking';
 export * from './lib/matches/yallakora';
 export * from './lib/matches/matches-data.service';
 export * from './lib/xtream-catalog-fetch.service';
+export * from './lib/reminders/reminders';
+export * from './lib/reminders/reminders.service';
+export * from './lib/reminders/match-reminder';

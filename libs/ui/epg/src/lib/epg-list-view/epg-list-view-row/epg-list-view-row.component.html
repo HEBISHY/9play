@@ -57,6 +57,21 @@
         </button>
     }
 
+    @if (r.when === 'future') {
+        <button
+            type="button"
+            class="icbtn"
+            [class.on]="reminderOn()"
+            (click)="onReminder($event)"
+            [attr.aria-label]="'REMINDERS.REMIND_ME_PROGRAM' | translate"
+            [attr.aria-pressed]="reminderOn()"
+        >
+            <mat-icon>{{
+                reminderOn() ? 'notifications_active' : 'notifications_none'
+            }}</mat-icon>
+        </button>
+    }
+
     <button
         type="button"
         class="icbtn"

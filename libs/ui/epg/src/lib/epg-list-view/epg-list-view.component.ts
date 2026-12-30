@@ -17,7 +17,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { normalizeDateLocale } from '@iptvnator/pipes';
-import { injectTranslationTick } from '@iptvnator/services';
+import {
+    injectTranslationTick,
+    programReminderId,
+    RemindersService,
+} from '@iptvnator/services';
 import { EpgProgram } from '@iptvnator/shared/interfaces';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
@@ -113,6 +117,7 @@ export class EpgListViewComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly programmeDialog = inject(EpgProgrammeDialogService);
     private readonly translate = inject(TranslateService);
+    private readonly reminders = inject(RemindersService);
 
     readonly list = viewChild<ElementRef<HTMLElement>>('list');
     readonly nowMs = signal(Date.now());
@@ -288,6 +293,26 @@ export class EpgListViewComponent {
                 type: 'timeshift',
             });
         }
+    }
+
+    reminderOn(row: EpgListRow): boolean {
+        return this.reminders.has(
+            programReminderId(this.channelName(), row.program.title, row.startMs)
+        );
+    }
+
+    toggleReminder(row: EpgListRow): void {
+        this.reminders.toggle({
+            id: programReminderId(
+                this.channelName(),
+                row.program.title,
+                row.startMs
+            ),
+            kind: 'program',
+            title: row.program.title,
+            subtitle: this.channelName(),
+            startMs: row.startMs,
+        });
     }
 
     onWatch(row: EpgListRow): void {
