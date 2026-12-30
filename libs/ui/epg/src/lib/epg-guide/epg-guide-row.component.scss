@@ -389,3 +389,7 @@
         color: $accent-text;
     }
 }
+
+.epg-guide-row__watch svg { fill: none; stroke: currentColor; stroke-width: 1.6; vertical-align: middle; }
+.epg-guide-row__watch.on { color: #ffc801; }
+.epg-guide-row__watch.on svg { fill: currentColor; stroke: none; }

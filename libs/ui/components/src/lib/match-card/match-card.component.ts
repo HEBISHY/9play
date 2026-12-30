@@ -13,7 +13,6 @@ import {
     arabicTeamName,
     bundledChannelLogo,
     isHalftime,
-    matchImportance,
     startsInMinutes,
     type FootballMatch,
     type MatchChannel,
@@ -90,11 +89,6 @@ export class MatchCardComponent {
     readonly broadcasterLabel = computed(
         () => this.match().broadcaster || this.channel()?.name || ''
     );
-
-    readonly stars = computed(() => {
-        const importance = matchImportance(this.match());
-        return importance >= 78 ? '★★★' : importance >= 58 ? '★★' : '★';
-    });
 
     teamName(name: string): string {
         return this.isArabic() ? arabicTeamName(name) : name;
