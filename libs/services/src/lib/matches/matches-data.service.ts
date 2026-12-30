@@ -8,6 +8,7 @@ import {
     parseEspnScoreboard,
     type FootballMatch,
     type MatchChannel,
+    channelKeywordMatches,
 } from './matches';
 import { normalizeChannelName } from './matches-ranking';
 import { parseScores365Games, scores365GamesUrl } from './scores365';
@@ -372,8 +373,9 @@ const MATCH_CHANNEL_HINTS: readonly string[] = [
 
 export function isMatchChannelName(name: string): boolean {
     const normalized = normalizeChannelName(name);
+    // STRICT whole-word: 'ssc' inside 'Tagesschau' must not pass.
     return MATCH_CHANNEL_HINTS.some((hint) =>
-        normalized.includes(normalizeChannelName(hint))
+        channelKeywordMatches(normalized, normalizeChannelName(hint))
     );
 }
 

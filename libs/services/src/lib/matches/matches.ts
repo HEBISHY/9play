@@ -26,8 +26,13 @@ export interface MatchLeague {
     readonly espnSlug: string | null;
     readonly nameAr: string;
     readonly nameEn: string;
-    /** Channel-name keywords used to suggest a channel from the subscription. */
+    /** Channel-name keywords used to suggest a channel from the subscription.
+     * Ordered: earlier keywords are searched first (Saudi: ثمانية, then SSC). */
     readonly channelKeywords: readonly string[];
+    /** STRICT fallback broadcaster shown (name + bundled logo) when the
+     * source names none and the subscription carries no match — the card
+     * is never left without a channel, and Watch is hidden then. */
+    readonly fallbackBroadcaster: string;
 }
 
 export const MATCH_LEAGUES: readonly MatchLeague[] = [
@@ -44,13 +49,15 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
             'اون سبورت',
             'اون تايم',
         ],
+        fallbackBroadcaster: 'ON Sport',
     },
     {
         id: 'ksa',
         espnSlug: 'ksa.1',
         nameAr: 'الدوري السعودي',
         nameEn: 'Saudi Pro League',
-        channelKeywords: ['ssc', 'thmanyah', 'ثمانية'],
+        channelKeywords: ['ثمانية', 'thmanyah', 'ssc'],
+        fallbackBroadcaster: 'ثمانية',
     },
     {
         id: 'eng',
@@ -58,6 +65,7 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'الدوري الإنجليزي',
         nameEn: 'Premier League',
         channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
     },
     {
         id: 'esp',
@@ -65,6 +73,7 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'الدوري الإسباني',
         nameEn: 'La Liga',
         channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
     },
     {
         id: 'ita',
@@ -72,6 +81,7 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'الدوري الإيطالي',
         nameEn: 'Serie A',
         channelKeywords: ['bein', 'بي ان', 'بي إن', 'abu dhabi', 'أبوظبي'],
+        fallbackBroadcaster: 'beIN Sports',
     },
     {
         id: 'ger',
@@ -79,6 +89,7 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'الدوري الألماني',
         nameEn: 'Bundesliga',
         channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
     },
     {
         id: 'fra',
@@ -86,6 +97,7 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'الدوري الفرنسي',
         nameEn: 'Ligue 1',
         channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
     },
     {
         id: 'ucl',
@@ -93,6 +105,56 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         nameAr: 'دوري أبطال أوروبا',
         nameEn: 'Champions League',
         channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
+    },
+    {
+        id: 'egy-cup',
+        espnSlug: null,
+        nameAr: 'كأس مصر',
+        nameEn: 'Egypt Cup',
+        channelKeywords: [
+            'on sport',
+            'ontime',
+            'on time',
+            'أون سبورت',
+            'اون سبورت',
+            'اون تايم',
+        ],
+        fallbackBroadcaster: 'ON Sport',
+    },
+    {
+        id: 'caf',
+        espnSlug: null,
+        nameAr: 'بطولات أفريقيا',
+        nameEn: 'CAF',
+        channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
+    },
+    {
+        id: 'egy-team',
+        espnSlug: null,
+        nameAr: 'منتخب مصر',
+        nameEn: 'Egypt',
+        channelKeywords: [
+            'on sport',
+            'ontime',
+            'on time',
+            'أون سبورت',
+            'اون سبورت',
+            'اون تايم',
+            'bein',
+            'بي ان',
+            'بي إن',
+        ],
+        fallbackBroadcaster: 'ON Sport',
+    },
+    {
+        id: 'afc',
+        espnSlug: null,
+        nameAr: 'بطولات آسيا',
+        nameEn: 'AFC',
+        channelKeywords: ['bein', 'بي ان', 'بي إن'],
+        fallbackBroadcaster: 'beIN Sports',
     },
 ];
 
@@ -383,6 +445,16 @@ export function isBetterKey(
     return false;
 }
 
+/** Whole-word keyword hit; glued digits (SSC1) and glued long
+ * network names (beINSPORTS, ONTIME) still count, substrings of a
+ * longer word (ssc in Tagesschau) never do. */
+export function channelKeywordMatches(name: string, keyword: string): boolean {
+    if (!keyword) return false;
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`(^| )${escaped}(?=$| |\\d)`).test(name)) return true;
+    return keyword.length >= 4 && new RegExp(`(^| )${escaped}`).test(name);
+}
+
 /**
  * Suggest a channel for a league from the user's own subscription by name
  * keywords. Approximate by design: returns null rather than guessing when
@@ -397,9 +469,17 @@ export function suggestChannel(
     for (const channel of channels) {
         const name = foldMatchName(channel.name);
         let score = 0;
-        for (const keyword of league.channelKeywords) {
-            if (name.includes(foldMatchName(keyword))) score += 10;
-        }
+        league.channelKeywords.forEach((keyword, index) => {
+            // STRICT whole-word only: 'ssc' inside 'Tagesschau' is a
+            // German news channel, never the Saudi broadcaster.
+            // Earlier keywords win (Saudi: ثمانية before SSC).
+            if (channelKeywordMatches(name, foldMatchName(keyword))) {
+                score = Math.max(
+                    score,
+                    (league.channelKeywords.length - index) * 10
+                );
+            }
+        });
         if (score === 0) continue;
         // Prefer numbered main channels (… 1).
         if (/(^| )1($| )/.test(name)) score += 3;

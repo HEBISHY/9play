@@ -14,6 +14,7 @@ import {
     arabicTeamName,
     bundledChannelLogo,
     isHalftime,
+    MATCH_LEAGUES,
     startsInMinutes,
     type FootballMatch,
     type MatchChannel,
@@ -119,7 +120,16 @@ export class MatchCardComponent {
         });
     }
     readonly broadcasterLabel = computed(
-        () => this.match().broadcaster || this.channel()?.name || ''
+        () =>
+            this.match().broadcaster ||
+            this.channel()?.name ||
+            // STRICT: never a card without a channel — Egypt Cup is
+            // ON Sport, Saudi is ثمانية, even when the source is silent
+            // and the subscription carries neither (name + logo only,
+            // Watch hidden in the template then).
+            MATCH_LEAGUES.find((l) => l.id === this.match().leagueId)
+                ?.fallbackBroadcaster ||
+            ''
     );
 
     /** STRICT: a failed channel logo becomes the name badge. */
