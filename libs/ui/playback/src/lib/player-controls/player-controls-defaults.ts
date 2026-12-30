@@ -63,7 +63,7 @@ export function createEmptyControlsState(): PlayerControlsState {
         qualityAutoEnabled: true,
         playbackSpeed: 1,
         speedPresets: DEFAULT_SPEED_PRESETS,
-        videoFit: 'crop',
+        videoFit: 'original',
         aspectRatio: 'no',
         aspectPresets: DEFAULT_ASPECT_PRESETS,
         recording: { active: false, elapsedSeconds: 0, message: null },

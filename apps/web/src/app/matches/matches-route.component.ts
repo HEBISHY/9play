@@ -57,6 +57,11 @@ export class MatchesRouteComponent implements OnInit {
     private readonly data = inject(MatchesDataService);
     private readonly remindersService = inject(RemindersService);
     private readonly destroyRef = inject(DestroyRef);
+    /** Competition logos that failed: hidden, never broken icons. */
+    readonly failedLeagueLogos = signal<ReadonlySet<string>>(new Set());
+    onLeagueLogoError(url: string): void {
+        this.failedLeagueLogos.update((set) => new Set(set).add(url));
+    }
     private readonly playlists = inject(Store).selectSignal(
         selectAllPlaylistsMeta
     );

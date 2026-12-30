@@ -60,7 +60,18 @@
     <div class="match__foot">
         <div class="match__meta">
             @if (match().leagueName) {
-                <span class="match__league">{{ match().leagueName }}</span>
+                <span class="match__league">
+                    @if (match().leagueLogo && !failedLeagueLogo()) {
+                        <img
+                            class="match__league-logo"
+                            [src]="match().leagueLogo"
+                            alt=""
+                            loading="lazy"
+                            (error)="failedLeagueLogo.set(true)"
+                        />
+                    }
+                    {{ match().leagueName }}
+                </span>
             }
             @if (broadcasterLabel()) {
                 <span class="match__broadcaster">

@@ -49,6 +49,8 @@ export class MatchCardComponent {
     /** Team logo URLs that failed to load: hidden, never broken icons. */
     readonly failedTeamLogos = signal<ReadonlySet<string>>(new Set());
     private readonly failedChannelLogo = signal('');
+    /** Competition logo failed: hide it, never a broken icon. */
+    readonly failedLeagueLogo = signal(false);
 
     readonly match = input.required<FootballMatch>();
     /** Subscription channel matched to the broadcaster, if any. */
