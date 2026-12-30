@@ -23,12 +23,6 @@
         );
     }
 
-    &__stars {
-        color: #ffc801;
-        font-size: 11px;
-        letter-spacing: 2px;
-    }
-
     &__row {
         display: flex;
         align-items: center;
@@ -53,8 +47,9 @@
         }
 
         span {
-            // Long names (سيراميكا كليوباترا) wrap whole, never cut.
-            overflow-wrap: break-word;
+            // Long names wrap whole inside the card, never out or cut.
+            min-width: 0;
+            overflow-wrap: anywhere;
             line-height: 1.3;
         }
 
@@ -167,19 +162,33 @@
     }
 
     &__bell {
-        width: 36px;
-        height: 36px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex: none;
+        border: 1px solid rgba(255, 255, 255, 0.25);
         border-radius: 50%;
-        background: transparent;
+        background: rgba(255, 255, 255, 0.06);
+        color: #cfe3ea;
         cursor: pointer;
-        filter: grayscale(1);
-        opacity: 0.65;
+
+        svg {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+        }
 
         &.on {
             border-color: #ffc801;
-            filter: none;
-            opacity: 1;
+            background: rgba(255, 200, 1, 0.16);
+            color: #ffc801;
+
+            svg {
+                fill: currentColor;
+                stroke: none;
+            }
         }
     }
 
@@ -258,4 +267,40 @@
     font-size: 11px;
     opacity: 0.75;
     white-space: nowrap;
+}
+
+
+// Compact (dashboard) card: use the whole width for the teams.
+// The middle column shrinks to the score/time itself instead of
+// hoarding empty space while names squeeze at the edges.
+.match--compact {
+    .match__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .match__mid {
+        min-width: 0;
+        padding: 0 2px;
+    }
+
+    .match__team {
+        font-size: 15px;
+
+        img {
+            width: 34px;
+            height: 34px;
+        }
+    }
+
+    .match__score {
+        font-size: 20px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    .match__time {
+        white-space: nowrap;
+    }
 }

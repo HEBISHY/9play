@@ -245,3 +245,7 @@
 :host(.sel) {
     box-shadow: inset 0 0 0 1px var(--app-selection-border);
 }
+
+.icbtn svg { fill: none; stroke: currentColor; stroke-width: 1.6; vertical-align: middle; }
+.icbtn.on { color: #ffc801; }
+.icbtn.on svg { fill: currentColor; stroke: none; }
