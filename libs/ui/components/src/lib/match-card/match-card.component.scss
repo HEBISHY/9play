@@ -261,9 +261,18 @@
 }
 
 .match__league {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 11px;
-    opacity: 0.75;
+    opacity: 0.9;
     white-space: nowrap;
+}
+
+.match__league-logo {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
 }
 
 

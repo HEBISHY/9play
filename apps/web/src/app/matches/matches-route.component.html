@@ -67,7 +67,18 @@
             </h2>
             <div class="matches__list">
                 @for (group of liveGroups(); track group.name) {
-                    <h3 class="matches__league">{{ group.name }}</h3>
+                    <h3 class="matches__league">
+                        @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                            <img
+                                class="matches__league-logo"
+                                [src]="group.matches[0].leagueLogo"
+                                alt=""
+                                loading="lazy"
+                                (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                            />
+                        }
+                        {{ group.name }}
+                    </h3>
                     @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
@@ -87,7 +98,18 @@
             </h2>
             <div class="matches__list">
                 @for (group of soonGroups(); track group.name) {
-                    <h3 class="matches__league">{{ group.name }}</h3>
+                    <h3 class="matches__league">
+                        @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                            <img
+                                class="matches__league-logo"
+                                [src]="group.matches[0].leagueLogo"
+                                alt=""
+                                loading="lazy"
+                                (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                            />
+                        }
+                        {{ group.name }}
+                    </h3>
                     @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
@@ -107,7 +129,18 @@
             </h2>
             <div class="matches__list">
                 @for (group of laterGroups(); track group.name) {
-                    <h3 class="matches__league">{{ group.name }}</h3>
+                    <h3 class="matches__league">
+                        @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                            <img
+                                class="matches__league-logo"
+                                [src]="group.matches[0].leagueLogo"
+                                alt=""
+                                loading="lazy"
+                                (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                            />
+                        }
+                        {{ group.name }}
+                    </h3>
                     @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
@@ -127,7 +160,18 @@
             </h2>
             <div class="matches__list">
                 @for (group of finishedGroups(); track group.name) {
-                    <h3 class="matches__league">{{ group.name }}</h3>
+                    <h3 class="matches__league">
+                        @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                            <img
+                                class="matches__league-logo"
+                                [src]="group.matches[0].leagueLogo"
+                                alt=""
+                                loading="lazy"
+                                (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                            />
+                        }
+                        {{ group.name }}
+                    </h3>
                     @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"

@@ -195,6 +195,12 @@ export function parseScores365Games(
                 game.competitionId !== undefined
                     ? competitionNames.get(game.competitionId)
                     : undefined,
+            leagueLogo:
+                game.competitionId !== undefined
+                    ? 'https://imagecache.365scores.com/image/upload/' +
+                      'f_png,w_48,h_48,c_limit,q_auto:eco,dpr_2,' +
+                      `d_Competitions:default1.png/v1/Competitions/${game.competitionId}`
+                    : undefined,
         });
     }
     return matches.sort((a, b) => a.kickoffMs - b.kickoffMs);

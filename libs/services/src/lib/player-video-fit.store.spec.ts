@@ -1,7 +1,7 @@
 import { PlayerVideoFitStore } from './player-video-fit.store';
 
 describe('PlayerVideoFitStore', () => {
-    const key = 'playerVideoFit';
+    const key = 'playerVideoFit.v2';
     afterEach(() => {
         jest.restoreAllMocks();
         localStorage.removeItem(key);
@@ -9,7 +9,7 @@ describe('PlayerVideoFitStore', () => {
 
     it('remembers only explicit overrides across app launches', () => {
         const store = new PlayerVideoFitStore();
-        expect(store.mode()).toBe('crop');
+        expect(store.mode()).toBe('original'); // STRICT: default never crops
         expect(localStorage.getItem(key)).toBeNull();
         store.select('stretch');
         expect(new PlayerVideoFitStore().mode()).toBe('stretch');
@@ -23,7 +23,7 @@ describe('PlayerVideoFitStore', () => {
 
     it('ignores unknown values without rewriting storage on mount', () => {
         localStorage.setItem(key, 'unknown');
-        expect(new PlayerVideoFitStore().mode()).toBe('crop');
+        expect(new PlayerVideoFitStore().mode()).toBe('original');
         expect(localStorage.getItem(key)).toBe('unknown');
     });
 
@@ -32,7 +32,7 @@ describe('PlayerVideoFitStore', () => {
             throw new Error('blocked');
         });
         const store = new PlayerVideoFitStore();
-        expect(store.mode()).toBe('crop');
+        expect(store.mode()).toBe('original');
         store.select('stretch');
         expect(store.mode()).toBe('stretch');
         store.select('original');
