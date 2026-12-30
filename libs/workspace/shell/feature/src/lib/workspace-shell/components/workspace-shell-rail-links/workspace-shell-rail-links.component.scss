@@ -370,7 +370,7 @@
     width: 100%;
     height: 1px;
     margin: 5px 6px;
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--app-separator);
 }
 
 .portal-rail-link {
@@ -378,14 +378,14 @@
     min-height: 60px;
     padding: 6px 14px;
     gap: 4px;
-    color: #fff;
-    --rail-link-color: #fff;
+    color: var(--app-body-color);
+    --rail-link-color: var(--app-body-color);
 
     .rail-line-icon {
         width: 24px;
         height: 24px;
         flex: none;
-        color: #fff;
+        color: var(--app-body-color);
     }
 
     mat-icon {
@@ -394,21 +394,21 @@
         font-size: 24px;
         background: transparent;
         box-shadow: none;
-        color: #fff;
+        color: var(--app-body-color);
     }
 
     .rail-link-label {
         font-size: 10.5px;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.82);
+        color: var(--app-muted-color);
         white-space: normal;
         overflow-wrap: normal;
         word-break: keep-all;
     }
 
     &:hover {
-        background: rgba(255, 255, 255, 0.08);
-        color: #fff;
+        background: var(--app-hover-overlay);
+        color: var(--app-on-surface);
     }
 }
 
@@ -421,11 +421,11 @@
     mat-icon {
         transform: none;
         box-shadow: none;
-        color: #ffc801;
+        color: var(--app-selection-text-color);
     }
 
     .rail-link-label {
-        color: #ffc801 !important;
+        color: var(--app-selection-text-color) !important;
         font-weight: 700;
     }
 }

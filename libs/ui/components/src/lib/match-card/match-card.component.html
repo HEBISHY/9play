@@ -6,8 +6,13 @@
     <div class="match__row">
         <div class="match__team match__team--home">
             <span>{{ teamName(match().homeName) }}</span>
-            @if (match().homeLogo) {
-                <img [src]="match().homeLogo" alt="" loading="lazy" />
+            @if (match().homeLogo && !failedTeamLogos().has(match().homeLogo)) {
+                <img
+                    [src]="match().homeLogo"
+                    alt=""
+                    loading="lazy"
+                    (error)="onTeamLogoError(match().homeLogo)"
+                />
             }
         </div>
         <div class="match__mid">
@@ -41,8 +46,13 @@
             }
         </div>
         <div class="match__team">
-            @if (match().awayLogo) {
-                <img [src]="match().awayLogo" alt="" loading="lazy" />
+            @if (match().awayLogo && !failedTeamLogos().has(match().awayLogo)) {
+                <img
+                    [src]="match().awayLogo"
+                    alt=""
+                    loading="lazy"
+                    (error)="onTeamLogoError(match().awayLogo)"
+                />
             }
             <span>{{ teamName(match().awayName) }}</span>
         </div>
@@ -60,6 +70,7 @@
                             [src]="channelLogo()"
                             alt=""
                             loading="lazy"
+                            (error)="onChannelLogoError()"
                         />
                     } @else {
                         <span class="match__channel-badge" aria-hidden="true">
@@ -68,11 +79,6 @@
                     }
                     <span class="match__broadcaster-name">
                         {{ broadcasterLabel() }}
-                        @if (broadcasterSuggested()) {
-                            <span class="match__suggested">
-                                {{ 'MATCHES.SUGGESTED_SHORT' | translate }}
-                            </span>
-                        }
                     </span>
                 </span>
             }

@@ -6,7 +6,6 @@ import {
     channelQualityTier,
     foldMatchName,
     isBetterKey,
-    keywordMatchesName,
     type FootballMatch,
     type MatchChannel,
     type MatchLeagueId,
@@ -101,11 +100,7 @@ export function matchBroadcasterChannel(
         const name = normalizeChannelName(channel.name);
         let score = 0;
         if (group >= 0 && aliasGroupOf(name) === group) score += 20;
-        else if (
-            keywordMatchesName(name, wanted) ||
-            keywordMatchesName(wanted, name)
-        )
-            score += 12;
+        else if (name.includes(wanted) || wanted.includes(name)) score += 12;
         else continue;
         const candidateNumber = channelNumber(name);
         // STRICT IDENTITY: a different explicit number or edition is a
@@ -254,7 +249,10 @@ export function rankMatches(
  * Null for a broadcaster we do not bundle — the card then falls back
  * to the subscription channel icon, then a name badge.
  */
-export function bundledChannelLogo(broadcaster: string): string | null {
+export function bundledChannelLogo(
+    broadcaster: string,
+    darkTheme = false
+): string | null {
     const name = normalizeChannelName(broadcaster);
     if (!name) return null;
     const base = 'assets/channel-logos/';
@@ -264,9 +262,15 @@ export function bundledChannelLogo(broadcaster: string): string | null {
         return `${base}on-sport.svg`;
     }
     if (name.includes('bein') || name.includes('بي ان')) {
-        return `${base}bein-sports.svg`;
+        // STRICT: the purple wordmark is unreadable on the dark card;
+        // the dark theme must get the light variant, never the purple.
+        return darkTheme
+            ? `${base}bein-sports-dark-theme.svg`
+            : `${base}bein-sports.svg`;
     }
-    if (/(^| )ssc( |$)/.test(name)) return `${base}ssc.svg`;
+    if (/(^| )ssc( |$)/.test(name)) {
+        return darkTheme ? `${base}ssc-dark-theme.svg` : `${base}ssc.svg`;
+    }
     if (name.includes('thmanyah') || name.includes('ثمانيه')) {
         return `${base}thmanyah.svg`;
     }
