@@ -121,8 +121,8 @@
     }
 
     &__channel-logo {
-        width: 56px;
-        height: 34px;
+        width: 72px;
+        height: 40px;
         flex: none;
         object-fit: contain;
         // No white box behind the logo: white backgrounds are
@@ -152,17 +152,6 @@
 
     &__commentator {
         color: #a9c4cf;
-    }
-
-    &__suggested {
-        margin-inline-start: 6px;
-        padding: 1px 7px;
-        border: 1px solid rgba(255, 200, 1, 0.55);
-        border-radius: 999px;
-        color: #ffc801;
-        font-size: 10.5px;
-        font-weight: 800;
-        white-space: nowrap;
     }
 
     &__actions {
@@ -314,4 +303,20 @@
     .match__time {
         white-space: nowrap;
     }
+}
+
+// Bundled broadcaster logos stay readable in both themes: SSC's dark
+// blue mark swaps to a lightened variant on dark cards, and beIN's
+// purple/white mark gets contrast so it reads at card size.
+:host-context(body.dark-theme) .match__channel-logo[src$='ssc.svg'] {
+    content: url('/assets/channel-logos/ssc-dark-theme.svg');
+}
+.match__channel-logo[src$='bein-sports.svg'] {
+    filter: contrast(1.1)
+        drop-shadow(0 0 5px rgba(255, 255, 255, 0.35))
+        drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+:host-context(body.dark-theme) .match__channel-logo[src$='bein-sports.svg'] {
+    content: url('/assets/channel-logos/bein-sports-dark-theme.svg');
 }
