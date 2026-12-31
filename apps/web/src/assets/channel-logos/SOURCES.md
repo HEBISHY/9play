@@ -13,8 +13,10 @@ were lightened for the dark card; shapes are unchanged.
   cards, light lavender on dark cards.
 - ssc.svg — Wikimedia Commons `File:Saudi Sports Company Logo.svg`
   (source ssc.tv).
-- thmanyah.svg — Wikimedia Commons `File:Thmanyah Logo.svg` (Thmanyah
-  icon); filled white for dark background.
+- thmanyah.svg / thmanyah-light-theme.svg — Wikimedia Commons
+  `File:Thmanyah Logo.svg` (Thmanyah icon); white on dark cards,
+  navy on light cards. ON Sport *-light-theme.svg variants likewise
+  turn the white lettering navy for light cards; shapes unchanged.
 
 All marks remain trademarks of their owners; used only to identify the
 broadcaster of a match.

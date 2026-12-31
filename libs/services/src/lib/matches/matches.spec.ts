@@ -353,6 +353,34 @@ describe('matches logic', () => {
         expect(ksa.fallbackBroadcaster).toBe('ثمانية');
     });
 
+
+    it('STRICT: Saudi Watch survives ثمانية spelling variants (2026-12-31)', () => {
+        const ch = (name: string, streamId: number) => ({
+            name, icon: '', streamId, categoryId: '1', playlistId: 'p1',
+        });
+        // Subscriptions write Thmanyah many ways; every one is the same
+        // Saudi broadcaster, so the Saudi card must get its Watch.
+        for (const name of [
+            'الثمانية 1 HD',
+            'Thamaniah 1 HD',
+            'THMANYAH1 HD',
+            'Thamaniyah Sports 1',
+        ]) {
+            expect(matchBroadcasterChannel('ثمانية 1', [ch(name, 7)])?.streamId).toBe(7);
+        }
+        const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
+        expect(suggestChannel(ksa, [ch('Thamaniah 1 HD', 8)])?.streamId).toBe(8);
+        expect(bundledChannelLogo('Thamaniah 1', true)).toBe(
+            'assets/channel-logos/thmanyah.svg'
+        );
+        // A quality number is not a channel number: ON Sport 720 is
+        // plain ON Sport, never a different numbered channel.
+        expect(
+            matchBroadcasterChannel('ON Sport 720', [ch('ON Sport 1 HD', 9)])
+                ?.streamId
+        ).toBe(9);
+    });
+
     it('STRICT: Egypt Cup always falls back to ON Sport', () => {
         const cup = MATCH_LEAGUES.find((l) => l.id === 'egy-cup');
         expect(cup).toBeDefined();
@@ -376,13 +404,16 @@ describe('matches logic', () => {
 
     it('bundles broadcaster logos so they always show', () => {
         expect(bundledChannelLogo('ON Sport')).toBe(
-            'assets/channel-logos/on-sport.svg'
+            'assets/channel-logos/on-sport-light-theme.svg'
         );
         expect(bundledChannelLogo('ON Sport MAX')).toBe(
-            'assets/channel-logos/on-sport-max.svg'
+            'assets/channel-logos/on-sport-max-light-theme.svg'
         );
         expect(bundledChannelLogo('أون سبورت بلس')).toBe(
-            'assets/channel-logos/on-sport-plus.svg'
+            'assets/channel-logos/on-sport-plus-light-theme.svg'
+        );
+        expect(bundledChannelLogo('ON Sport', true)).toBe(
+            'assets/channel-logos/on-sport.svg'
         );
         expect(bundledChannelLogo('beIN SPORTS 1')).toBe(
             'assets/channel-logos/bein-sports.svg'
@@ -391,6 +422,9 @@ describe('matches logic', () => {
             'assets/channel-logos/ssc.svg'
         );
         expect(bundledChannelLogo('ثمانية')).toBe(
+            'assets/channel-logos/thmanyah-light-theme.svg'
+        );
+        expect(bundledChannelLogo('ثمانية', true)).toBe(
             'assets/channel-logos/thmanyah.svg'
         );
         // STRICT: dark card gets the light variants, never dark-on-dark.

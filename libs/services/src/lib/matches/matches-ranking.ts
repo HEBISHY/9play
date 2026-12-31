@@ -3,6 +3,7 @@
  * order: live and important first, no league choice required).
  */
 import {
+    channelKeywordMatches,
     channelQualityTier,
     foldMatchName,
     isBetterKey,
@@ -47,7 +48,17 @@ const BROADCASTER_ALIASES: readonly (readonly string[])[] = [
         'اون تايم',
     ],
     ['bein', 'بي ان', 'بي ان سبورت', 'bein sports'],
-    ['thmanyah', 'ثمانيه'],
+    // STRICT (2026-12-31): subscriptions spell Thmanyah many ways
+    // (Thamaniah, الثمانية, THMANYAH1) — all one Saudi broadcaster,
+    // or the Saudi card loses its Watch («زر شاهد غايب»).
+    [
+        'thmanyah',
+        'thamanyah',
+        'thamaniyah',
+        'thamaniah',
+        'ثمانيه',
+        'الثمانيه',
+    ],
     ['ssc', 'ssc sports'],
     ['alkass', 'الكاس'],
     ['abu dhabi sports', 'ابوظبي الرياضيه', 'ad sports'],
@@ -58,12 +69,11 @@ const BROADCASTER_ALIASES: readonly (readonly string[])[] = [
 ];
 
 function aliasGroupOf(normalized: string): number {
+    // Whole-word / glued-network matching (THMANYAH1, beINSPORTS),
+    // never a substring of a longer word (ssc in Tagesschau).
     return BROADCASTER_ALIASES.findIndex((group) =>
-        group.some(
-            (alias) =>
-                ` ${normalized} `.includes(
-                    ` ${normalizeChannelName(alias)} `
-                )
+        group.some((alias) =>
+            channelKeywordMatches(normalized, normalizeChannelName(alias))
         )
     );
 }
@@ -259,9 +269,14 @@ export function bundledChannelLogo(
     if (!name) return null;
     const base = 'assets/channel-logos/';
     if (/(^| )(on|ontime|اون)( |$)/.test(name) || name.includes('ontime')) {
-        if (/(^| )(max|ماكس)( |$)/.test(name)) return `${base}on-sport-max.svg`;
-        if (/(^| )(plus|بلس)( |$)/.test(name)) return `${base}on-sport-plus.svg`;
-        return `${base}on-sport.svg`;
+        // STRICT: white lettering vanishes on the light card; the
+        // light theme gets the dark-lettering variant, same shape.
+        const variant = darkTheme ? '' : '-light-theme';
+        if (/(^| )(max|ماكس)( |$)/.test(name))
+            return `${base}on-sport-max${variant}.svg`;
+        if (/(^| )(plus|بلس)( |$)/.test(name))
+            return `${base}on-sport-plus${variant}.svg`;
+        return `${base}on-sport${variant}.svg`;
     }
     if (name.includes('bein') || name.includes('بي ان')) {
         // STRICT: the purple wordmark is unreadable on the dark card;
@@ -273,8 +288,14 @@ export function bundledChannelLogo(
     if (/(^| )ssc( |$)/.test(name)) {
         return darkTheme ? `${base}ssc-dark-theme.svg` : `${base}ssc.svg`;
     }
-    if (name.includes('thmanyah') || name.includes('ثمانيه')) {
-        return `${base}thmanyah.svg`;
+    if (
+        /thmanyah|thamanyah|thamaniyah|thamaniah/.test(name) ||
+        name.includes('ثمانيه')
+    ) {
+        // White mark for the dark card, navy mark for the light one.
+        return darkTheme
+            ? `${base}thmanyah.svg`
+            : `${base}thmanyah-light-theme.svg`;
     }
     return null;
 }

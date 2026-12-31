@@ -56,7 +56,14 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
         espnSlug: 'ksa.1',
         nameAr: 'الدوري السعودي',
         nameEn: 'Saudi Pro League',
-        channelKeywords: ['ثمانية', 'thmanyah', 'ssc'],
+        channelKeywords: [
+            'ثمانية',
+            'الثمانية',
+            'thmanyah',
+            'thamaniah',
+            'thamaniyah',
+            'ssc',
+        ],
         fallbackBroadcaster: 'ثمانية',
     },
     {

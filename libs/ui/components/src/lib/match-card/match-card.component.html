@@ -64,7 +64,7 @@
     </div>
     <div class="match__foot">
         <div class="match__meta">
-            @if (match().leagueName) {
+            @if (leagueLabel()) {
                 <span class="match__league">
                     @if (match().leagueLogo && !failedLeagueLogo()) {
                         <img
@@ -74,8 +74,15 @@
                             loading="lazy"
                             (error)="failedLeagueLogo.set(true)"
                         />
+                    } @else {
+                        <span
+                            class="match__league-logo-spacer"
+                            aria-hidden="true"
+                        ></span>
                     }
-                    {{ match().leagueName }}
+                    <span class="match__league-name">{{
+                        leagueLabel()
+                    }}</span>
                 </span>
             }
             @if (broadcasterLabel()) {

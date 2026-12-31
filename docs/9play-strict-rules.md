@@ -277,3 +277,21 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   A screenshot of the open menu alone proves nothing about buttons.
 - Saved main-window bounds below the app minimums (900×600) or
   portrait are corrupt state and are dropped, never restored.
+
+## §19 Match card icon alignment + Saudi Watch (2026-12-31)
+
+- STRICT: competition logo+name and broadcaster logo+suffix sit on
+  ONE line in every match card, icons vertically centred on the same
+  axis at a fixed height. A tall mark (ثمانية) keeps its natural
+  width at that height — never centred alone in a wide empty box on
+  its own row («محاذاة الأيقونات؟»). A missing competition logo
+  leaves a same-size spacer so names never shift card to card, and
+  Watch buttons are one fixed size so they line up down the list.
+- A quality number is not a channel number: «ON Sport 720» prints
+  nothing beside the logo, never «720».
+- STRICT: ثمانية spelling variants in a subscription (Thamaniah,
+  Thamaniyah, الثمانية, THMANYAH1) are the same Saudi broadcaster in
+  exact matching, league suggestion, channel filtering and the
+  bundled logo alike — the Saudi card must not lose its Watch over
+  spelling («زر شاهد غايب في الدوري السعودي»). Whole-word/glued
+  matching only; Tagesschau is still never SSC.
