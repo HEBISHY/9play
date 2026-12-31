@@ -313,3 +313,15 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   gutter away from favourite hearts. Category title bidi-isolated,
   count labelled «N قناة». Subscription badge one compact line
   (date in tooltip) so search keeps its width.
+
+## §21 365Scores day strip + full-strength tomorrow (2026-12-31)
+
+- STRICT: no yesterday/today/tomorrow buttons («مش عاوز زر مباريات
+  اليوم وغدا وأمس عاوزها بطريقة 365 سكور») — one horizontally
+  scrollable strip of day chips (weekday over date, a week back and
+  a week ahead), selected day filled, today marked, selected chip
+  scrolled into view.
+- STRICT: tomorrow is the same strength as today («قائمة مباريات
+  غداً مش بنفس قوة مباراة اليوم») — every match, league-grouped
+  with competition heads, broadcaster-enriched, channels assigned
+  with the rest; never a top-3 teaser list.

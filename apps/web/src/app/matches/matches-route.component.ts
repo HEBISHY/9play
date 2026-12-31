@@ -1,8 +1,10 @@
 import {
+    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
+    ElementRef,
     inject,
     OnInit,
     signal,
@@ -50,12 +52,13 @@ interface MatchesCache {
     styleUrl: './matches-route.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MatchesRouteComponent implements OnInit {
+export class MatchesRouteComponent implements OnInit, AfterViewInit {
     private readonly router = inject(Router);
     private readonly translate = inject(TranslateService);
     private readonly data = inject(MatchesDataService);
     private readonly remindersService = inject(RemindersService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly host = inject(ElementRef<HTMLElement>);
     /** Competition logos that failed: hidden, never broken icons. */
     readonly failedLeagueLogos = signal<ReadonlySet<string>>(new Set());
     onLeagueLogoError(url: string): void {
@@ -77,7 +80,37 @@ export class MatchesRouteComponent implements OnInit {
         () => new Set(this.remindersService.reminders().map((r) => r.id))
     );
     readonly notice = signal('');
-    readonly tomorrowTop = signal<readonly FootballMatch[]>([]);
+    /** STRICT: tomorrow at full strength, same as today — every
+     * match, league-grouped, enriched, never a top-3 teaser. */
+    readonly tomorrowMatches = signal<readonly FootballMatch[]>([]);
+    readonly tomorrowGroups = computed(() =>
+        groupByLeague(rankMatches(this.tomorrowMatches(), Date.now()))
+    );
+    /** 365Scores pattern: a horizontally scrollable strip of days
+     * (a week back, a week ahead) instead of yesterday/today/
+     * tomorrow buttons. */
+    readonly dayChips = computed<readonly DayChip[]>(() => {
+        const locale = this.isArabic() ? 'ar-EG' : 'en-GB';
+        const weekday = new Intl.DateTimeFormat(locale, {
+            weekday: 'short',
+        });
+        const date = new Intl.DateTimeFormat(locale, {
+            day: 'numeric',
+            month: 'short',
+        });
+        return Array.from({ length: 15 }, (_, i) => i - 7).map(
+            (offset) => {
+                const { fromMs } = matchDayWindow(offset, Date.now());
+                const when = new Date(fromMs);
+                return {
+                    offset,
+                    weekday: weekday.format(when),
+                    date: date.format(when),
+                    isToday: offset === 0,
+                };
+            }
+        );
+    });
     /** STRICT: "live now" is a fixed section on top, whatever day
      * shortcut is selected; yesterday/today/tomorrow only navigate. */
     readonly liveNow = signal<readonly FootballMatch[]>([]);
@@ -163,17 +196,38 @@ export class MatchesRouteComponent implements OnInit {
         this.destroyRef.onDestroy(() => clearInterval(this.timer));
     }
 
+    ngAfterViewInit(): void {
+        this.scrollSelectedDayIntoView();
+    }
+
     setDay(day: number): void {
         if (this.day() === day) return;
         this.day.set(day);
+        this.scrollSelectedDayIntoView();
         void this.load();
+    }
+
+    private scrollSelectedDayIntoView(): void {
+        requestAnimationFrame(() => {
+            this.host.nativeElement
+                .querySelector(`[data-day-offset="${this.day()}"]`)
+                ?.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest',
+                });
+        });
     }
 
     /** STRICT: channels assigned to all matches at once, so two
      * simultaneous matches never share one channel. */
     readonly assignedChannels = computed(() =>
         resolveMatchChannels(
-            [...this.matches(), ...this.liveNow()],
+            [
+                ...this.matches(),
+                ...this.liveNow(),
+                ...this.tomorrowMatches(),
+            ],
             this.channels()
         )
     );
@@ -277,15 +331,19 @@ export class MatchesRouteComponent implements OnInit {
         );
         if (this.day() === 0) {
             void this.data
-                .loadDay(1)
-                .then((tomorrow) =>
-                    this.tomorrowTop.set(
-                        rankMatches(tomorrow.matches, Date.now()).slice(0, 3)
-                    )
-                )
-                .catch(() => this.tomorrowTop.set([]));
+                .loadDay(1, false, (result) => {
+                    if (this.day() === 0) {
+                        this.tomorrowMatches.set(result.matches);
+                    }
+                })
+                .then((tomorrow) => {
+                    if (this.day() === 0) {
+                        this.tomorrowMatches.set(tomorrow.matches);
+                    }
+                })
+                .catch(() => this.tomorrowMatches.set([]));
         } else {
-            this.tomorrowTop.set([]);
+            this.tomorrowMatches.set([]);
         }
         if (request !== this.request) return;
         this.loading.set(false);
@@ -339,6 +397,13 @@ function loadCache(dayKey: string): MatchesCache | null {
     } catch {
         return null;
     }
+}
+
+export interface DayChip {
+    readonly offset: number;
+    readonly weekday: string;
+    readonly date: string;
+    readonly isToday: boolean;
 }
 
 export interface MatchLeagueGroup {

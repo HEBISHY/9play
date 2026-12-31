@@ -7,28 +7,25 @@
             </p>
         </div>
         <div class="matches__controls">
-            <div class="matches__days" role="group">
-                <button
-                    type="button"
-                    [class.on]="day() === -1"
-                    (click)="setDay(-1)"
-                >
-                    {{ 'MATCHES.YESTERDAY' | translate }}
-                </button>
-                <button
-                    type="button"
-                    [class.on]="day() === 0"
-                    (click)="setDay(0)"
-                >
-                    {{ 'MATCHES.TODAY' | translate }}
-                </button>
-                <button
-                    type="button"
-                    [class.on]="day() === 1"
-                    (click)="setDay(1)"
-                >
-                    {{ 'MATCHES.TOMORROW' | translate }}
-                </button>
+            <div class="matches__days" role="group" dir="rtl">
+                @for (chip of dayChips(); track chip.offset) {
+                    <button
+                        type="button"
+                        [attr.data-day-offset]="chip.offset"
+                        [class.on]="day() === chip.offset"
+                        [class.today]="chip.isToday"
+                        (click)="setDay(chip.offset)"
+                    >
+                        <span class="matches__day-weekday">
+                            {{
+                                chip.isToday
+                                    ? ('MATCHES.TODAY' | translate)
+                                    : chip.weekday
+                            }}
+                        </span>
+                        <span class="matches__day-date">{{ chip.date }}</span>
+                    </button>
+                }
             </div>
             <label class="matches__lead">
                 {{ 'REMINDERS.LEAD_LABEL' | translate }}
@@ -189,20 +186,35 @@
                 }
             </div>
         }
-        @if (tomorrowTop().length > 0) {
+        @if (tomorrowMatches().length > 0) {
             <h2 class="matches__section">
                 {{ 'MATCHES.TOMORROW_TOP' | translate }}
             </h2>
             <div class="matches__list">
-                @for (match of tomorrowTop(); track match.id) {
+                @for (group of tomorrowGroups(); track group.name) {
+                    <h3 class="matches__league">
+                        @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                            <img
+                                class="matches__league-logo"
+                                [src]="group.matches[0].leagueLogo"
+                                alt=""
+                                loading="lazy"
+                                (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                            />
+                        }
+                        {{ group.name }}
+                    </h3>
+                    @for (match of group.matches; track match.id) {
                     <lib-match-card
                         [match]="match"
                         [channel]="channelFor(match)"
                         [showReminder]="true"
+                        [hideLeague]="true"
                         [reminderOn]="reminders().has(match.id)"
                         (watch)="watch($event)"
                         (reminderToggled)="toggleReminder($event)"
                     />
+                    }
                 }
             </div>
         }
