@@ -146,4 +146,28 @@ describe('MatchCardComponent reminder bell', () => {
         ).toBe('ON Sport');
         expect(el.querySelector('.match__watch')).toBeNull();
     });
+
+    it('STRICT: quality number is never printed beside the logo', () => {
+        TestBed.configureTestingModule({
+            imports: [MatchCardComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(MatchCardComponent);
+        fixture.componentRef.setInput('match', {
+            ...match,
+            leagueId: 'egy-cup',
+            broadcaster: 'ON Sport 720',
+        });
+        fixture.componentRef.setInput('compact', false);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        // «720» beside ON Sport (owner screenshot 2026-12-31) is a
+        // quality, not a channel number — nothing beside the logo.
+        expect(
+            el.querySelector('.match__broadcaster-suffix')
+        ).toBeNull();
+        // League and broadcaster live in one aligned meta line.
+        const meta = el.querySelector('.match__meta');
+        expect(meta?.querySelector('.match__league')).not.toBeNull();
+        expect(meta?.querySelector('.match__broadcaster')).not.toBeNull();
+    });
 });

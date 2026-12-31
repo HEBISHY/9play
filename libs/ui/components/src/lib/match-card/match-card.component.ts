@@ -81,6 +81,14 @@ export class MatchCardComponent {
     readonly bundledLogo = computed(() =>
         bundledChannelLogo(this.broadcasterLabel(), this.darkTheme())
     );
+    /** Competition name always on the card, source or league table. */
+    readonly leagueLabel = computed(
+        () =>
+            this.match().leagueName ||
+            MATCH_LEAGUES.find((l) => l.id === this.match().leagueId)
+                ?.nameAr ||
+            ''
+    );
     readonly halftime = computed(() => isHalftime(this.match()));
     readonly startsIn = computed(() =>
         startsInMinutes(this.match(), Date.now())
@@ -156,7 +164,16 @@ export class MatchCardComponent {
         if (!this.channelLogo()) return '';
         const label = this.broadcasterLabel();
         const variant = label.match(/\b(MAX|PLUS|PREMIUM)\b/i)?.[1];
-        const number = label.match(/(\d+)\s*(?:HD|FHD|4K|SD)?\s*$/i)?.[1];
+        // STRICT (2026-12-31): a quality number is not a channel
+        // number — «ON Sport 720» prints nothing beside the logo,
+        // never «720» (owner screenshot).
+        const cleaned = label.replace(
+            /\b(480|720|1080|2160)p?\b/gi,
+            ' '
+        );
+        const number = cleaned.match(
+            /(\d{1,2})\s*(?:HD|FHD|4K|SD)?\s*$/i
+        )?.[1];
         return [variant?.toUpperCase(), number].filter(Boolean).join(' ');
     });
 
