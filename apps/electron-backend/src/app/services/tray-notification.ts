@@ -12,6 +12,7 @@ export interface TrayNotificationPayload {
     title: string;
     body: string;
     logos: string[];
+    leagueLogo?: string;
     watch?: { link: string[]; state?: unknown };
 }
 
@@ -29,14 +30,15 @@ export function escapeHtml(value: string): string {
 }
 
 /** Only http(s) logo URLs may render; anything else is dropped. */
+export function safeLogoUrl(logo: unknown): string {
+    return typeof logo === 'string' && /^https?:\/\//i.test(logo)
+        ? logo
+        : '';
+}
+
 export function safeLogoUrls(logos: unknown): string[] {
     if (!Array.isArray(logos)) return [];
-    return logos
-        .filter(
-            (u): u is string =>
-                typeof u === 'string' && /^https?:\/\//i.test(u)
-        )
-        .slice(0, 2);
+    return logos.map(safeLogoUrl).filter(Boolean).slice(0, 2);
 }
 
 export function normalizePayload(raw: unknown): TrayNotificationPayload {
@@ -48,6 +50,7 @@ export function normalizePayload(raw: unknown): TrayNotificationPayload {
         title: String(p['title'] ?? '').slice(0, 120) || '9PLAY',
         body: String(p['body'] ?? '').slice(0, 300),
         logos: safeLogoUrls(p['logos']),
+        leagueLogo: safeLogoUrl(p['leagueLogo']) || undefined,
         watch:
             watch && Array.isArray(watch.link)
                 ? {
@@ -61,6 +64,9 @@ export function normalizePayload(raw: unknown): TrayNotificationPayload {
 }
 
 export function notificationHtml(payload: TrayNotificationPayload): string {
+    const league = payload.leagueLogo
+        ? `<img class="league" src="${escapeHtml(payload.leagueLogo)}" alt="" onerror="this.remove()">`
+        : '';
     const logos = payload.logos
         .map(
             (u) =>
@@ -74,6 +80,7 @@ body{background:#12283d;color:#fff;border:1px solid #2b4a68;border-radius:12px;
 height:100vh;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;overflow:hidden}
 .logos{display:flex;align-items:center;gap:6px;flex:none}
 .logos img{width:34px;height:34px;object-fit:contain}
+.league{width:20px;height:20px;object-fit:contain;flex:none}
 .x{color:#f5c518;font-weight:700}
 .text{flex:1;min-width:0}
 .title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,7 +89,7 @@ button{flex:none;background:#f5c518;color:#12283d;border:0;border-radius:999px;
 padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
 </style></head><body>
 <div class="logos">${logos}</div>
-<div class="text"><div class="title">${escapeHtml(payload.title)}</div>
+${league}<div class="text"><div class="title">${escapeHtml(payload.title)}</div>
 <div class="body">${escapeHtml(payload.body)}</div></div>
 <button>شاهد HD</button>
 </body></html>`;

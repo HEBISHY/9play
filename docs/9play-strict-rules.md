@@ -239,3 +239,12 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
 - Limits, honestly: the runner is Windows Server and temporary, so a
   real reboot/login and the native toast on a user machine still need
   the final check on Abu Ahmed's device.
+
+## §16 League and club logos everywhere a match shows (2026-12-31)
+
+- Every surface that shows a match carries the competition logo and
+  both club logos: match cards, home strip, matches page group
+  headings, tray menu next match, and the tray notification card.
+  A missing/failed logo hides cleanly — never a broken-image icon.
+- Logo URLs from the renderer are untrusted: main keeps http(s) only
+  and escapes them; anything else is dropped.

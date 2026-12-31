@@ -126,6 +126,12 @@ export class TrayStateService {
                               this.nextMatch,
                               Date.now()
                           ),
+                          homeName: this.nextMatch.homeName,
+                          awayName: this.nextMatch.awayName,
+                          homeLogo: this.nextMatch.homeLogo,
+                          awayLogo: this.nextMatch.awayLogo,
+                          leagueName: this.nextMatch.leagueName ?? '',
+                          leagueLogo: this.nextMatch.leagueLogo ?? '',
                       }
                     : null,
                 lastChannel: parseLastChannel(

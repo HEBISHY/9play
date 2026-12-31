@@ -153,6 +153,7 @@ export class RemindersService {
                 title: reminder.title,
                 body,
                 logos: reminder.logos ?? [],
+                leagueLogo: reminder.leagueLogo,
                 watch: reminder.watch
                     ? {
                           link: reminder.watch.link,

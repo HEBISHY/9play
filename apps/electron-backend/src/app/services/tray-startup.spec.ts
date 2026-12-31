@@ -72,6 +72,7 @@ describe('tray residence (STRICT)', () => {
                 'https://example.com/zamalek.png',
                 'https://example.com/extra.png',
             ],
+            leagueLogo: 'https://example.com/egy-cup.png',
             watch: { link: ['/workspace/live'], state: { id: 1 } },
         });
         expect(payload.logos).toEqual([
@@ -81,6 +82,7 @@ describe('tray residence (STRICT)', () => {
         expect(payload.watch?.link).toEqual(['/workspace/live']);
         const html = notificationHtml(payload);
         expect(html).toContain('https://example.com/ahly.png');
+        expect(html).toContain('https://example.com/egy-cup.png');
         expect(html).toContain('&lt;b&gt;');
         expect(html).not.toContain('<b>×</b>');
         expect(safeLogoUrls('nope')).toEqual([]);
@@ -91,6 +93,12 @@ describe('tray residence (STRICT)', () => {
                 nextMatch: {
                     title: 'الأهلي × الزمالك',
                     timeLabel: '٩:٠٠ م · تبدأ بعد 10 دقيقة',
+                    homeName: 'الأهلي',
+                    awayName: 'الزمالك',
+                    homeLogo: 'https://example.com/ahly.png',
+                    awayLogo: 'https://example.com/zamalek.png',
+                    leagueName: 'كأس مصر',
+                    leagueLogo: 'https://example.com/egy-cup.png',
                 },
                 lastChannel: {
                     name: 'ON Sport',
@@ -101,7 +109,12 @@ describe('tray residence (STRICT)', () => {
             false
         );
         for (const label of [
-            'الأهلي × الزمالك',
+            'الأهلي',
+            'الزمالك',
+            'كأس مصر',
+            'https://example.com/ahly.png',
+            'https://example.com/zamalek.png',
+            'https://example.com/egy-cup.png',
             'فتح المباريات',
             'آخر قناة شغالة',
             'ON Sport',
@@ -120,7 +133,12 @@ describe('tray residence (STRICT)', () => {
 
     it('STRICT: tray state from renderer is normalized, actions allowlisted', () => {
         const state = normalizeTrayState({
-            nextMatch: { title: '  A × B  ', timeLabel: 'x' },
+            nextMatch: {
+                title: '  A × B  ',
+                timeLabel: 'x',
+                homeLogo: 'javascript:alert(1)',
+                leagueLogo: 'https://example.com/cup.png',
+            },
             lastChannel: {
                 name: 'Ch',
                 watch: { link: ['https://evil.example', '/workspace/live'] },
@@ -128,6 +146,10 @@ describe('tray residence (STRICT)', () => {
             notificationsEnabled: false,
         });
         expect(state.nextMatch?.title).toBe('A × B');
+        expect(state.nextMatch?.homeLogo).toBe('');
+        expect(state.nextMatch?.leagueLogo).toBe(
+            'https://example.com/cup.png'
+        );
         expect(state.lastChannel?.watch.link).toEqual(['/workspace/live']);
         expect(state.notificationsEnabled).toBe(false);
         expect(normalizeTrayState(null).notificationsEnabled).toBe(true);
