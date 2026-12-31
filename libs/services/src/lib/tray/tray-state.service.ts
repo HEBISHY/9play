@@ -1,7 +1,10 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import type { FootballMatch } from '../matches/matches';
-import { rankMatches } from '../matches/matches-ranking';
+import {
+    bundledChannelLogo,
+    rankMatches,
+} from '../matches/matches-ranking';
 import { MatchesDataService } from '../matches/matches-data.service';
 
 export const NOTIFICATIONS_ENABLED_STORAGE = '9play.notifications.enabled';
@@ -10,7 +13,38 @@ const REFRESH_MS = 5 * 60_000;
 
 export interface LastChannel {
     readonly name: string;
+    readonly logo?: string;
     readonly watch: { link: string[]; state?: unknown };
+}
+
+/** Bundled broadcaster logo as an absolute URL the tray window can load. */
+export function broadcasterLogoUrl(broadcaster: string): string {
+    const bundled = bundledChannelLogo(broadcaster, true);
+    if (!bundled) return '';
+    try {
+        return new URL(bundled, window.location.href).href;
+    } catch {
+        return '';
+    }
+}
+
+/** Tray action -> in-app route (proven navigateByUrl paths). */
+export function trayActionRoute(
+    action: string,
+    last: LastChannel | null
+): string | null {
+    switch (action) {
+        case 'matches':
+            return '/workspace/matches';
+        case 'favorites':
+            return '/workspace/global-favorites';
+        case 'settings':
+            return '/workspace/settings/general';
+        case 'live':
+            return last?.watch.link.join('/') ?? '/workspace/dashboard';
+        default:
+            return null;
+    }
 }
 
 /** Notifications default on; only an explicit off silences reminders. */
@@ -35,6 +69,7 @@ export function parseLastChannel(raw: string | null): LastChannel | null {
         }
         return {
             name: p.name,
+            logo: typeof p.logo === 'string' ? p.logo : '',
             watch: { link: [...link], state: p.watch?.state },
         };
     } catch {
@@ -132,6 +167,10 @@ export class TrayStateService {
                           awayLogo: this.nextMatch.awayLogo,
                           leagueName: this.nextMatch.leagueName ?? '',
                           leagueLogo: this.nextMatch.leagueLogo ?? '',
+                          broadcasterName: this.nextMatch.broadcaster ?? '',
+                          broadcasterLogo: broadcasterLogoUrl(
+                              this.nextMatch.broadcaster ?? ''
+                          ),
                       }
                     : null,
                 lastChannel: parseLastChannel(
@@ -143,20 +182,25 @@ export class TrayStateService {
     }
 
     private onAction(action: string): void {
+        const last = parseLastChannel(
+            localStorage.getItem(LAST_CHANNEL_STORAGE)
+        );
+        const route = trayActionRoute(action, last);
+        if (route && action !== 'live') {
+            void this.router?.navigateByUrl(route);
+            return;
+        }
         switch (action) {
-            case 'matches':
-                void this.router?.navigate(['/workspace/matches']);
-                break;
-            case 'settings':
-                void this.router?.navigate([
-                    '/workspace/settings',
-                    'general',
-                ]);
+            case 'live':
+                if (last) {
+                    void this.router?.navigate([...last.watch.link], {
+                        state: last.watch.state as Record<string, unknown>,
+                    });
+                } else if (route) {
+                    void this.router?.navigateByUrl(route);
+                }
                 break;
             case 'last-channel': {
-                const last = parseLastChannel(
-                    localStorage.getItem(LAST_CHANNEL_STORAGE)
-                );
                 if (last) {
                     void this.router?.navigate([...last.watch.link], {
                         state: last.watch.state as Record<string, unknown>,

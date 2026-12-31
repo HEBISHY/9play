@@ -1306,6 +1306,7 @@ export class LiveStreamLayoutComponent
                 LAST_CHANNEL_STORAGE,
                 JSON.stringify({
                     name: item.title ?? item.name ?? '',
+                    logo: item.stream_icon ?? item.poster_url ?? '',
                     watch: { link: target.link, state: target.state },
                 })
             );

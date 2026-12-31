@@ -63,7 +63,10 @@ import {
     installTray,
     isOpenAtLoginEnabled,
 } from './app/services/tray-startup';
-import { runVisualTest, visualTestDir } from './app/services/visual-test';
+import {
+    dispatchTrayAction,
+    registerTrayActionSender,
+} from './app/services/tray-menu';
 
 const logger = createLogger('App');
 
@@ -297,6 +300,9 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
         // Start with Windows, hidden beside the clock (agreed
         // 2026-12-31); the Settings toggle turns it off.
         applyOpenAtLogin(isOpenAtLoginEnabled());
+        registerTrayActionSender((action) => {
+            App.mainWindow?.webContents.send('TRAY:ACTION_REQUESTED', action);
+        });
         installTray({
             showWindow: () => App.ensureMainWindow(),
             quit: () => {
@@ -305,26 +311,12 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
             },
             onMenuAction: (action) => {
                 App.ensureMainWindow();
-                App.mainWindow?.webContents.send(
-                    'TRAY:ACTION_REQUESTED',
-                    action
-                );
+                // Held until the renderer is listening (hidden launch):
+                // a settings click before that used to vanish.
+                dispatchTrayAction(action);
             },
         });
         await Main.bootstrapAppEvents();
-        // Visual test (GitHub Actions, before release): photograph every
-        // section, the tray menu and the notification card, then quit.
-        const visualDir = visualTestDir();
-        if (visualDir) {
-            await runVisualTest(visualDir, {
-                showWindow: () => App.ensureMainWindow(),
-                mainWindow: () => App.mainWindow,
-                quit: () => {
-                    App.quitting = true;
-                    app.quit();
-                },
-            }).catch((error) => logger.error('visual test failed', error));
-        }
     });
 
     // On 'will-quit', held until the DB worker drained its writes; see

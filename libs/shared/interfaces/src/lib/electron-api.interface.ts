@@ -270,9 +270,12 @@ export interface ElectronBridgeTrayState {
         readonly awayLogo: string;
         readonly leagueName: string;
         readonly leagueLogo: string;
+        readonly broadcasterName: string;
+        readonly broadcasterLogo: string;
     } | null;
     readonly lastChannel: {
         readonly name: string;
+        readonly logo?: string;
         readonly watch: ElectronBridgeReminderWatch;
     } | null;
     readonly notificationsEnabled: boolean;
@@ -280,6 +283,8 @@ export interface ElectronBridgeTrayState {
 
 export type ElectronBridgeTrayAction =
     | 'matches'
+    | 'live'
+    | 'favorites'
     | 'settings'
     | 'last-channel'
     | 'toggle-notifications';
