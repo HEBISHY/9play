@@ -493,6 +493,8 @@ const electronApi: ElectronBridgeApi = {
         callback: (
             action:
                 | 'matches'
+                | 'live'
+                | 'favorites'
                 | 'settings'
                 | 'last-channel'
                 | 'toggle-notifications'
@@ -504,6 +506,8 @@ const electronApi: ElectronBridgeApi = {
         ) => {
             if (
                 action === 'matches' ||
+                action === 'live' ||
+                action === 'favorites' ||
                 action === 'settings' ||
                 action === 'last-channel' ||
                 action === 'toggle-notifications'

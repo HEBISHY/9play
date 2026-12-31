@@ -24,7 +24,12 @@ import {
     safeLogoUrls,
 } from './tray-notification';
 import {
+    dispatchTrayAction,
+    markTrayRendererReady,
     normalizeTrayState,
+    registerTrayActionSender,
+    resetTrayDispatchForTest,
+    safeBundledLogoUrl,
     trayActionFromUrl,
     trayMenuHtml,
     trayMenuPosition,
@@ -99,9 +104,13 @@ describe('tray residence (STRICT)', () => {
                     awayLogo: 'https://example.com/zamalek.png',
                     leagueName: 'كأس مصر',
                     leagueLogo: 'https://example.com/egy-cup.png',
+                    broadcasterName: 'ON Sport',
+                    broadcasterLogo:
+                        'file:///C:/9PLAY/assets/channel-logos/on-sport.svg',
                 },
                 lastChannel: {
                     name: 'ON Sport',
+                    logo: 'https://example.com/on.png',
                     watch: { link: ['/workspace/live'] },
                 },
                 notificationsEnabled: true,
@@ -115,9 +124,13 @@ describe('tray residence (STRICT)', () => {
             'https://example.com/ahly.png',
             'https://example.com/zamalek.png',
             'https://example.com/egy-cup.png',
-            'فتح المباريات',
+            'المباريات',
+            'البث المباشر',
+            'المفضلة',
             'آخر قناة شغالة',
             'ON Sport',
+            'https://example.com/on.png',
+            'file:///C:/9PLAY/assets/channel-logos/on-sport.svg',
             'التنبيهات',
             'التشغيل مع الويندوز',
             'الإعدادات',
@@ -128,6 +141,9 @@ describe('tray residence (STRICT)', () => {
         }
         expect(html).toContain('#12283d');
         expect(html).toContain('9play-tray://action/matches');
+        expect(html).toContain('9play-tray://action/live');
+        expect(html).toContain('9play-tray://action/favorites');
+        expect(html).toContain('9play-tray://action/settings');
         expect(html).toContain('9play-tray://action/quit');
     });
 
@@ -158,6 +174,38 @@ describe('tray residence (STRICT)', () => {
         );
         expect(trayActionFromUrl('9play-tray://action/rm-rf')).toBeNull();
         expect(trayActionFromUrl('https://example.com')).toBeNull();
+        expect(
+            safeBundledLogoUrl(
+                'file:///C:/9PLAY/assets/channel-logos/bein-sports-dark-theme.svg'
+            )
+        ).toContain('bein-sports-dark-theme.svg');
+        expect(safeBundledLogoUrl('file:///C:/Windows/evil.svg')).toBe('');
+        expect(safeBundledLogoUrl('javascript:alert(1)')).toBe('');
+    });
+
+    it('STRICT: settings picked before renderer listens is held, then flushed once', () => {
+        resetTrayDispatchForTest();
+        const sent: string[] = [];
+        registerTrayActionSender((a) => sent.push(a));
+        expect(dispatchTrayAction('settings')).toBe(false);
+        expect(sent).toEqual([]);
+        markTrayRendererReady();
+        expect(sent).toEqual(['settings']);
+        markTrayRendererReady();
+        expect(sent).toEqual(['settings']);
+        expect(dispatchTrayAction('matches')).toBe(true);
+        expect(sent).toEqual(['settings', 'matches']);
+        resetTrayDispatchForTest();
+    });
+
+    it('STRICT: a stale toggle is never replayed after readiness', () => {
+        resetTrayDispatchForTest();
+        const sent: string[] = [];
+        registerTrayActionSender((a) => sent.push(a));
+        expect(dispatchTrayAction('toggle-notifications')).toBe(false);
+        markTrayRendererReady();
+        expect(sent).toEqual([]);
+        resetTrayDispatchForTest();
     });
 
     it('STRICT: menu anchors above the tray icon inside the work area', () => {
@@ -165,7 +213,7 @@ describe('tray residence (STRICT)', () => {
             { x: 1800, y: 1040, width: 24, height: 24 },
             { x: 0, y: 0, width: 1920, height: 1040 }
         );
-        expect(pos.x).toBeLessThanOrEqual(1920 - 300);
-        expect(pos.y + 430).toBeLessThanOrEqual(1040);
+        expect(pos.x).toBeLessThanOrEqual(1920 - 340);
+        expect(pos.y + 560).toBeLessThanOrEqual(1040);
     });
 });

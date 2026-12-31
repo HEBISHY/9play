@@ -248,3 +248,17 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   A missing/failed logo hides cleanly — never a broken-image icon.
 - Logo URLs from the renderer are untrusted: main keeps http(s) only
   and escapes them; anything else is dropped.
+
+## §17 Tray menu design + no lost tray action (2026-12-31)
+
+- The tray menu is a designed navy surface in the app identity, not a
+  plain list: brand header, next-match hero (competition + both club
+  logos + broadcaster logo/name + time), quick tiles (matches / live /
+  favorites), last channel with its logo, switch toggles, and a footer
+  (settings / open / quit). Every button works; a dead button is a bug.
+- STRICT: a tray navigation action picked before the renderer
+  subscribed (hidden login launch) is held in main and flushed exactly
+  once when the renderer first pushes tray state — never sent into the
+  void («زر الاعدادات مبيفتحش»). Toggles are never replayed stale.
+- Broadcaster logos are the bundled assets only: main accepts a
+  file:// URL into assets/channel-logos/*.svg or http(s), nothing else.

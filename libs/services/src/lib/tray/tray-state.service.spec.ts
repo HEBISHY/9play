@@ -4,6 +4,7 @@ import {
     notificationsEnabled,
     parseLastChannel,
     pickNextMatch,
+    trayActionRoute,
 } from './tray-state.service';
 
 const NOW = Date.UTC(2026, 11, 31, 12, 0, 0);
@@ -62,5 +63,26 @@ describe('tray state (STRICT)', () => {
         );
         expect(ok?.name).toBe('ON Sport');
         expect(ok?.watch.link).toEqual(['/workspace/live']);
+    });
+});
+
+describe('tray action routes (STRICT)', () => {
+    it('STRICT: every quick button lands on its proven route', () => {
+        const last = {
+            name: 'ON Sport',
+            watch: { link: ['/workspace', 'xtreams', 'p1', 'live'] },
+        };
+        expect(trayActionRoute('settings', last)).toBe(
+            '/workspace/settings/general'
+        );
+        expect(trayActionRoute('matches', last)).toBe('/workspace/matches');
+        expect(trayActionRoute('favorites', last)).toBe(
+            '/workspace/global-favorites'
+        );
+        expect(trayActionRoute('live', last)).toBe(
+            '/workspace/xtreams/p1/live'
+        );
+        expect(trayActionRoute('live', null)).toBe('/workspace/dashboard');
+        expect(trayActionRoute('quit', last)).toBeNull();
     });
 });

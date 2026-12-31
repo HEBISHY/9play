@@ -10,6 +10,7 @@ import {
     TRAY_STATE_UPDATE,
 } from '@iptvnator/shared/interfaces';
 import {
+    markTrayRendererReady,
     normalizeTrayState,
     setTrayMenuState,
 } from '../services/tray-menu';
@@ -108,5 +109,8 @@ ipcMain.handle(SHOW_SYSTEM_NOTIFICATION, (event, rawPayload: unknown) => {
 // notifications flag) for the navy menu beside the clock.
 ipcMain.handle(TRAY_STATE_UPDATE, (_event, rawState: unknown) => {
     setTrayMenuState(normalizeTrayState(rawState));
+    // First state push proves the renderer's tray-action listener is
+    // live; flush any navigation held from before it subscribed.
+    markTrayRendererReady();
     return true;
 });
