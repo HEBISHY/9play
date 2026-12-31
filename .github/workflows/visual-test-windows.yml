@@ -1,0 +1,118 @@
+name: 9PLAY Visual Test (Windows)
+
+# Visual test before a release (agreed 2026-12-31): installs the built
+# app on windows-latest, checks hidden tray launch + start-with-Windows
+# registration, and photographs every section, the tray menu and the
+# notification card at full-screen lossless PNG quality. Manual only;
+# never publishes anything. Shots are the README screenshot source set.
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: 9play-visual-test-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    windows:
+        name: Build 9PLAY on Windows x64
+        runs-on: windows-latest
+        timeout-minutes: 120
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6.1.1
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7.2.0
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'pnpm'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Stamp 9PLAY release version
+              id: version
+              shell: bash
+              run: |
+                  VERSION="$(node tools/release/9play-version.mjs --apply --run-number "${{ github.run_number }}")"
+                  echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+                  echo "9PLAY version: ${VERSION}"
+
+            - name: Inject build commit
+              env:
+                  BUILD_COMMIT: ${{ github.sha }}
+              run: node tools/build/inject-build-commit.mjs
+
+            - name: Build frontend
+              run: pnpm nx build web --skip-nx-cache
+
+            - name: Resolve pinned Windows Embedded MPV runtime
+              id: windows-embedded-mpv-runtime-pin
+              shell: bash
+              run: node tools/embedded-mpv/windows-runtime-pin.mjs --github-output
+
+            - name: Stage Windows embedded MPV runtime archive
+              shell: bash
+              env:
+                  WINDOWS_RUNTIME_URL: ${{ steps.windows-embedded-mpv-runtime-pin.outputs.url }}
+                  WINDOWS_RUNTIME_SHA256: ${{ steps.windows-embedded-mpv-runtime-pin.outputs.sha256 }}
+              run: |
+                  set -euo pipefail
+                  if [ -z "${WINDOWS_RUNTIME_URL}" ] || [ -z "${WINDOWS_RUNTIME_SHA256}" ]; then
+                      echo "::error::The checked-in Windows Embedded MPV runtime pin did not resolve a URL and SHA-256 digest."
+                      exit 1
+                  fi
+                  pnpm embedded-mpv:stage-runtime:windows-archive -- "${WINDOWS_RUNTIME_URL}" "${WINDOWS_RUNTIME_SHA256}"
+
+            - name: Build backend
+              env:
+                  IPTVNATOR_EMBEDDED_MPV_PLATFORM: win32
+                  IPTVNATOR_EMBEDDED_MPV_ARCH: x64
+                  IPTVNATOR_REQUIRE_EMBEDDED_MPV: '1'
+              run: pnpm run build:backend
+
+            - name: Override Windows arch in electron-builder.json
+              shell: bash
+              run: |
+                  node -e "
+                    const fs = require('fs');
+                    const pkg = JSON.parse(fs.readFileSync('electron-builder.json', 'utf8'));
+                    const targets = Array.isArray(pkg.win?.target) ? pkg.win.target : [];
+                    for (const target of targets) {
+                      if (target && typeof target === 'object') {
+                        target.arch = ['x64'];
+                      }
+                    }
+                    fs.writeFileSync('electron-builder.json', JSON.stringify(pkg, null, 4) + '\n');
+                  "
+
+            - name: Make 9PLAY installer
+              env:
+                  IPTVNATOR_EMBEDDED_MPV_PLATFORM: win32
+                  IPTVNATOR_EMBEDDED_MPV_ARCH: x64
+                  IPTVNATOR_REQUIRE_EMBEDDED_MPV: '1'
+              run: pnpm run make:app -- --publishPolicy=never
+
+            - name: Run visual test
+              shell: pwsh
+              run: |
+                  $exe = Get-ChildItem dist/executables -Recurse -Filter '*-setup.exe' | Select-Object -First 1
+                  if (-not $exe) { throw 'installer not built' }
+                  ./tools/testing/windows-visual-test.ps1 -Installer $exe.FullName -OutDir visual-shots
+
+            - name: Upload screenshots
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: 9play-visual-shots
+                  path: visual-shots/
+                  if-no-files-found: warn
+                  retention-days: 30
