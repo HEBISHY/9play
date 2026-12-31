@@ -255,6 +255,8 @@ export interface ElectronBridgeNotificationPayload {
     readonly body: string;
     /** Team logo URLs shown in the small navy tray notification. */
     readonly logos?: readonly string[];
+    /** Competition logo shown in the tray notification. */
+    readonly leagueLogo?: string;
     readonly watch?: ElectronBridgeReminderWatch;
 }
 
@@ -262,6 +264,12 @@ export interface ElectronBridgeTrayState {
     readonly nextMatch: {
         readonly title: string;
         readonly timeLabel: string;
+        readonly homeName: string;
+        readonly awayName: string;
+        readonly homeLogo: string;
+        readonly awayLogo: string;
+        readonly leagueName: string;
+        readonly leagueLogo: string;
     } | null;
     readonly lastChannel: {
         readonly name: string;

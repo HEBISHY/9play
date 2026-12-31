@@ -21,5 +21,6 @@ export function buildMatchReminder(
         startMs: match.kickoffMs,
         watch,
         logos: [match.homeLogo, match.awayLogo].filter(Boolean),
+        leagueLogo: match.leagueLogo || undefined,
     };
 }

@@ -12,7 +12,7 @@
  * intercepted before any real navigation happens.
  */
 import { BrowserWindow, screen } from 'electron';
-import { escapeHtml } from './tray-notification';
+import { escapeHtml, safeLogoUrl } from './tray-notification';
 
 export interface TrayWatchTarget {
     link: string[];
@@ -20,7 +20,16 @@ export interface TrayWatchTarget {
 }
 
 export interface TrayMenuState {
-    nextMatch: { title: string; timeLabel: string } | null;
+    nextMatch: {
+        title: string;
+        timeLabel: string;
+        homeName: string;
+        awayName: string;
+        homeLogo: string;
+        awayLogo: string;
+        leagueName: string;
+        leagueLogo: string;
+    } | null;
     lastChannel: { name: string; watch: TrayWatchTarget } | null;
     notificationsEnabled: boolean;
 }
@@ -76,6 +85,12 @@ export function normalizeTrayState(raw: unknown): TrayMenuState {
             ? {
                   title: nextTitle,
                   timeLabel: cleanText(next?.['timeLabel'], 60),
+                  homeName: cleanText(next?.['homeName'], 60),
+                  awayName: cleanText(next?.['awayName'], 60),
+                  homeLogo: safeLogoUrl(next?.['homeLogo']),
+                  awayLogo: safeLogoUrl(next?.['awayLogo']),
+                  leagueName: cleanText(next?.['leagueName'], 60),
+                  leagueLogo: safeLogoUrl(next?.['leagueLogo']),
               }
             : null,
         lastChannel:
@@ -117,12 +132,21 @@ export function trayMenuHtml(
     state: TrayMenuState,
     openAtLogin: boolean
 ): string {
-    const next = state.nextMatch
-        ? `<div class="next"><div class="next-title">⚽ ${escapeHtml(
-              state.nextMatch.title
-          )}</div><div class="next-time">${escapeHtml(
-              state.nextMatch.timeLabel
-          )}</div></div>`
+    const logoImg = (url: string, cls: string) =>
+        url
+            ? `<img class="${cls}" src="${escapeHtml(url)}" alt="" onerror="this.remove()">`
+            : '';
+    const m = state.nextMatch;
+    const next = m
+        ? `<div class="next">${
+              m.leagueName || m.leagueLogo
+                  ? `<div class="next-league">${logoImg(m.leagueLogo, 'league-logo')}<span>${escapeHtml(m.leagueName)}</span></div>`
+                  : ''
+          }<div class="next-teams"><span class="team">${logoImg(m.homeLogo, 'team-logo')}<span>${escapeHtml(m.homeName || m.title)}</span></span>${
+              m.awayName
+                  ? `<span class="x">×</span><span class="team">${logoImg(m.awayLogo, 'team-logo')}<span>${escapeHtml(m.awayName)}</span></span>`
+                  : ''
+          }</div><div class="next-time">${escapeHtml(m.timeLabel)}</div></div>`
         : `<div class="next"><div class="next-title">⚽ لا مباراة قادمة</div></div>`;
     return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <style>
@@ -132,7 +156,14 @@ height:100vh;padding:10px;overflow:hidden;user-select:none}
 .next{background:#0d1f31;border:1px solid #2b4a68;border-radius:10px;
 padding:10px 12px;margin-bottom:8px}
 .next-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.next-time{font-size:12px;color:#f5c518;margin-top:3px}
+.next-time{font-size:12px;color:#f5c518;margin-top:5px}
+.next-league{display:flex;align-items:center;gap:6px;font-size:12px;color:#9db9d4;margin-bottom:6px}
+.league-logo{width:18px;height:18px;object-fit:contain;flex:none}
+.next-teams{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.team{display:flex;align-items:center;gap:6px;min-width:0}
+.team span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-logo{width:24px;height:24px;object-fit:contain;flex:none}
+.x{color:#f5c518;flex:none}
 .item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;
 color:#eaf2fa;text-decoration:none;font-size:13.5px;cursor:pointer}
 .item:hover{background:#1d3d5c}
