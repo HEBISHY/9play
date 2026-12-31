@@ -63,6 +63,7 @@ import {
     installTray,
     isOpenAtLoginEnabled,
 } from './app/services/tray-startup';
+import { runVisualTest, visualTestDir } from './app/services/visual-test';
 
 const logger = createLogger('App');
 
@@ -311,6 +312,19 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
             },
         });
         await Main.bootstrapAppEvents();
+        // Visual test (GitHub Actions, before release): photograph every
+        // section, the tray menu and the notification card, then quit.
+        const visualDir = visualTestDir();
+        if (visualDir) {
+            await runVisualTest(visualDir, {
+                showWindow: () => App.ensureMainWindow(),
+                mainWindow: () => App.mainWindow,
+                quit: () => {
+                    App.quitting = true;
+                    app.quit();
+                },
+            }).catch((error) => logger.error('visual test failed', error));
+        }
     });
 
     // On 'will-quit', held until the DB worker drained its writes; see

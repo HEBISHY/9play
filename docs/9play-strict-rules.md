@@ -219,3 +219,23 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
 - Notifications off in the tray menu silences reminder alerts
   entirely; last played channel is recorded on real playback and
   reopens that channel.
+
+## §15 Visual test before release (2026-12-31)
+
+- Before a release, the **9PLAY Visual Test (Windows)** workflow
+  (manual, separate from the release workflow, publishes nothing)
+  installs the built app on `windows-latest`, proves the `--hidden`
+  tray launch shows no window, proves start-with-Windows registration
+  carries `--hidden`, and photographs every section, the tray menu and
+  the notification card.
+- Screenshots are full-screen, lossless PNG at native resolution —
+  never compressed, never cropped; the runner display is raised to
+  1920×1080 when allowed. They are uploaded as the
+  `9play-visual-shots` artifact.
+- The same complete, subscription-free shot set is the source for the
+  project README screenshots (`docs/screenshots/`): distinctive and
+  complete for every section, regenerated from the artifact, never
+  hand-mocked and never carrying subscription data.
+- Limits, honestly: the runner is Windows Server and temporary, so a
+  real reboot/login and the native toast on a user machine still need
+  the final check on Abu Ahmed's device.
