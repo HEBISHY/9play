@@ -52,6 +52,13 @@ export class RemindersService {
         if (this.timer) return;
         this.check();
         this.timer = setInterval(() => this.check(), CHECK_MS);
+        // Timers are throttled while the window is minimized/hidden;
+        // re-check the moment the user comes back so a due reminder is
+        // never silently skipped past its grace window.
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) this.check();
+        });
+        window.addEventListener('focus', () => this.check());
     }
 
     has(id: string): boolean {
@@ -64,7 +71,12 @@ export class RemindersService {
         this.reminders.set(next);
         this.persist();
         const enabled = next.some((r) => r.id === reminder.id);
-        if (enabled) this.requestPermission();
+        if (enabled) {
+            this.requestPermission();
+            // Enabling inside the lead window must remind now, not only
+            // on the next timer tick (throttled while minimized).
+            this.check();
+        }
         return enabled;
     }
 
@@ -121,13 +133,19 @@ export class RemindersService {
                   }
                 : undefined,
         });
-        if (
+        const body =
+            this.translate?.instant(key, params) ?? reminder.title;
+        // Electron: the main process shows the OS notification. The
+        // renderer web Notification is silently dropped on Windows
+        // without the app identity, which is why no alert arrived.
+        const bridge = window.electron?.showSystemNotification;
+        if (bridge) {
+            void bridge('9PLAY', body).catch(() => undefined);
+        } else if (
             'Notification' in window &&
             Notification.permission === 'granted'
         ) {
-            const notification = new Notification('9PLAY', {
-                body: this.translate?.instant(key, params) ?? reminder.title,
-            });
+            const notification = new Notification('9PLAY', { body });
             notification.onclick = () => window.focus();
         }
     }

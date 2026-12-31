@@ -3,7 +3,8 @@
  * between the frontend to the electron backend.
  */
 
-import { app, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, Notification } from 'electron';
+import { SHOW_SYSTEM_NOTIFICATION } from '@iptvnator/shared/interfaces';
 import * as os from 'os';
 import { environment } from '../../environments/environment';
 import {
@@ -62,3 +63,29 @@ handleBridgeInvoke(ipcMain, 'getLocalIpAddresses', () => {
 
     return addresses;
 });
+
+// OS notification for match/EPG reminders. Shown from the main process:
+// renderer web Notifications are silently dropped on Windows when the
+// process identity (AppUserModelID, set in main.ts) is missing, and the
+// in-app toast is invisible while the window is minimized or covered.
+ipcMain.handle(
+    SHOW_SYSTEM_NOTIFICATION,
+    (event, title: unknown, body: unknown) => {
+        if (!Notification.isSupported()) return false;
+        const safeTitle = String(title ?? '').slice(0, 120) || '9PLAY';
+        const safeBody = String(body ?? '').slice(0, 300);
+        const notification = new Notification({
+            title: safeTitle,
+            body: safeBody,
+        });
+        notification.on('click', () => {
+            const window = BrowserWindow.fromWebContents(event.sender);
+            if (!window || window.isDestroyed()) return;
+            if (window.isMinimized()) window.restore();
+            window.show();
+            window.focus();
+        });
+        notification.show();
+        return true;
+    }
+);

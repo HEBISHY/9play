@@ -93,6 +93,7 @@ const PLAYLIST_REFRESH_EVENT = 'PLAYLIST:REFRESH_EVENT';
 const WINDOW_STATE_CHANGED = 'WINDOW:STATE_CHANGED';
 const WINDOW_CLOSE_REQUESTED = 'WINDOW:CLOSE_REQUESTED';
 const PLAYBACK_SET_KEEP_AWAKE = 'PLAYBACK:SET_KEEP_AWAKE';
+const SHOW_SYSTEM_NOTIFICATION = 'NOTIFICATIONS:SHOW_SYSTEM';
 const PARENTAL_LOCK_SET_STATE = 'PARENTAL_LOCK:SET_STATE';
 
 const dbSaveContentProgressListeners = new Set<
@@ -464,6 +465,12 @@ const electronApi: ElectronBridgeApi = {
     },
     setPlaybackKeepAwake: (active: boolean) =>
         ipcRenderer.invoke(PLAYBACK_SET_KEEP_AWAKE, active === true),
+    showSystemNotification: (title: string, body: string) =>
+        ipcRenderer.invoke(
+            SHOW_SYSTEM_NOTIFICATION,
+            String(title ?? ''),
+            String(body ?? '')
+        ),
     setParentalLockState: (active: boolean) =>
         ipcRenderer.invoke(PARENTAL_LOCK_SET_STATE, active === true),
     onPlaylistOpenRequest: (
