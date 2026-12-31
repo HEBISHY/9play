@@ -54,30 +54,60 @@
         font-size: 13px;
     }
 
+    // 365Scores pattern: one horizontally scrollable strip of day
+    // chips (weekday over date), selected day filled, today marked.
     &__days {
         display: flex;
-        gap: 4px;
+        gap: 6px;
+        max-width: min(560px, 100%);
         padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
         border: 1px solid var(--app-separator);
-        border-radius: 999px;
+        border-radius: 16px;
         background: var(--app-hover-overlay);
 
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
         button {
-            padding: 7px 18px;
+            display: flex;
+            flex: 0 0 auto;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            min-width: 58px;
+            padding: 7px 10px;
             border: 0;
-            border-radius: 999px;
+            border-radius: 12px;
             background: transparent;
             color: var(--app-body-color);
             font: inherit;
-            font-size: 13px;
-            font-weight: 700;
             cursor: pointer;
+
+            &.today {
+                box-shadow: inset 0 0 0 1px var(--app-heading-color);
+            }
 
             &.on {
                 background: var(--app-heading-color);
                 color: var(--app-content-bg);
             }
         }
+    }
+
+    &__day-weekday {
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    &__day-date {
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        opacity: 0.8;
     }
 
     &__notice {
