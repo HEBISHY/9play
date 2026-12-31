@@ -95,6 +95,8 @@ const WINDOW_CLOSE_REQUESTED = 'WINDOW:CLOSE_REQUESTED';
 const PLAYBACK_SET_KEEP_AWAKE = 'PLAYBACK:SET_KEEP_AWAKE';
 const SHOW_SYSTEM_NOTIFICATION = 'NOTIFICATIONS:SHOW_SYSTEM';
 const REMINDER_WATCH_REQUESTED = 'REMINDERS:WATCH_REQUESTED';
+const TRAY_STATE_UPDATE = 'TRAY:STATE_UPDATE';
+const TRAY_ACTION_REQUESTED = 'TRAY:ACTION_REQUESTED';
 const PARENTAL_LOCK_SET_STATE = 'PARENTAL_LOCK:SET_STATE';
 
 const dbSaveContentProgressListeners = new Set<
@@ -484,6 +486,33 @@ const electronApi: ElectronBridgeApi = {
         };
         ipcRenderer.on(REMINDER_WATCH_REQUESTED, handler);
         return () => ipcRenderer.off(REMINDER_WATCH_REQUESTED, handler);
+    },
+    updateTrayState: (state: unknown) =>
+        ipcRenderer.invoke(TRAY_STATE_UPDATE, state),
+    onTrayAction: (
+        callback: (
+            action:
+                | 'matches'
+                | 'settings'
+                | 'last-channel'
+                | 'toggle-notifications'
+        ) => void
+    ) => {
+        const handler = (
+            _event: Electron.IpcRendererEvent,
+            action: unknown
+        ) => {
+            if (
+                action === 'matches' ||
+                action === 'settings' ||
+                action === 'last-channel' ||
+                action === 'toggle-notifications'
+            ) {
+                callback(action);
+            }
+        };
+        ipcRenderer.on(TRAY_ACTION_REQUESTED, handler);
+        return () => ipcRenderer.off(TRAY_ACTION_REQUESTED, handler);
     },
     setParentalLockState: (active: boolean) =>
         ipcRenderer.invoke(PARENTAL_LOCK_SET_STATE, active === true),

@@ -258,6 +258,24 @@ export interface ElectronBridgeNotificationPayload {
     readonly watch?: ElectronBridgeReminderWatch;
 }
 
+export interface ElectronBridgeTrayState {
+    readonly nextMatch: {
+        readonly title: string;
+        readonly timeLabel: string;
+    } | null;
+    readonly lastChannel: {
+        readonly name: string;
+        readonly watch: ElectronBridgeReminderWatch;
+    } | null;
+    readonly notificationsEnabled: boolean;
+}
+
+export type ElectronBridgeTrayAction =
+    | 'matches'
+    | 'settings'
+    | 'last-channel'
+    | 'toggle-notifications';
+
 export interface ElectronBridgeResult {
     success: boolean;
 }
@@ -1014,6 +1032,12 @@ export interface ElectronBridgeApi {
     /** Tray notification clicked: open the stored watch target. */
     onReminderWatchRequested: (
         callback: (watch: ElectronBridgeReminderWatch) => void
+    ) => () => void;
+    /** Push tray-menu facts (next match, last channel, notifications). */
+    updateTrayState: (state: ElectronBridgeTrayState) => Promise<void>;
+    /** Tray menu action picked beside the clock. */
+    onTrayAction: (
+        callback: (action: ElectronBridgeTrayAction) => void
     ) => () => void;
     /**
      * Parental lock enforcement for the SQLite worker: `true` withholds

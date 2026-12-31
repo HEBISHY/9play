@@ -7,7 +7,12 @@ import { app, BrowserWindow, ipcMain, Notification } from 'electron';
 import {
     REMINDER_WATCH_REQUESTED,
     SHOW_SYSTEM_NOTIFICATION,
+    TRAY_STATE_UPDATE,
 } from '@iptvnator/shared/interfaces';
+import {
+    normalizeTrayState,
+    setTrayMenuState,
+} from '../services/tray-menu';
 import {
     normalizePayload,
     showTrayNotification,
@@ -96,5 +101,12 @@ ipcMain.handle(SHOW_SYSTEM_NOTIFICATION, (event, rawPayload: unknown) => {
     });
     notification.on('click', openWatch);
     notification.show();
+    return true;
+});
+
+// Tray menu facts owned by the renderer (next match, last channel,
+// notifications flag) for the navy menu beside the clock.
+ipcMain.handle(TRAY_STATE_UPDATE, (_event, rawState: unknown) => {
+    setTrayMenuState(normalizeTrayState(rawState));
     return true;
 });

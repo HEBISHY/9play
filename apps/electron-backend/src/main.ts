@@ -302,6 +302,13 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
                 App.quitting = true;
                 app.quit();
             },
+            onMenuAction: (action) => {
+                App.ensureMainWindow();
+                App.mainWindow?.webContents.send(
+                    'TRAY:ACTION_REQUESTED',
+                    action
+                );
+            },
         });
         await Main.bootstrapAppEvents();
     });

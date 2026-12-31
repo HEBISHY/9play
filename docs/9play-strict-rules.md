@@ -206,3 +206,16 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   (style #1) with both team logos; clicking it opens the window on
   the stored HD channel. Logo URLs are http(s) only and text is
   escaped; native OS notification is the fallback only.
+
+## §14 Full navy tray menu (2026-12-31)
+
+- Right-clicking the tray icon opens the full navy menu beside the
+  clock (next match + time, matches, last played channel,
+  notifications on/off, start-with-Windows on/off, settings, open,
+  quit) — never the bare native two-item menu, which is fallback only.
+- Renderer-owned facts arrive over `TRAY:STATE_UPDATE` and are
+  normalized in main; menu actions are an allowlist
+  (`9play-tray://action/<id>`), never arbitrary navigation.
+- Notifications off in the tray menu silences reminder alerts
+  entirely; last played channel is recorded on real playback and
+  reopens that channel.

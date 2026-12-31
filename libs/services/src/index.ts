@@ -53,3 +53,4 @@ export * from './lib/xtream-catalog-fetch.service';
 export * from './lib/reminders/reminders';
 export * from './lib/reminders/reminders.service';
 export * from './lib/reminders/match-reminder';
+export * from './lib/tray/tray-state.service';
