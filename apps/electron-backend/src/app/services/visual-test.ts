@@ -11,7 +11,14 @@
 import { desktopCapturer, screen, type BrowserWindow } from 'electron';
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { closeTrayMenu, showTrayMenu } from './tray-menu';
+import {
+    clickTrayMenuButtonForTest,
+    closeTrayMenu,
+    isTrayMenuOpen,
+    setTrayMenuState,
+    showTrayMenu,
+    type TrayMenuAction,
+} from './tray-menu';
 import { showTrayNotification } from './tray-notification';
 
 export function visualTestDir(
@@ -86,21 +93,74 @@ export async function runVisualTest(
             await delay(3500);
             await shoot(`section-${section.name}.png`);
         }
-        // Tray menu beside the clock (bottom-right of the work area).
+        // Tray menu beside the clock (bottom-right of the work area),
+        // then EVERY button clicked for real (2026-12-31: all buttons
+        // were dead and a click stranded a blank navy window — a shot
+        // of the open menu alone never proved a button works). Each
+        // click must deliver its action and close the menu; the main
+        // window must be visible at a normal landscape size after.
         const { workArea } = screen.getPrimaryDisplay();
-        showTrayMenu(
-            {
-                x: workArea.x + workArea.width - 40,
-                y: workArea.y + workArea.height - 10,
-                width: 24,
-                height: 10,
+        setTrayMenuState({
+            nextMatch: null,
+            lastChannel: {
+                name: 'ON Sport',
+                logo: '',
+                watch: { link: ['/workspace/live'] },
             },
-            true,
-            () => undefined
-        );
+            notificationsEnabled: true,
+        });
+        const trayAnchor = {
+            x: workArea.x + workArea.width - 40,
+            y: workArea.y + workArea.height - 10,
+            width: 24,
+            height: 10,
+        };
+        const clickedActions: TrayMenuAction[] = [];
+        const openMenu = () =>
+            showTrayMenu(trayAnchor, true, (action) =>
+                clickedActions.push(action)
+            );
+        openMenu();
         await delay(1800);
         await shoot('tray-menu.png');
-        closeTrayMenu();
+        const trayButtons: TrayMenuAction[] = [
+            'matches',
+            'live',
+            'favorites',
+            'last-channel',
+            'toggle-notifications',
+            'toggle-open-at-login',
+            'settings',
+            'open',
+            'quit',
+        ];
+        for (const action of trayButtons) {
+            if (!isTrayMenuOpen()) {
+                openMenu();
+                await delay(900);
+            }
+            const found = await clickTrayMenuButtonForTest(action);
+            await delay(700);
+            if (!found || !clickedActions.includes(action)) {
+                throw new Error(`tray button did not deliver: ${action}`);
+            }
+            if (isTrayMenuOpen()) {
+                throw new Error(`tray menu stayed open after: ${action}`);
+            }
+        }
+        const mainBounds = win?.getBounds();
+        if (
+            !win?.isVisible() ||
+            !mainBounds ||
+            mainBounds.width < 900 ||
+            mainBounds.height < 600 ||
+            mainBounds.width < mainBounds.height
+        ) {
+            throw new Error(
+                `main window not at normal size: ${JSON.stringify(mainBounds)}`
+            );
+        }
+        await shoot('tray-after-clicks.png');
         // Notification card, synthetic teams only.
         showTrayNotification(
             {
@@ -121,6 +181,7 @@ export async function runVisualTest(
                     display: display.size,
                     scaleFactor: display.scaleFactor,
                     shots,
+                    trayButtonsClicked: clickedActions,
                 },
                 null,
                 2

@@ -8,8 +8,10 @@
  *
  * Renderer-owned facts (next match, last channel, notifications flag)
  * arrive over IPC as TrayMenuState; main-owned facts (open-at-login)
- * are read here. Item clicks navigate to `9play-tray://action/<id>`,
- * intercepted before any real navigation happens.
+ * are read here. Item clicks report through a console message (see
+ * TRAY_ACTION_CONSOLE_PREFIX): a custom-protocol link from this data:
+ * page is blocked by Chromium before will-navigate ever fires, which
+ * left every button dead and a blank navy window (2026-12-31).
  */
 import { BrowserWindow, screen } from 'electron';
 import { escapeHtml, safeLogoUrl } from './tray-notification';
@@ -129,10 +131,18 @@ export function normalizeTrayState(raw: unknown): TrayMenuState {
     };
 }
 
-export function trayActionFromUrl(url: string): TrayMenuAction | null {
-    const match = /^9play-tray:\/\/action\/([a-z-]+)$/.exec(url);
-    const action = match?.[1] as TrayMenuAction | undefined;
-    return action && ACTIONS.includes(action) ? action : null;
+export const TRAY_ACTION_CONSOLE_PREFIX = '9PLAY_TRAY_ACTION:';
+
+/** Only an allowlisted action id in the exact console shape counts. */
+export function trayActionFromConsoleMessage(
+    message: unknown
+): TrayMenuAction | null {
+    if (typeof message !== 'string') return null;
+    if (!message.startsWith(TRAY_ACTION_CONSOLE_PREFIX)) return null;
+    const action = message.slice(
+        TRAY_ACTION_CONSOLE_PREFIX.length
+    ) as TrayMenuAction;
+    return ACTIONS.includes(action) ? action : null;
 }
 
 function toggle(
@@ -141,7 +151,7 @@ function toggle(
     label: string,
     checked: boolean
 ): string {
-    return `<a class="row" href="9play-tray://action/${action}"><span class="row-icon">${icon}</span><span class="label">${escapeHtml(
+    return `<a class="row" href="#" data-action="${action}"><span class="row-icon">${icon}</span><span class="label">${escapeHtml(
         label
     )}</span><span class="switch ${checked ? 'on' : ''}"><span class="knob"></span></span></a>`;
 }
@@ -169,7 +179,7 @@ export function trayMenuHtml(
         : `<div class="next empty"><div class="next-title">⚽ لا مباراة قادمة</div></div>`;
     const last = state.lastChannel;
     const lastRow = last
-        ? `<a class="row last" href="9play-tray://action/last-channel">${last.logo ? logoImg(last.logo, 'channel-logo') : '<span class="row-icon">📺</span>'}<span class="last-text"><span class="last-caption">آخر قناة شغالة</span><span class="last-name">${escapeHtml(last.name)}</span></span><span class="play">▶</span></a>`
+        ? `<a class="row last" href="#" data-action="last-channel">${last.logo ? logoImg(last.logo, 'channel-logo') : '<span class="row-icon">📺</span>'}<span class="last-text"><span class="last-caption">آخر قناة شغالة</span><span class="last-name">${escapeHtml(last.name)}</span></span><span class="play">▶</span></a>`
         : `<div class="row disabled"><span class="row-icon">📺</span><span class="last-text"><span class="last-caption">آخر قناة شغالة</span><span class="last-name">لا قناة بعد</span></span></div>`;
     return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <style>
@@ -246,9 +256,9 @@ color:#eaf2fa;text-decoration:none;font-size:12.5px;font-weight:800;cursor:point
 <div class="brand"><span class="brand-mark"><b>9</b>PLAY</span><span class="brand-sub">IPTV PLAYER</span><span class="brand-dot"></span></div>
 ${next}
 <div class="quick">
-<a class="tile" href="9play-tray://action/matches"><span class="tile-icon">⚽</span>المباريات</a>
-<a class="tile" href="9play-tray://action/live"><span class="tile-icon">📺</span>البث المباشر</a>
-<a class="tile" href="9play-tray://action/favorites"><span class="tile-icon">⭐</span>المفضلة</a>
+<a class="tile" href="#" data-action="matches"><span class="tile-icon">⚽</span>المباريات</a>
+<a class="tile" href="#" data-action="live"><span class="tile-icon">📺</span>البث المباشر</a>
+<a class="tile" href="#" data-action="favorites"><span class="tile-icon">⭐</span>المفضلة</a>
 </div>
 ${lastRow}
 <div class="sep"></div>
@@ -256,10 +266,18 @@ ${toggle('toggle-notifications', '🔔', 'التنبيهات', state.notificatio
 ${toggle('toggle-open-at-login', '🪟', 'التشغيل مع الويندوز', openAtLogin)}
 <div class="sep"></div>
 <div class="footer">
-<a class="foot" href="9play-tray://action/settings">⚙ الإعدادات</a>
-<a class="foot" href="9play-tray://action/open">فتح 9PLAY</a>
-<a class="foot quit" href="9play-tray://action/quit">خروج</a>
+<a class="foot" href="#" data-action="settings">⚙ الإعدادات</a>
+<a class="foot" href="#" data-action="open">فتح 9PLAY</a>
+<a class="foot quit" href="#" data-action="quit">خروج</a>
 </div>
+<script>
+document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    e.preventDefault();
+    console.log('${TRAY_ACTION_CONSOLE_PREFIX}' + el.dataset.action);
+});
+</script>
 </body></html>`;
 }
 
@@ -310,6 +328,16 @@ export function isTrayMenuOpen(): boolean {
     return !!menuWindow && !menuWindow.isDestroyed();
 }
 
+/** Visual-test hook: click a real menu button in the real window. */
+export async function clickTrayMenuButtonForTest(
+    action: TrayMenuAction
+): Promise<boolean> {
+    if (!isTrayMenuOpen()) return false;
+    return menuWindow!.webContents.executeJavaScript(
+        `(() => { const el = document.querySelector('[data-action="${action}"]'); if (!el) return false; el.click(); return true; })()`
+    );
+}
+
 /**
  * Shows the navy menu above the tray icon. Returns false when it could
  * not be shown (caller falls back to the native menu).
@@ -347,6 +375,12 @@ export function showTrayMenu(
                 encodeURIComponent(trayMenuHtml(state, openAtLogin))
         );
         win.once('ready-to-show', () => {
+            win.setBounds({
+                x: pos.x,
+                y: pos.y,
+                width: TRAY_MENU_WIDTH,
+                height: TRAY_MENU_HEIGHT,
+            });
             win.show();
             win.focus();
         });
@@ -354,12 +388,22 @@ export function showTrayMenu(
         win.on('closed', () => {
             if (menuWindow === win) menuWindow = null;
         });
-        win.webContents.on('will-navigate', (event, url) => {
-            event.preventDefault();
-            const action = trayActionFromUrl(url);
+        // Buttons report by console message; navigation never happens,
+        // so no click can strand a blank navy window (2026-12-31).
+        win.webContents.on('console-message', (event, _level, message) => {
+            const text =
+                typeof message === 'string'
+                    ? message
+                    : (event as { message?: unknown }).message;
+            const action = trayActionFromConsoleMessage(text);
+            if (!action) return;
             closeTrayMenu();
-            if (action) onAction(action);
+            onAction(action);
         });
+        win.webContents.on('will-navigate', (event) => {
+            event.preventDefault();
+        });
+        win.webContents.on('did-fail-load', () => closeTrayMenu());
         return true;
     } catch {
         menuWindow = null;

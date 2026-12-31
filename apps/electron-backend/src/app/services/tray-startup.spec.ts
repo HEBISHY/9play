@@ -30,7 +30,7 @@ import {
     registerTrayActionSender,
     resetTrayDispatchForTest,
     safeBundledLogoUrl,
-    trayActionFromUrl,
+    trayActionFromConsoleMessage,
     trayMenuHtml,
     trayMenuPosition,
 } from './tray-menu';
@@ -140,11 +140,20 @@ describe('tray residence (STRICT)', () => {
             expect(html).toContain(label);
         }
         expect(html).toContain('#12283d');
-        expect(html).toContain('9play-tray://action/matches');
-        expect(html).toContain('9play-tray://action/live');
-        expect(html).toContain('9play-tray://action/favorites');
-        expect(html).toContain('9play-tray://action/settings');
-        expect(html).toContain('9play-tray://action/quit');
+        expect(html).toContain('data-action="matches"');
+        expect(html).toContain('data-action="live"');
+        expect(html).toContain('data-action="favorites"');
+        expect(html).toContain('data-action="settings"');
+        expect(html).toContain('data-action="quit"');
+        expect(html).toContain('data-action="open"');
+        expect(html).toContain('data-action="last-channel"');
+        expect(html).toContain('data-action="toggle-notifications"');
+        expect(html).toContain('data-action="toggle-open-at-login"');
+        // STRICT (2026-12-31): no custom-protocol links — Chromium
+        // blocks them from a data: page before will-navigate fires,
+        // which killed every button and stranded a blank navy window.
+        expect(html).not.toContain('9play-tray://');
+        expect(html).toContain('9PLAY_TRAY_ACTION:');
     });
 
     it('STRICT: tray state from renderer is normalized, actions allowlisted', () => {
@@ -169,11 +178,14 @@ describe('tray residence (STRICT)', () => {
         expect(state.lastChannel?.watch.link).toEqual(['/workspace/live']);
         expect(state.notificationsEnabled).toBe(false);
         expect(normalizeTrayState(null).notificationsEnabled).toBe(true);
-        expect(trayActionFromUrl('9play-tray://action/settings')).toBe(
+        expect(trayActionFromConsoleMessage('9PLAY_TRAY_ACTION:settings')).toBe(
             'settings'
         );
-        expect(trayActionFromUrl('9play-tray://action/rm-rf')).toBeNull();
-        expect(trayActionFromUrl('https://example.com')).toBeNull();
+        expect(
+            trayActionFromConsoleMessage('9PLAY_TRAY_ACTION:rm-rf')
+        ).toBeNull();
+        expect(trayActionFromConsoleMessage('settings')).toBeNull();
+        expect(trayActionFromConsoleMessage(undefined)).toBeNull();
         expect(
             safeBundledLogoUrl(
                 'file:///C:/9PLAY/assets/channel-logos/bein-sports-dark-theme.svg'
