@@ -18,6 +18,10 @@
     height: 100%;
     width: 100%;
     padding: var(--app-space-1) var(--app-space-2) var(--app-space-3);
+    // STRICT: the scrollbar keeps its own gutter, never crowding
+    // the favourite hearts at the row edge.
+    padding-inline-end: calc(var(--app-space-2) + 10px);
+    scrollbar-gutter: stable;
     box-sizing: border-box;
 
     ::ng-deep .cdk-virtual-scroll-content-wrapper {

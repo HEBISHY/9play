@@ -59,6 +59,9 @@ export class MatchCardComponent {
     readonly showReminder = input(false);
     /** Compact stacked card for the dashboard row; wide row otherwise. */
     readonly compact = input(false);
+    /** Grouped lists already head each group with the competition;
+     * repeating it inside every card is duplication (2026-12-31). */
+    readonly hideLeague = input(false);
     readonly reminderOn = input(false);
     readonly watch = output<FootballMatch>();
     readonly reminderToggled = output<FootballMatch>();
@@ -163,7 +166,14 @@ export class MatchCardComponent {
     readonly broadcasterSuffix = computed(() => {
         if (!this.channelLogo()) return '';
         const label = this.broadcasterLabel();
-        const variant = label.match(/\b(MAX|PLUS|PREMIUM)\b/i)?.[1];
+        // STRICT (2026-12-31): the bundled ON Sport MAX/PLUS logo
+        // already prints the variant — never repeat MAX beside it.
+        const logoCarriesVariant = /on-sport-(max|plus)/.test(
+            this.channelLogo()
+        );
+        const variant = logoCarriesVariant
+            ? undefined
+            : label.match(/\b(MAX|PLUS|PREMIUM)\b/i)?.[1];
         // STRICT (2026-12-31): a quality number is not a channel
         // number — «ON Sport 720» prints nothing beside the logo,
         // never «720» (owner screenshot).

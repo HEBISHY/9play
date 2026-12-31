@@ -142,4 +142,16 @@ describe('365scores parser', () => {
         expect(matches).toHaveLength(1);
         expect(matches[0].leagueName).toBe('دوري أبطال آسيا للنخبة');
     });
+
+    it('STRICT: finished after extra time is never still live', () => {
+        const payload = { games: [{
+            id: 9, sportId: 1, competitionId: 553,
+            startTime: '2026-12-29T16:00:00+03:00',
+            statusGroup: 4, statusText: 'انتهت بعد الوقت الإضافي',
+            gameTimeDisplay: "120'",
+            homeCompetitor: { id: 1, name: 'البنك الأهلي', score: 1 },
+            awayCompetitor: { id: 2, name: 'بيراميدز', score: 0 },
+        }]};
+        expect(parseScores365Games(payload, window)[0].state).toBe('finished');
+    });
 });

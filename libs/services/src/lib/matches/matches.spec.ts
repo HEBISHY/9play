@@ -365,11 +365,17 @@ describe('matches logic', () => {
             'Thamaniah 1 HD',
             'THMANYAH1 HD',
             'Thamaniyah Sports 1',
+            'Thamanya 1 Sport HD',
+            'Thmanayah 1 HD',
         ]) {
             expect(matchBroadcasterChannel('ثمانية 1', [ch(name, 7)])?.streamId).toBe(7);
         }
         const ksa = MATCH_LEAGUES.find((l) => l.id === 'ksa')!;
         expect(suggestChannel(ksa, [ch('Thamaniah 1 HD', 8)])?.streamId).toBe(8);
+        expect(suggestChannel(ksa, [ch('Thamanya 1 Sport HD', 8)])?.streamId).toBe(8);
+        expect(bundledChannelLogo('Thmanayah 1 HD', true)).toBe(
+            'assets/channel-logos/thmanyah.svg'
+        );
         expect(bundledChannelLogo('Thamaniah 1', true)).toBe(
             'assets/channel-logos/thmanyah.svg'
         );

@@ -155,12 +155,17 @@ export function parseScores365Games(
         // is the tie-breaker so a group change cannot hide a live
         // match as finished again.
         const statusText = game.statusText ?? '';
+        // STRICT (2026-12-31 «مباريات انتهت ولسه شغالة»): finished
+        // wins first — «انتهت بعد الوقت الإضافي» contains a live word
+        // but the match is over, never still running at 120'.
         const state: MatchState =
-            game.statusGroup === 3 ||
-            /الشوط|استراحة|بين الشوطين|الوقت الإضافي|مباشر/.test(statusText)
-                ? 'live'
-                : game.statusGroup === 4 || /انتهت|انتهى/.test(statusText)
-                  ? 'finished'
+            game.statusGroup === 4 || /انتهت|انتهى|نهاية/.test(statusText)
+                ? 'finished'
+                : game.statusGroup === 3 ||
+                    /الشوط|استراحة|بين الشوطين|الوقت الإضافي|مباشر/.test(
+                        statusText
+                    )
+                  ? 'live'
                   : 'upcoming';
         const score = (c: Scores365Competitor) =>
             state === 'upcoming' ||

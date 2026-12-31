@@ -364,6 +364,8 @@ const MATCH_CHANNEL_HINTS: readonly string[] = [
     'thmanyah',
     'thamaniah',
     'thamaniyah',
+    'thamanya',
+    'thmanayah',
     'ثمانيه',
     'الثمانيه',
     'alkass',

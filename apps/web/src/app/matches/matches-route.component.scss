@@ -130,11 +130,13 @@
 .matches__league {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 14px 4px 6px;
-    font-size: 13px;
-    font-weight: 700;
-    opacity: 0.85;
+    gap: 10px;
+    // STRICT: group head sits on the cards' own edge (20px padding),
+    // logo big enough to read — never a tiny mark drifting inside.
+    margin: 16px 0 2px;
+    padding-inline-start: 20px;
+    font-size: 15px;
+    font-weight: 900;
 }
 
 .matches__lead {
@@ -156,4 +158,4 @@
     }
 }
 
-.matches__league-logo { width: 24px; height: 24px; object-fit: contain; }
+.matches__league-logo { width: 34px; height: 34px; flex: none; object-fit: contain; }

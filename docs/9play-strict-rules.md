@@ -295,3 +295,21 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   bundled logo alike — the Saudi card must not lose its Watch over
   spelling («زر شاهد غايب في الدوري السعودي»). Whole-word/glued
   matching only; Tagesschau is still never SSC.
+
+## §20 Fourteen owner-screenshot fixes (2026-12-31)
+
+- STRICT: ثمانية spellings Thamanya/Thmanayah fold to one network
+  everywhere (Watch, suggestion, filter, bundled logo, channel list).
+  A known network's bundled logo wins over a provider icon in the
+  channel list — never a black rectangle or generic TV.
+- STRICT: finished wins over live words («انتهت بعد الوقت الإضافي»);
+  never still running at 120'.
+- STRICT: competition appears once — group head OR card, never both.
+  MAX/PLUS inside the bundled logo is never repeated beside it.
+  Fixed centre/meta/action columns: score centred, broadcaster axis
+  and bell/Watch axis identical card after card.
+- Channel rows: number + playing indicator on the selected row, no
+  repeated «لا تتوفر معلومات عن البرنامج» line, scrollbar in its own
+  gutter away from favourite hearts. Category title bidi-isolated,
+  count labelled «N قناة». Subscription badge one compact line
+  (date in tooltip) so search keeps its width.

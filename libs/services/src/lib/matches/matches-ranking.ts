@@ -31,7 +31,15 @@ export function normalizeChannelName(value: string): string {
             .replace(/ى/g, 'ي')
             .replace(/ؤ/g, 'و')
             .replace(/ئ/g, 'ي')
-    );
+    )
+        // STRICT (2026-12-31 owner screenshot): subscriptions write
+        // ثمانية as Thamanya / Thmanayah / Thamaniah… — every spelling
+        // folds to one network, or the Saudi card loses Watch and the
+        // channel list loses the bundled logo.
+        .replace(
+            /(^| )(thmanyah|thamanyah|thamaniyah|thamaniah|thamanya|thmanayah|thmaniya|thamania)(?=$| |\d)/g,
+            '$1thmanyah'
+        );
 }
 
 /** The same broadcaster written in Arabic or English in a subscription. */

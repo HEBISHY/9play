@@ -21,7 +21,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EpgProgrammeDialogService, getProgramTimeMs } from '@iptvnator/ui/epg';
 import { EpgProgram } from '@iptvnator/shared/interfaces';
-import { SettingsStore } from '@iptvnator/services';
+import { bundledChannelLogo, SettingsStore } from '@iptvnator/services';
 import { applyChannelNameStrip } from '@iptvnator/shared/m3u-utils';
 import { favoriteIcon } from '../../app-icons/app-icons';
 import { isM3uChannelListFastPathEnabled } from '../epg-enrichment.util';
@@ -59,6 +59,19 @@ export class ChannelListItemComponent {
     readonly dragEnded = output<void>();
     readonly logo = input<string | null | undefined>('');
     readonly name = input('');
+    /** Position in the list (1-based); 0 hides the number. */
+    readonly channelNumber = input(0);
+    /**
+     * STRICT (2026-12-31): a known network's bundled logo wins over
+     * the provider icon — provider ثمانية icons arrived as a black
+     * rectangle / generic TV in the owner's screenshot.
+     */
+    readonly effectiveLogo = computed(() => {
+        const dark =
+            typeof document !== 'undefined' &&
+            document.body.classList.contains('dark-theme');
+        return bundledChannelLogo(this.name(), dark) || this.logo() || '';
+    });
     readonly disabled = input(false);
     readonly statusLabel = input('');
     readonly statusIcon = input('');
@@ -204,7 +217,7 @@ export class ChannelListItemComponent {
     }
 
     showLogoFallback(): boolean {
-        return !this.logo() || this.logoFailed();
+        return !this.effectiveLogo() || this.logoFailed();
     }
 
     onLogoError(): void {

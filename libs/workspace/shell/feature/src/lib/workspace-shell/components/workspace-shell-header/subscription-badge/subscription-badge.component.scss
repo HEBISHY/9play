@@ -11,10 +11,13 @@
 
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex: none;
-    max-width: 240px;
-    padding: 5px 12px;
+    // STRICT (2026-12-31): one compact line — the date lives in the
+    // tooltip; a two-line orange block must not dominate the header
+    // or squeeze the search field.
+    max-width: 176px;
+    padding: 3px 10px;
     border: 1px solid transparent;
     border-radius: 999px;
     background: var(--badge-accent);
@@ -25,9 +28,9 @@
 
     mat-icon {
         flex: none;
-        width: 20px;
-        height: 20px;
-        font-size: 20px;
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
         color: var(--badge-fg);
     }
 
@@ -49,13 +52,14 @@
 }
 
 .subscription-badge__main {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .subscription-badge__date {
+    display: none;
     font-size: 11px;
     opacity: 0.75;
     overflow: hidden;
