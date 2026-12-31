@@ -7,6 +7,15 @@ import type { Rectangle } from 'electron';
  */
 const MIN_VISIBLE_OVERLAP = 100;
 
+/**
+ * The main window's own minimums (app.ts minWidth/minHeight). Saved
+ * bounds below them — a portrait or tray-sized rectangle — are corrupt
+ * state, not a size the user chose: restoring them opens a huge blank
+ * portrait window instead of the app at its normal size (2026-12-31).
+ */
+const MIN_MAIN_WIDTH = 900;
+const MIN_MAIN_HEIGHT = 600;
+
 function intersectionSize(
     a: Rectangle,
     b: Rectangle
@@ -38,6 +47,14 @@ export function resolveVisibleWindowBounds(
     displayWorkAreas: Rectangle[]
 ): Rectangle | undefined {
     if (!savedBounds) {
+        return undefined;
+    }
+
+    if (
+        savedBounds.width < MIN_MAIN_WIDTH ||
+        savedBounds.height < MIN_MAIN_HEIGHT ||
+        savedBounds.width < savedBounds.height
+    ) {
         return undefined;
     }
 

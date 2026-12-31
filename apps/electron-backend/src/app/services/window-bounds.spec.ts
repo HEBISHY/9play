@@ -84,6 +84,25 @@ describe('resolveVisibleWindowBounds', () => {
         ).toBe(savedBounds);
     });
 
+    it('STRICT: drops portrait/tray-sized saved bounds, keeps normal size', () => {
+        const displays = [{ x: 0, y: 0, width: 1920, height: 1080 }];
+        // The blank portrait rectangle of 2026-12-31.
+        expect(
+            resolveVisibleWindowBounds(
+                { x: 400, y: 40, width: 900, height: 1000 },
+                displays
+            )
+        ).toBeUndefined();
+        expect(
+            resolveVisibleWindowBounds(
+                { x: 1500, y: 400, width: 340, height: 560 },
+                displays
+            )
+        ).toBeUndefined();
+        const normal = { x: 100, y: 100, width: 1280, height: 720 };
+        expect(resolveVisibleWindowBounds(normal, displays)).toBe(normal);
+    });
+
     it('drops bounds when no displays are reported', () => {
         const savedBounds = { x: 100, y: 100, width: 1280, height: 720 };
 

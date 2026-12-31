@@ -3,7 +3,10 @@ jest.mock('electron', () => ({
     screen: { getPrimaryDisplay: jest.fn() },
 }));
 jest.mock('./tray-menu', () => ({
+    clickTrayMenuButtonForTest: jest.fn(),
     closeTrayMenu: jest.fn(),
+    isTrayMenuOpen: jest.fn(),
+    setTrayMenuState: jest.fn(),
     showTrayMenu: jest.fn(),
 }));
 jest.mock('./tray-notification', () => ({

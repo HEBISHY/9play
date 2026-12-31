@@ -262,3 +262,18 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   void («زر الاعدادات مبيفتحش»). Toggles are never replayed stale.
 - Broadcaster logos are the bundled assets only: main accepts a
   file:// URL into assets/channel-logos/*.svg or http(s), nothing else.
+
+## §18 Tray buttons actually work, no blank window (2026-12-31)
+
+- STRICT: tray menu buttons never use custom-protocol links.
+  Chromium blocks an unknown scheme from the menu's data: page before
+  will-navigate fires, so every button was dead and the click stranded
+  a blank navy window («كلهم مش شغالين»). Buttons report through an
+  allowlisted console message; any navigation is prevented and a
+  failed load closes the menu — a blank tray window must never remain.
+- Every tray button is clicked for real in the Windows visual test
+  before a release: each click must deliver its action, close the
+  menu, and leave the main window visible at a normal landscape size.
+  A screenshot of the open menu alone proves nothing about buttons.
+- Saved main-window bounds below the app minimums (900×600) or
+  portrait are corrupt state and are dropped, never restored.
