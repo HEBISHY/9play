@@ -88,6 +88,8 @@ export const EMBEDDED_MPV_AUTO_RECONNECT = 'EMBEDDED_MPV_AUTO_RECONNECT';
 export const EMBEDDED_MPV_SCREEN_RESOLUTION = 'EMBEDDED_MPV_SCREEN_RESOLUTION';
 
 export const HOSTED_SERVER_ENABLED = 'HOSTED_SERVER_ENABLED';
+/** Open at Windows login, hidden in the tray; absent means on (agreed 2026-12-31). */
+export const OPEN_AT_LOGIN = 'OPEN_AT_LOGIN';
 /** LAN remote pairing token; only a phone that scanned the QR holds it. */
 export const REMOTE_CONTROL_PAIRING_TOKEN = 'REMOTE_CONTROL_PAIRING_TOKEN';
 
@@ -104,6 +106,7 @@ export type StoreType = {
     >;
     [HOSTED_SERVER_INSTANCE_ID]: string;
     [HOSTED_SERVER_ENABLED]: boolean;
+    [OPEN_AT_LOGIN]: boolean;
     [WINDOW_BOUNDS]: Electron.Rectangle;
     [ZOOM_LEVEL]: number;
     [MPV_PLAYER_PATH]: string;

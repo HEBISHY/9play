@@ -136,6 +136,7 @@ export const PLAYBACK_SET_KEEP_AWAKE = 'PLAYBACK:SET_KEEP_AWAKE';
 // silently dropped on Windows without the app's AppUserModelID identity,
 // so the main process owns showing them.
 export const SHOW_SYSTEM_NOTIFICATION = 'NOTIFICATIONS:SHOW_SYSTEM';
+export const REMINDER_WATCH_REQUESTED = 'REMINDERS:WATCH_REQUESTED';
 
 // Parental lock: the renderer tells the main process whether locked
 // categories must currently be withheld (feature on and no PIN entered), so

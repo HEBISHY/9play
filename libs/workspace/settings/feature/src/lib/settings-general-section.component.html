@@ -137,6 +137,31 @@
             @if (supportsStartupWindowMode()) {
                 <div
                     class="setting-item"
+                    data-setting-id="open-at-login"
+                    data-test-id="open-at-login-setting"
+                >
+                    <div class="setting-item__meta">
+                        <div class="setting-item__title" id="open-at-login-label">
+                            {{ 'SETTINGS.OPEN_AT_LOGIN' | translate }}
+                        </div>
+                        <p id="open-at-login-description">
+                            {{ 'SETTINGS.OPEN_AT_LOGIN_DESCRIPTION' | translate }}
+                        </p>
+                    </div>
+                    <div class="setting-item__control setting-item__toggle">
+                        <mat-slide-toggle
+                            formControlName="openAtLogin"
+                            aria-labelledby="open-at-login-label"
+                            aria-describedby="open-at-login-description"
+                            data-test-id="open-at-login-toggle"
+                        ></mat-slide-toggle>
+                    </div>
+                </div>
+            }
+
+            @if (supportsStartupWindowMode()) {
+                <div
+                    class="setting-item"
                     data-setting-id="startup-window-mode"
                     data-test-id="startup-window-mode-setting"
                 >

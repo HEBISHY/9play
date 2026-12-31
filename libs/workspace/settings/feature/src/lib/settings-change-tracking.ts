@@ -12,6 +12,7 @@ export const SETTINGS_CONTROL_SECTIONS: Readonly<Record<string, string>> = {
     showCoverTitles: 'appearance',
     startupBehavior: 'general',
     startupWindowMode: 'general',
+    openAtLogin: 'general',
     hideWindowControls: 'general',
     stripCountryPrefix: 'general',
     collectionScope: 'general',

@@ -20,5 +20,6 @@ export function buildMatchReminder(
         subtitle: channel?.name ?? match.broadcaster ?? '',
         startMs: match.kickoffMs,
         watch,
+        logos: [match.homeLogo, match.awayLogo].filter(Boolean),
     };
 }

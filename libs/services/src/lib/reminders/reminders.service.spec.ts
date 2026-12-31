@@ -13,6 +13,7 @@ const match: Reminder = {
     subtitle: 'ON Sport',
     startMs: START,
     watch: { link: ['/workspace/live'], channelName: 'ON Sport' },
+    logos: ['https://example.com/zamalek.png', 'https://example.com/enppi.png'],
 };
 
 describe('RemindersService announce (STRICT)', () => {
@@ -62,10 +63,15 @@ describe('RemindersService announce (STRICT)', () => {
         expect(info).toHaveBeenCalledTimes(1);
         expect(info.mock.calls[0][0]).toBe('REMINDERS.MATCH_SOON');
         expect(showSystemNotification).toHaveBeenCalledTimes(1);
-        expect(showSystemNotification).toHaveBeenCalledWith(
-            '9PLAY',
-            'translated:REMINDERS.MATCH_SOON'
-        );
+        expect(showSystemNotification).toHaveBeenCalledWith({
+            title: 'الزمالك × الشرقية إنبي',
+            body: 'translated:REMINDERS.MATCH_SOON',
+            logos: [
+                'https://example.com/zamalek.png',
+                'https://example.com/enppi.png',
+            ],
+            watch: { link: ['/workspace/live'], state: undefined },
+        });
     });
 
     it('STRICT: a due reminder fires exactly once across repeated checks', () => {
