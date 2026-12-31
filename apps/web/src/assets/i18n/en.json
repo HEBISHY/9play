@@ -3553,6 +3553,8 @@
         "SEE_ALL": "All matches",
         "LIVE_BADGE": "{{count}} live",
         "LIVE_NOW": "Live now",
+        "NO_LIVE_NOW": "No live matches right now.",
+        "DAY_MATCHES_COUNT": "{{count}} matches",
         "UPCOMING_TODAY": "Coming up today",
         "FINISHED_TODAY": "Finished today",
         "TOMORROW_TOP": "Tomorrow's matches",

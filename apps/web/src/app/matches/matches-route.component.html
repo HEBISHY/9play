@@ -1,46 +1,24 @@
 <main class="matches">
     <header class="matches__top">
-        <div class="matches__heading">
-            <h1>{{ 'MATCHES.TITLE' | translate }}</h1>
-            <p class="matches__sub">
-                {{ 'MATCHES.SUBTITLE' | translate }} · {{ dateLabel() }}
-            </p>
-        </div>
-        <div class="matches__controls">
-            <div class="matches__days" role="group" dir="rtl">
-                @for (chip of dayChips(); track chip.offset) {
-                    <button
-                        type="button"
-                        [attr.data-day-offset]="chip.offset"
-                        [class.on]="day() === chip.offset"
-                        [class.today]="chip.isToday"
-                        (click)="setDay(chip.offset)"
-                    >
-                        <span class="matches__day-weekday">
-                            {{
-                                chip.isToday
-                                    ? ('MATCHES.TODAY' | translate)
-                                    : chip.weekday
-                            }}
-                        </span>
-                        <span class="matches__day-date">{{ chip.date }}</span>
-                    </button>
-                }
-            </div>
-            <label class="matches__lead">
-                {{ 'REMINDERS.LEAD_LABEL' | translate }}
-                <select [value]="leadMinutes()" (change)="setLead($event)">
-                    @for (option of leadOptions; track option) {
-                        <option [value]="option">
-                            {{
-                                'REMINDERS.LEAD_MINUTES'
-                                    | translate: { minutes: option }
-                            }}
-                        </option>
-                    }
-                </select>
-            </label>
-        </div>
+        <h1 class="matches__title">
+            <span class="matches__title-mark" aria-hidden="true"></span>
+            {{ 'MATCHES.TITLE' | translate }}
+        </h1>
+        <button
+            type="button"
+            class="matches__live-toggle"
+            [class.on]="liveOnly()"
+            [attr.aria-pressed]="liveOnly()"
+            (click)="toggleLiveOnly()"
+        >
+            <span class="matches__live-dot" aria-hidden="true"></span>
+            {{ 'MATCHES.LIVE_NOW' | translate }}
+            @if (liveMatches().length > 0) {
+                <span class="matches__live-count">
+                    {{ liveMatches().length }}
+                </span>
+            }
+        </button>
     </header>
 
     @if (notice()) {
@@ -54,9 +32,69 @@
 
     @if (loading()) {
         <p class="matches__empty">{{ 'MATCHES.LOADING' | translate }}</p>
+    } @else if (liveOnly() && liveMatches().length === 0) {
+        <p class="matches__empty">
+            {{ 'MATCHES.NO_LIVE_NOW' | translate }}
+        </p>
     } @else if (displayed().length === 0 && liveMatches().length === 0) {
         <p class="matches__empty">{{ 'MATCHES.NO_MATCHES' | translate }}</p>
     } @else {
+        @if (!liveOnly()) {
+            @for (day of pastDays(); track day.offset) {
+                <h2 class="matches__day-head">
+                    <span>{{ dayLabel(day.offset) }}</span>
+                    <span class="matches__day-count">
+                        {{
+                            'MATCHES.DAY_MATCHES_COUNT'
+                                | translate: { count: day.matches.length }
+                        }}
+                    </span>
+                </h2>
+                @if (day.matches.length === 0) {
+                    <p class="matches__empty">
+                        {{ 'MATCHES.NO_MATCHES' | translate }}
+                    </p>
+                }
+                <div class="matches__list">
+                    @for (group of day.groups; track group.name) {
+                        <h3 class="matches__league">
+                            @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                                <img
+                                    class="matches__league-logo"
+                                    [src]="group.matches[0].leagueLogo"
+                                    alt=""
+                                    loading="lazy"
+                                    (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                                />
+                            }
+                            {{ group.name }}
+                        </h3>
+                        @for (match of group.matches; track match.id) {
+                        <lib-match-card
+                            [match]="match"
+                            [channel]="channelFor(match)"
+                            [showReminder]="true"
+                            [hideLeague]="true"
+                            [reminderOn]="reminders().has(match.id)"
+                            (watch)="watch($event)"
+                            (reminderToggled)="toggleReminder($event)"
+                        />
+                        }
+                    }
+                </div>
+            }
+        }
+        @if (!liveOnly()) {
+            <h2 class="matches__day-head" data-today-anchor>
+                <span>{{ dayLabel(0) }}</span>
+                <span class="matches__day-count">
+                    {{
+                        'MATCHES.DAY_MATCHES_COUNT'
+                            | translate: { count: todayCount() }
+                    }}
+                </span>
+            </h2>
+        }
         @if (liveMatches().length > 0) {
             <h2 class="matches__section matches__section--live">
                 <span class="matches__live-dot" aria-hidden="true"></span>
@@ -90,7 +128,7 @@
                 }
             </div>
         }
-        @if (soonMatches().length > 0) {
+        @if (!liveOnly() && soonMatches().length > 0) {
             <h2 class="matches__section">
                 {{ 'MATCHES.STARTING_SOON' | translate }}
             </h2>
@@ -122,7 +160,7 @@
                 }
             </div>
         }
-        @if (laterMatches().length > 0) {
+        @if (!liveOnly() && laterMatches().length > 0) {
             <h2 class="matches__section">
                 {{ 'MATCHES.UPCOMING_TODAY' | translate }}
             </h2>
@@ -154,7 +192,7 @@
                 }
             </div>
         }
-        @if (finishedMatches().length > 0) {
+        @if (!liveOnly() && finishedMatches().length > 0) {
             <h2 class="matches__section">
                 {{ 'MATCHES.FINISHED_TODAY' | translate }}
             </h2>
@@ -186,9 +224,15 @@
                 }
             </div>
         }
-        @if (tomorrowMatches().length > 0) {
-            <h2 class="matches__section">
-                {{ 'MATCHES.TOMORROW_TOP' | translate }}
+        @if (!liveOnly() && tomorrowMatches().length > 0) {
+            <h2 class="matches__day-head">
+                <span>{{ dayLabel(1) }}</span>
+                <span class="matches__day-count">
+                    {{
+                        'MATCHES.DAY_MATCHES_COUNT'
+                            | translate: { count: tomorrowMatches().length }
+                    }}
+                </span>
             </h2>
             <div class="matches__list">
                 @for (group of tomorrowGroups(); track group.name) {
@@ -218,5 +262,62 @@
                 }
             </div>
         }
+        @if (!liveOnly()) {
+            @for (day of futureDays(); track day.offset) {
+                <h2 class="matches__day-head">
+                    <span>{{ dayLabel(day.offset) }}</span>
+                    <span class="matches__day-count">
+                        {{
+                            'MATCHES.DAY_MATCHES_COUNT'
+                                | translate: { count: day.matches.length }
+                        }}
+                    </span>
+                </h2>
+                @if (day.matches.length === 0) {
+                    <p class="matches__empty">
+                        {{ 'MATCHES.NO_MATCHES' | translate }}
+                    </p>
+                }
+                <div class="matches__list">
+                    @for (group of day.groups; track group.name) {
+                        <h3 class="matches__league">
+                            @if (group.matches[0]?.leagueLogo && !failedLeagueLogos().has(group.matches[0].leagueLogo!)) {
+                                <img
+                                    class="matches__league-logo"
+                                    [src]="group.matches[0].leagueLogo"
+                                    alt=""
+                                    loading="lazy"
+                                    (error)="onLeagueLogoError(group.matches[0].leagueLogo!)"
+                                />
+                            }
+                            {{ group.name }}
+                        </h3>
+                        @for (match of group.matches; track match.id) {
+                        <lib-match-card
+                            [match]="match"
+                            [channel]="channelFor(match)"
+                            [showReminder]="true"
+                            [hideLeague]="true"
+                            [reminderOn]="reminders().has(match.id)"
+                            (watch)="watch($event)"
+                            (reminderToggled)="toggleReminder($event)"
+                        />
+                        }
+                    }
+                </div>
+            }
+        }
+    }
+    @if (loadingPast() || loadingFuture()) {
+        <p class="matches__empty">{{ 'MATCHES.LOADING' | translate }}</p>
+    }
+    @if (showTodayButton() && !liveOnly()) {
+        <button
+            type="button"
+            class="matches__today-fab"
+            (click)="scrollToToday()"
+        >
+            {{ 'MATCHES.TODAY' | translate }}
+        </button>
     }
 </main>
