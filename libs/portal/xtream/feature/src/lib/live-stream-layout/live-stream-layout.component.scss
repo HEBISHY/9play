@@ -79,6 +79,16 @@
 
 .category-title {
     @include panel.standard-panel-title();
+    // STRICT: mixed Arabic/Latin category names keep their own
+    // direction, never scrambled by the surrounding layout.
+    unicode-bidi: isolate;
+    text-align: start;
+}
+
+.category-count {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .category-subtitle {
@@ -173,18 +183,9 @@ app-grid-list.live-all-items-grid {
 }
 
 // Channels / Matches tabs inside Live (approved concept 2026-12-28).
-// The host reserves a strip above the sidebar/player so the tabs never
-// float over the video; dir=rtl on the nav keeps the Arabic reading
-// order (القنوات first, then المباريات) inside the LTR layout.
-:host {
-    position: relative;
-    box-sizing: border-box;
-    padding-top: 58px;
-}
-
 .live-section-tabs {
     position: absolute;
-    top: 8px;
+    top: 10px;
     inset-inline-end: 16px;
     z-index: 30;
     display: flex;

@@ -64,7 +64,7 @@
     </div>
     <div class="match__foot">
         <div class="match__meta">
-            @if (leagueLabel()) {
+            @if (leagueLabel() && !hideLeague()) {
                 <span class="match__league">
                     @if (match().leagueLogo && !failedLeagueLogo()) {
                         <img

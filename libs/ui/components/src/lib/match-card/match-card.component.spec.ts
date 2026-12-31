@@ -170,4 +170,29 @@ describe('MatchCardComponent reminder bell', () => {
         expect(meta?.querySelector('.match__league')).not.toBeNull();
         expect(meta?.querySelector('.match__broadcaster')).not.toBeNull();
     });
+
+    it('STRICT: MAX inside the logo is never repeated beside it', () => {
+        TestBed.configureTestingModule({
+            imports: [MatchCardComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(MatchCardComponent);
+        fixture.componentRef.setInput('match', {
+            ...match, leagueId: 'egy-cup', broadcaster: 'ON Sport MAX',
+        });
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('.match__broadcaster-suffix')).toBeNull();
+    });
+
+    it('STRICT: grouped card hides the duplicated competition', () => {
+        TestBed.configureTestingModule({
+            imports: [MatchCardComponent, TranslateModule.forRoot()],
+        });
+        const fixture = TestBed.createComponent(MatchCardComponent);
+        fixture.componentRef.setInput('match', match);
+        fixture.componentRef.setInput('hideLeague', true);
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('.match__league')).toBeNull();
+    });
 });

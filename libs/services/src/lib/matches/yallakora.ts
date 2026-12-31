@@ -170,6 +170,10 @@ function stateOf(
     hasScore: boolean
 ): { state: MatchState; minute: string } {
     const minuteMatch = /(\d{1,3}(?:\+\d{1,2})?)\s*'/.exec(timeText);
+    // STRICT: finished wins over any live word/minute still printed.
+    if (/\bfinish\b/.test(itemClass) || /انتهت|انتهى|نهاية/.test(timeText)) {
+        return { state: 'finished', minute: '' };
+    }
     if (
         /\blive\b/.test(itemClass) ||
         /مباشر|الشوط|استراحة|بين الشوطين/.test(timeText) ||
@@ -179,9 +183,6 @@ function stateOf(
             state: 'live',
             minute: minuteMatch ? `${minuteMatch[1]}'` : timeText,
         };
-    }
-    if (/\bfinish\b/.test(itemClass) || /انتهت|انتهى/.test(timeText)) {
-        return { state: 'finished', minute: '' };
     }
     if (hasScore && !/\d{1,2}:\d{2}/.test(timeText)) {
         return { state: 'finished', minute: '' };

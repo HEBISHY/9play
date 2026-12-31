@@ -28,7 +28,7 @@
         // STRICT: both teams identical — logo above name, centred —
         // and the middle column is the time/score only.
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr);
         align-items: start;
         gap: 10px;
     }
@@ -65,7 +65,7 @@
 
     &__mid {
         align-self: center;
-        min-width: 92px;
+        min-width: 112px;
         text-align: center;
     }
 
@@ -238,7 +238,7 @@
 // commentator, bell and Watch — one line, no league names.
 .match:not(.match--compact) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px) auto;
+    grid-template-columns: minmax(0, 1fr) 300px 152px;
     align-items: center;
     gap: 18px;
     height: 112px;
@@ -255,6 +255,20 @@
     .match__meta {
         flex-wrap: nowrap;
         gap: 16px;
+        // STRICT: same meta column every card — broadcaster icons
+        // start on one axis card after card.
+        justify-content: flex-start;
+    }
+
+    .match__broadcaster {
+        min-width: 168px;
+    }
+
+    .match__actions {
+        // STRICT: fixed action column; a bell-only card keeps the
+        // bell on the same axis as Watch, no empty drift.
+        width: 152px;
+        justify-content: flex-end;
     }
 
     .match__channel-logo {
@@ -330,6 +344,11 @@
 
     .match__foot {
         margin-top: auto;
+    }
+
+    .match__actions {
+        min-width: 104px;
+        justify-content: flex-end;
     }
 
     .match__team {

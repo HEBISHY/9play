@@ -62,6 +62,8 @@ export const MATCH_LEAGUES: readonly MatchLeague[] = [
             'thmanyah',
             'thamaniah',
             'thamaniyah',
+            'thamanya',
+            'thmanayah',
             'ssc',
         ],
         fallbackBroadcaster: 'ثمانية',

@@ -30,14 +30,19 @@
         class="channel-content"
         [attr.aria-disabled]="disabled() || null"
     >
+        @if (channelNumber() > 0) {
+            <span class="channel-number" aria-hidden="true">{{
+                channelNumber()
+            }}</span>
+        }
         <div class="channel-logo-shell" aria-hidden="true">
             @if (showLogoFallback()) {
                 <mat-icon class="channel-logo-fallback">live_tv</mat-icon>
             }
-            @if (logo()) {
+            @if (effectiveLogo()) {
                 <img
                     class="channel-logo"
-                    [src]="logo()"
+                    [src]="effectiveLogo()"
                     [style.display]="logoFailed() ? 'none' : null"
                     (error)="onLogoError()"
                     alt=""
@@ -49,6 +54,11 @@
                 <div class="channel-name" [attr.title]="displayName()">
                     {{ displayName() }}
                 </div>
+                @if (selected()) {
+                    <span class="channel-playing" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                }
                 @if (showEpg() && catchupAvailable()) {
                     <mat-icon
                         class="catchup-badge"
@@ -112,10 +122,6 @@
                                 program.stopTimestamp
                             ) | date: 'HH:mm'
                         }}</span>
-                    </div>
-                } @else if (!isRadio()) {
-                    <div class="epg-placeholder">
-                        {{ 'EPG.NO_PROGRAM_INFO' | translate }}
                     </div>
                 }
             }
