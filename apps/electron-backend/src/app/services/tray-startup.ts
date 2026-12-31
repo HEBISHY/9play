@@ -11,6 +11,12 @@ import { existsSync } from 'fs';
 import { join, resolve } from 'path';
 import { rendererAppName } from '../constants';
 import { OPEN_AT_LOGIN, store } from './store.service';
+import {
+    closeTrayMenu,
+    isTrayMenuOpen,
+    showTrayMenu,
+    type TrayMenuAction,
+} from './tray-menu';
 
 export const HIDDEN_LAUNCH_ARG = '--hidden';
 
@@ -65,6 +71,8 @@ function trayIconPath(): string | null {
 export interface TrayHandlers {
     showWindow(): void;
     quit(): void;
+    /** Menu actions the renderer owns (navigate, toggles it persists). */
+    onMenuAction(action: TrayMenuAction): void;
 }
 
 /** Creates the tray icon once; returns false when no icon is available. */
@@ -76,13 +84,37 @@ export function installTray(handlers: TrayHandlers): boolean {
     if (image.isEmpty()) return false;
     tray = new Tray(image.resize({ width: 16, height: 16 }));
     tray.setToolTip('9PLAY');
-    tray.setContextMenu(
-        Menu.buildFromTemplate([
-            { label: 'فتح 9PLAY', click: () => handlers.showWindow() },
-            { type: 'separator' },
-            { label: 'خروج', click: () => handlers.quit() },
-        ])
-    );
+    const handleAction = (action: TrayMenuAction) => {
+        if (action === 'quit') return handlers.quit();
+        if (action === 'open') return handlers.showWindow();
+        if (action === 'toggle-open-at-login') {
+            applyOpenAtLogin(!isOpenAtLoginEnabled());
+            return;
+        }
+        handlers.onMenuAction(action);
+    };
+    // Right-click: the full navy menu (agreed 2026-12-31). The native
+    // menu is only a fallback when the navy window cannot show.
+    tray.on('right-click', () => {
+        if (isTrayMenuOpen()) return closeTrayMenu();
+        const shown = showTrayMenu(
+            tray!.getBounds(),
+            isOpenAtLoginEnabled(),
+            handleAction
+        );
+        if (!shown) {
+            tray!.popUpContextMenu(
+                Menu.buildFromTemplate([
+                    {
+                        label: 'فتح 9PLAY',
+                        click: () => handlers.showWindow(),
+                    },
+                    { type: 'separator' },
+                    { label: 'خروج', click: () => handlers.quit() },
+                ])
+            );
+        }
+    });
     tray.on('click', () => handlers.showWindow());
     tray.on('double-click', () => handlers.showWindow());
     return true;

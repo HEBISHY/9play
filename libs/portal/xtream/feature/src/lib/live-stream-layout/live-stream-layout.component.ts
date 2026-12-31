@@ -54,6 +54,7 @@ import {
     queryParamSignal,
     restorePortalChannelSortMode,
     isLiveSidebarShortcut,
+    buildXtreamNavigationTarget,
     connectRemoteControl,
 } from '@iptvnator/portal/shared/util';
 import {
@@ -111,6 +112,7 @@ import {
     ProviderCatchUpService,
     RuntimeCapabilitiesService,
     SettingsStore,
+    LAST_CHANNEL_STORAGE,
     SourceActivityService,
 } from '@iptvnator/services';
 import { LiveStreamAutoOpenStateService } from './live-stream-auto-open-state.service';
@@ -1291,6 +1293,23 @@ export class LiveStreamLayoutComponent
             startPlayback
                 ? crypto.randomUUID()
                 : undefined;
+        if (startPlayback && streamUrl && playlist) {
+            // Last played channel for the tray menu beside the clock.
+            const target = buildXtreamNavigationTarget({
+                playlistId: playlist.id,
+                type: 'live',
+                categoryId: item.category_id,
+                itemId: item.xtream_id,
+                title: item.title ?? item.name ?? '',
+            });
+            localStorage.setItem(
+                LAST_CHANNEL_STORAGE,
+                JSON.stringify({
+                    name: item.title ?? item.name ?? '',
+                    watch: { link: target.link, state: target.state },
+                })
+            );
+        }
         if (startPlayback && streamUrl) {
             const providerCategoryId = this.runtime
                 .supportsXtreamSqliteDataSource

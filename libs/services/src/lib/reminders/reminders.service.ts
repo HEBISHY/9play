@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../notifications/notification.service';
+import { notificationsEnabled } from '../tray/tray-state.service';
 import {
     dueReminders,
     markFired,
@@ -112,6 +113,8 @@ export class RemindersService {
     }
 
     private announce(reminder: Reminder, now: number): void {
+        // Tray menu toggle: notifications off means no alert at all.
+        if (!notificationsEnabled()) return;
         const minutes = Math.max(
             0,
             Math.round((reminder.startMs - now) / 60_000)

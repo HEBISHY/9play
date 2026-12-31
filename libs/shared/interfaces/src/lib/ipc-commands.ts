@@ -138,6 +138,12 @@ export const PLAYBACK_SET_KEEP_AWAKE = 'PLAYBACK:SET_KEEP_AWAKE';
 export const SHOW_SYSTEM_NOTIFICATION = 'NOTIFICATIONS:SHOW_SYSTEM';
 export const REMINDER_WATCH_REQUESTED = 'REMINDERS:WATCH_REQUESTED';
 
+// Tray menu: the renderer pushes the facts it owns (next match, last
+// played channel, notifications flag); the main process sends back the
+// menu action the user picked beside the clock.
+export const TRAY_STATE_UPDATE = 'TRAY:STATE_UPDATE';
+export const TRAY_ACTION_REQUESTED = 'TRAY:ACTION_REQUESTED';
+
 // Parental lock: the renderer tells the main process whether locked
 // categories must currently be withheld (feature on and no PIN entered), so
 // the SQLite worker can filter every content read. Reset to the mirrored

@@ -29,6 +29,7 @@ import {
     SettingsStore,
     EpgSourceSettingsService,
     RemindersService,
+    TrayStateService,
 } from '@iptvnator/services';
 import {
     Language,
@@ -104,6 +105,7 @@ export class AppComponent implements OnInit {
     private playlistOpenRequests = inject(PlaylistOpenRequestService);
     private runtime = inject(RuntimeCapabilitiesService);
     private readonly reminders = inject(RemindersService);
+    private readonly trayState = inject(TrayStateService);
     private readonly injector = inject(Injector);
     private readonly workspaceShellActions = inject(WORKSPACE_SHELL_ACTIONS);
     private readonly contextDrawer = inject(WorkspaceShellContextDrawerService);
@@ -132,6 +134,8 @@ export class AppComponent implements OnInit {
 
         // Match/EPG reminders fire app-wide while the app runs.
         this.reminders.start();
+        // Navy tray menu facts (next match, last channel, notifications).
+        this.trayState.start();
 
         // Parental lock: load the PIN hash and lock store, then keep the
         // in-memory catalogs in step with lock/unlock (issue #285).
