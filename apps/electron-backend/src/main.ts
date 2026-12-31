@@ -62,6 +62,12 @@ import { createLogger } from '@iptvnator/shared/logging';
 const logger = createLogger('App');
 
 app.setName('iptvnator');
+// Windows drops toast notifications whose process has no AppUserModelID
+// matching the Start Menu shortcut the installer created (electron-builder
+// appId). Without this, reminder notifications never appear on Windows.
+if (process.platform === 'win32') {
+    app.setAppUserModelId('com.hebishy.tv');
+}
 // Custom schemes can only be granted privileges before `ready`.
 registerDownloadArtworkScheme();
 

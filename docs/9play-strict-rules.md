@@ -183,3 +183,15 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
 - Channel assignment is resolved for all matches at once: exact
   broadcaster first, and a league suggestion never takes a channel
   an overlapping match claims. No free channel = no Watch.
+
+## §12 Reminder notifications actually arrive (2026-12-31)
+
+- The OS notification is shown by the main process over IPC
+  (`SHOW_SYSTEM_NOTIFICATION`), never only by the renderer web
+  Notification API: Windows silently drops renderer notifications when
+  the process has no AppUserModelID matching the installer shortcut.
+  Main sets `app.setAppUserModelId('com.hebishy.tv')` on win32, equal
+  to the electron-builder `appId`.
+- Enabling a bell inside the lead window notifies immediately, and
+  returning to the window re-checks due reminders (timers throttle
+  while minimized). A reminder still fires exactly once.

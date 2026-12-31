@@ -991,6 +991,12 @@ export interface ElectronBridgeApi {
      */
     setPlaybackKeepAwake: (active: boolean) => Promise<void>;
     /**
+     * Shows an OS notification from the main process (reminder alerts).
+     * Resolves `true` when the OS accepted it, `false` when notifications
+     * are unsupported. Clicking it focuses the app window.
+     */
+    showSystemNotification: (title: string, body: string) => Promise<boolean>;
+    /**
      * Parental lock enforcement for the SQLite worker: `true` withholds
      * every row in a locked category from content reads, `false` returns
      * them. Reset to the mirrored `parentalLockEnabled` setting when the

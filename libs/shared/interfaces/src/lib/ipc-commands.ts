@@ -131,6 +131,12 @@ export const REMOTE_CONTROL_CHANGE_CHANNEL = 'REMOTE_CONTROL_CHANGE_CHANNEL';
 // the main process to hold a powerSaveBlocker so the screen stays awake
 export const PLAYBACK_SET_KEEP_AWAKE = 'PLAYBACK:SET_KEEP_AWAKE';
 
+// System notification: the renderer asks the main process to show an OS
+// notification (match/EPG reminders). Renderer web Notifications are
+// silently dropped on Windows without the app's AppUserModelID identity,
+// so the main process owns showing them.
+export const SHOW_SYSTEM_NOTIFICATION = 'NOTIFICATIONS:SHOW_SYSTEM';
+
 // Parental lock: the renderer tells the main process whether locked
 // categories must currently be withheld (feature on and no PIN entered), so
 // the SQLite worker can filter every content read. Reset to the mirrored
