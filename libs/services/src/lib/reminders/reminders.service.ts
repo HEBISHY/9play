@@ -59,6 +59,12 @@ export class RemindersService {
             if (!document.hidden) this.check();
         });
         window.addEventListener('focus', () => this.check());
+        // Clicking the tray notification opens the stored HD channel.
+        window.electron?.onReminderWatchRequested?.((watch) => {
+            void this.router?.navigate([...watch.link], {
+                state: watch.state as Record<string, unknown>,
+            });
+        });
     }
 
     has(id: string): boolean {
@@ -140,7 +146,17 @@ export class RemindersService {
         // without the app identity, which is why no alert arrived.
         const bridge = window.electron?.showSystemNotification;
         if (bridge) {
-            void bridge('9PLAY', body).catch(() => undefined);
+            void bridge({
+                title: reminder.title,
+                body,
+                logos: reminder.logos ?? [],
+                watch: reminder.watch
+                    ? {
+                          link: reminder.watch.link,
+                          state: reminder.watch.state,
+                      }
+                    : undefined,
+            }).catch(() => undefined);
         } else if (
             'Notification' in window &&
             Notification.permission === 'granted'

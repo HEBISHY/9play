@@ -45,6 +45,7 @@ export const DEFAULT_SETTINGS = {
     hideWindowControls: false,
     updateChannel: 'stable',
     checkForUpdatesOnStartup: true,
+    openAtLogin: true,
     showExternalPlaybackBar: true,
     stripCountryPrefix: false,
     theme: Theme.SystemTheme,

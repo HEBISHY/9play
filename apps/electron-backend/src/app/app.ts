@@ -48,6 +48,10 @@ import {
 import { attachWindowBackGestures } from './services/window-back-gestures';
 import { resolveVisibleWindowBounds } from './services/window-bounds';
 import { createLogger } from '@iptvnator/shared/logging';
+import {
+    shouldHideOnClose,
+    shouldStartHidden,
+} from './services/tray-startup';
 
 const logger = createLogger('App');
 
@@ -265,6 +269,10 @@ export default class App {
      */
     private static launchFullscreenSwitchConsumed = false;
     private static rendererLoadingEnabled = false;
+    /** True only during a real quit (tray menu / OS), never a window close. */
+    static quitting = false;
+    /** Login launch: everything loads, the window stays beside the clock. */
+    static startHidden = shouldStartHidden(process.argv);
 
     private static shouldOpenDevTools() {
         return process.env.ELECTRON_OPEN_DEVTOOLS === '1';
@@ -282,7 +290,9 @@ export default class App {
     }
 
     private static onWindowAllClosed() {
-        if (process.platform !== 'darwin') {
+        // Tray residence: closing the window hides it beside the clock,
+        // so all-closed must not quit; the tray menu quits for real.
+        if (App.quitting && process.platform !== 'darwin') {
             App.application.quit();
         }
     }
@@ -368,8 +378,13 @@ export default class App {
      * hands over to this process.
      */
     static ensureMainWindow() {
+        App.startHidden = false;
         if (App.mainWindow === null) {
             App.onReady();
+        } else if (!App.mainWindow.isDestroyed()) {
+            if (App.mainWindow.isMinimized()) App.mainWindow.restore();
+            App.mainWindow.show();
+            App.mainWindow.focus();
         }
         if (App.rendererLoadingEnabled) {
             App.startMainWindowLoad();
@@ -588,6 +603,9 @@ export default class App {
             // maximize() on a hidden window shows it (Electron docs), so it
             // waits for the document like show() does — any earlier and a
             // blank window flashes before the splash is there.
+            if (App.startHidden) {
+                return;
+            }
             if (startupWindowMode === 'maximized') {
                 mainWindow.maximize();
             }
@@ -647,9 +665,15 @@ export default class App {
             App.mainWindowLoadPromise = null;
         });
 
-        App.mainWindow.on('close', () => {
+        App.mainWindow.on('close', (event) => {
             if (App.mainWindow) {
                 App.persistWindowState(App.mainWindow);
+            }
+            // Closing returns the app beside the clock; quitting for
+            // real is the tray menu's job (agreed 2026-12-31).
+            if (shouldHideOnClose(App.quitting) && App.mainWindow) {
+                event.preventDefault();
+                App.mainWindow.hide();
             }
         });
 
@@ -751,6 +775,7 @@ export default class App {
         }
         App.application.on('activate', App.onActivate); // App is activated
         App.application.on('before-quit', () => {
+            App.quitting = true;
             if (App.mainWindow) App.persistWindowState(App.mainWindow);
         });
     }

@@ -28,6 +28,7 @@ import {
     persistAppUpdateCheckOnStartup,
 } from '../services/app-update-channel';
 import { handleBridgeInvoke } from './bridge-invoke-handler';
+import { applyOpenAtLogin } from '../services/tray-startup';
 
 const logger = createLogger('Settings');
 
@@ -137,6 +138,10 @@ handleBridgeInvoke(ipcMain, 'updateSettings', (_event, arg) => {
     // Read on the next launch, before the renderer exists.
     if (arg.checkForUpdatesOnStartup !== undefined) {
         persistAppUpdateCheckOnStartup(arg.checkForUpdatesOnStartup);
+    }
+
+    if (arg.openAtLogin !== undefined) {
+        applyOpenAtLogin(arg.openAtLogin !== false);
     }
 
     // Handle remote control settings

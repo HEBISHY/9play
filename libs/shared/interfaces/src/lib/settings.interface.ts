@@ -230,6 +230,8 @@ export interface Settings {
      * manual check in Settings → About keeps working when this is off.
      */
     checkForUpdatesOnStartup?: boolean;
+    /** Open with Windows, hidden beside the clock (tray). Absent means on. */
+    openAtLogin?: boolean;
     /** Show the desktop footer bar for external playback status */
     showExternalPlaybackBar?: boolean;
     /** Strip country/group prefixes like "US | " or "UK - " from channel names */

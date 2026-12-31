@@ -30,6 +30,8 @@ export interface Reminder {
     readonly startMs: number;
     readonly firedAtMs?: number;
     readonly watch?: ReminderWatchTarget;
+    /** Team logo URLs for the tray notification (matches only). */
+    readonly logos?: readonly string[];
 }
 
 export const REMINDER_LEAD_OPTIONS_MINUTES = [5, 10, 15, 30, 60] as const;

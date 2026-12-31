@@ -195,3 +195,14 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
 - Enabling a bell inside the lead window notifies immediately, and
   returning to the window re-checks due reminders (timers throttle
   while minimized). A reminder still fires exactly once.
+
+## §13 Tray residence + start with Windows (2026-12-31)
+
+- The app opens with Windows hidden beside the clock (`--hidden`
+  login launch loads everything, shows no window); Settings has the
+  toggle, on by default. Closing the window returns it beside the
+  clock; quitting for real is only from the tray menu.
+- The match notification is the small navy card beside the clock
+  (style #1) with both team logos; clicking it opens the window on
+  the stored HD channel. Logo URLs are http(s) only and text is
+  escaped; native OS notification is the fallback only.

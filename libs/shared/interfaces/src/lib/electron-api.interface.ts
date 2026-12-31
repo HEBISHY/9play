@@ -245,6 +245,19 @@ export const ELECTRON_BRIDGE_GLOBAL_RECENTLY_ADDED_KINDS = {
 export type ElectronBridgeGlobalRecentlyAddedKind =
     (typeof ELECTRON_BRIDGE_GLOBAL_RECENTLY_ADDED_KINDS)[keyof typeof ELECTRON_BRIDGE_GLOBAL_RECENTLY_ADDED_KINDS];
 
+export interface ElectronBridgeReminderWatch {
+    readonly link: readonly string[];
+    readonly state?: unknown;
+}
+
+export interface ElectronBridgeNotificationPayload {
+    readonly title: string;
+    readonly body: string;
+    /** Team logo URLs shown in the small navy tray notification. */
+    readonly logos?: readonly string[];
+    readonly watch?: ElectronBridgeReminderWatch;
+}
+
 export interface ElectronBridgeResult {
     success: boolean;
 }
@@ -995,7 +1008,13 @@ export interface ElectronBridgeApi {
      * Resolves `true` when the OS accepted it, `false` when notifications
      * are unsupported. Clicking it focuses the app window.
      */
-    showSystemNotification: (title: string, body: string) => Promise<boolean>;
+    showSystemNotification: (
+        payload: ElectronBridgeNotificationPayload
+    ) => Promise<boolean>;
+    /** Tray notification clicked: open the stored watch target. */
+    onReminderWatchRequested: (
+        callback: (watch: ElectronBridgeReminderWatch) => void
+    ) => () => void;
     /**
      * Parental lock enforcement for the SQLite worker: `true` withholds
      * every row in a locked category from content reads, `false` returns

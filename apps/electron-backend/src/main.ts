@@ -58,6 +58,11 @@ import {
     stopHostedServerOnQuit,
 } from './app/services/hosted-server.service';
 import { createLogger } from '@iptvnator/shared/logging';
+import {
+    applyOpenAtLogin,
+    installTray,
+    isOpenAtLoginEnabled,
+} from './app/services/tray-startup';
 
 const logger = createLogger('App');
 
@@ -288,6 +293,16 @@ runEmbeddedMpvRuntimeDiagnosticOrContinue(process.argv, () => {
     // Bootstrap app events after Electron app is ready
     app.whenReady().then(async () => {
         traceStartupPhase('app.whenReady');
+        // Start with Windows, hidden beside the clock (agreed
+        // 2026-12-31); the Settings toggle turns it off.
+        applyOpenAtLogin(isOpenAtLoginEnabled());
+        installTray({
+            showWindow: () => App.ensureMainWindow(),
+            quit: () => {
+                App.quitting = true;
+                app.quit();
+            },
+        });
         await Main.bootstrapAppEvents();
     });
 
