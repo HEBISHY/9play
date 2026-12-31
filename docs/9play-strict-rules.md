@@ -325,3 +325,23 @@ STRICT: saved unmarked…) و`matches.spec.ts` (opens the HD copy…).
   غداً مش بنفس قوة مباراة اليوم») — every match, league-grouped
   with competition heads, broadcaster-enriched, channels assigned
   with the rest; never a top-3 teaser list.
+
+## §22 No top strip — title + live-now toggle only (2026-12-31)
+
+- STRICT: the matches page has NO top band and NO day strip
+  («مش عاوز شريط المباريات العلوي ده») — this supersedes the
+  §21 day-strip rule; tomorrow at full strength (§21) stays.
+- STRICT: a distinctive title («عاوز عنوان مميز») and ONE button
+  that activates live-now only («يدوب عاوز زر يفعل المباشر الآن
+  فقط»): pressed = live section alone (with an honest empty
+  message when nothing is live), released = the full approved
+  list back. Everything else is perfect and untouched
+  («أما الباقي كله مثالي»).
+- STRICT (365Scores spirit, owner clarification + video
+  2026-12-31): ONE continuous list — wheel/scroll up loads the
+  previous days («لما الف البكره لفوق تجيب السابق أمس وغيره»),
+  scroll down loads tomorrow and the coming days («ولما الف لتحت
+  تجيب غدا والقادم وهكذا»), each day under a sticky heading with
+  its name, date and match count, a floating «اليوم» button
+  returns to today, the Live button filters live only, and NO
+  odds anywhere. Prepending a past day never makes today jump.

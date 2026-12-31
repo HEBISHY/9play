@@ -15,99 +15,93 @@
     );
     color: var(--app-body-color);
 
-    // Header band (owner request 2026-12-30): title + subtitle on one
-    // side, day switcher + reminder lead grouped on the other, one
-    // balanced row that wraps cleanly on narrow windows.
+    // STRICT (owner 2026-12-31): no top band, no day strip — a
+    // distinctive title and ONE live-now toggle button only.
     &__top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 12px 24px;
-        padding: 16px 20px;
-        border: 1px solid var(--app-separator);
-        border-radius: 18px;
-        background: var(--app-widget-bg);
+        padding: 6px 2px 2px;
     }
 
-    &__heading {
-        min-width: 0;
-    }
-
-    &__controls {
+    &__title {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 10px 16px;
-    }
-
-    &__top h1 {
+        gap: 14px;
         margin: 0;
-        font-size: 27px;
+        font-size: 36px;
         font-weight: 900;
         line-height: 1.15;
+        letter-spacing: -0.5px;
+        color: var(--app-heading-color);
     }
 
-    &__sub {
-        margin: 4px 0 0;
-        color: var(--app-muted-color);
-        font-size: 13px;
+    // Gold identity mark beside the title — the one accent.
+    &__title-mark {
+        flex: none;
+        width: 6px;
+        height: 38px;
+        border-radius: 999px;
+        background: linear-gradient(
+            180deg,
+            var(--app-selection-color),
+            color-mix(in srgb, var(--app-selection-color) 45%, transparent)
+        );
+        box-shadow: 0 0 18px
+            color-mix(in srgb, var(--app-selection-color) 55%, transparent);
     }
 
-    // 365Scores pattern: one horizontally scrollable strip of day
-    // chips (weekday over date), selected day filled, today marked.
-    &__days {
-        display: flex;
-        gap: 6px;
-        max-width: min(560px, 100%);
-        padding: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
+    &__live-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 20px;
         border: 1px solid var(--app-separator);
-        border-radius: 16px;
-        background: var(--app-hover-overlay);
+        border-radius: 999px;
+        background: var(--app-widget-bg);
+        color: var(--app-body-color);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 900;
+        cursor: pointer;
+        transition:
+            background 0.15s ease,
+            color 0.15s ease,
+            border-color 0.15s ease;
 
-        &::-webkit-scrollbar {
-            display: none;
+        &:hover {
+            border-color: rgba(229, 57, 53, 0.65);
         }
 
-        button {
-            display: flex;
-            flex: 0 0 auto;
-            flex-direction: column;
-            align-items: center;
-            gap: 1px;
-            min-width: 58px;
-            padding: 7px 10px;
-            border: 0;
-            border-radius: 12px;
-            background: transparent;
-            color: var(--app-body-color);
-            font: inherit;
-            cursor: pointer;
+        &.on {
+            border-color: #e53935;
+            background: #e53935;
+            color: #fff;
+            box-shadow: 0 6px 22px rgba(229, 57, 53, 0.4);
 
-            &.today {
-                box-shadow: inset 0 0 0 1px var(--app-heading-color);
+            .matches__live-dot {
+                background: #fff;
+                box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
             }
 
-            &.on {
-                background: var(--app-heading-color);
-                color: var(--app-content-bg);
+            .matches__live-count {
+                background: rgba(255, 255, 255, 0.25);
+                color: #fff;
             }
         }
     }
 
-    &__day-weekday {
+    &__live-count {
+        min-width: 24px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(229, 57, 53, 0.16);
+        color: #e53935;
         font-size: 13px;
         font-weight: 900;
-        line-height: 1.2;
-    }
-
-    &__day-date {
-        font-size: 11.5px;
-        font-weight: 700;
-        line-height: 1.2;
-        opacity: 0.8;
+        text-align: center;
     }
 
     &__notice {
@@ -169,23 +163,61 @@
     font-weight: 900;
 }
 
-.matches__lead {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--app-body-color);
-    white-space: nowrap;
-
-    select {
-        background: var(--app-hover-overlay);
-        color: inherit;
-        border: 1px solid var(--app-separator);
-        border-radius: 999px;
-        padding: 7px 12px;
-        font: inherit;
-        font-weight: 700;
-    }
+.matches__league-logo {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    object-fit: contain;
 }
 
-.matches__league-logo { width: 34px; height: 34px; flex: none; object-fit: contain; }
+// 365Scores spirit: each day in the one continuous list carries
+// its name, date and match count; the heading sticks while its
+// day scrolls under it. A floating «اليوم» button returns.
+.matches__day-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 26px 0 4px;
+    padding: 10px 4px;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--app-heading-color);
+    background: color-mix(
+        in srgb,
+        var(--app-content-bg) 88%,
+        transparent
+    );
+    backdrop-filter: blur(8px);
+}
+
+.matches__day-count {
+    flex: none;
+    padding: 2px 12px;
+    border: 1px solid var(--app-separator);
+    border-radius: 999px;
+    background: var(--app-widget-bg);
+    color: var(--app-muted-color);
+    font-size: 12.5px;
+    font-weight: 900;
+}
+
+.matches__today-fab {
+    position: fixed;
+    inset-inline-end: 34px;
+    bottom: 28px;
+    z-index: 20;
+    padding: 11px 26px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--app-selection-color);
+    color: var(--app-selection-on-color);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}

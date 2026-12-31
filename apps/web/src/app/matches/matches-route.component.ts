@@ -1,10 +1,10 @@
 import {
-    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
     ElementRef,
+    HostListener,
     inject,
     OnInit,
     signal,
@@ -21,7 +21,6 @@ import {
     matchDayWindow,
     MatchesDataService,
     rankMatches,
-    REMINDER_LEAD_OPTIONS_MINUTES,
     RemindersService,
     type FootballMatch,
     type MatchChannel,
@@ -52,7 +51,7 @@ interface MatchesCache {
     styleUrl: './matches-route.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MatchesRouteComponent implements OnInit, AfterViewInit {
+export class MatchesRouteComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly translate = inject(TranslateService);
     private readonly data = inject(MatchesDataService);
@@ -68,14 +67,11 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
         selectAllPlaylistsMeta
     );
 
-    readonly day = signal(0);
     readonly matches = signal<readonly FootballMatch[]>([]);
     readonly loading = signal(true);
     readonly staleAtMs = signal<number | null>(null);
     readonly failed = signal(false);
     readonly channels = signal<readonly MatchChannel[]>([]);
-    readonly leadOptions = REMINDER_LEAD_OPTIONS_MINUTES;
-    readonly leadMinutes = this.remindersService.leadMinutes;
     readonly reminders = computed(
         () => new Set(this.remindersService.reminders().map((r) => r.id))
     );
@@ -86,34 +82,157 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
     readonly tomorrowGroups = computed(() =>
         groupByLeague(rankMatches(this.tomorrowMatches(), Date.now()))
     );
-    /** 365Scores pattern: a horizontally scrollable strip of days
-     * (a week back, a week ahead) instead of yesterday/today/
-     * tomorrow buttons. */
-    readonly dayChips = computed<readonly DayChip[]>(() => {
-        const locale = this.isArabic() ? 'ar-EG' : 'en-GB';
-        const weekday = new Intl.DateTimeFormat(locale, {
-            weekday: 'short',
-        });
-        const date = new Intl.DateTimeFormat(locale, {
-            day: 'numeric',
-            month: 'short',
-        });
-        return Array.from({ length: 15 }, (_, i) => i - 7).map(
-            (offset) => {
-                const { fromMs } = matchDayWindow(offset, Date.now());
-                const when = new Date(fromMs);
-                return {
-                    offset,
-                    weekday: weekday.format(when),
-                    date: date.format(when),
-                    isToday: offset === 0,
-                };
-            }
-        );
-    });
-    /** STRICT: "live now" is a fixed section on top, whatever day
-     * shortcut is selected; yesterday/today/tomorrow only navigate. */
+    /** STRICT (owner 2026-12-31): no top day strip at all — a
+     * distinctive title and ONE button that activates live-now
+     * only. Everything else stays exactly as approved. */
+    readonly liveOnly = signal(false);
+    toggleLiveOnly(): void {
+        this.liveOnly.update((on) => !on);
+    }
+    /** "Live now" is a fixed section on top, always. */
     readonly liveNow = signal<readonly FootballMatch[]>([]);
+
+    /** STRICT (365Scores spirit, owner video 2026-12-31): ONE
+     * continuous list — wheel/scroll up loads previous days
+     * (yesterday and beyond), scroll down loads tomorrow and the
+     * coming days, each under its day/date/count heading, with a
+     * floating «اليوم» button back to today. No odds anywhere. */
+    readonly pastDays = signal<readonly MatchDayBlock[]>([]);
+    readonly futureDays = signal<readonly MatchDayBlock[]>([]);
+    readonly loadingPast = signal(false);
+    readonly loadingFuture = signal(false);
+    readonly showTodayButton = signal(false);
+    private static readonly MAX_DAY_OFFSET = 14;
+
+    readonly todayCount = computed(() => this.matches().length);
+
+    dayLabel(offset: number): string {
+        const { fromMs } = matchDayWindow(offset, Date.now());
+        const date = new Intl.DateTimeFormat(
+            this.isArabic() ? 'ar-EG' : 'en-GB',
+            { weekday: 'long', day: 'numeric', month: 'long' }
+        ).format(new Date(fromMs));
+        const name =
+            offset === 0
+                ? this.translate.instant('MATCHES.TODAY')
+                : offset === 1
+                  ? this.translate.instant('MATCHES.TOMORROW')
+                  : offset === -1
+                    ? this.translate.instant('MATCHES.YESTERDAY')
+                    : '';
+        return name ? `${name} · ${date}` : date;
+    }
+
+    async loadMorePast(): Promise<void> {
+        const next = (this.pastDays()[0]?.offset ?? 0) - 1;
+        if (
+            this.loadingPast() ||
+            next < -MatchesRouteComponent.MAX_DAY_OFFSET
+        ) {
+            return;
+        }
+        this.loadingPast.set(true);
+        const host = this.host.nativeElement;
+        const heightBefore = host.scrollHeight;
+        const topBefore = host.scrollTop;
+        try {
+            const result = await this.data.loadDay(next, false, (r) =>
+                this.updateDayBlock(next, r.matches)
+            );
+            if (result.failed) return;
+            this.pastDays.update((days) => [
+                dayBlock(next, result.matches),
+                ...days,
+            ]);
+            // Keep the reader exactly where they were: the new day
+            // lands above, today does not jump.
+            requestAnimationFrame(() => {
+                host.scrollTop = topBefore + (host.scrollHeight - heightBefore);
+            });
+        } catch {
+            // Keep the list; the next wheel-up retries.
+        } finally {
+            this.loadingPast.set(false);
+        }
+    }
+
+    async loadMoreFuture(): Promise<void> {
+        const days = this.futureDays();
+        const next = (days[days.length - 1]?.offset ?? 1) + 1;
+        if (
+            this.loadingFuture() ||
+            next > MatchesRouteComponent.MAX_DAY_OFFSET
+        ) {
+            return;
+        }
+        this.loadingFuture.set(true);
+        try {
+            const result = await this.data.loadDay(next, false, (r) =>
+                this.updateDayBlock(next, r.matches)
+            );
+            if (result.failed) return;
+            this.futureDays.update((list) => [
+                ...list,
+                dayBlock(next, result.matches),
+            ]);
+        } catch {
+            // Keep the list; the next scroll-down retries.
+        } finally {
+            this.loadingFuture.set(false);
+        }
+    }
+
+    private updateDayBlock(
+        offset: number,
+        matches: readonly FootballMatch[]
+    ): void {
+        const swap = (days: readonly MatchDayBlock[]) =>
+            days.map((d) =>
+                d.offset === offset ? dayBlock(offset, matches) : d
+            );
+        this.pastDays.update(swap);
+        this.futureDays.update(swap);
+    }
+
+    scrollToToday(): void {
+        this.host.nativeElement
+            .querySelector('[data-today-anchor]')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    @HostListener('wheel', ['$event'])
+    onWheel(event: WheelEvent): void {
+        // «لما الف البكره لفوق تجيب السابق أمس وغيره»
+        if (
+            !this.liveOnly() &&
+            event.deltaY < 0 &&
+            this.host.nativeElement.scrollTop <= 2
+        ) {
+            void this.loadMorePast();
+        }
+    }
+
+    @HostListener('scroll')
+    onScroll(): void {
+        const host = this.host.nativeElement;
+        const anchor = host.querySelector(
+            '[data-today-anchor]'
+        ) as HTMLElement | null;
+        this.showTodayButton.set(
+            !!anchor &&
+                Math.abs(
+                    anchor.getBoundingClientRect().top -
+                        host.getBoundingClientRect().top
+                ) > 500
+        );
+        if (this.liveOnly()) return;
+        if (host.scrollTop < 400 && this.pastDays().length > 0) {
+            void this.loadMorePast();
+        }
+        if (host.scrollHeight - host.scrollTop - host.clientHeight < 600) {
+            void this.loadMoreFuture();
+        }
+    }
 
     /** Every important match, ranked; no league names or filter. */
     readonly displayed = computed(() =>
@@ -151,30 +270,20 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
     /** 365Scores grouping: competition heading over its matches. */
     readonly liveGroups = computed(() => groupByLeague(this.liveMatches()));
     readonly soonGroups = computed(() => groupByLeague(this.soonMatches()));
-    readonly laterGroups = computed(() =>
-        groupByLeague(this.laterMatches())
-    );
+    readonly laterGroups = computed(() => groupByLeague(this.laterMatches()));
     readonly finishedGroups = computed(() =>
         groupByLeague(this.finishedMatches())
     );
     readonly isArabic = computed(() =>
         (this.translate.currentLang ?? 'ar').startsWith('ar')
     );
-    readonly dateLabel = computed(() => {
-        const { fromMs } = matchDayWindow(this.day(), Date.now());
-        return new Intl.DateTimeFormat(this.isArabic() ? 'ar-EG' : 'en-GB', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-        }).format(new Date(fromMs));
-    });
 
     /** Broadcaster/commentator merged in after first paint. */
     private readonly onEnriched = (
         result: { readonly matches: readonly FootballMatch[] },
         dateKey: string
     ): void => {
-        const shown = matchDayWindow(this.day(), Date.now()).dateKey;
+        const shown = matchDayWindow(0, Date.now()).dateKey;
         if (!this.loading() && shown === dateKey) {
             this.matches.set(result.matches);
         }
@@ -191,32 +300,9 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
             // Real minute/halftime/stoppage and "starts in" need a
             // refresh every minute while anything is live or near.
             void this.loadLiveNow(true);
-            if (this.day() === 0) void this.load(true);
+            void this.load(true);
         }, REFRESH_MS);
         this.destroyRef.onDestroy(() => clearInterval(this.timer));
-    }
-
-    ngAfterViewInit(): void {
-        this.scrollSelectedDayIntoView();
-    }
-
-    setDay(day: number): void {
-        if (this.day() === day) return;
-        this.day.set(day);
-        this.scrollSelectedDayIntoView();
-        void this.load();
-    }
-
-    private scrollSelectedDayIntoView(): void {
-        requestAnimationFrame(() => {
-            this.host.nativeElement
-                .querySelector(`[data-day-offset="${this.day()}"]`)
-                ?.scrollIntoView({
-                    behavior: 'smooth',
-                    inline: 'center',
-                    block: 'nearest',
-                });
-        });
     }
 
     /** STRICT: channels assigned to all matches at once, so two
@@ -227,6 +313,14 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
                 ...this.matches(),
                 ...this.liveNow(),
                 ...this.tomorrowMatches(),
+                ...this.pastDays().reduce<FootballMatch[]>(
+                    (all, d) => [...all, ...d.matches],
+                    []
+                ),
+                ...this.futureDays().reduce<FootballMatch[]>(
+                    (all, d) => [...all, ...d.matches],
+                    []
+                ),
             ],
             this.channels()
         )
@@ -286,12 +380,6 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
         );
     }
 
-    setLead(event: Event): void {
-        this.remindersService.setLeadMinutes(
-            Number((event.target as HTMLSelectElement).value)
-        );
-    }
-
     /** One-time migration of pre-round-5 match reminder ids. */
     private migrateLegacyReminders(matches: readonly FootballMatch[]): void {
         const raw = localStorage.getItem(LEGACY_REMINDERS_STORAGE);
@@ -300,9 +388,7 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
         try {
             const parsed: unknown = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-                ids = parsed.filter(
-                    (v): v is string => typeof v === 'string'
-                );
+                ids = parsed.filter((v): v is string => typeof v === 'string');
             }
         } catch {
             ids = [];
@@ -322,35 +408,22 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
     private async load(quiet = false): Promise<void> {
         const request = ++this.request;
         if (!quiet) this.loading.set(true);
-        const window = matchDayWindow(this.day(), Date.now());
-        const dayAtLoad = this.day();
-        const result = await this.data.loadDay(
-            dayAtLoad,
-            quiet,
-            this.onEnriched
-        );
-        if (this.day() === 0) {
-            void this.data
-                .loadDay(1, false, (result) => {
-                    if (this.day() === 0) {
-                        this.tomorrowMatches.set(result.matches);
-                    }
-                })
-                .then((tomorrow) => {
-                    if (this.day() === 0) {
-                        this.tomorrowMatches.set(tomorrow.matches);
-                    }
-                })
-                .catch(() => this.tomorrowMatches.set([]));
-        } else {
-            this.tomorrowMatches.set([]);
-        }
+        const window = matchDayWindow(0, Date.now());
+        const result = await this.data.loadDay(0, quiet, this.onEnriched);
+        void this.data
+            .loadDay(1, false, (result) => {
+                this.tomorrowMatches.set(result.matches);
+            })
+            .then((tomorrow) => {
+                this.tomorrowMatches.set(tomorrow.matches);
+            })
+            .catch(() => this.tomorrowMatches.set([]));
         if (request !== this.request) return;
         this.loading.set(false);
         if (!result.failed) {
             this.matches.set(result.matches);
             this.migrateLegacyReminders(result.matches);
-            if (dayAtLoad === 0) this.liveNow.set(result.matches);
+            this.liveNow.set(result.matches);
             this.failed.set(false);
             this.staleAtMs.set(null);
             localStorage.setItem(
@@ -385,7 +458,6 @@ export class MatchesRouteComponent implements OnInit, AfterViewInit {
         );
         this.channels.set(await this.data.loadChannels(playlist));
     }
-
 }
 
 function loadCache(dayKey: string): MatchesCache | null {
@@ -399,11 +471,21 @@ function loadCache(dayKey: string): MatchesCache | null {
     }
 }
 
-export interface DayChip {
+export interface MatchDayBlock {
     readonly offset: number;
-    readonly weekday: string;
-    readonly date: string;
-    readonly isToday: boolean;
+    readonly matches: readonly FootballMatch[];
+    readonly groups: MatchLeagueGroup[];
+}
+
+function dayBlock(
+    offset: number,
+    matches: readonly FootballMatch[]
+): MatchDayBlock {
+    return {
+        offset,
+        matches,
+        groups: groupByLeague(rankMatches(matches, Date.now())),
+    };
 }
 
 export interface MatchLeagueGroup {

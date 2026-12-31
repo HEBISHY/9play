@@ -3553,6 +3553,8 @@
         "SEE_ALL": "كل المباريات",
         "LIVE_BADGE": "{{count}} مباشر",
         "LIVE_NOW": "مباشر الآن",
+        "NO_LIVE_NOW": "لا مباريات مباشرة الآن.",
+        "DAY_MATCHES_COUNT": "{{count}} مباراة",
         "UPCOMING_TODAY": "القادمة اليوم",
         "FINISHED_TODAY": "انتهت اليوم",
         "TOMORROW_TOP": "مباريات غدًا",
